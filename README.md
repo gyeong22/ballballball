@@ -89,5 +89,3 @@ webmobile1-skeleton/
   - MySQL 서버가 실행 중인지 확인
   - `application.properties`의 DB 연결 정보 확인 (username, password, url의 포트 번호)
   - MySQL 계정 권한 확인
-
-.
