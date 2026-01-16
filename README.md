@@ -1,91 +1,107 @@
-# webmobile1-skeleton
+# ⚾ 언제 어디서나 야구팬을 이어주는 커뮤니티 플랫폼
+## 1. 프로젝트 개요
 
-실시간 그룹 화상 회의 서비스를 위한 **스켈레톤 프로젝트**입니다. 학습 목적으로 제공되며, 일부 기능은 학습자가 직접 구현해야 합니다.
+본 프로젝트는 야구 팬의 관람 전·중·후 및 비시즌까지 이어지는 지속 가능한 팬 커뮤니티를 구축하는 것을 목표로 한다.
+경기 당일에만 집중되는 기존 야구 팬 경험의 한계를 넘어, 온라인과 오프라인을 연결한 팬 활동을 지원한다.
 
-## 1. Tech Stack
+특히 혼자 관람하거나 원정 관람을 하는 20~30대 야구 팬들이 겪는 이동, 동행, 정보 탐색의 불편을 해소하고
+야구를 취미이자 문화로 즐길 수 있는 환경을 제공한다.
 
-| 구분 | 기술 | 버전 및 비고 |
-| ---- | ---- | ---- |
-| Frontend | Vue 3.4.27, Vite 5.1.0, Element Plus 2.8.6, Vue Router 4.3.2, Vuex 4.1.0 | Node.js 20.18.0 LTS, npm |
-| Backend | Spring Boot 2.7.18, Spring Security, QueryDSL | Java 11 권장, Gradle 6.9.4 |
-| Realtime | Kurento Media Server 6.18.0 | 수동 설치 필요 |
-| Database | MySQL 8.0.39 | `ssafy_web_db` (수동 설치 필요) |
-| Auth & API | JWT, REST, Swagger | `http://localhost:8080/swagger-ui/index.html` |
+## 2. 기획 배경 및 문제 정의
 
-## 2. Prerequisites
+- 야구 팬 활동이 경기 당일에 집중되어 비시즌에는 자연스럽게 단절됨
+- 혼자 관람·원정 관람 시 이동, 귀가, 식사 등 전반적인 관람 과정에서 불편 발생
+- 기존 서비스는 정보 제공 또는 단순 커뮤니티 중심으로, 지속적인 팬 경험 제공에 한계 존재
 
-- **Java 11 JDK** (`JAVA_HOME` 설정 필수 - JDK 17 이상이면 Gradle 빌드 실패)
-- **MySQL 8.0.39** (수동 설치 필요)
-- **Node.js 20.18.0 (LTS)** + npm
-- **Kurento Media Server 6.18.0** (수동 설치 필요)
-- **Windows/macOS/Linux** 모두 지원
+👉 본 서비스는 경기 경험의 확장과 팬 간 관계의 지속성을 핵심 문제로 정의한다.
 
-## 3. 빠른 실행 흐름
+## 3. 서비스 차별성
+- 단순 온라인 커뮤니티가 아닌 오프라인 활동을 지원하는 서비스
+경기 전·후 동행, 야구장 내부 길찾기 등 실제 관람 상황 중심 기능
+- 비시즌에도 참여 가능한 AI 기반 챌린지 콘텐츠 제공
+- 초보 팬과 고인물 팬을 구분한 맞춤형 UX 확장 가능성
 
-### 권장 실행 순서 (로컬 개발 환경)
+## 4. 타겟 사용자
 
-1. **MySQL 설치 및 DB 생성**
-   - MySQL 8.0.39 설치
-   - DB 생성: `create database IF NOT EXISTS ssafy_web_db collate utf8mb4_general_ci;`
-   - 계정 생성 및 권한 부여
+- 20~30대 야구 팬
+- 혼자 관람 또는 원정 관람 경험이 있는 사용자
+- 모바일 서비스에 익숙하며 커뮤니티·참여형 콘텐츠에 거부감이 적은 사용자
+- 안전한 이동과 재미 요소를 동시에 중시하는 사용자
 
-2. **백엔드 설정**
-   ```bash
-   cd backend
-   # src/main/resources/application.properties 수정
-   # spring.datasource.username=<사용자 계정>
-   # spring.datasource.password=<비밀번호>
-   # spring.datasource.url의 포트 번호 확인 (기본값: 3306)
-   ```
+## 5. 주요 사용 시나리오
+### 경기 당일
+- 티켓 구매 후 커뮤니티에서 동행 모집
+- 동행과 채팅으로 사전 소통
+- 야구장 도착 후 AR 길찾기로 좌석 및 편의시설 탐색
+- 경기 전·후 역까지 이동 동행 매칭
+- 커뮤니티를 통한 식당 정보 탐색 및 관람 후기 공유
 
-3. **백엔드 빌드 & 실행**
-   ```bash
-   cd backend
-   ./gradlew clean build
-   ./gradlew bootRun
-   ```
-   - 기본 포트: **HTTP 8080** (Swagger: `http://localhost:8080/swagger-ui/index.html`)
-   - **주의**: skeleton은 기본 설정만 제공되며, 일부 기능은 학습자가 직접 구현해야 합니다.
+### 비시즌
 
-4. **프론트엔드 개발 서버 실행**
-   ```bash
-   cd frontend
-   npm install      # 최초 한 번만 실행 (의존성 설치)
-   npm run dev      # http://localhost:8083
-   ```
+- 커뮤니티를 통한 자유로운 소통
+- AI 챌린지 참여 (타격폼 촬영 및 업로드)
+- 선수 기준 동작 유사도 분석 결과 확인
+- 랭킹 및 공유 기능을 통해 지속적인 참여 유도
 
-5. **접속 및 검증**
-   - 프론트엔드: `http://localhost:8083` (개발 서버)
-   - 백엔드 API: `http://localhost:8080`
-   - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+## 6. 핵심 기능
 
-> **참고**: skeleton 프로젝트는 학습 목적으로 제공되며, 일부 기능은 학습자가 직접 구현해야 합니다. 완성된 코드는 `webmobile1-complete` 프로젝트를 참고하세요.
+- AR 길찾기
+    - 야구장 내부 주요 시설 AR 기반 경로 안내
+- 동행 찾기
+    - 경기 전·후 이동 동행 매칭
+    - 간단한 사용자 정보 및 채팅 기능 제공
+- 커뮤니티
+    - 자유 게시판
+    - 야구장 인근 식당 추천
+    - 관람 및 동행 후기 공유
+- AI 챌린지
+    - 타격폼 영상 업로드
+    - 기준 선수와의 동작 유사도 분석
+    - 랭킹 및 결과 공유
+    - 분석 결과 합성 mp4 파일 다운로드
 
-## 4. 디렉터리 구조
+## 7. 화면 구성
+- 메인 화면: 경기 정보, 인기 게시글, 진행 중인 챌린지
+- AR 길찾기 화면
+- 동행 찾기 및 채팅 화면
+- 커뮤니티 게시판 및 식당 정보 화면
+- AI 챌린지 업로드 및 결과 화면
 
-```
-webmobile1-skeleton/
-├── README.md                          # 전체 개요 및 실행 요약 (현재 문서)
-├── backend/                           # Spring Boot 프로젝트
-│   └── src/main/...                   # API, 도메인, 정적 리소스 포함
-└── frontend/                          # Vue 3 프론트엔드
-    └── src/...                        # Vue 컴포넌트, 스토어, 라우터 등
-```
+## 8. 기술 스택
+- Frontend
+    - Flutter
+- Backend
+    - Spring Boot (REST API)
+    - JWT 기반 인증/인가
+    - WebSocket (채팅, 알림)
+- Database & Infra
+    - PostgreSQL (RDS)
+    - Redis (캐싱, 세션 관리)
+    - AWS S3 (영상 저장)
+    - Jenkins (CI/CD)
+- AI
+    - 영상 분석 기반 타격폼 유사도 모델
+    - OCR 기반 티켓 확인 기능
 
-## 5. 주요 포트 및 서비스
+## 9. 역할 분담
+- Backend
+    - 사용자, 동행, 커뮤니티, 챌린지 도메인 설계
+    - 인증, 알림, 영상 처리, API 구현
+- Frontend
+    - 전체 UI/UX 구현
+    - AR 기능 연동 및 사용자 인터랙션 처리
+- AI
+    - 타격폼 분석 로직 구현
+    - 모델 API 연동 및 결과 점수화
 
-| 서비스 | 포트 | 설명 |
-| ---- | ---- | ---- |
-| Spring Boot (HTTP) | 8080 | 백엔드 API 및 정적 리소스 (기본 접속 포트) |
-| Vue 개발 서버 | 8083 | 프론트엔드 개발 서버 (`npm run dev`) |
-| MySQL | 3306 | 로컬 MySQL 서버 |
-| Kurento Media Server | 8888 | WebRTC 미디어 서버 (수동 설치 필요) |
+## 10. 기대 효과
+- 야구 팬 활동의 경기일·비시즌 단절 문제 해결
+- 혼자 관람 및 원정 관람에 대한 심리적·물리적 장벽 완화
+- 팬 간 관계 형성과 커뮤니티 활성화
+- 야구를 “보는 스포츠”에서 “참여하는 문화”로 확장
 
-## 6. Troubleshooting
 
-- **Gradle 빌드 오류**: `JAVA_HOME`이 JDK 11을 가리키는지 확인 (`java -version`)
-- **포트 충돌**: 8080, 8083, 3306, 8888 포트 사용 여부 확인
-- **DB 연결 실패**: 
-  - MySQL 서버가 실행 중인지 확인
-  - `application.properties`의 DB 연결 정보 확인 (username, password, url의 포트 번호)
-  - MySQL 계정 권한 확인
+이화목
+김민경
+김수연
+나경원
