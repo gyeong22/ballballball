@@ -324,15 +324,15 @@ git push origin feature/my-feature
 #### 백엔드 커밋
 
 ```
-[Feat] 사용자 로그인 API 구현
-[Fix] 데이터베이스 연결 풀 설정 오류 수정
-[Refactor] JWT 토큰 검증 로직 개선
+feat: 사용자 로그인 API 구현
+fix: 데이터베이스 연결 풀 설정 오류 수정
+refactor: JWT 토큰 검증 로직 개선
 ```
 
 #### 프론트엔드 커밋
 
 ```
-[Feat] 로그인 폼 컴포넌트 구현
-[Design] 메인 페이지 반응형 레이아웃 적용
-[Fix] 이미지 업로드 시 미리보기 버그 수정
+feat: 로그인 폼 컴포넌트 구현
+design: 메인 페이지 반응형 레이아웃 적용
+fix: 이미지 업로드 시 미리보기 버그 수정
 ```
