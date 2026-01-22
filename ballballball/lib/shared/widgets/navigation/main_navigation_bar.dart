@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_color_styles.dart';
-import '../../../core/theme/app_fonts.dart';
+
 
 /// 메인 하단 네비게이션 바에 사용되는 아이템 정의
 class NavigationItem {
@@ -58,7 +58,7 @@ class MainNavigationBar extends StatelessWidget {
         color: backgroundColor ?? AppColorStyles.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha:0.08),
             blurRadius: elevation,
             offset: const Offset(0, -2),
           ),

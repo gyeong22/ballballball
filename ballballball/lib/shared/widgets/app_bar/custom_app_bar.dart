@@ -293,7 +293,7 @@ class TransparentAppBar extends StatelessWidget implements PreferredSizeWidget {
       icon: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.3),
+          color: Colors.black.withValues(alpha: 0.3),
           shape: BoxShape.circle,
         ),
         child: Icon(Icons.arrow_back_ios_new, color: iconColor, size: 18),

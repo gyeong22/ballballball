@@ -651,7 +651,7 @@ class _InteractiveNavigationDemoState extends State<_InteractiveNavigationDemo> 
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        color: _colors[_currentIndex].withOpacity(0.1),
+        color: _colors[_currentIndex].withValues(alpha: 0.1),
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
