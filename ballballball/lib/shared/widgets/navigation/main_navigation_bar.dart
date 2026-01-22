@@ -6,12 +6,12 @@ import '../../../core/theme/app_fonts.dart';
 class NavigationItem {
   final IconData icon;
   final IconData? activeIcon;
-  final String label;
+
 
   const NavigationItem({
     required this.icon,
     this.activeIcon,
-    required this.label,
+
   });
 }
 
@@ -117,14 +117,6 @@ class _NavigationBarItem extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(icon, color: color, size: 26),
-            const SizedBox(height: 4),
-            Text(
-              item.label,
-              style: PretendardTextStyle.medium(
-                fontSize: 11,
-                color: color,
-              ),
-            ),
           ],
         ),
       ),
@@ -165,8 +157,7 @@ class MainNavigationBar3 extends StatelessWidget {
           selectedIcon: Icon(
             item.activeIcon ?? item.icon,
             color: AppColorStyles.primary100,
-          ),
-          label: item.label,
+          ), label: '',
         );
       }).toList(),
     );

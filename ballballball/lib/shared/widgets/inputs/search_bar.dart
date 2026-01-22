@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_color_styles.dart';
 import '../../../core/theme/app_fonts.dart';
+import 'package:flutter/widget_previews.dart';
 
 /// 앱 전체에서 사용하는 검색 바
 ///
@@ -94,7 +95,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
     return Container(
       padding: widget.padding,
       decoration: BoxDecoration(
-        color: widget.backgroundColor ?? AppColorStyles.gray4.withOpacity(0.5),
+        color: widget.backgroundColor ?? AppColorStyles.gray5.withAlpha(200),
         borderRadius: BorderRadius.circular(widget.borderRadius),
       ),
       child: TextField(
@@ -173,7 +174,7 @@ class SearchBarButton extends StatelessWidget {
     return Container(
       margin: margin,
       child: Material(
-        color: backgroundColor ?? AppColorStyles.gray4.withOpacity(0.5),
+        color: backgroundColor ?? AppColorStyles.gray5.withAlpha(200),
         borderRadius: BorderRadius.circular(borderRadius),
         child: InkWell(
           onTap: onTap,
@@ -277,7 +278,7 @@ class _SearchBarWithFilterState extends State<SearchBarWithFilter> {
         Expanded(
           child: Container(
             decoration: BoxDecoration(
-              color: widget.backgroundColor ?? AppColorStyles.gray4.withOpacity(0.5),
+              color: widget.backgroundColor ?? AppColorStyles.gray5.withAlpha(200),
               borderRadius: BorderRadius.circular(12),
             ),
             child: TextField(
@@ -346,7 +347,7 @@ class _FilterButton extends StatelessWidget {
     return Material(
       color: hasActiveFilter
           ? AppColorStyles.primary100
-          : AppColorStyles.gray4.withOpacity(0.5),
+          : AppColorStyles.gray5.withAlpha(200),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -529,4 +530,458 @@ class _SearchBarWithSuggestionsState extends State<SearchBarWithSuggestions> {
       }).toList(),
     );
   }
+}
+
+// ============= Preview 함수들 =============
+
+/// 기본 CustomSearchBar
+@Preview(name: 'Basic Search Bar')
+Widget previewBasicSearchBar() {
+  return MaterialApp(
+    home: Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: CustomSearchBar(
+          hintText: '동행 모집글 검색',
+          controller: TextEditingController(),
+        ),
+      ),
+    ),
+  );
+}
+
+/// 텍스트가 입력된 SearchBar
+@Preview(name: 'Search Bar with Text')
+Widget previewSearchBarWithText() {
+  return MaterialApp(
+    home: Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: CustomSearchBar(
+          hintText: '동행 모집글 검색',
+          controller: TextEditingController(text: '제주도'),
+        ),
+      ),
+    ),
+  );
+}
+
+/// SearchBarButton (읽기전용)
+@Preview(name: 'Search Bar Button')
+Widget previewSearchBarButton() {
+  return MaterialApp(
+    home: Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: SearchBarButton(
+          hintText: '어디로 여행가세요?',
+          onTap: () {},
+        ),
+      ),
+    ),
+  );
+}
+
+/// SearchBarWithFilter
+@Preview(name: 'Search Bar with Filter')
+Widget previewSearchBarWithFilter() {
+  return MaterialApp(
+    home: Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            SearchBarWithFilter(
+              hintText: '동행 모집글 검색',
+              onFilterTap: () {},
+              hasActiveFilter: false,
+            ),
+            const SizedBox(height: 16),
+            SearchBarWithFilter(
+              hintText: '동행 모집글 검색',
+              onFilterTap: () {},
+              hasActiveFilter: true,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// 다양한 배경색
+@Preview(name: 'Different Background Colors')
+Widget previewDifferentBackgrounds() {
+  return MaterialApp(
+    home: Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('기본 배경'),
+            const SizedBox(height: 8),
+            CustomSearchBar(
+              hintText: '검색하세요',
+              controller: TextEditingController(),
+            ),
+            const SizedBox(height: 24),
+            const Text('흰색 배경'),
+            const SizedBox(height: 8),
+            CustomSearchBar(
+              hintText: '검색하세요',
+              backgroundColor: Colors.white,
+              controller: TextEditingController(),
+            ),
+            const SizedBox(height: 24),
+            const Text('회색 배경'),
+            const SizedBox(height: 8),
+            CustomSearchBar(
+              hintText: '검색하세요',
+              backgroundColor: Colors.grey.shade200,
+              controller: TextEditingController(),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// SearchBar 상태 비교
+@Preview(name: 'Search Bar States')
+Widget previewSearchBarStates() {
+  return MaterialApp(
+    home: Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '빈 상태',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            CustomSearchBar(
+              hintText: '검색어를 입력하세요',
+              controller: TextEditingController(),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              '입력된 상태 (Clear 버튼)',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            CustomSearchBar(
+              hintText: '검색어를 입력하세요',
+              controller: TextEditingController(text: '제주도 여행'),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              '비활성화',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            const CustomSearchBar(
+              hintText: '검색 불가',
+              enabled: false,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// 실제 사용 예시 - 검색 화면
+@Preview(name: 'Search Screen Example')
+Widget previewSearchScreen() {
+  return MaterialApp(
+    home: Scaffold(
+      appBar: AppBar(
+        title: const Text('검색'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {},
+        ),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: CustomSearchBar(
+              hintText: '동행 모집글 검색',
+              autofocus: true,
+              controller: TextEditingController(),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: 10,
+              itemBuilder: (context, index) {
+                return ListTile(
+                  leading: const Icon(Icons.history),
+                  title: Text('최근 검색어 ${index + 1}'),
+                  trailing: const Icon(Icons.north_west, size: 16),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// SearchBarWithSuggestions - 최근 검색어
+@Preview(name: 'Search with Recent History')
+Widget previewSearchWithHistory() {
+  return MaterialApp(
+    home: Scaffold(
+      appBar: AppBar(title: const Text('검색')),
+      body: const Padding(
+        padding: EdgeInsets.all(16),
+        child: SearchBarWithSuggestions(
+          hintText: '동행 모집글 검색',
+          recentSearches: [
+            '제주도 여행',
+            '부산 맛집',
+            '강릉 카페',
+            '서울 호텔',
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// SearchBarWithSuggestions - 추천 검색어
+@Preview(name: 'Search with Suggestions')
+Widget previewSearchWithSuggestions() {
+  return MaterialApp(
+    home: Scaffold(
+      appBar: AppBar(title: const Text('검색')),
+      body: const Padding(
+        padding: EdgeInsets.all(16),
+        child: SearchBarWithSuggestions(
+          hintText: '동행 모집글 검색',
+          suggestions: [
+            '제주도 여행',
+            '제주도 맛집',
+            '제주도 카페',
+            '제주도 호텔',
+            '제주도 렌트카',
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// 홈 화면에서의 SearchBarButton
+@Preview(name: 'Home Screen with Search Button')
+Widget previewHomeScreenWithSearch() {
+  return MaterialApp(
+    home: Scaffold(
+      appBar: AppBar(
+        title: const Text('동행'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () {},
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: SearchBarButton(
+              hintText: '어디로 여행가세요?',
+              onTap: () {},
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: 5,
+              itemBuilder: (context, index) {
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: ListTile(
+                    leading: Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: Colors.blue.shade100,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(Icons.landscape),
+                    ),
+                    title: Text('동행 모집 ${index + 1}'),
+                    subtitle: const Text('제주도 함께 가실 분~'),
+                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// 필터 화면 예시
+@Preview(name: 'Search with Filter Example')
+Widget previewSearchWithFilterExample() {
+  return MaterialApp(
+    home: Scaffold(
+      appBar: AppBar(
+        title: const Text('검색'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: SearchBarWithFilter(
+              hintText: '동행 모집글 검색',
+              hasActiveFilter: true,
+              onFilterTap: () {},
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.all(16),
+            color: Colors.blue.shade50,
+            child: Row(
+              children: [
+                Chip(
+                  label: const Text('국내'),
+                  onDeleted: () {},
+                ),
+                const SizedBox(width: 8),
+                Chip(
+                  label: const Text('당일치기'),
+                  onDeleted: () {},
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: 10,
+              itemBuilder: (context, index) {
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: ListTile(
+                    title: Text('검색 결과 ${index + 1}'),
+                    subtitle: const Text('국내 · 당일치기'),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// 모든 SearchBar 변형 비교
+@Preview(name: 'All Search Bar Variants')
+Widget previewAllSearchBarVariants() {
+  return MaterialApp(
+    home: Scaffold(
+      appBar: AppBar(
+        title: const Text('SearchBar 변형들'),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Custom Search Bar',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            CustomSearchBar(
+              hintText: '검색어를 입력하세요',
+              controller: TextEditingController(),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Search Bar Button',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            SearchBarButton(
+              hintText: '검색 화면으로 이동',
+              onTap: () {},
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Search Bar with Filter (Inactive)',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            SearchBarWithFilter(
+              hintText: '필터와 함께 검색',
+              hasActiveFilter: false,
+              onFilterTap: () {},
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Search Bar with Filter (Active)',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            SearchBarWithFilter(
+              hintText: '필터 적용됨',
+              hasActiveFilter: true,
+              onFilterTap: () {},
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// 다양한 힌트 텍스트
+@Preview(name: 'Different Hint Texts')
+Widget previewDifferentHints() {
+  return MaterialApp(
+    home: Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CustomSearchBar(
+              hintText: '여행지를 검색하세요',
+              controller: TextEditingController(),
+            ),
+            const SizedBox(height: 16),
+            CustomSearchBar(
+              hintText: '맛집 이름을 입력해주세요',
+              controller: TextEditingController(),
+            ),
+            const SizedBox(height: 16),
+            CustomSearchBar(
+              hintText: '궁금한 점을 물어보세요',
+              controller: TextEditingController(),
+            ),
+            const SizedBox(height: 16),
+            CustomSearchBar(
+              hintText: '제목, 내용, 작성자로 검색',
+              controller: TextEditingController(),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

@@ -33,6 +33,8 @@ class AppColorStyles {
   /// Gray 4 - 매우 밝은 회색
   static const Color gray4 = Color(0xFFD9D9D9);
 
+  static const Color gray5 = Color(0xFFF2F2F2);
+
   /// White - 흰색
   static const Color white = Color(0xFFFFFFFF);
 

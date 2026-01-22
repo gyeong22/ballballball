@@ -90,7 +90,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     if (title == null) return null;
     return Text(
       title!,
-      style: KBODiaGothicTextStyle.medium(
+      style: KBODiaGothicTextStyle.bold(
         fontSize: 18,
         color: color,
       ),
@@ -152,13 +152,13 @@ class SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
         autofocus: autofocus,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
-        style: KBODiaGothicTextStyle.medium(
+        style: KBODiaGothicTextStyle.bold(
           fontSize: 16,
           color: AppColorStyles.black,
         ),
         decoration: InputDecoration(
           hintText: hintText,
-          hintStyle: PretendardTextStyle.regular(
+          hintStyle: KBODiaGothicTextStyle.medium(
             fontSize: 16,
             color: AppColorStyles.gray3,
           ),
@@ -219,7 +219,7 @@ class TabbedAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: title != null
           ? Text(
               title!,
-              style: KBODiaGothicTextStyle.medium(
+              style: KBODiaGothicTextStyle.bold(
                 fontSize: 18,
                 color: AppColorStyles.black,
               ),
@@ -238,8 +238,8 @@ class TabbedAppBar extends StatelessWidget implements PreferredSizeWidget {
         indicatorWeight: 3,
         labelColor: labelColor ?? AppColorStyles.primary100,
         unselectedLabelColor: unselectedLabelColor ?? AppColorStyles.gray2,
-        labelStyle: KBODiaGothicTextStyle.medium(fontSize: 14),
-        unselectedLabelStyle: KBODiaGothicTextStyle.medium(fontSize: 14),
+        labelStyle: KBODiaGothicTextStyle.bold(fontSize: 14),
+        unselectedLabelStyle: KBODiaGothicTextStyle.bold(fontSize: 14),
       ),
     );
   }

@@ -83,7 +83,7 @@ class OutlineButton extends StatelessWidget {
     if (prefixIcon == null && suffixIcon == null) {
       return Text(
         text,
-        style: PretendardTextStyle.semiBold(
+        style: KBODiaGothicTextStyle.medium(
           fontSize: 16,
           color: color,
         ),
@@ -100,7 +100,7 @@ class OutlineButton extends StatelessWidget {
         ],
         Text(
           text,
-          style: PretendardTextStyle.semiBold(
+          style: KBODiaGothicTextStyle.medium(
             fontSize: 16,
             color: color,
           ),
@@ -185,7 +185,7 @@ class TextOnlyButton extends StatelessWidget {
           ],
           Text(
             text,
-            style: PretendardTextStyle.medium(
+            style: KBODiaGothicTextStyle.medium(
               fontSize: 14,
               color: effectiveTextColor,
             ),
@@ -457,9 +457,8 @@ Widget previewButtonCombination() {
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Spacer(),
             const Text(
               '정말 삭제하시겠습니까?',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -471,7 +470,7 @@ Widget previewButtonCombination() {
               style: TextStyle(fontSize: 14, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
-            const Spacer(),
+            const SizedBox(height: 32,),
             OutlineButton(
               text: '취소',
               onPressed: () {},
@@ -494,41 +493,37 @@ Widget previewButtonCombination() {
 @Preview(
   group: 'States',
   name: 'All States',
-  size: Size(400, 600),
 )
 Widget previewAllStates() {
   return MaterialApp(
     home: Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('기본 상태', style: TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              OutlineButton(text: '일반', onPressed: () {}),
-              const SizedBox(height: 24),
-              const Text('비활성화', style: TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              const OutlineButton(text: '비활성화', onPressed: null),
-              const SizedBox(height: 24),
-              const Text('로딩', style: TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              OutlineButton(text: '로딩중', onPressed: () {}, isLoading: true),
-              const SizedBox(height: 24),
-              const Text('Small 사이즈', style: TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  OutlineButtonSmall(text: '작음', onPressed: () {}),
-                  const SizedBox(width: 12),
-                  OutlineButtonSmall(text: '필터', prefixIcon: Icons.filter_list, onPressed: () {}),
-                ],
-              ),
-            ],
-          ),
+      body: SingleChildScrollView( // 👈 추가
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('기본 상태', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            OutlineButton(text: '일반', onPressed: () {}),
+            const SizedBox(height: 24),
+            const Text('비활성화', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            const OutlineButton(text: '비활성화', onPressed: null),
+            const SizedBox(height: 24),
+            const Text('로딩', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            OutlineButton(text: '로딩중', onPressed: () {}, isLoading: true),
+            const SizedBox(height: 24),
+            const Text('Small 사이즈', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                OutlineButtonSmall(text: '작음', onPressed: () {}),
+                const SizedBox(width: 12),
+                OutlineButtonSmall(text: '필터', prefixIcon: Icons.filter_list, onPressed: () {}),
+              ],
+            ),
+          ],
         ),
       ),
     ),

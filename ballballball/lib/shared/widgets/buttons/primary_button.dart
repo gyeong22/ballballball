@@ -72,7 +72,7 @@ class PrimaryButton extends StatelessWidget {
     if (prefixIcon == null && suffixIcon == null) {
       return Text(
         text,
-        style: PretendardTextStyle.semiBold(
+        style: KBODiaGothicTextStyle.medium(
           fontSize: 16,
           color: AppColorStyles.white,
         ),
@@ -89,7 +89,7 @@ class PrimaryButton extends StatelessWidget {
         ],
         Text(
           text,
-          style: PretendardTextStyle.semiBold(
+          style: KBODiaGothicTextStyle.medium(
             fontSize: 16,
             color: AppColorStyles.white,
           ),
