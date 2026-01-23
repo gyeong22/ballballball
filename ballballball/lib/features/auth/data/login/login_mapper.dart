@@ -9,6 +9,7 @@ class LoginMapper {
       accessToken: dto.accessToken,
       refreshToken: dto.refreshToken,
       user: dto.user,
+      provider: dto.provider,
     );
   }
 }

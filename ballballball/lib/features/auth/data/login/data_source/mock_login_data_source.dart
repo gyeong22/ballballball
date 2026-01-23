@@ -1,16 +1,31 @@
-import '../login_dto.dart';
 import 'login_data_source.dart';
+import '../login_dto.dart';
 
 class MockLoginDataSource implements LoginDataSource {
   @override
-  Future<LoginDto> fetchLogin(String email, String password) async {
-    return LoginDto(
-      accessToken: 'mock_access_token',
-      refreshToken: 'mock_refresh_token',
+  Future<LoginDto> loginWithKakao() async {
+    return const LoginDto(
+      accessToken: 'mock_kakao_access',
+      refreshToken: 'mock_kakao_refresh',
+      provider: 'kakao',
       user: <String, dynamic>{
-        'id': 1,
-        'email': email,
-        'name': 'Mock User',
+        'id': 2,
+        'email': 'kakao@example.com',
+        'name': 'Kakao User',
+      },
+    );
+  }
+
+  @override
+  Future<LoginDto> loginWithNaver() async {
+    return const LoginDto(
+      accessToken: 'mock_naver_access',
+      refreshToken: 'mock_naver_refresh',
+      provider: 'naver',
+      user: <String, dynamic>{
+        'id': 3,
+        'email': 'naver@example.com',
+        'name': 'Naver User',
       },
     );
   }

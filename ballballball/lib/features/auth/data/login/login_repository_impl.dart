@@ -9,11 +9,14 @@ class LoginRepositoryImpl implements LoginRepository {
   const LoginRepositoryImpl(this._dataSource);
 
   @override
-  Future<LoginEntity> login({
-    required String email,
-    required String password,
-  }) async {
-    final dto = await _dataSource.fetchLogin(email, password);
+  Future<LoginEntity> loginWithKakao() async {
+    final dto = await _dataSource.loginWithKakao();
+    return LoginMapper.toEntity(dto);
+  }
+
+  @override
+  Future<LoginEntity> loginWithNaver() async {
+    final dto = await _dataSource.loginWithNaver();
     return LoginMapper.toEntity(dto);
   }
 }

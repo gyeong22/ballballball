@@ -6,10 +6,11 @@ class LoginUseCase {
 
   const LoginUseCase(this._repository);
 
-  Future<LoginEntity> call({
-    required String email,
-    required String password,
-  }) {
-    return _repository.login(email: email, password: password);
+  Future<LoginEntity> loginWithKakao() {
+    return _repository.loginWithKakao();
+  }
+
+  Future<LoginEntity> loginWithNaver() {
+    return _repository.loginWithNaver();
   }
 }
