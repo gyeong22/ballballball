@@ -74,8 +74,6 @@
 			<version>3.7.3</version>
 		</dependency>
 
-
-
 	</dependencies>
 
 	<build>
@@ -88,6 +86,7 @@
 						<path>
 							<groupId>org.projectlombok</groupId>
 							<artifactId>lombok</artifactId>
+							<version>1.18.30</version>
 						</path>
 					</annotationProcessorPaths>
 				</configuration>
