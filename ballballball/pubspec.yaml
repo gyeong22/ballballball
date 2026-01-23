@@ -12,7 +12,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   json_annotation: ^4.9.0
   freezed_annotation: ^2.4.1
-  riverpod: ^2.6.1
+  riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
   dio: ^5.9.0
   retrofit: ^4.4.1
   camera: ^0.11.3
@@ -29,11 +30,15 @@ dev_dependencies:
   build_runner: ^2.4.6
   freezed: ^2.4.5
   json_serializable: ^6.7.1
-  retrofit_generator: ^8.2.0
+  retrofit_generator: ^7.0.8  # 버전 낮춤 (9.0.0 이전)
+  riverpod_generator: ^2.4.0  # 버전 낮춤
 
 dependency_overrides:
   retrofit: 4.4.1
-  retrofit_generator: 8.2.0
+  retrofit_generator: 7.0.8
+  riverpod: 2.5.1
+  riverpod_annotation: 2.3.5
+  riverpod_generator: 2.4.0
 
 flutter:
   uses-material-design: true
