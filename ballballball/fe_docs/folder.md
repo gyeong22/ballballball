@@ -26,28 +26,30 @@ lib/
 │   │   ├── app_fonts.dart          # 폰트 스타일
 │   │   ├── app_colors.dart         # 색상 정의
 │   │   └── app_theme.dart          # ThemeData 통합
+│   ├── router/                     # ✨ GoRouter 설정
+│   │   ├── app_router.dart         # GoRouter 라우트 정의
+│   │   ├── app_router.g.dart       # go_router_builder 생성 파일
+│   │   └── route_guards.dart       # 인증 체크 등 라우트 가드
+│   ├── di/                         # ✨ DI (Dependency Injection)
+│   │   ├── providers.dart          # 전역 Providers 통합
+│   │   ├── dio_provider.dart       # Dio 인스턴스 Provider
+│   │   └── storage_provider.dart   # Storage Provider
 │   ├── utils/                      # 유틸리티 함수
 │   │   ├── date_utils.dart
 │   │   ├── validator_utils.dart
 │   │   └── format_utils.dart
-│   ├── theme/                      # 테마 설정
-│   │   ├── app_theme.dart
-│   │   └── text_styles.dart
 │   ├── network/                    # 네트워크 설정
-│   │   ├── dio_client.dart         # Dio 인스턴스
+│   │   ├── dio_client.dart         # Dio 설정 (DI로 주입받음)
 │   │   ├── interceptors/
 │   │   │   ├── auth_interceptor.dart
 │   │   │   └── logging_interceptor.dart
 │   │   └── api_endpoints.dart
-│   ├── providers/                  # 공통 Providers
-│   │   ├── dio_provider.dart
-│   │   └── storage_provider.dart
 │   └── errors/                     # 에러 정의
 │       ├── exceptions.dart
 │       └── failures.dart
 │
 ├── features/                       # 기능별 폴더
-│   ├── auth/                       # 인증 기능
+│   ├── auth/
 │   │   ├── data/
 │   │   │   ├── login/
 │   │   │   │   ├── data_source/
@@ -60,17 +62,11 @@ lib/
 │   │   │   │   ├── login_mapper.dart
 │   │   │   │   └── login_repository_impl.dart
 │   │   │   └── registration/
-│   │   │       ├── data_source/
-│   │   │       ├── registration_dto.dart
-│   │   │       ├── registration_mapper.dart
-│   │   │       └── registration_repository_impl.dart
 │   │   ├── domain/
 │   │   │   ├── login/
 │   │   │   │   ├── login_entity.dart
 │   │   │   │   └── login_repository.dart
 │   │   │   └── registration/
-│   │   │       ├── registration_entity.dart
-│   │   │       └── registration_repository.dart
 │   │   └── presentation/
 │   │       ├── login/
 │   │       │   ├── login_screen.dart
@@ -79,72 +75,19 @@ lib/
 │   │       │   ├── login_provider.dart
 │   │       │   ├── login_provider.g.dart
 │   │       │   └── widgets/
-│   │       │       ├── login_form.dart
-│   │       │       └── social_login_buttons.dart
 │   │       └── registration/
-│   │           ├── registration_screen.dart
-│   │           ├── registration_state.dart
-│   │           ├── registration_provider.dart
-│   │           └── widgets/
 │   │
 │   ├── companion/                  # 동행 모집
-│   │   ├── data/
-│   │   │   ├── companion_list/
-│   │   │   │   ├── data_source/
-│   │   │   │   ├── companion_dto.dart
-│   │   │   │   ├── companion_mapper.dart
-│   │   │   │   └── companion_repository_impl.dart
-│   │   │   ├── companion_detail/
-│   │   │   └── companion_create/
-│   │   ├── domain/
-│   │   │   ├── companion_list/
-│   │   │   ├── companion_detail/
-│   │   │   └── companion_create/
-│   │   └── presentation/
-│   │       ├── companion_list/
-│   │       ├── companion_detail/
-│   │       └── companion_create/
-│   │
 │   ├── ticket/                     # 티켓 스캔
-│   │   ├── data/
-│   │   │   ├── ticket_scan/
-│   │   │   │   ├── data_source/
-│   │   │   │   ├── ticket_ocr_dto.dart
-│   │   │   │   ├── ticket_mapper.dart       # 복잡한 변환 로직
-│   │   │   │   └── ticket_repository_impl.dart
-│   │   │   └── ticket_list/
-│   │   ├── domain/
-│   │   │   ├── ticket_scan/
-│   │   │   └── ticket_list/
-│   │   └── presentation/
-│   │       ├── ticket_scan/
-│   │       └── ticket_list/
-│   │
 │   ├── ar_navigation/              # AR 길찾기
-│   │   ├── data/
-│   │   │   └── ar_navigation/
-│   │   ├── domain/
-│   │   │   └── ar_navigation/
-│   │   └── presentation/
-│   │       └── ar_navigation/
-│   │
 │   ├── community/                  # 커뮤니티
-│   │   ├── data/
-│   │   │   ├── post_list/
-│   │   │   ├── post_detail/
-│   │   │   └── post_create/
-│   │   ├── domain/
-│   │   └── presentation/
-│   │
 │   └── profile/                    # 프로필
-│       ├── data/
-│       │   ├── profile/
-│       │   └── edit_profile/
-│       ├── domain/
-│       └── presentation/
 │
 └── shared/                         # 공유 컴포넌트
     ├── widgets/                    # 공통 위젯
+    │   ├── navigation/             # ✨ 네비게이션 관련
+    │   │   ├── main_navigation_bar.dart  # BottomNavigationBar
+    │   │   └── main_scaffold.dart        # Scaffold + NavigationBar 조합
     │   ├── app_bar/
     │   │   └── custom_app_bar.dart
     │   ├── buttons/

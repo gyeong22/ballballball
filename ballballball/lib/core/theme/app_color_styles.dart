@@ -33,6 +33,8 @@ class AppColorStyles {
   /// Gray 4 - 매우 밝은 회색
   static const Color gray4 = Color(0xFFD9D9D9);
 
+  static const Color gray5 = Color(0xFFF2F2F2);
+
   /// White - 흰색
   static const Color white = Color(0xFFFFFFFF);
 
@@ -165,7 +167,7 @@ class AppColorStyles {
 
   /// 투명도를 적용한 컬러 반환 (0.0 ~ 1.0)
   static Color withOpacity(Color color, double opacity) {
-    return color.withOpacity(opacity);
+    return color.withValues(alpha: opacity);
   }
 
   /// HEX 문자열을 Color로 변환
@@ -179,6 +181,6 @@ class AppColorStyles {
 
   /// Color를 HEX 문자열로 변환
   static String colorToHex(Color color) {
-    return '#${color.value.toRadixString(16).substring(2).toUpperCase()}';
+    return '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
   }
 }
