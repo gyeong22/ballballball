@@ -7,14 +7,18 @@ import java.security.NoSuchAlgorithmException;
 
 @Slf4j
 public class ContentHashUtil {
-    private String encrypt(String text) throws NoSuchAlgorithmException {
-        MessageDigest md = MessageDigest.getInstance("SHA-256"); // SHA-256으로 암호화
-        md.update(text.getBytes());
+    public String hash(String text) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256"); // SHA-256으로 암호화
+            md.update(text.getBytes());
 
-        return byteToString(md.digest());
+            return byteToString(md.digest());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    private String byteToString(byte[] bytes) {
+    public String byteToString(byte[] bytes) {
         StringBuilder sb = new StringBuilder();
         for (byte b : bytes) {
             sb.append(String.format("%02x", b));
