@@ -1,0 +1,98 @@
+import 'package:riverpod/riverpod.dart';
+
+import '../../data/profile_setup/data_source/mock_profile_setup_data_source.dart';
+import '../../data/profile_setup/data_source/profile_setup_data_source.dart';
+import '../../data/profile_setup/profile_setup_repository_impl.dart';
+import '../../domain/profile_setup/profile_setup_entity.dart';
+import '../../domain/profile_setup/profile_setup_repository.dart';
+import '../../domain/profile_setup/usecases/profile_setup_usecase.dart';
+import 'profile_setup_state.dart';
+final profileSetupDataSourceProvider = Provider<ProfileSetupDataSource>((ref) {
+  return MockProfileSetupDataSource();
+});
+
+final profileSetupRepositoryProvider = Provider<ProfileSetupRepository>((ref) {
+  return ProfileSetupRepositoryImpl(ref.watch(profileSetupDataSourceProvider));
+});
+
+final profileSetupUseCaseProvider = Provider<ProfileSetupUseCase>((ref) {
+  return ProfileSetupUseCase(ref.watch(profileSetupRepositoryProvider));
+});
+
+final profileSetupNotifierProvider =
+NotifierProvider<ProfileSetupNotifier, ProfileSetupState>(
+  ProfileSetupNotifier.new,
+);
+
+class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
+  @override
+  ProfileSetupState build() {
+    return const ProfileSetupState();
+  }
+
+  void setNickname(String value) {
+    state = state.copyWith(
+      nickname: value,
+      isNicknameChecked: false,
+      errorMessage: null,
+    );
+  }
+
+  void setFavoriteTeam(String? value) {
+    state = state.copyWith(favoriteTeam: value, errorMessage: null);
+  }
+
+  void setFandomLevel(String? value) {
+    state = state.copyWith(fandomLevel: value, errorMessage: null);
+  }
+
+  Future<void> checkNickname() async {
+    final nickname = state.nickname.trim();
+    if (nickname.isEmpty) {
+      state = state.copyWith(
+        isNicknameChecked: false,
+        errorMessage: '닉네임을 입력해주세요.',
+      );
+      return;
+    }
+
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    final result =
+    await ref.read(profileSetupUseCaseProvider).checkNickname(nickname);
+    state = state.copyWith(
+      isLoading: false,
+      isNicknameChecked: result,
+      errorMessage: result ? null : '이미 사용 중인 닉네임이에요.',
+    );
+  }
+
+  Future<void> saveProfile() async {
+    final nickname = state.nickname.trim();
+    final team = state.favoriteTeam;
+    final level = state.fandomLevel;
+
+    if (nickname.isEmpty || team == null || level == null) {
+      state = state.copyWith(
+        errorMessage: '모든 항목을 입력해주세요.',
+      );
+      return;
+    }
+
+    if (!state.isNicknameChecked) {
+      state = state.copyWith(
+        errorMessage: '닉네임 중복 확인을 해주세요.',
+      );
+      return;
+    }
+
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    await ref.read(profileSetupUseCaseProvider).saveProfile(
+      ProfileSetupEntity(
+        nickname: nickname,
+        favoriteTeam: team,
+        fandomLevel: level,
+      ),
+    );
+    state = state.copyWith(isLoading: false);
+  }
+}
