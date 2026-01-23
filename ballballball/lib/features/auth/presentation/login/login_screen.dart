@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
-
-class LoginScreen extends StatefulWidget {
+import 'login_provider.dart';
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  Future<void> _handleLogin(Future<void> Function() action) async {
+    await action();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -61,24 +66,38 @@ class _LoginScreenState extends State<LoginScreen> {
                       height: 71,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          _SocialCircle(
-                            backgroundColor: AppColorStyles.white,
-                            borderColor: Color(0xFFF5F5F5),
-                            child: Text(
-                              'N',
-                              style: TextStyle(
-                                fontSize: 30,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF03C75A),
+                        children: [
+                          GestureDetector(
+                            onTap: () => _handleLogin(
+                                  () => ref
+                                  .read(loginNotifierProvider.notifier)
+                                  .loginWithNaver(),
+                            ),
+                            child: const _SocialCircle(
+                              backgroundColor: AppColorStyles.white,
+                              borderColor: Color(0xFFF5F5F5),
+                              child: Text(
+                                'N',
+                                style: TextStyle(
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF03C75A),
+                                ),
                               ),
                             ),
                           ),
-                          SizedBox(width: 20),
-                          _SocialCircle(
-                            backgroundColor: AppColorStyles.white,
-                            borderColor: Color(0xFFF7F7F7),
-                            child: _KakaoBubbleIcon(size: 28),
+                          const SizedBox(width: 20),
+                          GestureDetector(
+                            onTap: () => _handleLogin(
+                                  () => ref
+                                  .read(loginNotifierProvider.notifier)
+                                  .loginWithKakao(),
+                            ),
+                            child: const _SocialCircle(
+                              backgroundColor: AppColorStyles.white,
+                              borderColor: Color(0xFFF7F7F7),
+                              child: _KakaoBubbleIcon(size: 28),
+                            ),
                           ),
                         ],
                       ),

@@ -2,7 +2,6 @@ import '../../domain/login/login_entity.dart';
 import '../../domain/login/login_repository.dart';
 import 'data_source/login_data_source.dart';
 import 'login_mapper.dart';
-
 class LoginRepositoryImpl implements LoginRepository {
   final LoginDataSource _dataSource;
 

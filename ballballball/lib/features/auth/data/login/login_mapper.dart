@@ -1,6 +1,5 @@
 import '../../domain/login/login_entity.dart';
 import 'login_dto.dart';
-
 class LoginMapper {
   const LoginMapper._();
 
@@ -10,6 +9,7 @@ class LoginMapper {
       refreshToken: dto.refreshToken,
       user: dto.user,
       provider: dto.provider,
+      isNewUser: dto.isNewUser,
     );
   }
 }
