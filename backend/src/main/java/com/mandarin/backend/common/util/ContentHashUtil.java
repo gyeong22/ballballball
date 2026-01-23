@@ -1,11 +1,13 @@
 package com.mandarin.backend.common.util;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 @Slf4j
+@Component
 public class ContentHashUtil {
     public String hash(String text) {
         try {
