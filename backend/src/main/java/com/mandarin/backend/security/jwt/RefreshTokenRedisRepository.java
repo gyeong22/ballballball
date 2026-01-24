@@ -1,10 +1,12 @@
 package com.mandarin.backend.security.jwt;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.util.Optional;
 
+@Component
 public class RefreshTokenRedisRepository {
     private static final String KEY_PREFIX = "RT:";
     private final StringRedisTemplate redisTemplate;

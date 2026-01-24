@@ -1,17 +1,20 @@
 package com.mandarin.backend.security.jwt;
 
+import com.mandarin.backend.security.principal.UserPrincipal;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
 import java.util.Date;
 
 @Component
@@ -78,8 +81,13 @@ public class JwtTokenProvider {
 
         UserPrincipal principal = new UserPrincipal(userId, role);
 
+        // role을 권한으로 넣어줌 (ROLE_USER 형태 권장)
+        Collection<? extends GrantedAuthority> authorities = (role != null && !role.isBlank())
+                ? java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority(role))
+                : java.util.Collections.emptyList();
+
         return new UsernamePasswordAuthenticationToken(
-                principal, null, principal.getAuthorities()
+                principal, null, authorities
         );
     }
 
