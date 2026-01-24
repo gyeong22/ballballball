@@ -1,7 +1,11 @@
 package com.mandarin.backend.security.jwt;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
@@ -16,7 +20,7 @@ public class JwtTokenProvider {
     private final JwtProperties props;
     private final SecretKey secretKey;
 
-    public JwtTokenProvider(JwtProperties props){
+    public JwtTokenProvider(JwtProperties props) {
         this.props = props;
         this.secretKey = Keys.hmacShaKeyFor(
                 props.getSecret().getBytes(StandardCharsets.UTF_8)
@@ -36,19 +40,48 @@ public class JwtTokenProvider {
                 .compact();
     }
 
-    public String createRefreshToken(Long userId){
-        return null;
+    public String createRefreshToken(Long userId) {
+        Instant now = Instant.now();
+        Instant exp = now.plus(props.getRefreshExpMin(), ChronoUnit.MINUTES);
+
+        return Jwts.builder()
+                .subject(String.valueOf(userId))
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(exp))
+                .signWith(secretKey)
+                .compact();
     }
 
-    public boolean validateToken(String token){
-        return true;
+    public boolean validateToken(String token) {
+        try {
+            parseClaims(token);
+            return true;
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
     }
 
-    public Long getUserId(String token){
-        return null;
+    public Claims parseClaims(String token) {
+        return Jwts.parser()
+                .verifyWith(secretKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 
-    public String getRole(String token){
-        return null;
+    // JWT -> Security 인증 정보 변환
+    public Authentication getAuthentication(String token) {
+        Claims claims = parseClaims(token);
+
+        Long userId = Long.valueOf(claims.getSubject());
+        String role = claims.get(CLAIM_ROLE, String.class);
+
+        UserPrincipal principal = new UserPrincipal(userId, role);
+
+        return new UsernamePasswordAuthenticationToken(
+                principal, null, principal.getAuthorities()
+        );
     }
+
+
 }
