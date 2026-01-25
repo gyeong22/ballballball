@@ -27,7 +27,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String uri = request.getRequestURI();
         return uri.startsWith("/api/v1/oauth/")
                 || uri.startsWith("/api/v1/auth/")
+                || uri.equals("/swagger-ui")
+                || uri.equals("/swagger-ui.html")
                 || uri.startsWith("/swagger-ui/")
+                || uri.startsWith("/v3/api-docs")
                 || uri.startsWith("/v3/api-docs/");
     }
 

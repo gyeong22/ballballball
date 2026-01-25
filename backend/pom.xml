@@ -83,6 +83,13 @@
 			<scope>runtime</scope>
 		</dependency>
 
+		<!-- Source: https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-webflux -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webflux</artifactId>
+			<scope>compile</scope>
+		</dependency>
+
 
 		<!-- PostgreSQL pgvector -->
 		<dependency>
@@ -94,8 +101,15 @@
 		<!-- Hibernate 6 전용 Custom Types -->
 		<dependency>
 			<groupId>io.hypersistence</groupId>
-			<artifactId>hypersistence-utils-hibernate-62</artifactId>
+			<artifactId>hypersistence-utils-hibernate-63</artifactId>
 			<version>3.7.3</version>
+		</dependency>
+
+		<!-- OpenAPI/Swagger UI -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>2.6.0</version>
 		</dependency>
 
 	</dependencies>

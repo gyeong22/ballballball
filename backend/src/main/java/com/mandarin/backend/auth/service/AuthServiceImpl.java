@@ -34,7 +34,7 @@ public class AuthServiceImpl implements AuthService{
 
         // 새로운 access token 발급
         String newAccessToken = jwtTokenProvider.createAccessToken(userId, role);
-        return new TokenResponse(newAccessToken, refreshToken);
+        return new TokenResponse(newAccessToken, refreshToken, userId, role);
     }
 
     @Override
@@ -42,4 +42,3 @@ public class AuthServiceImpl implements AuthService{
         refreshTokenRedisRepository.delete(userId);
     }
 }
-
