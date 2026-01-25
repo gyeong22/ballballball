@@ -43,12 +43,13 @@ public class JwtTokenProvider {
                 .compact();
     }
 
-    public String createRefreshToken(Long userId) {
+    public String createRefreshToken(Long userId, String role) {
         Instant now = Instant.now();
         Instant exp = now.plus(props.getRefreshExpMin(), ChronoUnit.MINUTES);
 
         return Jwts.builder()
                 .subject(String.valueOf(userId))
+                .claim(CLAIM_ROLE, role)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(exp))
                 .signWith(secretKey)
