@@ -13,10 +13,10 @@ class CommunityPostListDto {
 
   factory CommunityPostListDto.fromJson(Map<String, dynamic> json) {
     final items = (json['items'] as List<dynamic>?)
-            ?.map((item) => CommunityPostDto.fromJson(
-                  item as Map<String, dynamic>? ?? const {},
-                ))
-            .toList() ??
+        ?.map((item) => CommunityPostDto.fromJson(
+      item as Map<String, dynamic>? ?? const {},
+    ))
+        .toList() ??
         const [];
     return CommunityPostListDto(
       items: items,

@@ -22,32 +22,32 @@ abstract interface class CommunityDataSource {
   Future<CommunityPostDto> createPost(CommunityPostCreateRequestDto post);
 
   Future<CommunityPostDto> updatePost(
-    int postId,
-    CommunityPostUpdateRequestDto post,
-  );
+      int postId,
+      CommunityPostUpdateRequestDto post,
+      );
 
   Future<void> deletePost(int postId);
 
   Future<CommunityReactionDto> toggleReaction(
-    int postId,
-    CommunityReactionRequestDto request,
-  );
+      int postId,
+      CommunityReactionRequestDto request,
+      );
 
   Future<CommunityCommentListDto> fetchComments(
-    int postId, {
-    String? cursor,
-    int size = 20,
-  });
+      int postId, {
+        String? cursor,
+        int size = 20,
+      });
 
   Future<CommunityCommentDto> createComment(
-    int postId,
-    CommunityCommentCreateRequestDto comment,
-  );
+      int postId,
+      CommunityCommentCreateRequestDto comment,
+      );
 
   Future<CommunityCommentDto> updateComment(
-    int commentId,
-    CommunityCommentUpdateRequestDto comment,
-  );
+      int commentId,
+      CommunityCommentUpdateRequestDto comment,
+      );
 
   Future<void> deleteComment(int commentId);
 }

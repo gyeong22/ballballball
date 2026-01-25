@@ -32,8 +32,8 @@ class CommunityCommentMapper {
   }
 
   static CommunityCommentCreateRequestDto toCreateDto(
-    CommunityCommentCreateEntity entity,
-  ) {
+      CommunityCommentCreateEntity entity,
+      ) {
     return CommunityCommentCreateRequestDto(
       content: entity.content,
       parentCommentId: entity.parentCommentId,
@@ -41,8 +41,8 @@ class CommunityCommentMapper {
   }
 
   static CommunityCommentUpdateRequestDto toUpdateDto(
-    CommunityCommentUpdateEntity entity,
-  ) {
+      CommunityCommentUpdateEntity entity,
+      ) {
     return CommunityCommentUpdateRequestDto(
       content: entity.content,
     );

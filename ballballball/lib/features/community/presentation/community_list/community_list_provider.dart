@@ -22,7 +22,7 @@ final communityUseCaseProvider = Provider<CommunityUseCase>((ref) {
 });
 
 final communityListNotifierProvider =
-    NotifierProvider<CommunityListNotifier, CommunityListState>(
+NotifierProvider<CommunityListNotifier, CommunityListState>(
   CommunityListNotifier.new,
 );
 
@@ -53,10 +53,11 @@ class CommunityListNotifier extends Notifier<CommunityListState> {
 
     try {
       final result = await ref.read(communityUseCaseProvider).fetchPosts(
-            sort: 'new',
-            cursor: refresh ? null : state.nextCursor,
-            size: _pageSize,
-          );
+        sort: 'new',
+        cursor: refresh ? null : state.nextCursor,
+        size: _pageSize,
+      );
+
       final posts = refresh
           ? result.posts
           : [...state.posts, ...result.posts];
@@ -81,14 +82,16 @@ class CommunityListNotifier extends Notifier<CommunityListState> {
     if (!state.hasMore || state.isLoading || state.isLoadingMore) {
       return;
     }
+
     state = state.copyWith(isLoadingMore: true, errorMessage: null);
 
     try {
       final result = await ref.read(communityUseCaseProvider).fetchPosts(
-            sort: 'new',
-            cursor: state.nextCursor,
-            size: _pageSize,
-          );
+        sort: 'new',
+        cursor: state.nextCursor,
+        size: _pageSize,
+      );
+
       state = state.copyWith(
         isLoadingMore: false,
         posts: [...state.posts, ...result.posts],
@@ -96,10 +99,7 @@ class CommunityListNotifier extends Notifier<CommunityListState> {
         hasMore: result.hasMore,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoadingMore: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoadingMore: false, errorMessage: e.toString());
     }
   }
 
@@ -108,7 +108,9 @@ class CommunityListNotifier extends Notifier<CommunityListState> {
     required String type,
   }) async {
     final index = state.posts.indexWhere((post) => post.id == postId);
-    if (index == -1) return;
+    if (index == -1) {
+      return;
+    }
 
     final target = state.posts[index];
     final optimistic = _applyLocalToggle(target, type);
@@ -116,7 +118,6 @@ class CommunityListNotifier extends Notifier<CommunityListState> {
     optimisticPosts[index] = optimistic;
     state = state.copyWith(posts: optimisticPosts);
 
-    // Fire-and-forget for now; UI stays on optimistic state.
     try {
       await ref.read(communityUseCaseProvider).toggleReaction(postId, type);
     } catch (_) {
@@ -125,9 +126,9 @@ class CommunityListNotifier extends Notifier<CommunityListState> {
   }
 
   CommunityPostEntity _applyLocalToggle(
-    CommunityPostEntity post,
-    String type,
-  ) {
+      CommunityPostEntity post,
+      String type,
+      ) {
     final current = post.myReaction;
     var likeCount = post.likeCount;
     var dislikeCount = post.dislikeCount;

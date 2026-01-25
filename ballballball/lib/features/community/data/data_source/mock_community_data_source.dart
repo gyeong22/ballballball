@@ -20,6 +20,20 @@ class MockCommunityDataSource implements CommunityDataSource {
     profileImageUrl: null,
   );
 
+  static const List<String> mockImageUrls = [
+    'https://picsum.photos/400/300',
+    'https://picsum.photos/300/400',
+    'https://picsum.photos/350/350',
+    'https://picsum.photos/500/300',
+    'https://picsum.photos/300/500',
+  ];
+
+  static String getRandomMockImageUrl() {
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final index = timestamp % mockImageUrls.length;
+    return '${mockImageUrls[index]}?random=$timestamp';
+  }
+
   MockCommunityDataSource() {
     _seed();
   }
@@ -49,7 +63,6 @@ class MockCommunityDataSource implements CommunityDataSource {
     final updated = _copyPost(
       post,
       viewCount: post.viewCount + 1,
-      updatedAt: _nowString(),
     );
     _replacePost(updated);
     return updated;
@@ -57,12 +70,12 @@ class MockCommunityDataSource implements CommunityDataSource {
 
   @override
   Future<CommunityPostDto> createPost(
-    CommunityPostCreateRequestDto post,
-  ) async {
+      CommunityPostCreateRequestDto post,
+      ) async {
     final newId = (_posts.map((item) => item.id).fold<int>(
-              0,
-              (prev, current) => current > prev ? current : prev,
-            )) +
+      0,
+          (prev, current) => current > prev ? current : prev,
+    )) +
         1;
     final now = _nowString();
     final created = CommunityPostDto(
@@ -86,9 +99,9 @@ class MockCommunityDataSource implements CommunityDataSource {
 
   @override
   Future<CommunityPostDto> updatePost(
-    int postId,
-    CommunityPostUpdateRequestDto post,
-  ) async {
+      int postId,
+      CommunityPostUpdateRequestDto post,
+      ) async {
     final target = _findPost(postId);
     final updated = _copyPost(
       target,
@@ -110,9 +123,9 @@ class MockCommunityDataSource implements CommunityDataSource {
 
   @override
   Future<CommunityReactionDto> toggleReaction(
-    int postId,
-    CommunityReactionRequestDto request,
-  ) async {
+      int postId,
+      CommunityReactionRequestDto request,
+      ) async {
     final post = _findPost(postId);
     final current = post.myReaction;
     String? nextReaction;
@@ -145,7 +158,6 @@ class MockCommunityDataSource implements CommunityDataSource {
       myReaction: nextReaction,
       likeCount: likeCount,
       dislikeCount: dislikeCount,
-      updatedAt: _nowString(),
     );
     _replacePost(updated);
     return CommunityReactionDto(
@@ -158,10 +170,10 @@ class MockCommunityDataSource implements CommunityDataSource {
 
   @override
   Future<CommunityCommentListDto> fetchComments(
-    int postId, {
-    String? cursor,
-    int size = 20,
-  }) async {
+      int postId, {
+        String? cursor,
+        int size = 20,
+      }) async {
     final list = List<CommunityCommentDto>.from(_comments[postId] ?? const []);
     list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final slice = _sliceComments(list, cursor, size);
@@ -176,9 +188,9 @@ class MockCommunityDataSource implements CommunityDataSource {
 
   @override
   Future<CommunityCommentDto> createComment(
-    int postId,
-    CommunityCommentCreateRequestDto comment,
-  ) async {
+      int postId,
+      CommunityCommentCreateRequestDto comment,
+      ) async {
     final list = _comments.putIfAbsent(postId, () => []);
     final newId = _nextCommentId();
     final now = _nowString();
@@ -198,9 +210,9 @@ class MockCommunityDataSource implements CommunityDataSource {
 
   @override
   Future<CommunityCommentDto> updateComment(
-    int commentId,
-    CommunityCommentUpdateRequestDto comment,
-  ) async {
+      int commentId,
+      CommunityCommentUpdateRequestDto comment,
+      ) async {
     final target = _findComment(commentId);
     final updated = CommunityCommentDto(
       id: target.id,
@@ -241,10 +253,10 @@ class MockCommunityDataSource implements CommunityDataSource {
   }
 
   List<CommunityPostDto> _sliceByCursor(
-    List<CommunityPostDto> posts,
-    String? cursor,
-    int size,
-  ) {
+      List<CommunityPostDto> posts,
+      String? cursor,
+      int size,
+      ) {
     final start = _startIndex(posts, cursor);
     return posts.skip(start).take(size).toList();
   }
@@ -262,10 +274,10 @@ class MockCommunityDataSource implements CommunityDataSource {
   }
 
   List<CommunityCommentDto> _sliceComments(
-    List<CommunityCommentDto> comments,
-    String? cursor,
-    int size,
-  ) {
+      List<CommunityCommentDto> comments,
+      String? cursor,
+      int size,
+      ) {
     final start = _startCommentIndex(comments, cursor);
     return comments.skip(start).take(size).toList();
   }
@@ -284,7 +296,7 @@ class MockCommunityDataSource implements CommunityDataSource {
 
   CommunityPostDto _findPost(int postId) {
     return _posts.firstWhere(
-      (item) => item.id == postId,
+          (item) => item.id == postId,
       orElse: () => throw StateError('Post not found: $postId'),
     );
   }
@@ -333,25 +345,25 @@ class MockCommunityDataSource implements CommunityDataSource {
 
   void _updateCommentCount(int postId, int count) {
     final post = _findPost(postId);
-    _replacePost(_copyPost(post, commentCount: count, updatedAt: _nowString()));
+    _replacePost(_copyPost(post, commentCount: count));
   }
 
   CommunityPostDto _copyPost(
-    CommunityPostDto post, {
-    int? id,
-    String? title,
-    String? content,
-    String? category,
-    List<String>? images,
-    CommunityUserDto? author,
-    int? viewCount,
-    int? commentCount,
-    int? likeCount,
-    int? dislikeCount,
-    String? myReaction,
-    String? createdAt,
-    String? updatedAt,
-  }) {
+      CommunityPostDto post, {
+        int? id,
+        String? title,
+        String? content,
+        String? category,
+        List<String>? images,
+        CommunityUserDto? author,
+        int? viewCount,
+        int? commentCount,
+        int? likeCount,
+        int? dislikeCount,
+        String? myReaction,
+        String? createdAt,
+        String? updatedAt,
+      }) {
     return CommunityPostDto(
       id: id ?? post.id,
       title: title ?? post.title,
@@ -413,15 +425,18 @@ class MockCommunityDataSource implements CommunityDataSource {
         'https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80'
       ],
     );
-    final post103 = _seedPost(
-      id: 103,
-      title: 'Uniform design suggestions',
-      content: 'Any recommendations for home/away combos?\nTrying to keep it clean.\nColors that pop?',
-      category: 'free',
-      author: users[0],
-      createdAt: now.subtract(const Duration(days: 1)),
-      likeCount: 3,
-      commentCount: 0,
+    final post103 = _copyPost(
+      _seedPost(
+        id: 103,
+        title: '유니폼 디자인 추천 부탁드려요',
+        content: '홈/어웨이 조합 추천 좀 해주세요!\n깔끔하게 입고 싶은데 어떤 색상이 좋을까요?\n(내용 수정했습니다)',
+        category: 'free',
+        author: users[0],
+        createdAt: now.subtract(const Duration(days: 1)),
+        likeCount: 3,
+        commentCount: 0,
+      ),
+      updatedAt: now.subtract(const Duration(hours: 5)).toUtc().toIso8601String(),
     );
     final post104 = _seedPost(
       id: 104,

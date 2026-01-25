@@ -21,32 +21,32 @@ abstract class CommunityRepository {
   Future<CommunityPostEntity> createPost(CommunityPostCreateEntity post);
 
   Future<CommunityPostEntity> updatePost(
-    int postId,
-    CommunityPostUpdateEntity post,
-  );
+      int postId,
+      CommunityPostUpdateEntity post,
+      );
 
   Future<void> deletePost(int postId);
 
   Future<CommunityReactionEntity> toggleReaction(
-    int postId,
-    String type,
-  );
+      int postId,
+      String type,
+      );
 
   Future<CommunityCommentListEntity> fetchComments(
-    int postId, {
-    String? cursor,
-    int size = 20,
-  });
+      int postId, {
+        String? cursor,
+        int size = 20,
+      });
 
   Future<CommunityCommentEntity> createComment(
-    int postId,
-    CommunityCommentCreateEntity comment,
-  );
+      int postId,
+      CommunityCommentCreateEntity comment,
+      );
 
   Future<CommunityCommentEntity> updateComment(
-    int commentId,
-    CommunityCommentUpdateEntity comment,
-  );
+      int commentId,
+      CommunityCommentUpdateEntity comment,
+      );
 
   Future<void> deleteComment(int commentId);
 }

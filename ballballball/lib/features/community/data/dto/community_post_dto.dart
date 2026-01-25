@@ -38,8 +38,8 @@ class CommunityPostDto {
       content: json['content'] as String? ?? '',
       category: json['category'] as String? ?? '',
       images: (json['images'] as List<dynamic>?)
-              ?.map((item) => item.toString())
-              .toList() ??
+          ?.map((item) => item.toString())
+          .toList() ??
           const [],
       author: CommunityUserDto.fromJson(
         json['author'] as Map<String, dynamic>? ?? const {},

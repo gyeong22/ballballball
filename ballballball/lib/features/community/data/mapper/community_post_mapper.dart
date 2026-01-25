@@ -38,8 +38,8 @@ class CommunityPostMapper {
   }
 
   static CommunityPostCreateRequestDto toCreateDto(
-    CommunityPostCreateEntity entity,
-  ) {
+      CommunityPostCreateEntity entity,
+      ) {
     return CommunityPostCreateRequestDto(
       title: entity.title,
       content: entity.content,
@@ -49,8 +49,8 @@ class CommunityPostMapper {
   }
 
   static CommunityPostUpdateRequestDto toUpdateDto(
-    CommunityPostUpdateEntity entity,
-  ) {
+      CommunityPostUpdateEntity entity,
+      ) {
     return CommunityPostUpdateRequestDto(
       title: entity.title,
       content: entity.content,

@@ -37,9 +37,9 @@ class CommunityUseCase {
   }
 
   Future<CommunityPostEntity> updatePost(
-    int postId,
-    CommunityPostUpdateEntity post,
-  ) {
+      int postId,
+      CommunityPostUpdateEntity post,
+      ) {
     return _repository.updatePost(postId, post);
   }
 
@@ -48,17 +48,17 @@ class CommunityUseCase {
   }
 
   Future<CommunityReactionEntity> toggleReaction(
-    int postId,
-    String type,
-  ) {
+      int postId,
+      String type,
+      ) {
     return _repository.toggleReaction(postId, type);
   }
 
   Future<CommunityCommentListEntity> fetchComments(
-    int postId, {
-    String? cursor,
-    int size = 20,
-  }) {
+      int postId, {
+        String? cursor,
+        int size = 20,
+      }) {
     return _repository.fetchComments(
       postId,
       cursor: cursor,
@@ -67,16 +67,16 @@ class CommunityUseCase {
   }
 
   Future<CommunityCommentEntity> createComment(
-    int postId,
-    CommunityCommentCreateEntity comment,
-  ) {
+      int postId,
+      CommunityCommentCreateEntity comment,
+      ) {
     return _repository.createComment(postId, comment);
   }
 
   Future<CommunityCommentEntity> updateComment(
-    int commentId,
-    CommunityCommentUpdateEntity comment,
-  ) {
+      int commentId,
+      CommunityCommentUpdateEntity comment,
+      ) {
     return _repository.updateComment(commentId, comment);
   }
 

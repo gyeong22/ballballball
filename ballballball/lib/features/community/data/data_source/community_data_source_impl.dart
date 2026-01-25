@@ -32,17 +32,17 @@ class CommunityDataSourceImpl implements CommunityDataSource {
 
   @override
   Future<CommunityPostDto> createPost(
-    CommunityPostCreateRequestDto post,
-  ) async {
+      CommunityPostCreateRequestDto post,
+      ) async {
     // TODO: Wire REST client for /api/v1/community/posts
     throw UnimplementedError('Community post create not wired yet.');
   }
 
   @override
   Future<CommunityPostDto> updatePost(
-    int postId,
-    CommunityPostUpdateRequestDto post,
-  ) async {
+      int postId,
+      CommunityPostUpdateRequestDto post,
+      ) async {
     // TODO: Wire REST client for /api/v1/community/posts/{postId}
     throw UnimplementedError('Community post update not wired yet.');
   }
@@ -55,37 +55,37 @@ class CommunityDataSourceImpl implements CommunityDataSource {
 
   @override
   Future<CommunityReactionDto> toggleReaction(
-    int postId,
-    CommunityReactionRequestDto request,
-  ) async {
+      int postId,
+      CommunityReactionRequestDto request,
+      ) async {
     // TODO: Wire REST client for /api/v1/community/posts/{postId}/reactions
     throw UnimplementedError('Community reaction not wired yet.');
   }
 
   @override
   Future<CommunityCommentListDto> fetchComments(
-    int postId, {
-    String? cursor,
-    int size = 20,
-  }) async {
+      int postId, {
+        String? cursor,
+        int size = 20,
+      }) async {
     // TODO: Wire REST client for /api/v1/community/posts/{postId}/comments
     throw UnimplementedError('Community comments fetch not wired yet.');
   }
 
   @override
   Future<CommunityCommentDto> createComment(
-    int postId,
-    CommunityCommentCreateRequestDto comment,
-  ) async {
+      int postId,
+      CommunityCommentCreateRequestDto comment,
+      ) async {
     // TODO: Wire REST client for /api/v1/community/posts/{postId}/comments
     throw UnimplementedError('Community comment create not wired yet.');
   }
 
   @override
   Future<CommunityCommentDto> updateComment(
-    int commentId,
-    CommunityCommentUpdateRequestDto comment,
-  ) async {
+      int commentId,
+      CommunityCommentUpdateRequestDto comment,
+      ) async {
     // TODO: Wire REST client for /api/v1/community/comments/{commentId}
     throw UnimplementedError('Community comment update not wired yet.');
   }

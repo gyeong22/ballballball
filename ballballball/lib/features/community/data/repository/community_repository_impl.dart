@@ -50,9 +50,9 @@ class CommunityRepositoryImpl implements CommunityRepository {
 
   @override
   Future<CommunityPostEntity> updatePost(
-    int postId,
-    CommunityPostUpdateEntity post,
-  ) async {
+      int postId,
+      CommunityPostUpdateEntity post,
+      ) async {
     final dto = await _dataSource.updatePost(
       postId,
       CommunityPostMapper.toUpdateDto(post),
@@ -67,9 +67,9 @@ class CommunityRepositoryImpl implements CommunityRepository {
 
   @override
   Future<CommunityReactionEntity> toggleReaction(
-    int postId,
-    String type,
-  ) async {
+      int postId,
+      String type,
+      ) async {
     final dto = await _dataSource.toggleReaction(
       postId,
       CommunityReactionMapper.toRequestDto(type),
@@ -79,10 +79,10 @@ class CommunityRepositoryImpl implements CommunityRepository {
 
   @override
   Future<CommunityCommentListEntity> fetchComments(
-    int postId, {
-    String? cursor,
-    int size = 20,
-  }) async {
+      int postId, {
+        String? cursor,
+        int size = 20,
+      }) async {
     final dto = await _dataSource.fetchComments(
       postId,
       cursor: cursor,
@@ -93,9 +93,9 @@ class CommunityRepositoryImpl implements CommunityRepository {
 
   @override
   Future<CommunityCommentEntity> createComment(
-    int postId,
-    CommunityCommentCreateEntity comment,
-  ) async {
+      int postId,
+      CommunityCommentCreateEntity comment,
+      ) async {
     final dto = await _dataSource.createComment(
       postId,
       CommunityCommentMapper.toCreateDto(comment),
@@ -105,9 +105,9 @@ class CommunityRepositoryImpl implements CommunityRepository {
 
   @override
   Future<CommunityCommentEntity> updateComment(
-    int commentId,
-    CommunityCommentUpdateEntity comment,
-  ) async {
+      int commentId,
+      CommunityCommentUpdateEntity comment,
+      ) async {
     final dto = await _dataSource.updateComment(
       commentId,
       CommunityCommentMapper.toUpdateDto(comment),

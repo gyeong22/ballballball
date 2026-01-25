@@ -21,6 +21,7 @@ class CommunityPostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final timeAgo = _formatTimeAgo(post.createdAt);
+    final isEdited = post.updatedAt.isAfter(post.createdAt.add(const Duration(seconds: 1)));
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
@@ -42,6 +43,7 @@ class CommunityPostCard extends StatelessWidget {
             nickname: post.author.nickname,
             profileImageUrl: post.author.profileImageUrl,
             timeAgo: timeAgo,
+            isEdited: isEdited,
           ),
           const SizedBox(height: 8),
           Text(
@@ -79,13 +81,14 @@ class CommunityPostCard extends StatelessWidget {
             const SizedBox(height: 10),
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: AspectRatio(
-                aspectRatio: 326 / 145,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 240),
                 child: Image.network(
                   post.images.first,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
+                      height: 145,
                       color: AppColorStyles.gray4,
                       alignment: Alignment.center,
                       child: const Icon(Icons.image_not_supported_outlined),
@@ -123,11 +126,13 @@ class _HeaderRow extends StatelessWidget {
   final String nickname;
   final String? profileImageUrl;
   final String timeAgo;
+  final bool isEdited;
 
   const _HeaderRow({
     required this.nickname,
     required this.profileImageUrl,
     required this.timeAgo,
+    this.isEdited = false,
   });
 
   @override
@@ -156,7 +161,7 @@ class _HeaderRow extends StatelessWidget {
           ),
         ),
         Text(
-          timeAgo,
+          isEdited ? '$timeAgo (수정됨)' : timeAgo,
           style: KBODiaGothicTextStyle.medium(
             fontSize: 14,
             height: 1.4,
