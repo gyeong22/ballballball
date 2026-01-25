@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import 'login_provider.dart';
+
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -12,8 +13,22 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
-  Future<void> _handleLogin(Future<void> Function() action) async {
-    await action();
+  Future<void> _handleNaverLogin() async {
+    final url = await ref
+        .read(loginNotifierProvider.notifier)
+        .fetchNaverAuthorizeUrl();
+    if (!mounted) {
+      return;
+    }
+    if (url == null || url.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('네이버 로그인 URL을 불러오지 못했습니다.')),
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('네이버 로그인 URL: $url')),
+    );
   }
 
   @override
@@ -67,37 +82,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          GestureDetector(
-                            onTap: () => _handleLogin(
-                                  () => ref
-                                  .read(loginNotifierProvider.notifier)
-                                  .loginWithNaver(),
-                            ),
-                            child: const _SocialCircle(
-                              backgroundColor: AppColorStyles.white,
-                              borderColor: Color(0xFFF5F5F5),
-                              child: Text(
-                                'N',
-                                style: TextStyle(
-                                  fontSize: 30,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF03C75A),
-                                ),
+                          _SocialCircle(
+                            backgroundColor: AppColorStyles.white,
+                            borderColor: Color(0xFFF5F5F5),
+                            onTap: _handleNaverLogin,
+                            child: Text(
+                              'N',
+                              style: TextStyle(
+                                fontSize: 30,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF03C75A),
                               ),
                             ),
                           ),
                           const SizedBox(width: 20),
-                          GestureDetector(
-                            onTap: () => _handleLogin(
-                                  () => ref
-                                  .read(loginNotifierProvider.notifier)
-                                  .loginWithKakao(),
-                            ),
-                            child: const _SocialCircle(
-                              backgroundColor: AppColorStyles.white,
-                              borderColor: Color(0xFFF7F7F7),
-                              child: _KakaoBubbleIcon(size: 28),
-                            ),
+                          const _SocialCircle(
+                            backgroundColor: AppColorStyles.white,
+                            borderColor: Color(0xFFF7F7F7),
+                            child: _KakaoBubbleIcon(size: 28),
                           ),
                         ],
                       ),
@@ -117,25 +119,30 @@ class _SocialCircle extends StatelessWidget {
   final Color backgroundColor;
   final Color borderColor;
   final Widget child;
+  final VoidCallback? onTap;
 
   const _SocialCircle({
     required this.backgroundColor,
     required this.borderColor,
     required this.child,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 70,
-      height: 70,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        shape: BoxShape.circle,
-        border: Border.all(color: borderColor),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 70,
+        height: 70,
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          shape: BoxShape.circle,
+          border: Border.all(color: borderColor),
+        ),
+        alignment: Alignment.center,
+        child: child,
       ),
-      alignment: Alignment.center,
-      child: child,
     );
   }
 }

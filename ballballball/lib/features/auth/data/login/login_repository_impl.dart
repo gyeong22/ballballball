@@ -2,6 +2,7 @@ import '../../domain/login/login_entity.dart';
 import '../../domain/login/login_repository.dart';
 import 'data_source/login_data_source.dart';
 import 'login_mapper.dart';
+
 class LoginRepositoryImpl implements LoginRepository {
   final LoginDataSource _dataSource;
 
@@ -14,8 +15,16 @@ class LoginRepositoryImpl implements LoginRepository {
   }
 
   @override
-  Future<LoginEntity> loginWithNaver() async {
-    final dto = await _dataSource.loginWithNaver();
+  Future<String> fetchNaverAuthorizeUrl() {
+    return _dataSource.fetchNaverAuthorizeUrl();
+  }
+
+  @override
+  Future<LoginEntity> loginWithNaver({
+    required String code,
+    required String state,
+  }) async {
+    final dto = await _dataSource.loginWithNaver(code: code, state: state);
     return LoginMapper.toEntity(dto);
   }
 }

@@ -1,31 +1,32 @@
 import 'package:riverpod/riverpod.dart';
 
-import '../../data/login/data_source/mock_login_data_source.dart';
 import '../../data/login/data_source/login_data_source.dart';
+import '../../data/login/data_source/login_data_source_impl.dart';
 import '../../data/login/login_repository_impl.dart';
 import '../../domain/login/login_entity.dart';
 import '../../domain/login/login_repository.dart';
 import '../../domain/login/usecases/login_usecase.dart';
+import '../../../../core/providers/dio_provider.dart';
 import 'login_state.dart';
 
-final loginDataSourceProvider = Provider<LoginDataSource>((ref) {
-  return MockLoginDataSource();
-  // TODO: Replace with LoginDataSourceImpl when SDK is ready.
+final loginDataSourceProvider = AutoDisposeProvider<LoginDataSource>((ref) {
+  return LoginDataSourceImpl(ref.watch(dioProvider));
 });
 
-final loginRepositoryProvider = Provider<LoginRepository>((ref) {
+final loginRepositoryProvider = AutoDisposeProvider<LoginRepository>((ref) {
   return LoginRepositoryImpl(ref.watch(loginDataSourceProvider));
 });
 
-final loginUseCaseProvider = Provider<LoginUseCase>((ref) {
+final loginUseCaseProvider = AutoDisposeProvider<LoginUseCase>((ref) {
   return LoginUseCase(ref.watch(loginRepositoryProvider));
 });
 
-final loginNotifierProvider = NotifierProvider<LoginNotifier, LoginState>(
+final loginNotifierProvider =
+AutoDisposeNotifierProvider<LoginNotifier, LoginState>(
   LoginNotifier.new,
 );
 
-class LoginNotifier extends Notifier<LoginState> {
+class LoginNotifier extends AutoDisposeNotifier<LoginState> {
   @override
   LoginState build() {
     return const LoginState();
@@ -35,8 +36,28 @@ class LoginNotifier extends Notifier<LoginState> {
     return _run(() => ref.read(loginUseCaseProvider).loginWithKakao());
   }
 
-  Future<LoginEntity?> loginWithNaver() async {
-    return _run(() => ref.read(loginUseCaseProvider).loginWithNaver());
+  Future<String?> fetchNaverAuthorizeUrl() async {
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    try {
+      final url = await ref.read(loginUseCaseProvider).fetchNaverAuthorizeUrl();
+      state = state.copyWith(isLoading: false);
+      return url;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      return null;
+    }
+  }
+
+  Future<LoginEntity?> loginWithNaver({
+    required String code,
+    required String state,
+  }) async {
+    return _run(
+          () => ref.read(loginUseCaseProvider).loginWithNaver(
+        code: code,
+        state: state,
+      ),
+    );
   }
 
   Future<LoginEntity?> _run(
