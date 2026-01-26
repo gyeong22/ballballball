@@ -1,0 +1,69 @@
+import 'package:dio/dio.dart';
+import '../companion_list_dto.dart';
+import '../companion_response_dto.dart';
+import 'companion_data_source.dart';
+
+/// 동행 DataSource 실제 API 구현
+class CompanionDataSourceImpl implements CompanionDataSource {
+  final Dio _dio;
+
+  CompanionDataSourceImpl(this._dio);
+
+  @override
+  Future<CompanionResponseDto> fetchCompanions({
+    required int page,
+    int size = 20,
+    String? category,
+    String? search,
+  }) async {
+    // API 호출 (예외는 그대로 throw)
+    final response = await _dio.get(
+      '/api/companions',
+      queryParameters: {
+        'page': page,
+        'size': size,
+        if (category != null) 'category': category,
+        if (search != null) 'search': search,
+      },
+    );
+
+    // API 응답 구조:
+    // {
+    //   "success": true,
+    //   "code": "SUCCESS",
+    //   "message": null,
+    //   "data": {
+    //     "companions": [...],
+    //     "page": 0,
+    //     "totalPages": 5
+    //   }
+    // }
+
+    final data = response.data['data'] as Map<String, dynamic>;
+    return CompanionResponseDto.fromJson(data);
+  }
+
+  @override
+  Future<CompanionDto> fetchCompanionById(int id) async {
+    final response = await _dio.get('/api/companions/$id');
+
+    final data = response.data['data'] as Map<String, dynamic>;
+    return CompanionDto.fromJson(data);
+  }
+
+  @override
+  Future<CompanionDto> postCompanion(Map<String, dynamic> data) async {
+    final response = await _dio.post(
+      '/api/companions',
+      data: data,
+    );
+
+    final responseData = response.data['data'] as Map<String, dynamic>;
+    return CompanionDto.fromJson(responseData);
+  }
+
+  @override
+  Future<void> deleteCompanion(int id) async {
+    await _dio.delete('/api/companions/$id');
+  }
+}
