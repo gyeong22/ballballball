@@ -13,6 +13,8 @@ class ImageBlock extends ContentBlock {
 
 /// 게시글 작성 상태 (Form State 패턴)
 class CommunityCreateState {
+  final int? postId;
+  final bool isEditMode;
   final String title;
   final String category;
   final List<ContentBlock> blocks;
@@ -21,6 +23,8 @@ class CommunityCreateState {
   final String? errorMessage;
 
   const CommunityCreateState({
+    this.postId,
+    this.isEditMode = false,
     this.title = '',
     this.category = 'free',
     this.blocks = const [],
@@ -30,6 +34,8 @@ class CommunityCreateState {
   });
 
   CommunityCreateState copyWith({
+    int? postId,
+    bool? isEditMode,
     String? title,
     String? category,
     List<ContentBlock>? blocks,
@@ -38,6 +44,8 @@ class CommunityCreateState {
     String? errorMessage,
   }) {
     return CommunityCreateState(
+      postId: postId ?? this.postId,
+      isEditMode: isEditMode ?? this.isEditMode,
       title: title ?? this.title,
       category: category ?? this.category,
       blocks: blocks ?? this.blocks,

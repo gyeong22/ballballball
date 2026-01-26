@@ -14,6 +14,7 @@ import 'community_data_source.dart';
 class MockCommunityDataSource implements CommunityDataSource {
   final List<CommunityPostDto> _posts = [];
   final Map<int, List<CommunityCommentDto>> _comments = {};
+  final Set<int> _deletedPosts = {};
   final CommunityUserDto _currentUser = const CommunityUserDto(
     id: 1,
     nickname: 'Mock User',
@@ -50,11 +51,12 @@ class MockCommunityDataSource implements CommunityDataSource {
     final slice = _sliceByCursor(sorted, cursor, size);
     final hasMore = slice.length + _startIndex(sorted, cursor) < sorted.length;
     final nextCursor = hasMore ? slice.last.id.toString() : null;
-    return CommunityPostListDto(
+    final dto = CommunityPostListDto(
       items: slice,
       nextCursor: nextCursor,
       hasMore: hasMore,
     );
+    return _decodePostList(dto);
   }
 
   @override
@@ -65,7 +67,7 @@ class MockCommunityDataSource implements CommunityDataSource {
       viewCount: post.viewCount + 1,
     );
     _replacePost(updated);
-    return updated;
+    return _decodePost(updated);
   }
 
   @override
@@ -94,7 +96,7 @@ class MockCommunityDataSource implements CommunityDataSource {
       updatedAt: now,
     );
     _posts.insert(0, created);
-    return created;
+    return _decodePost(created);
   }
 
   @override
@@ -112,13 +114,13 @@ class MockCommunityDataSource implements CommunityDataSource {
       updatedAt: _nowString(),
     );
     _replacePost(updated);
-    return updated;
+    return _decodePost(updated);
   }
 
   @override
   Future<void> deletePost(int postId) async {
-    _posts.removeWhere((item) => item.id == postId);
-    _comments.remove(postId);
+    _findPost(postId);
+    _deletedPosts.add(postId);
   }
 
   @override
@@ -160,12 +162,13 @@ class MockCommunityDataSource implements CommunityDataSource {
       dislikeCount: dislikeCount,
     );
     _replacePost(updated);
-    return CommunityReactionDto(
+    final dto = CommunityReactionDto(
       reacted: nextReaction == request.type,
       reactionType: nextReaction,
       likeCount: likeCount,
       dislikeCount: dislikeCount,
     );
+    return _decodeReaction(dto);
   }
 
   @override
@@ -174,16 +177,18 @@ class MockCommunityDataSource implements CommunityDataSource {
         String? cursor,
         int size = 20,
       }) async {
+    _findPost(postId);
     final list = List<CommunityCommentDto>.from(_comments[postId] ?? const []);
     list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final slice = _sliceComments(list, cursor, size);
     final hasMore = slice.length + _startCommentIndex(list, cursor) < list.length;
     final nextCursor = hasMore ? slice.last.id.toString() : null;
-    return CommunityCommentListDto(
+    final dto = CommunityCommentListDto(
       items: slice,
       nextCursor: nextCursor,
       hasMore: hasMore,
     );
+    return _decodeCommentList(dto);
   }
 
   @override
@@ -191,6 +196,7 @@ class MockCommunityDataSource implements CommunityDataSource {
       int postId,
       CommunityCommentCreateRequestDto comment,
       ) async {
+    _findPost(postId);
     final list = _comments.putIfAbsent(postId, () => []);
     final newId = _nextCommentId();
     final now = _nowString();
@@ -199,13 +205,15 @@ class MockCommunityDataSource implements CommunityDataSource {
       postId: postId,
       author: _currentUser,
       content: comment.content,
+      likeCount: 0,
+      isLiked: false,
       parentCommentId: comment.parentCommentId,
       createdAt: now,
       updatedAt: now,
     );
     list.insert(0, created);
     _updateCommentCount(postId, list.length);
-    return created;
+    return _decodeComment(created);
   }
 
   @override
@@ -219,12 +227,14 @@ class MockCommunityDataSource implements CommunityDataSource {
       postId: target.postId,
       author: target.author,
       content: comment.content,
+      likeCount: target.likeCount,
+      isLiked: target.isLiked,
       parentCommentId: target.parentCommentId,
       createdAt: target.createdAt,
       updatedAt: _nowString(),
     );
     _replaceComment(updated);
-    return updated;
+    return _decodeComment(updated);
   }
 
   @override
@@ -236,10 +246,11 @@ class MockCommunityDataSource implements CommunityDataSource {
   }
 
   List<CommunityPostDto> _filterPosts(String? category) {
+    final alivePosts = _posts.where((item) => !_deletedPosts.contains(item.id));
     if (category == null || category.isEmpty) {
-      return List<CommunityPostDto>.from(_posts);
+      return List<CommunityPostDto>.from(alivePosts);
     }
-    return _posts.where((item) => item.category == category).toList();
+    return alivePosts.where((item) => item.category == category).toList();
   }
 
   List<CommunityPostDto> _sortPosts(List<CommunityPostDto> posts, String sort) {
@@ -295,6 +306,9 @@ class MockCommunityDataSource implements CommunityDataSource {
   }
 
   CommunityPostDto _findPost(int postId) {
+    if (_deletedPosts.contains(postId)) {
+      throw StateError('Post not found: $postId');
+    }
     return _posts.firstWhere(
           (item) => item.id == postId,
       orElse: () => throw StateError('Post not found: $postId'),
@@ -302,6 +316,9 @@ class MockCommunityDataSource implements CommunityDataSource {
   }
 
   void _replacePost(CommunityPostDto post) {
+    if (_deletedPosts.contains(post.id)) {
+      throw StateError('Post not found: ${post.id}');
+    }
     final index = _posts.indexWhere((item) => item.id == post.id);
     if (index == -1) {
       throw StateError('Post not found: ${post.id}');
@@ -389,6 +406,50 @@ class MockCommunityDataSource implements CommunityDataSource {
     return value > 0 ? value - 1 : 0;
   }
 
+  Map<String, dynamic> _wrapData(Map<String, dynamic> data) {
+    return {
+      'success': true,
+      'code': 'SUCCESS',
+      'message': null,
+      'data': data,
+    };
+  }
+
+  CommunityPostDto _decodePost(CommunityPostDto dto) {
+    final response = _wrapData(dto.toJson());
+    return CommunityPostDto.fromJson(
+      response['data'] as Map<String, dynamic>? ?? const {},
+    );
+  }
+
+  CommunityPostListDto _decodePostList(CommunityPostListDto dto) {
+    final response = _wrapData(dto.toJson());
+    return CommunityPostListDto.fromJson(
+      response['data'] as Map<String, dynamic>? ?? const {},
+    );
+  }
+
+  CommunityCommentDto _decodeComment(CommunityCommentDto dto) {
+    final response = _wrapData(dto.toJson());
+    return CommunityCommentDto.fromJson(
+      response['data'] as Map<String, dynamic>? ?? const {},
+    );
+  }
+
+  CommunityCommentListDto _decodeCommentList(CommunityCommentListDto dto) {
+    final response = _wrapData(dto.toJson());
+    return CommunityCommentListDto.fromJson(
+      response['data'] as Map<String, dynamic>? ?? const {},
+    );
+  }
+
+  CommunityReactionDto _decodeReaction(CommunityReactionDto dto) {
+    final response = _wrapData(dto.toJson());
+    return CommunityReactionDto.fromJson(
+      response['data'] as Map<String, dynamic>? ?? const {},
+    );
+  }
+
   void _seed() {
     if (_posts.isNotEmpty) {
       return;
@@ -468,6 +529,7 @@ class MockCommunityDataSource implements CommunityDataSource {
         content: 'I was there too. The vibe was great.',
         author: users[2],
         createdAt: now.subtract(const Duration(hours: 1, minutes: 10)),
+        likeCount: 10,
       ),
       _seedComment(
         id: 202,
@@ -475,6 +537,23 @@ class MockCommunityDataSource implements CommunityDataSource {
         content: 'Share some photos if you have any.',
         author: users[0],
         createdAt: now.subtract(const Duration(hours: 1)),
+        likeCount: 5,
+      ),
+      _seedComment(
+        id: 208,
+        postId: 101,
+        content: 'The pitching duel was intense.',
+        author: users[1],
+        createdAt: now.subtract(const Duration(minutes: 50)),
+        likeCount: 2,
+      ),
+      _seedComment(
+        id: 209,
+        postId: 101,
+        content: 'I want to go again next weekend.',
+        author: users[0],
+        createdAt: now.subtract(const Duration(minutes: 35)),
+        likeCount: 7,
       ),
     ];
 
@@ -485,6 +564,22 @@ class MockCommunityDataSource implements CommunityDataSource {
         content: 'The defensive spark changed everything.',
         author: users[1],
         createdAt: now.subtract(const Duration(hours: 4)),
+      ),
+      _seedComment(
+        id: 210,
+        postId: 102,
+        content: 'That was a tough inning to watch.',
+        author: users[2],
+        createdAt: now.subtract(const Duration(hours: 3, minutes: 20)),
+        likeCount: 3,
+      ),
+      _seedComment(
+        id: 211,
+        postId: 102,
+        content: 'Momentum flipped so fast.',
+        author: users[0],
+        createdAt: now.subtract(const Duration(hours: 3)),
+        likeCount: 1,
       ),
     ];
 
@@ -564,6 +659,8 @@ class MockCommunityDataSource implements CommunityDataSource {
     required CommunityUserDto author,
     required DateTime createdAt,
     int? parentCommentId,
+    int likeCount = 0,
+    bool isLiked = false,
   }) {
     final timestamp = createdAt.toUtc().toIso8601String();
     return CommunityCommentDto(
@@ -571,6 +668,8 @@ class MockCommunityDataSource implements CommunityDataSource {
       postId: postId,
       author: author,
       content: content,
+      likeCount: likeCount,
+      isLiked: isLiked,
       parentCommentId: parentCommentId,
       createdAt: timestamp,
       updatedAt: timestamp,

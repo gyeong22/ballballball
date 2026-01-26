@@ -1,6 +1,8 @@
 import 'package:riverpod/riverpod.dart';
 
 import '../../domain/entity/community_post_create_entity.dart';
+import '../../domain/entity/community_post_entity.dart';
+import '../../domain/entity/community_post_update_entity.dart';
 import '../community_list/community_list_provider.dart';
 import 'community_create_state.dart';
 
@@ -10,10 +12,30 @@ NotifierProvider<CommunityCreateNotifier, CommunityCreateState>(
 );
 
 class CommunityCreateNotifier extends Notifier<CommunityCreateState> {
+  static const int _maxImages = 5;
+
   @override
   CommunityCreateState build() {
     return CommunityCreateState(
       blocks: [TextBlock('')],
+    );
+  }
+
+  void initializeFromPost(CommunityPostEntity post) {
+    final blocks = <ContentBlock>[TextBlock(post.content)];
+    for (final image in post.images) {
+      blocks.add(ImageBlock(image));
+      blocks.add(TextBlock(''));
+    }
+
+    state = state.copyWith(
+      postId: post.id,
+      isEditMode: true,
+      title: post.title,
+      category: post.category,
+      blocks: blocks.isNotEmpty ? blocks : [TextBlock('')],
+      activeBlockIndex: 0,
+      errorMessage: null,
     );
   }
 
@@ -37,6 +59,11 @@ class CommunityCreateNotifier extends Notifier<CommunityCreateState> {
   }
 
   void insertImageAfterBlock(int blockIndex, String imagePath, {int cursorPosition = -1}) {
+    if (state.images.length >= _maxImages) {
+      state = state.copyWith(errorMessage: '사진은 최대 5장까지 등록할 수 있어요.');
+      return;
+    }
+
     final newBlocks = List<ContentBlock>.from(state.blocks);
 
     if (blockIndex < 0 || blockIndex >= newBlocks.length) {
@@ -136,13 +163,25 @@ class CommunityCreateNotifier extends Notifier<CommunityCreateState> {
     state = state.copyWith(isSubmitting: true, errorMessage: null);
 
     try {
-      final payload = CommunityPostCreateEntity(
-        title: title,
-        content: content,
-        category: state.category,
-        images: state.images,
-      );
-      await ref.read(communityUseCaseProvider).createPost(payload);
+      if (state.isEditMode && state.postId != null) {
+        final payload = CommunityPostUpdateEntity(
+          title: title,
+          content: content,
+          category: state.category,
+          images: state.images,
+        );
+        await ref
+            .read(communityUseCaseProvider)
+            .updatePost(state.postId!, payload);
+      } else {
+        final payload = CommunityPostCreateEntity(
+          title: title,
+          content: content,
+          category: state.category,
+          images: state.images,
+        );
+        await ref.read(communityUseCaseProvider).createPost(payload);
+      }
       state = state.copyWith(isSubmitting: false);
       await ref
           .read(communityListNotifierProvider.notifier)

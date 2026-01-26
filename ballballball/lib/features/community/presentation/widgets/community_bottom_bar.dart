@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_color_styles.dart';
+import '../../../../core/theme/app_color_styles.dart';
 
 class CommunityBottomBar extends StatelessWidget {
   final int currentIndex;

@@ -4,9 +4,13 @@ import '../../data/data_source/community_data_source.dart';
 import '../../data/data_source/mock_community_data_source.dart';
 import '../../data/repository/community_repository_impl.dart';
 import '../../domain/entity/community_post_entity.dart';
+import '../../domain/entity/community_reaction_entity.dart';
 import '../../domain/repository/community_repository.dart';
 import '../../domain/usecase/community_usecase.dart';
 import 'community_list_state.dart';
+
+final communityReactionOverridesProvider =
+    StateProvider<Map<int, CommunityReactionEntity>>((ref) => {});
 
 final communityDataSourceProvider = Provider<CommunityDataSource>((ref) {
   return MockCommunityDataSource();
@@ -117,9 +121,34 @@ class CommunityListNotifier extends Notifier<CommunityListState> {
     final optimisticPosts = [...state.posts];
     optimisticPosts[index] = optimistic;
     state = state.copyWith(posts: optimisticPosts);
+    _setReactionOverrideFromPost(ref, postId, optimistic, type);
 
     try {
-      await ref.read(communityUseCaseProvider).toggleReaction(postId, type);
+      final reaction = await ref
+          .read(communityUseCaseProvider)
+          .toggleReaction(postId, type);
+      final latestPosts = [...state.posts];
+      final latestIndex = latestPosts.indexWhere((post) => post.id == postId);
+      if (latestIndex != -1) {
+        final latest = latestPosts[latestIndex];
+        latestPosts[latestIndex] = CommunityPostEntity(
+          id: latest.id,
+          title: latest.title,
+          content: latest.content,
+          category: latest.category,
+          images: latest.images,
+          author: latest.author,
+          viewCount: latest.viewCount,
+          commentCount: latest.commentCount,
+          likeCount: reaction.likeCount,
+          dislikeCount: reaction.dislikeCount,
+          myReaction: reaction.reactionType,
+          createdAt: latest.createdAt,
+          updatedAt: latest.updatedAt,
+        );
+        state = state.copyWith(posts: latestPosts);
+        _setReactionOverride(ref, postId, reaction);
+      }
     } catch (_) {
       // ignore for now
     }
@@ -173,4 +202,33 @@ class CommunityListNotifier extends Notifier<CommunityListState> {
   }
 
   int _decrement(int value) => value > 0 ? value - 1 : 0;
+}
+
+void _setReactionOverride(
+  Ref ref,
+  int postId,
+  CommunityReactionEntity reaction,
+) {
+  final current = ref.read(communityReactionOverridesProvider);
+  final next = Map<int, CommunityReactionEntity>.from(current);
+  next[postId] = reaction;
+  ref.read(communityReactionOverridesProvider.notifier).state = next;
+}
+
+void _setReactionOverrideFromPost(
+  Ref ref,
+  int postId,
+  CommunityPostEntity post,
+  String requestedType,
+) {
+  _setReactionOverride(
+    ref,
+    postId,
+    CommunityReactionEntity(
+      reacted: post.myReaction == requestedType,
+      reactionType: post.myReaction,
+      likeCount: post.likeCount,
+      dislikeCount: post.dislikeCount,
+    ),
+  );
 }

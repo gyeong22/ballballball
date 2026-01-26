@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_color_styles.dart';
 import '../../../../../core/theme/app_fonts.dart';
-import '../../../domain/entity/community_post_entity.dart';
+import 'community_reaction_row.dart';
+import 'community_user_avatar.dart';
+import '../../domain/entity/community_post_entity.dart';
 
 class CommunityPostCard extends StatelessWidget {
   final CommunityPostEntity post;
@@ -79,30 +81,35 @@ class CommunityPostCard extends StatelessWidget {
           ),
           if (post.images.isNotEmpty) ...[
             const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 240),
-                child: Image.network(
-                  post.images.first,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      height: 145,
-                      color: AppColorStyles.gray4,
-                      alignment: Alignment.center,
-                      child: const Icon(Icons.image_not_supported_outlined),
-                    );
-                  },
+            Padding(
+              padding: const EdgeInsets.all(10),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: SizedBox(
+                  height: 180,
+                  width: double.infinity,
+                  child: Image.network(
+                    post.images.first,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        height: 180,
+                        color: AppColorStyles.gray4,
+                        alignment: Alignment.center,
+                        child: const Icon(Icons.image_not_supported_outlined),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
           ],
           const SizedBox(height: 10),
-          _ReactionRow(
+          CommunityReactionRow(
             isLiked: post.myReaction == 'LIKE',
             isDisliked: post.myReaction == 'DISLIKE',
             commentCount: post.commentCount,
+            likeCount: post.likeCount,
             onLike: onLike,
             onDislike: onDislike,
           ),
@@ -139,15 +146,9 @@ class _HeaderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        CircleAvatar(
+        CommunityUserAvatar(
+          imageUrl: profileImageUrl,
           radius: 14,
-          backgroundColor: AppColorStyles.gray4,
-          backgroundImage: profileImageUrl != null && profileImageUrl!.isNotEmpty
-              ? NetworkImage(profileImageUrl!)
-              : null,
-          child: profileImageUrl == null || profileImageUrl!.isEmpty
-              ? const Icon(Icons.person_outline, color: AppColorStyles.gray2)
-              : null,
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -162,62 +163,6 @@ class _HeaderRow extends StatelessWidget {
         ),
         Text(
           isEdited ? '$timeAgo (수정됨)' : timeAgo,
-          style: KBODiaGothicTextStyle.medium(
-            fontSize: 14,
-            height: 1.4,
-            color: AppColorStyles.gray2,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ReactionRow extends StatelessWidget {
-  final bool isLiked;
-  final bool isDisliked;
-  final int commentCount;
-  final VoidCallback onLike;
-  final VoidCallback onDislike;
-
-  const _ReactionRow({
-    required this.isLiked,
-    required this.isDisliked,
-    required this.commentCount,
-    required this.onLike,
-    required this.onDislike,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          padding: EdgeInsets.zero,
-          icon: Icon(
-            isLiked ? Icons.favorite : Icons.favorite_border,
-            size: 18,
-            color: isLiked ? const Color(0xFFFF5656) : AppColorStyles.black,
-          ),
-          onPressed: onLike,
-        ),
-        const SizedBox(width: 8),
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          padding: EdgeInsets.zero,
-          icon: Icon(
-            Icons.sentiment_dissatisfied,
-            size: 18,
-            color: isDisliked ? AppColorStyles.primary100 : AppColorStyles.black,
-          ),
-          onPressed: onDislike,
-        ),
-        const SizedBox(width: 12),
-        const Icon(Icons.chat_bubble_outline, size: 18),
-        const SizedBox(width: 4),
-        Text(
-          '$commentCount',
           style: KBODiaGothicTextStyle.medium(
             fontSize: 14,
             height: 1.4,

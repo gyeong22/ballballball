@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,11 +7,17 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../data/data_source/mock_community_data_source.dart';
+import '../../domain/entity/community_post_entity.dart';
 import 'community_create_provider.dart';
 import 'community_create_state.dart';
 
 class CommunityCreateScreen extends ConsumerStatefulWidget {
-  const CommunityCreateScreen({super.key});
+  const CommunityCreateScreen({
+    super.key,
+    this.initialPost,
+  });
+
+  final CommunityPostEntity? initialPost;
 
   @override
   ConsumerState<CommunityCreateScreen> createState() =>
@@ -29,8 +35,14 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(communityCreateNotifierProvider.notifier).reset();
-      _titleController.clear();
+      final notifier = ref.read(communityCreateNotifierProvider.notifier);
+      if (widget.initialPost != null) {
+        notifier.initializeFromPost(widget.initialPost!);
+        _titleController.text = widget.initialPost!.title;
+      } else {
+        notifier.reset();
+        _titleController.clear();
+      }
       _blockControllers.clear();
       _blockFocusNodes.clear();
     });
@@ -145,26 +157,23 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
       backgroundColor: AppColorStyles.white,
       appBar: _buildAppBar(state),
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 21),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 12),
-                    _buildTitleField(),
-                    const Divider(color: AppColorStyles.gray4, height: 1),
-                    const SizedBox(height: 10),
-                    _buildContentBlocks(state),
-                    const SizedBox(height: 20),
-                  ],
-                ),
-              ),
-            ),
-            _buildToolbar(),
-          ],
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 21),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 12),
+              _buildTitleField(),
+              const Divider(color: AppColorStyles.gray4, height: 1),
+              const SizedBox(height: 10),
+              _buildContentBlocks(state),
+              const SizedBox(height: 36),
+              const Divider(color: AppColorStyles.gray4, height: 1),
+              const SizedBox(height: 8),
+              _buildPhotoSection(state),
+              const SizedBox(height: 40),
+            ],
+          ),
         ),
       ),
     );
@@ -181,13 +190,10 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
         iconSize: 20,
       ),
       centerTitle: true,
-      title: Text(
-        '게시글',
-        style: KBODiaGothicTextStyle.medium(
-          fontSize: 18,
-          color: AppColorStyles.black,
-          height: 1.2,
-        ),
+      title: null,
+      bottom: const PreferredSize(
+        preferredSize: Size.fromHeight(1),
+        child: Divider(height: 1, thickness: 1, color: AppColorStyles.gray4),
       ),
       actions: [
         Padding(
@@ -242,7 +248,6 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
       ),
     );
   }
-
   Widget _buildContentBlocks(CommunityCreateState state) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -252,8 +257,6 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
 
         if (block is TextBlock) {
           return _buildTextBlock(index, block);
-        } else if (block is ImageBlock) {
-          return _buildImageBlock(index, block);
         }
         return const SizedBox.shrink();
       }).toList(),
@@ -278,7 +281,7 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
         _activeBlockIndex = index;
       },
       maxLines: null,
-      minLines: index == 0 ? 3 : 1,
+      minLines: index == 0 ? 6 : 1,
       textAlignVertical: TextAlignVertical.top,
       style: KBODiaGothicTextStyle.light(
         fontSize: 15,
@@ -295,44 +298,6 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
           height: 1.4,
         ),
         border: InputBorder.none,
-      ),
-    );
-  }
-
-  Widget _buildImageBlock(int index, ImageBlock block) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Stack(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: _buildImageWidget(block.path),
-          ),
-          Positioned(
-            top: 8,
-            right: 8,
-            child: GestureDetector(
-              onTap: () {
-                ref.read(communityCreateNotifierProvider.notifier).removeBlock(index);
-                _blockControllers.clear();
-                _blockFocusNodes.clear();
-              },
-              child: Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  color: AppColorStyles.black.withOpacity(0.54),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.close,
-                  size: 16,
-                  color: AppColorStyles.white,
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -368,142 +333,105 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
     );
   }
 
-  Widget _buildToolbar() {
-    return Container(
-      height: 67,
-      decoration: BoxDecoration(
-        color: AppColorStyles.white,
-        border: Border(
-          top: BorderSide(color: AppColorStyles.gray4),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.only(left: 17),
-        child: Row(
+  Widget _buildPhotoSection(CommunityCreateState state) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            _ImageToolIcon(
-              onTap: _pickImage,
-              onLongPress: _addMockImage,
+            Text(
+              '사진 등록(선택)',
+              style: KBODiaGothicTextStyle.light(
+                fontSize: 15,
+                color: AppColorStyles.gray3,
+                height: 1.4,
+              ),
             ),
-            const SizedBox(width: 30),
-            const _TextToolIcon(),
-            const SizedBox(width: 30),
-            const _ListToolIcon(),
+            const Spacer(),
+            Text(
+              '*최대 5장까지 가능',
+              style: KBODiaGothicTextStyle.light(
+                fontSize: 11,
+                color: AppColorStyles.gray3,
+                height: 1.4,
+              ),
+            ),
           ],
         ),
-      ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            _buildAddPhotoButton(),
+            ..._buildPhotoThumbnails(state),
+          ],
+        ),
+      ],
     );
   }
-}
 
-class _ImageToolIcon extends StatelessWidget {
-  const _ImageToolIcon({this.onTap, this.onLongPress});
-
-  final VoidCallback? onTap;
-  final VoidCallback? onLongPress;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildAddPhotoButton() {
     return GestureDetector(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: const SizedBox(
-        width: 36,
-        height: 36,
-        child: CustomPaint(
-          painter: _ImageOutlineIconPainter(),
+      onTap: _pickImage,
+      onLongPress: _addMockImage,
+      child: Container(
+        width: 78,
+        height: 78,
+        decoration: BoxDecoration(
+          color: AppColorStyles.gray4,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: const Icon(
+          Icons.add,
+          size: 36,
+          color: AppColorStyles.gray2,
         ),
       ),
     );
   }
-}
 
-class _TextToolIcon extends StatelessWidget {
-  const _TextToolIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      'T',
-      style: KBODiaGothicTextStyle.light(
-        fontSize: 32,
-        color: AppColorStyles.gray2,
-        height: 0.7,
-      ),
-    );
+  List<Widget> _buildPhotoThumbnails(CommunityCreateState state) {
+    return state.blocks.asMap().entries.where((entry) {
+      return entry.value is ImageBlock;
+    }).map((entry) {
+      final index = entry.key;
+      final block = entry.value as ImageBlock;
+      return Stack(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: _buildImageWidget(
+              block.path,
+              width: 78,
+            ),
+          ),
+          Positioned(
+            top: 4,
+            right: 4,
+            child: GestureDetector(
+              onTap: () {
+                ref.read(communityCreateNotifierProvider.notifier).removeBlock(index);
+                _blockControllers.clear();
+                _blockFocusNodes.clear();
+              },
+              child: Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                  color: AppColorStyles.black.withOpacity(0.54),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.close,
+                  size: 12,
+                  color: AppColorStyles.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }).toList();
   }
-}
-
-class _ListToolIcon extends StatelessWidget {
-  const _ListToolIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 20,
-      height: 20,
-      child: CustomPaint(
-        painter: _ListToolIconPainter(),
-      ),
-    );
-  }
-}
-
-class _ListToolIconPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppColorStyles.gray2
-      ..strokeWidth = 1;
-
-    canvas.drawLine(
-      Offset(0, size.height * 0.2),
-      Offset(size.width, size.height * 0.2),
-      paint,
-    );
-    canvas.drawLine(
-      Offset(0, size.height * 0.5),
-      Offset(size.width * 0.85, size.height * 0.5),
-      paint,
-    );
-    canvas.drawLine(
-      Offset(0, size.height * 0.8),
-      Offset(size.width * 0.75, size.height * 0.8),
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _ImageOutlineIconPainter extends CustomPainter {
-  const _ImageOutlineIconPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final stroke = Paint()
-      ..color = AppColorStyles.gray2
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeJoin = StrokeJoin.round;
-
-    final rect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(2, 2, size.width - 4, size.height - 4),
-      const Radius.circular(6),
-    );
-    canvas.drawRRect(rect, stroke);
-
-    final circle = Offset(size.width * 0.36, size.height * 0.36);
-    canvas.drawCircle(circle, size.width * 0.12, stroke);
-
-    final path = Path()
-      ..moveTo(size.width * 0.2, size.height * 0.78)
-      ..lineTo(size.width * 0.55, size.height * 0.46)
-      ..lineTo(size.width * 0.8, size.height * 0.66);
-    canvas.drawPath(path, stroke);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

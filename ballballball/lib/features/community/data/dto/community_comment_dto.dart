@@ -5,6 +5,8 @@ class CommunityCommentDto {
   final int postId;
   final CommunityUserDto author;
   final String content;
+  final int likeCount;
+  final bool isLiked;
   final int? parentCommentId;
   final String createdAt;
   final String updatedAt;
@@ -14,6 +16,8 @@ class CommunityCommentDto {
     required this.postId,
     required this.author,
     required this.content,
+    required this.likeCount,
+    required this.isLiked,
     required this.parentCommentId,
     required this.createdAt,
     required this.updatedAt,
@@ -27,6 +31,8 @@ class CommunityCommentDto {
         json['author'] as Map<String, dynamic>? ?? const {},
       ),
       content: json['content'] as String? ?? '',
+      likeCount: json['likeCount'] as int? ?? 0,
+      isLiked: json['isLiked'] as bool? ?? false,
       parentCommentId: json['parentCommentId'] as int?,
       createdAt: json['createdAt'] as String? ?? '',
       updatedAt: json['updatedAt'] as String? ?? '',
@@ -39,6 +45,8 @@ class CommunityCommentDto {
       'postId': postId,
       'author': author.toJson(),
       'content': content,
+      'likeCount': likeCount,
+      'isLiked': isLiked,
       'parentCommentId': parentCommentId,
       'createdAt': createdAt,
       'updatedAt': updatedAt,

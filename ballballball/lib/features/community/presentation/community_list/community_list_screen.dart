@@ -4,12 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../shared/widgets/app_bar/custom_app_bar.dart';
-import '../../../../shared/widgets/navigation/main_navigation_bar.dart';
+import '../../../../shared/widgets/navigation/main_scaffold.dart';
 import '../../domain/entity/community_post_entity.dart';
 import '../community_create/community_create_screen.dart';
+import '../community_detail/community_detail_screen.dart';
 import 'community_list_provider.dart';
 import 'community_list_state.dart';
-import 'widgets/community_post_card.dart';
+import '../widgets/community_post_card.dart';
 
 class CommunityListScreen extends ConsumerStatefulWidget {
   const CommunityListScreen({super.key});
@@ -20,7 +21,7 @@ class CommunityListScreen extends ConsumerStatefulWidget {
 
 class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
   late final ScrollController _scrollController;
-  static const int _bottomIndex = 2;
+  static const int _bottomIndex = 3;
 
   @override
   void initState() {
@@ -51,7 +52,10 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(communityListNotifierProvider);
 
-    return Scaffold(
+    return MainScaffold(
+      currentIndex: _bottomIndex,
+      onNavigationTap: (_) {},
+      backgroundColor: const Color(0xFFF3F3F3),
       appBar: CustomAppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -77,34 +81,34 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
               children: [
                 IconButton(
                   onPressed: () {},
-                  icon: const Icon(Icons.notifications_none),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 28,
+                    minHeight: 28,
+                  ),
+                  icon: const Icon(
+                    Icons.notifications_none,
+                    size: 28,
+                  ),
                   color: AppColorStyles.black,
                 ),
+                const SizedBox(width: 7),
                 IconButton(
                   onPressed: () {},
-                  icon: const Icon(Icons.chat_bubble_outline),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 28,
+                    minHeight: 28,
+                  ),
+                  icon: const Icon(
+                    Icons.chat_bubble_outline,
+                    size: 28,
+                  ),
                   color: AppColorStyles.black,
                 ),
               ],
             ),
           ),
-        ],
-      ),
-      bottomNavigationBar: MainNavigationBar(
-        currentIndex: _bottomIndex,
-        onTap: (_) {},
-        backgroundColor: AppColorStyles.white,
-        selectedItemColor: AppColorStyles.gray1,
-        unselectedItemColor: AppColorStyles.gray3,
-        items: const [
-          NavigationItem(icon: Icons.home, activeIcon: Icons.home),
-          NavigationItem(icon: Icons.groups_outlined, activeIcon: Icons.groups),
-          NavigationItem(icon: Icons.article_outlined, activeIcon: Icons.article),
-          NavigationItem(
-            icon: Icons.confirmation_num_outlined,
-            activeIcon: Icons.confirmation_num,
-          ),
-          NavigationItem(icon: Icons.menu, activeIcon: Icons.menu),
         ],
       ),
       body: SafeArea(
@@ -158,10 +162,19 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
 
           final post = posts[index];
           return Padding(
-            padding: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.only(bottom: 10),
             child: CommunityPostCard(
               post: post,
-              onMore: () {},
+              onMore: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => CommunityDetailScreen(
+                      postId: post.id,
+                      initialPost: post,
+                    ),
+                  ),
+                );
+              },
               onLike: () => ref
                   .read(communityListNotifierProvider.notifier)
                   .toggleReaction(postId: post.id, type: 'LIKE'),

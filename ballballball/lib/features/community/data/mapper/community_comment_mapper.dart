@@ -17,6 +17,8 @@ class CommunityCommentMapper {
       postId: dto.postId,
       author: CommunityUserMapper.toEntity(dto.author),
       content: dto.content,
+      likeCount: dto.likeCount,
+      isLiked: dto.isLiked,
       parentCommentId: dto.parentCommentId,
       createdAt: _parseDate(dto.createdAt),
       updatedAt: _parseDate(dto.updatedAt),
