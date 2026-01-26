@@ -1,4 +1,6 @@
 import '../profile_setup_dto.dart';
+import '../team_dto.dart';
+import '../baseball_level_dto.dart';
 import 'profile_setup_data_source.dart';
 
 class ProfileSetupDataSourceImpl implements ProfileSetupDataSource {
@@ -14,5 +16,17 @@ class ProfileSetupDataSourceImpl implements ProfileSetupDataSource {
   Future<bool> checkNickname(String nickname) async {
     // TODO: Implement nickname duplication check API.
     throw UnimplementedError('Nickname check API not wired yet.');
+  }
+
+  @override
+  Future<List<TeamDto>> fetchTeams() async {
+    // TODO: Implement teams API.
+    throw UnimplementedError('Teams API not wired yet.');
+  }
+
+  @override
+  Future<List<BaseballLevelDto>> fetchBaseballLevels() async {
+    // TODO: Implement baseball level API.
+    throw UnimplementedError('Baseball level API not wired yet.');
   }
 }

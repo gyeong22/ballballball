@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
+import '../../domain/profile_setup/baseball_level_entity.dart';
+import '../../domain/profile_setup/team_entity.dart';
 import 'profile_setup_provider.dart';
 import 'widgets/profile_setup_fields_widget.dart';
 
@@ -24,7 +26,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     super.dispose();
   }
 
-  void _openTeamSheet() {
+  void _openTeamSheet(List<TeamEntity> teams) {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColorStyles.backgroundPrimary,
@@ -34,6 +36,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       ),
       builder: (_) {
         return ProfileSetupTeamSelectSheet(
+          teams: teams,
           onClose: () => Navigator.of(context).pop(),
           onSelect: (value) {
             ref.read(profileSetupNotifierProvider.notifier).setFavoriteTeam(
@@ -46,7 +49,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     );
   }
 
-  void _openSkillSheet() {
+  void _openSkillSheet(List<BaseballLevelEntity> levels) {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColorStyles.backgroundPrimary,
@@ -56,9 +59,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       ),
       builder: (_) {
         return ProfileSetupSkillSelectSheet(
+          levels: levels,
           onClose: () => Navigator.of(context).pop(),
           onSelect: (value) {
-            ref.read(profileSetupNotifierProvider.notifier).setFandomLevel(
+            ref.read(profileSetupNotifierProvider.notifier).setBaseballLevel(
               value,
             );
             Navigator.of(context).pop();
@@ -72,10 +76,19 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(profileSetupNotifierProvider);
     final viewModel = ref.read(profileSetupNotifierProvider.notifier);
+    final teamsAsync = ref.watch(profileSetupTeamsProvider);
+    final levelsAsync = ref.watch(profileSetupLevelsProvider);
+    final teams = teamsAsync.valueOrNull ?? const <TeamEntity>[];
+    final levels = levelsAsync.valueOrNull ?? const <BaseballLevelEntity>[];
+    final canOpenTeams = teamsAsync.hasValue;
+    final canOpenLevels = levelsAsync.hasValue;
+    final nicknameError = (state.errorMessage == '\uC774\uBBF8 \uC0AC\uC6A9\uC911\uC778 \uB2C9\uB124\uC784\uC785\uB2C8\uB2E4.' || state.errorMessage == '\uB2C9\uB124\uC784 \uC911\uBCF5 \uD655\uC778\uC744 \uD574\uC8FC\uC138\uC694.')
+        ? state.errorMessage
+        : null;
     final canProceed = state.nickname.trim().isNotEmpty &&
         state.isNicknameChecked &&
         state.favoriteTeam != null &&
-        state.fandomLevel != null &&
+        state.baseballLevel != null &&
         !state.isLoading;
     final theme = Theme.of(context);
     final inputBorder = OutlineInputBorder(
@@ -149,6 +162,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       child: ProfileSetupNicknameField(
                         controller: _nicknameController,
                         onChanged: viewModel.setNickname,
+                        errorText: nicknameError,
                       ),
                     ),
                     Positioned(
@@ -168,8 +182,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       child: ProfileSetupSelectField(
                         label: '응원하는 팀',
                         placeholder: '응원하는 팀을 선택해주세요',
-                        value: state.favoriteTeam,
-                        onTap: _openTeamSheet,
+                        value: state.favoriteTeam?.name,
+                        onTap: canOpenTeams ? () => _openTeamSheet(teams) : () {},
                       ),
                     ),
                     Positioned(
@@ -179,8 +193,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       child: ProfileSetupSelectField(
                         label: '야구 덕력',
                         placeholder: '당신의 덕력은?',
-                        value: state.fandomLevel,
-                        onTap: _openSkillSheet,
+                        value: state.baseballLevel?.label,
+                        onTap: canOpenLevels ? () => _openSkillSheet(levels) : () {},
                       ),
                     ),
                     Positioned(

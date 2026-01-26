@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_color_styles.dart';
 import '../../../../../core/theme/app_fonts.dart';
 import '../../../../../shared/widgets/inputs/custom_text_field.dart';
+import '../../../domain/profile_setup/baseball_level_entity.dart';
+import '../../../domain/profile_setup/team_entity.dart';
 
 class ProfileSetupNicknameCheckButton extends StatelessWidget {
   const ProfileSetupNicknameCheckButton({
@@ -49,22 +51,40 @@ class ProfileSetupNicknameField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onChanged,
+    this.errorText,
   });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
-    return ProfileSetupInputFieldShell(
-      label: '닉네임',
-      child: CustomTextField(
-        controller: controller,
-        onChanged: onChanged,
-        hint: '뽈뽈뽈 닉네임',
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-        borderRadius: 10,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ProfileSetupInputFieldShell(
+          label: '닉네임',
+          child: CustomTextField(
+            controller: controller,
+            onChanged: onChanged,
+            hint: '뽈뽈뽈 닉네임',
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+            borderRadius: 10,
+          ),
+        ),
+        if (errorText != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            errorText!,
+            style: KBODiaGothicTextStyle.light(
+              fontSize: 12,
+              height: 1.4,
+              color: AppColorStyles.warning,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -114,14 +134,14 @@ class _ProfileSetupSelectFieldState extends State<ProfileSetupSelectField> {
   @override
   Widget build(BuildContext context) {
     return ProfileSetupInputFieldShell(
-      label: widget.label,
-      child: CustomTextField(
-        controller: _controller,
+          label: widget.label,
+          child: CustomTextField(
+            controller: _controller,
         readOnly: true,
         onTap: widget.onTap,
-        hint: widget.placeholder,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-        borderRadius: 10,
+            hint: widget.placeholder,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+            borderRadius: 10,
         suffixIcon: Transform.rotate(
           angle: -math.pi / 2,
           child: Icon(
@@ -171,28 +191,17 @@ class ProfileSetupInputFieldShell extends StatelessWidget {
 class ProfileSetupTeamSelectSheet extends StatelessWidget {
   const ProfileSetupTeamSelectSheet({
     super.key,
+    required this.teams,
     required this.onClose,
     required this.onSelect,
   });
 
+  final List<TeamEntity> teams;
   final VoidCallback onClose;
-  final ValueChanged<String> onSelect;
+  final ValueChanged<TeamEntity> onSelect;
 
   @override
   Widget build(BuildContext context) {
-    final teams = [
-      '기아 타이거즈',
-      '삼성 라이온즈',
-      '한화 이글스',
-      '엘지 트윈스',
-      '두산 베어스',
-      'SSG 랜더스',
-      'NC 다이노스',
-      'KT 위즈',
-      '키움 히어로즈',
-      '롯데 자이언츠',
-      '응원하고 있는 팀이 없어요',
-    ];
 
     return SizedBox(
       height: 554,
@@ -236,7 +245,7 @@ class ProfileSetupTeamSelectSheet extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Text(
-                      team,
+                      team.name,
                       style: PretendardTextStyle.regular(
                         fontSize: 20,
                         height: 1.5,
@@ -257,19 +266,17 @@ class ProfileSetupTeamSelectSheet extends StatelessWidget {
 class ProfileSetupSkillSelectSheet extends StatelessWidget {
   const ProfileSetupSkillSelectSheet({
     super.key,
+    required this.levels,
     required this.onClose,
     required this.onSelect,
   });
 
+  final List<BaseballLevelEntity> levels;
   final VoidCallback onClose;
-  final ValueChanged<String> onSelect;
+  final ValueChanged<BaseballLevelEntity> onSelect;
 
   @override
   Widget build(BuildContext context) {
-    final skills = [
-      '뉴비 입니다.',
-      '고인물 입니다.'
-    ];
 
     return SizedBox(
       height: 306,
@@ -305,15 +312,15 @@ class ProfileSetupSkillSelectSheet extends StatelessWidget {
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.fromLTRB(30, 12, 30, 0),
-              itemCount: skills.length,
+              itemCount: levels.length,
               itemBuilder: (context, index) {
-                final skill = skills[index];
+                final level = levels[index];
                 return InkWell(
-                  onTap: () => onSelect(skill),
+                  onTap: () => onSelect(level),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Text(
-                      skill,
+                      level.label,
                       style: PretendardTextStyle.regular(
                         fontSize: 20,
                         height: 1.5,

@@ -1,11 +1,15 @@
 class ProfileSetupEntity {
   final String nickname;
-  final String favoriteTeam;
-  final String fandomLevel;
+  final int favoriteTeamId;
+  final String baseballLevel;
+  final int? userId;
+  final bool? signupCompleted;
 
   const ProfileSetupEntity({
     required this.nickname,
-    required this.favoriteTeam,
-    required this.fandomLevel,
+    required this.favoriteTeamId,
+    required this.baseballLevel,
+    this.userId,
+    this.signupCompleted,
   });
 }

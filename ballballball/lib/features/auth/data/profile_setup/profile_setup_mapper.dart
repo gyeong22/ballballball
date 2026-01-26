@@ -1,4 +1,8 @@
 import '../../domain/profile_setup/profile_setup_entity.dart';
+import '../../domain/profile_setup/team_entity.dart';
+import '../../domain/profile_setup/baseball_level_entity.dart';
+import 'team_dto.dart';
+import 'baseball_level_dto.dart';
 import 'profile_setup_dto.dart';
 class ProfileSetupMapper {
   const ProfileSetupMapper._();
@@ -6,16 +10,48 @@ class ProfileSetupMapper {
   static ProfileSetupEntity toEntity(ProfileSetupDto dto) {
     return ProfileSetupEntity(
       nickname: dto.nickname,
-      favoriteTeam: dto.favoriteTeam,
-      fandomLevel: dto.fandomLevel,
+      favoriteTeamId: dto.favoriteTeamId,
+      baseballLevel: dto.baseballLevel,
+      userId: dto.userId,
+      signupCompleted: dto.signupCompleted,
     );
   }
 
   static ProfileSetupDto toDto(ProfileSetupEntity entity) {
     return ProfileSetupDto(
       nickname: entity.nickname,
-      favoriteTeam: entity.favoriteTeam,
-      fandomLevel: entity.fandomLevel,
+      favoriteTeamId: entity.favoriteTeamId,
+      baseballLevel: entity.baseballLevel,
+      userId: entity.userId,
+      signupCompleted: entity.signupCompleted,
+    );
+  }
+
+  static TeamEntity toTeamEntity(TeamDto dto) {
+    return TeamEntity(
+      id: dto.id,
+      name: dto.name,
+    );
+  }
+
+  static TeamDto toTeamDto(TeamEntity entity) {
+    return TeamDto(
+      id: entity.id,
+      name: entity.name,
+    );
+  }
+
+  static BaseballLevelEntity toBaseballLevelEntity(BaseballLevelDto dto) {
+    return BaseballLevelEntity(
+      code: dto.code,
+      label: dto.label,
+    );
+  }
+
+  static BaseballLevelDto toBaseballLevelDto(BaseballLevelEntity entity) {
+    return BaseballLevelDto(
+      code: entity.code,
+      label: entity.label,
     );
   }
 }

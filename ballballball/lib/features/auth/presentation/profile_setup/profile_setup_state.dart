@@ -1,8 +1,11 @@
+import '../../domain/profile_setup/baseball_level_entity.dart';
+import '../../domain/profile_setup/team_entity.dart';
+
 class ProfileSetupState {
   final bool isLoading;
   final String nickname;
-  final String? favoriteTeam;
-  final String? fandomLevel;
+  final TeamEntity? favoriteTeam;
+  final BaseballLevelEntity? baseballLevel;
   final bool isNicknameChecked;
   final String? errorMessage;
 
@@ -10,7 +13,7 @@ class ProfileSetupState {
     this.isLoading = false,
     this.nickname = '',
     this.favoriteTeam,
-    this.fandomLevel,
+    this.baseballLevel,
     this.isNicknameChecked = false,
     this.errorMessage,
   });
@@ -18,8 +21,8 @@ class ProfileSetupState {
   ProfileSetupState copyWith({
     bool? isLoading,
     String? nickname,
-    String? favoriteTeam,
-    String? fandomLevel,
+    TeamEntity? favoriteTeam,
+    BaseballLevelEntity? baseballLevel,
     bool? isNicknameChecked,
     String? errorMessage,
   }) {
@@ -27,7 +30,7 @@ class ProfileSetupState {
       isLoading: isLoading ?? this.isLoading,
       nickname: nickname ?? this.nickname,
       favoriteTeam: favoriteTeam ?? this.favoriteTeam,
-      fandomLevel: fandomLevel ?? this.fandomLevel,
+      baseballLevel: baseballLevel ?? this.baseballLevel,
       isNicknameChecked: isNicknameChecked ?? this.isNicknameChecked,
       errorMessage: errorMessage,
     );
