@@ -1,51 +1,128 @@
 
+import '../../companion_list/tag_dto.dart';
 import '../dto/companion_detail_dto.dart';
 import 'companion_detail_data_source.dart';
 
 class MockCompanionDetailDataSource implements CompanionDetailDataSource {
   final Map<int, CompanionDetailDto> _companions = {};
-  final String _currentUserId = '999';  // Mock 사용자 ID
   bool _initialized = false;
 
   Future<void> _initializeIfNeeded() async {
     if (_initialized) return;
 
+    // 리스트 mock data source와 동일한 ID/데이터 구조 사용
     _companions.addAll({
-      1: CompanionDetailDto(
+      // 같이가요 (MOVE)
+      1: const CompanionDetailDto(
         companionId: 1,
-        hostUserId: '123',
-        category: 'MOVE',
-        title: '야구장 같이 가요',
-        content: '오늘 경기 직관하실 분 구합니다!\n같이 즐겁게 응원해요 🎉',
-        maxParticipants: 4,
+        title: '잠실야구장 같이 가요',
+        content: '5/15 두산 vs KIA 경기 같이 보러 가실 분! 응원 재밌게 해요~',
+        tags: [
+          TagDto(tagId: 1, tagName: '종료후15분'),
+          TagDto(tagId: 2, tagName: '20대여자'),
+          TagDto(tagId: 3, tagName: '안전귀가'),
+        ],
         currentParticipants: 2,
+        maxParticipants: 4,
+        isParticipate: false,
+        profileImg: 'https://picsum.photos/200',
+        userId: 'user123',
+        username: '야구러버',
+        ageGroup: '20대',
+        gender: '여자',
         status: 'OPEN',
-        createdAt: '2026-01-22T10:30:00',
-        isParticipating: false,  // ✅ 초기값
       ),
-      2: CompanionDetailDto(
+      2: const CompanionDetailDto(
         companionId: 2,
-        hostUserId: '789',
-        category: 'WATCH',
-        title: '잠실에서 같이 보실분',
-        content: '치킨 먹으면서 같이 응원해요 🍗',
-        maxParticipants: 6,
-        currentParticipants: 4,
+        title: '고척돔 가는 버스 같이 타요',
+        content: '강남에서 출발합니다',
+        tags: [
+          TagDto(tagId: 8, tagName: '이동'),
+          TagDto(tagId: 9, tagName: '40대'),
+        ],
+        currentParticipants: 6,
+        maxParticipants: 8,
+        isParticipate: false,
+        profileImg: 'https://picsum.photos/203',
+        userId: 'user999',
+        username: '버스매니아',
+        ageGroup: '40대',
+        gender: '여자',
         status: 'OPEN',
-        createdAt: '2026-01-23T09:15:00',
-        isParticipating: false,  // ✅ 초기값
       ),
-      3: CompanionDetailDto(
+      // 같이봐요 (WATCH)
+      3: const CompanionDetailDto(
         companionId: 3,
-        hostUserId: '456',
-        category: 'MOVE',
-        title: '지하철로 같이 가요',
-        content: '2호선 구로디지털단지역에서 만나요',
+        title: '오늘 직관하실 분',
+        content: '18:30 경기 시작입니다. 3루쪽에서 응원해요!',
+        tags: [
+          TagDto(tagId: 4, tagName: '직관'),
+          TagDto(tagId: 5, tagName: '30대남자'),
+        ],
+        currentParticipants: 1,
         maxParticipants: 3,
+        isParticipate: false,
+        profileImg: 'https://picsum.photos/201',
+        userId: 'user456',
+        username: '직관왕',
+        ageGroup: '30대',
+        gender: '남자',
+        status: 'OPEN',
+      ),
+      4: const CompanionDetailDto(
+        companionId: 4,
+        title: '야구 중계 같이 봐요',
+        content: '집에서 치맥하면서 같이 응원해요!',
+        tags: [
+          TagDto(tagId: 10, tagName: '홈관'),
+          TagDto(tagId: 11, tagName: '치맥'),
+        ],
         currentParticipants: 3,
-        status: 'CLOSED',
-        createdAt: '2026-01-21T16:00:00',
-        isParticipating: false,  // ✅ 초기값
+        maxParticipants: 5,
+        isParticipate: false,
+        profileImg: 'https://picsum.photos/204',
+        userId: 'user111',
+        username: '치맥러버',
+        ageGroup: '20대',
+        gender: '남자',
+        status: 'OPEN',
+      ),
+      // 같이사요 (BUY)
+      5: const CompanionDetailDto(
+        companionId: 5,
+        title: '야구 용품 같이 사요',
+        content: '스포츠 용품점 같이 가실 분 찾아요',
+        tags: [
+          TagDto(tagId: 6, tagName: '쇼핑'),
+          TagDto(tagId: 7, tagName: '20대'),
+        ],
+        currentParticipants: 2,
+        maxParticipants: 2,
+        isParticipate: false,
+        profileImg: 'https://picsum.photos/202',
+        userId: 'user789',
+        username: '쇼핑마스터',
+        ageGroup: '20대',
+        gender: '남자',
+        status: 'FULL',
+      ),
+      6: const CompanionDetailDto(
+        companionId: 6,
+        title: '유니폼 공동구매 하실 분',
+        content: '두산 어웨이 유니폼 공구합니다. 5명 모이면 할인!',
+        tags: [
+          TagDto(tagId: 12, tagName: '공구'),
+          TagDto(tagId: 13, tagName: '유니폼'),
+        ],
+        currentParticipants: 3,
+        maxParticipants: 5,
+        isParticipate: false,
+        profileImg: 'https://picsum.photos/205',
+        userId: 'user222',
+        username: '공구마스터',
+        ageGroup: '30대',
+        gender: '여자',
+        status: 'OPEN',
       ),
     });
 
@@ -78,22 +155,19 @@ class MockCompanionDetailDataSource implements CompanionDetailDataSource {
     }
 
     // 이미 참가 중인지 확인
-    if (companion.isParticipating) {
+    if (companion.isParticipate) {
       throw Exception('Already joined');
     }
 
-    // 인원 초과 확인
-    if (companion.currentParticipants >= companion.maxParticipants) {
-      throw Exception('Companion is full');
+    // FULL 또는 CLOSED 상태 확인
+    if (companion.status == 'FULL' || companion.status == 'CLOSED') {
+      throw Exception('Companion is full or closed');
     }
 
     // 참가 처리
     _companions[companionId] = companion.copyWith(
       currentParticipants: companion.currentParticipants + 1,
-      isParticipating: true,  // ✅ 참가 상태로 변경
-      status: companion.currentParticipants + 1 >= companion.maxParticipants
-          ? 'CLOSED'
-          : 'OPEN',
+      isParticipate: true,
     );
   }
 
@@ -109,14 +183,14 @@ class MockCompanionDetailDataSource implements CompanionDetailDataSource {
     }
 
     // 참가하지 않은 경우
-    if (!companion.isParticipating) {
+    if (!companion.isParticipate) {
       throw Exception('Not joined yet');
     }
 
     // 취소 처리
     _companions[companionId] = companion.copyWith(
       currentParticipants: companion.currentParticipants - 1,
-      isParticipating: false,  // ✅ 미참가 상태로 변경
+      isParticipate: false,
       status: 'OPEN',
     );
   }
