@@ -30,28 +30,24 @@ class CompanionCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 상단: 카테고리 배지 + 상태 배지
+              // 상단: 제목 + 상태 배지
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildCategoryBadge(),
+                  Expanded(
+                    child: Text(
+                      companion.title,
+                      style: PretendardTextStyle.bold(
+                        fontSize: 16,
+                        color: AppColorStyles.black,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   const SizedBox(width: 8),
                   _buildStatusBadge(),
-                  const Spacer(),
-                  _buildTimeAgo(),
                 ],
-              ),
-
-              const SizedBox(height: 12),
-
-              // 제목
-              Text(
-                companion.title,
-                style: PretendardTextStyle.bold(
-                  fontSize: 16,
-                  color: AppColorStyles.black,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
               ),
 
               const SizedBox(height: 8),
@@ -67,25 +63,41 @@ class CompanionCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
 
+              // 태그 (본문 아래)
+              if (companion.tags.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                _buildTags(),
+              ],
+
               const SizedBox(height: 12),
 
               // 하단: 작성자 정보
               Row(
                 children: [
-                  const Icon(
-                    Icons.person_outline,
-                    size: 16,
-                    color: AppColorStyles.gray2,
+                  // 프로필 이미지
+                  CircleAvatar(
+                    radius: 12,
+                    backgroundImage: NetworkImage(companion.profileImg),
+                    onBackgroundImageError: (_, __) {},
+                    child: const Icon(Icons.person, size: 12),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 8),
                   Text(
-                    companion.hostUserId,
+                    companion.username,
                     style: PretendardTextStyle.regular(
                       fontSize: 13,
                       color: AppColorStyles.gray2,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${companion.ageGroup} ${companion.gender}',
+                    style: PretendardTextStyle.regular(
+                      fontSize: 12,
+                      color: AppColorStyles.gray2,
+                    ),
+                  ),
+                  const Spacer(),
                   const Icon(
                     Icons.people_outline,
                     size: 16,
@@ -93,7 +105,7 @@ class CompanionCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    '최대 ${companion.maxParticipants}명',
+                    companion.participantsDisplay,
                     style: PretendardTextStyle.regular(
                       fontSize: 13,
                       color: AppColorStyles.gray2,
@@ -108,21 +120,16 @@ class CompanionCard extends StatelessWidget {
     );
   }
 
-  /// 카테고리 배지
-  Widget _buildCategoryBadge() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppColorStyles.primary20,
-        borderRadius: BorderRadius.circular(12),
+  /// 태그 텍스트
+  Widget _buildTags() {
+    return Text(
+      companion.tags.take(3).map((tag) => '#${tag.name}').join(' '),
+      style: PretendardTextStyle.regular(
+        fontSize: 13,
+        color: AppColorStyles.gray2,
       ),
-      child: Text(
-        companion.categoryDisplayName,
-        style: PretendardTextStyle.semiBold(
-          fontSize: 12,
-          color: AppColorStyles.primary100,
-        ),
-      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
   }
 
@@ -154,17 +161,6 @@ class CompanionCard extends StatelessWidget {
           fontSize: 12,
           color: textColor,
         ),
-      ),
-    );
-  }
-
-  /// 시간 표시
-  Widget _buildTimeAgo() {
-    return Text(
-      companion.timeAgo,
-      style: PretendardTextStyle.regular(
-        fontSize: 12,
-        color: AppColorStyles.gray2,
       ),
     );
   }

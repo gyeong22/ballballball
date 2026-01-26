@@ -6,7 +6,7 @@ import 'features/companion/presentation/companion_list/companion_list_screen.dar
 
 void main() {
   runApp(
-    const ProviderScope(  // ✅ Riverpod 필수!
+    const ProviderScope(
       child: MyApp(),
     ),
   );
@@ -23,7 +23,7 @@ class MyApp extends StatelessWidget {
         primarySwatch: Colors.blue,
         useMaterial3: true,
       ),
-      home: const CompanionListScreen(),  // ✅ 동행 목록 화면
+      home: const CompanionListScreen(),
     );
   }
 }
