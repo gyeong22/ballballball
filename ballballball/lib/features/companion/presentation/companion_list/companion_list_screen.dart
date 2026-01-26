@@ -114,7 +114,9 @@ class _CompanionListScreenState extends ConsumerState<CompanionListScreen> {
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => const CompanionDetailScreen(),
+                  builder: (context) => CompanionDetailScreen(
+                    companionId: companions[index].companionId,
+                  ),
                 ),
               );
             },
