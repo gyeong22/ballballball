@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_color_styles.dart';
 import '../../../domain/detail/entity/companion_detail_entity.dart';
 
 
@@ -20,8 +21,7 @@ class CompanionDetailHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildCategoryBadge(),
-          const SizedBox(height: 8),
+          // 제목
           Text(
             companion.title,
             style: const TextStyle(
@@ -29,74 +29,89 @@ class CompanionDetailHeader extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
+          const SizedBox(height: 12),
+          // 작성자 정보
+          _buildUserInfo(),
           const SizedBox(height: 8),
-          Text(
-            _formatDate(companion.createdAt),
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-            ),
+          // 참여 인원
+          Row(
+            children: [
+              const Icon(Icons.people_outline, size: 16, color: Colors.grey),
+              const SizedBox(width: 4),
+              Text(
+                '참여 ${companion.participantsDisplay}',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.grey[600],
+                ),
+              ),
+              const SizedBox(width: 12),
+              _buildStatusBadge(),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildCategoryBadge() {
+  Widget _buildUserInfo() {
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: 16,
+          backgroundImage: NetworkImage(companion.profileImg),
+          onBackgroundImageError: (_, __) {},
+          child: const Icon(Icons.person, size: 16),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          companion.username,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          '${companion.ageGroup} ${companion.gender}',
+          style: TextStyle(
+            fontSize: 13,
+            color: Colors.grey[600],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatusBadge() {
+    Color backgroundColor;
+    String statusText;
+
+    if (companion.isOpen) {
+      backgroundColor = AppColorStyles.primary100;
+      statusText = '모집중';
+    } else if (companion.isFull) {
+      backgroundColor = Colors.orange;
+      statusText = '인원마감';
+    } else {
+      backgroundColor = AppColorStyles.gray2;
+      statusText = '마감';
+    }
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: _getCategoryColor().withOpacity(0.1),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: _getCategoryColor()),
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        _getCategoryText(),
-        style: TextStyle(
-          color: _getCategoryColor(),
-          fontSize: 12,
+        statusText,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
           fontWeight: FontWeight.bold,
         ),
       ),
     );
-  }
-
-  Color _getCategoryColor() {
-    switch (companion.category) {
-      case 'MOVE':
-        return Colors.blue;
-      case 'WATCH':
-        return Colors.green;
-      default:
-        return Colors.grey;
-    }
-  }
-
-  String _getCategoryText() {
-    switch (companion.category) {
-      case 'MOVE':
-        return '이동';
-      case 'WATCH':
-        return '관람';
-      default:
-        return companion.category;
-    }
-  }
-
-  String _formatDate(DateTime date) {
-    final now = DateTime.now();
-    final diff = now.difference(date);
-
-    if (diff.inMinutes < 1) {
-      return '방금 전';
-    } else if (diff.inHours < 1) {
-      return '${diff.inMinutes}분 전';
-    } else if (diff.inDays < 1) {
-      return '${diff.inHours}시간 전';
-    } else if (diff.inDays < 7) {
-      return '${diff.inDays}일 전';
-    } else {
-      return '${date.year}.${date.month.toString().padLeft(2, '0')}.${date.day.toString().padLeft(2, '0')}';
-    }
   }
 }
