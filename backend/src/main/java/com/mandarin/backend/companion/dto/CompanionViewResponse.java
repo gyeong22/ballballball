@@ -19,6 +19,7 @@ public class CompanionViewResponse {
     private boolean isParticipate;
     private String profileImg;
     private String userId;
+    private String username;
     private String ageGroup;
     private String gender;
     private String status;
