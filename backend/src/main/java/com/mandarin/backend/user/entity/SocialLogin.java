@@ -1,4 +1,4 @@
-package com.mandarin.backend.user.domain;
+package com.mandarin.backend.user.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

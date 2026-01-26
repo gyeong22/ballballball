@@ -1,10 +1,12 @@
-package com.mandarin.backend.user.domain;
+package com.mandarin.backend.user.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
+@Setter
 @NoArgsConstructor
 @Entity
 @Table(name = "\"user\"")
@@ -17,11 +19,12 @@ public class User {
     @Column(name = "favorite_team")
     private Long favoriteTeam;
 
-    @Column(name = "nickname")
+    @Column(name = "nickname", unique=true)
     private String nickname;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "baseball_level")
-    private String baseballLevel;
+    private BaseballLevel baseballLevel;
 
     @Column(name = "role", nullable = false)
     private String role;
@@ -36,9 +39,9 @@ public class User {
         return u;
     }
 
-    public void completeOnboarding(Long favoriteTeam, String nickname, String baseballLevel) {
-        this.favoriteTeam = favoriteTeam;
+    public void completeOnboarding(String nickname, Long favoriteTeam, BaseballLevel baseballLevel) {
         this.nickname = nickname;
+        this.favoriteTeam = favoriteTeam;
         this.baseballLevel = baseballLevel;
         this.signupCompleted = true;
     }

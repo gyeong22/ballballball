@@ -1,8 +1,11 @@
 package com.mandarin.backend.user.repository;
 
-import com.mandarin.backend.user.domain.User;
+import com.mandarin.backend.user.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface UserRepository extends JpaRepository<User, Long> {
+import java.util.Optional;
 
+public interface UserRepository extends JpaRepository<User, Long> {
+    boolean existsByNickname(String nickname);
+    Optional<User> findById(Long userId);
 }
