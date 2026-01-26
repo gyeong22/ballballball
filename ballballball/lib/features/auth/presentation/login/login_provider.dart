@@ -1,16 +1,16 @@
 import 'package:riverpod/riverpod.dart';
 
 import '../../data/login/data_source/login_data_source.dart';
-import '../../data/login/data_source/login_data_source_impl.dart';
+import '../../data/login/data_source/mock_login_data_source.dart';
 import '../../data/login/login_repository_impl.dart';
 import '../../domain/login/login_entity.dart';
 import '../../domain/login/login_repository.dart';
 import '../../domain/login/usecases/login_usecase.dart';
-import '../../../../core/providers/dio_provider.dart';
+import '../../../../core/auth/auth_provider.dart';
 import 'login_state.dart';
 
 final loginDataSourceProvider = AutoDisposeProvider<LoginDataSource>((ref) {
-  return LoginDataSourceImpl(ref.watch(dioProvider));
+  return MockLoginDataSource();
 });
 
 final loginRepositoryProvider = AutoDisposeProvider<LoginRepository>((ref) {
@@ -66,6 +66,14 @@ class LoginNotifier extends AutoDisposeNotifier<LoginState> {
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
       final result = await action();
+      final accessToken = result.accessToken;
+      final refreshToken = result.refreshToken;
+      if (accessToken != null && accessToken.isNotEmpty) {
+        await ref.read(authNotifierProvider.notifier).setTokens(
+          accessToken: accessToken,
+          refreshToken: refreshToken,
+        );
+      }
       state = state.copyWith(isLoading: false, result: result);
       return result;
     } catch (e) {
