@@ -7,8 +7,10 @@ import com.mandarin.backend.recommendation.dto.RecommendationClickRequest;
 import com.mandarin.backend.recommendation.dto.RecommendationClickResponse;
 import com.mandarin.backend.recommendation.service.RecommendationService;
 import com.mandarin.backend.recommendation.service.RecommendationServiceImpl;
+import com.mandarin.backend.security.principal.UserPrincipal;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -28,8 +30,11 @@ public class RecommendationController {
     public ResponseEntity<ApiResponse<CompanionRecommendationResponse>> getRecommendations(
             @RequestHeader("X-Session-Id")UUID sessionId,
             @RequestParam(defaultValue = "5")Integer size, // size: 5
-            @RequestParam(defaultValue = "lgbm")String algo // 기본 모델: lgbm 고정
+            @RequestParam(defaultValue = "lgbm")String algo, // 기본 모델: lgbm 고정
+            @AuthenticationPrincipal UserPrincipal userPrincipal
             ) {
+
+        long userId = userPrincipal.getUserId();
 
         // UUID가 헤더에 있기 때문에 ModelAttribute로 받을 수 없음
         CompanionRecommendationRequest req = CompanionRecommendationRequest.builder()
@@ -38,7 +43,7 @@ public class RecommendationController {
                 .algo(algo)
                 .build();
 
-        CompanionRecommendationResponse res = recommendationService.getRecommendations(req);
+        CompanionRecommendationResponse res = recommendationService.getRecommendations(req, userId);
 
         return ResponseEntity.ok(ApiResponse.success(res));
     }

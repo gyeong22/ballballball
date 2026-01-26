@@ -22,6 +22,10 @@ public class ScoreFeatures {
     @JsonProperty("companion_profile_count")
     private Integer companionProfileCount;
 
+    @NotNull
+    @JsonProperty("meeting_age_hours") // 동행의 생성 시간
+    private Double meetingAgeHours;
+
     @NotNull // 여석 수
     @JsonProperty("remaining_slots")
     private Integer remainingSlots;

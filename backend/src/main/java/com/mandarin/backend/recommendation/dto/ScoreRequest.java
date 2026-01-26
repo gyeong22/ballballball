@@ -26,19 +26,4 @@ public class ScoreRequest {
     @NotEmpty
     @Valid
     private List<ScoreItem> items;
-
-    @Getter
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class ScoreItem {
-
-        @NotNull
-        @JsonProperty("companion_id")
-        private Long companionId;
-
-        @NotNull
-        @Valid
-        private ScoreFeatures features; // ML 점수 계산에 필요한 feature들
-    }
 }
