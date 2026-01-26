@@ -6,10 +6,12 @@ import com.mandarin.backend.companion.dto.CompanionCreateRequest;
 import com.mandarin.backend.companion.dto.CompanionUpdateRequest;
 import com.mandarin.backend.companion.service.CompanionService;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -43,6 +45,17 @@ public class CompanionController {
     public ResponseEntity<?> deleteCompanion(@PathVariable Long companionId){
         companionService.deleteCompanion(companionId);
         return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+    @GetMapping("/my")
+    public ResponseEntity<?> getCompanionsByType(@RequestParam String type){
+        return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionListByType(1L,type))));
+    }
+
+    @GetMapping("/{companionId}")
+    public ResponseEntity<?> getCompanionDetail(@PathVariable Long companionId){
+
+        return ResponseEntity.ok(ApiResponse.success(Map.of("companion", companionService.getCompanion(companionId))));
     }
 
 

@@ -20,6 +20,8 @@ public interface CompanionService {
     public List<CompanionViewResponse> getCompanionList();
     //내가 만든 동행 조회
     public List<CompanionViewResponse> getCompanionListByHost(Long hostUserId);
+
+    public List<CompanionViewResponse> getCompanionListByType(Long userId, String type);
     //동행 카테고리별 조회
     public List<CompanionViewResponse> getCompanionListByCategory(String category);
     //동행 상세 조회

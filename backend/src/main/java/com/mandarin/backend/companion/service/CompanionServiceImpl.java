@@ -35,8 +35,23 @@ public class CompanionServiceImpl implements CompanionService{
     @Override
     public List<CompanionViewResponse> getCompanionListByHost(Long hostUserId) {
         // 회원 검증
+
+
         List<Companion> companionList = companionRepository.findByHostUserId(hostUserId);
 
+        return companionList.stream().map(this::toViewResponse).toList();
+    }
+
+    @Override
+    public List<CompanionViewResponse> getCompanionListByType(Long userId, String type) {
+        //회원 검증
+
+        List<Companion> companionList = null;
+        if (type.equals("hosted")){  //내가 만든 동행
+            companionList = companionRepository.findByHostUserId(userId);
+        }else{ // 내가 참여한 동행
+
+        }
         return companionList.stream().map(this::toViewResponse).toList();
     }
 
