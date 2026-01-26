@@ -31,7 +31,7 @@ class CategorySearchAppBar extends StatelessWidget implements PreferredSizeWidge
 
   @override
   Size get preferredSize => Size.fromHeight(
-    kToolbarHeight + categoryHeight + 72, // 👈 70 → 72로 증가
+    kToolbarHeight + categoryHeight + 72,
   );
 
   @override
@@ -39,7 +39,7 @@ class CategorySearchAppBar extends StatelessWidget implements PreferredSizeWidge
     return Container(
       color: backgroundColor ?? AppColorStyles.white,
       child: SafeArea(
-        bottom: false, // 👈 추가
+        bottom: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -151,15 +151,15 @@ class _SearchBar extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 46, // 👈 48 → 46으로 감소
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11), // 👈 12 → 11로 감소
+        height: 46,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
         decoration: BoxDecoration(
           color: AppColorStyles.gray5.withAlpha(200),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
-            Icon(
+            const Icon(
               Icons.search,
               color: AppColorStyles.gray2,
               size: 22,
@@ -234,7 +234,7 @@ Widget previewManyCategories() {
     home: Scaffold(
       appBar: CategorySearchAppBar(
         title: '여행',
-        categories: [
+        categories: const [
           '전체',
           '국내여행',
           '해외여행',
@@ -262,7 +262,7 @@ Widget previewNoSelection() {
     home: Scaffold(
       appBar: CategorySearchAppBar(
         title: '동행',
-        categories: ['같이가요', '같이사요', '같이봐요'],
+        categories: const ['같이가요', '같이사요', '같이봐요'],
         onCategorySelected: (category) {},
         onSearchTap: () {},
       ),
@@ -280,7 +280,7 @@ Widget previewCustomSearchHint() {
     home: Scaffold(
       appBar: CategorySearchAppBar(
         title: '맛집',
-        categories: ['한식', '중식', '일식', '양식'],
+        categories: const ['한식', '중식', '일식', '양식'],
         selectedCategory: '한식',
         searchHint: '맛집 이름이나 지역을 검색하세요',
         onCategorySelected: (category) {},
@@ -300,7 +300,7 @@ Widget previewDifferentTrailing() {
     home: Scaffold(
       appBar: CategorySearchAppBar(
         title: '동행',
-        categories: ['같이가요', '같이사요', '같이봐요'],
+        categories: const ['같이가요', '같이사요', '같이봐요'],
         selectedCategory: '같이가요',
         onCategorySelected: (category) {},
         onSearchTap: () {},
