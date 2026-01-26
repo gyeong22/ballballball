@@ -11,12 +11,16 @@ import java.util.List;
 @Builder
 public class CompanionViewResponse {
 
+    private Long companionId;
     private String title;
     private String content;
     private List<CompanionTagResponse> tags;
+    private int currentParticipants;
+    private boolean isParticipate;
     private String profileImg;
     private String userId;
     private String ageGroup;
     private String gender;
+    private String status;
 
 }
