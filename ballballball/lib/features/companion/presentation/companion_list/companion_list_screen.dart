@@ -1,7 +1,6 @@
 import 'package:ballballball/features/companion/presentation/detail/screen/companion_detail_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../shared/widgets/app_bar/category_search_app_bar.dart';
 import '../../domain/companion_list/companion_category.dart';
@@ -115,7 +114,7 @@ class _CompanionListScreenState extends ConsumerState<CompanionListScreen> {
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (context) => CompanionDetailScreen(
-                    companionId: companions[index].companionId,
+                    companionId: companion.id,
                   ),
                 ),
               );
