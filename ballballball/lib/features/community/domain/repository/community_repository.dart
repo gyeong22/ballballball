@@ -8,7 +8,7 @@ import '../entity/community_post_list_entity.dart';
 import '../entity/community_post_update_entity.dart';
 import '../entity/community_reaction_entity.dart';
 
-abstract class CommunityRepository {
+abstract interface class CommunityRepository {
   Future<CommunityPostListEntity> fetchPosts({
     String? category,
     String sort = 'new',

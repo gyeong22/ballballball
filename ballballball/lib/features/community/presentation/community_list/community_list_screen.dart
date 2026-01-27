@@ -231,7 +231,7 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            '게시글이 없습니다',
+            '아직 작성된 게시글이 없습니다.',
             style: KBODiaGothicTextStyle.medium(
               fontSize: 14,
               color: AppColorStyles.gray1,

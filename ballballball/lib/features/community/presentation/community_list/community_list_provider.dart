@@ -1,4 +1,4 @@
-import 'package:riverpod/riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../data/data_source/community_data_source.dart';
 import '../../data/data_source/mock_community_data_source.dart';
@@ -9,28 +9,37 @@ import '../../domain/repository/community_repository.dart';
 import '../../domain/usecase/community_usecase.dart';
 import 'community_list_state.dart';
 
-final communityReactionOverridesProvider =
-    StateProvider<Map<int, CommunityReactionEntity>>((ref) => {});
+part 'community_list_provider.g.dart';
 
-final communityDataSourceProvider = Provider<CommunityDataSource>((ref) {
-  return MockCommunityDataSource();
-  // TODO: Replace with CommunityDataSourceImpl when API is ready.
-});
+final _mockCommunityDataSource = MockCommunityDataSource();
 
-final communityRepositoryProvider = Provider<CommunityRepository>((ref) {
+@riverpod
+class CommunityReactionOverrides extends _$CommunityReactionOverrides {
+  @override
+  Map<int, CommunityReactionEntity> build() => {};
+
+  void set(int postId, CommunityReactionEntity reaction) {
+    state = {...state, postId: reaction};
+  }
+}
+
+@riverpod
+CommunityDataSource communityDataSource(CommunityDataSourceRef ref) {
+  return _mockCommunityDataSource;
+}
+
+@riverpod
+CommunityRepository communityRepository(CommunityRepositoryRef ref) {
   return CommunityRepositoryImpl(ref.watch(communityDataSourceProvider));
-});
+}
 
-final communityUseCaseProvider = Provider<CommunityUseCase>((ref) {
+@riverpod
+CommunityUseCase communityUseCase(CommunityUseCaseRef ref) {
   return CommunityUseCase(ref.watch(communityRepositoryProvider));
-});
+}
 
-final communityListNotifierProvider =
-NotifierProvider<CommunityListNotifier, CommunityListState>(
-  CommunityListNotifier.new,
-);
-
-class CommunityListNotifier extends Notifier<CommunityListState> {
+@riverpod
+class CommunityListNotifier extends _$CommunityListNotifier {
   static const int _pageSize = 10;
 
   @override
@@ -121,7 +130,7 @@ class CommunityListNotifier extends Notifier<CommunityListState> {
     final optimisticPosts = [...state.posts];
     optimisticPosts[index] = optimistic;
     state = state.copyWith(posts: optimisticPosts);
-    _setReactionOverrideFromPost(ref, postId, optimistic, type);
+    _setReactionOverrideFromPost(postId, optimistic, type);
 
     try {
       final reaction = await ref
@@ -147,7 +156,7 @@ class CommunityListNotifier extends Notifier<CommunityListState> {
           updatedAt: latest.updatedAt,
         );
         state = state.copyWith(posts: latestPosts);
-        _setReactionOverride(ref, postId, reaction);
+        _setReactionOverride(postId, reaction);
       }
     } catch (_) {
       // ignore for now
@@ -202,33 +211,97 @@ class CommunityListNotifier extends Notifier<CommunityListState> {
   }
 
   int _decrement(int value) => value > 0 ? value - 1 : 0;
-}
 
-void _setReactionOverride(
-  Ref ref,
-  int postId,
-  CommunityReactionEntity reaction,
-) {
-  final current = ref.read(communityReactionOverridesProvider);
-  final next = Map<int, CommunityReactionEntity>.from(current);
-  next[postId] = reaction;
-  ref.read(communityReactionOverridesProvider.notifier).state = next;
-}
+  void applyReactionSnapshot({
+    required int postId,
+    required int likeCount,
+    required int dislikeCount,
+    required String? myReaction,
+  }) {
+    final index = state.posts.indexWhere((post) => post.id == postId);
+    if (index == -1) {
+      return;
+    }
 
-void _setReactionOverrideFromPost(
-  Ref ref,
-  int postId,
-  CommunityPostEntity post,
-  String requestedType,
-) {
-  _setReactionOverride(
-    ref,
-    postId,
-    CommunityReactionEntity(
-      reacted: post.myReaction == requestedType,
-      reactionType: post.myReaction,
-      likeCount: post.likeCount,
-      dislikeCount: post.dislikeCount,
-    ),
-  );
+    final target = state.posts[index];
+    final updated = CommunityPostEntity(
+      id: target.id,
+      title: target.title,
+      content: target.content,
+      category: target.category,
+      images: target.images,
+      author: target.author,
+      viewCount: target.viewCount,
+      commentCount: target.commentCount,
+      likeCount: likeCount,
+      dislikeCount: dislikeCount,
+      myReaction: myReaction,
+      createdAt: target.createdAt,
+      updatedAt: target.updatedAt,
+    );
+
+    final nextPosts = [...state.posts];
+    nextPosts[index] = updated;
+    state = state.copyWith(posts: nextPosts);
+    _setReactionOverride(
+      postId,
+      CommunityReactionEntity(
+        reacted: myReaction != null,
+        reactionType: myReaction,
+        likeCount: likeCount,
+        dislikeCount: dislikeCount,
+      ),
+    );
+  }
+
+  void updateCommentCount({
+    required int postId,
+    required int delta,
+  }) {
+    if (delta == 0) return;
+    final index = state.posts.indexWhere((post) => post.id == postId);
+    if (index == -1) return;
+
+    final target = state.posts[index];
+    final nextCount = target.commentCount + delta;
+    final updated = CommunityPostEntity(
+      id: target.id,
+      title: target.title,
+      content: target.content,
+      category: target.category,
+      images: target.images,
+      author: target.author,
+      viewCount: target.viewCount,
+      commentCount: nextCount < 0 ? 0 : nextCount,
+      likeCount: target.likeCount,
+      dislikeCount: target.dislikeCount,
+      myReaction: target.myReaction,
+      createdAt: target.createdAt,
+      updatedAt: target.updatedAt,
+    );
+
+    final nextPosts = [...state.posts];
+    nextPosts[index] = updated;
+    state = state.copyWith(posts: nextPosts);
+  }
+
+  void _setReactionOverride(int postId, CommunityReactionEntity reaction) {
+    ref.read(communityReactionOverridesProvider.notifier).set(postId, reaction);
+  }
+
+  void _setReactionOverrideFromPost(
+      int postId,
+      CommunityPostEntity post,
+      String requestedType,
+      ) {
+    _setReactionOverride(
+      postId,
+      CommunityReactionEntity(
+        reacted: post.myReaction == requestedType,
+        reactionType: post.myReaction,
+        likeCount: post.likeCount,
+        dislikeCount: post.dislikeCount,
+      ),
+    );
+  }
 }

@@ -70,6 +70,9 @@ class CommunityDetailNotifier
         comments: [created, ...state.comments],
       );
       _updatePostCommentCount(1);
+      ref
+          .read(communityListNotifierProvider.notifier)
+          .updateCommentCount(postId: _postId, delta: 1);
     } catch (e) {
       state = state.copyWith(errorMessage: e.toString());
     }
@@ -103,6 +106,9 @@ class CommunityDetailNotifier
         state.comments.where((comment) => comment.id != commentId).toList(),
       );
       _updatePostCommentCount(-1);
+      ref
+          .read(communityListNotifierProvider.notifier)
+          .updateCommentCount(postId: _postId, delta: -1);
     } catch (e) {
       state = state.copyWith(errorMessage: e.toString());
     }
@@ -142,6 +148,12 @@ class CommunityDetailNotifier
 
     final optimistic = _applyLocalToggle(current, type);
     state = state.copyWith(post: optimistic);
+    ref.read(communityListNotifierProvider.notifier).applyReactionSnapshot(
+      postId: optimistic.id,
+      likeCount: optimistic.likeCount,
+      dislikeCount: optimistic.dislikeCount,
+      myReaction: optimistic.myReaction,
+    );
 
     if (sendRequest) {
       try {
@@ -150,22 +162,27 @@ class CommunityDetailNotifier
             .toggleReaction(_postId, type);
         final latest = state.post;
         if (latest != null) {
-          state = state.copyWith(
-            post: CommunityPostEntity(
-              id: latest.id,
-              title: latest.title,
-              content: latest.content,
-              category: latest.category,
-              images: latest.images,
-              author: latest.author,
-              viewCount: latest.viewCount,
-              commentCount: latest.commentCount,
-              likeCount: reaction.likeCount,
-              dislikeCount: reaction.dislikeCount,
-              myReaction: reaction.reactionType,
-              createdAt: latest.createdAt,
-              updatedAt: latest.updatedAt,
-            ),
+          final synced = CommunityPostEntity(
+            id: latest.id,
+            title: latest.title,
+            content: latest.content,
+            category: latest.category,
+            images: latest.images,
+            author: latest.author,
+            viewCount: latest.viewCount,
+            commentCount: latest.commentCount,
+            likeCount: reaction.likeCount,
+            dislikeCount: reaction.dislikeCount,
+            myReaction: reaction.reactionType,
+            createdAt: latest.createdAt,
+            updatedAt: latest.updatedAt,
+          );
+          state = state.copyWith(post: synced);
+          ref.read(communityListNotifierProvider.notifier).applyReactionSnapshot(
+            postId: synced.id,
+            likeCount: synced.likeCount,
+            dislikeCount: synced.dislikeCount,
+            myReaction: synced.myReaction,
           );
         }
       } catch (_) {

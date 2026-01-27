@@ -49,11 +49,20 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(communityDetailNotifierProvider(widget.postId));
+    final listState = ref.watch(communityListNotifierProvider);
     final post = state.post ?? widget.initialPost;
+    CommunityPostEntity? listPost;
+    for (final item in listState.posts) {
+      if (item.id == widget.postId) {
+        listPost = item;
+        break;
+      }
+    }
+    final mergedPost = post == null ? null : _mergeReactionFromList(post, listPost);
     final reactionOverrides = ref.watch(communityReactionOverridesProvider);
-    final effectivePost = post == null
+    final effectivePost = mergedPost == null
         ? null
-        : _applyReactionOverride(post, reactionOverrides[post.id]);
+        : _applyReactionOverride(mergedPost, reactionOverrides[mergedPost.id]);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF3F3F3),
@@ -246,19 +255,13 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
                   isDisliked: post.myReaction == 'DISLIKE',
                   onLike: () {
                     ref
-                        .read(communityListNotifierProvider.notifier)
-                        .toggleReaction(postId: post.id, type: 'LIKE');
-                    ref
                         .read(communityDetailNotifierProvider(post.id).notifier)
-                        .toggleReaction('LIKE', sendRequest: false);
+                        .toggleReaction('LIKE');
                   },
                   onDislike: () {
                     ref
-                        .read(communityListNotifierProvider.notifier)
-                        .toggleReaction(postId: post.id, type: 'DISLIKE');
-                    ref
                         .read(communityDetailNotifierProvider(post.id).notifier)
-                        .toggleReaction('DISLIKE', sendRequest: false);
+                        .toggleReaction('DISLIKE');
                   },
                   trailing:
                   isOwner ? _OwnerActions(onEdit: onEdit, onDelete: onDelete) : null,
@@ -402,6 +405,30 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
       likeCount: override.likeCount,
       dislikeCount: override.dislikeCount,
       myReaction: override.reactionType,
+      createdAt: post.createdAt,
+      updatedAt: post.updatedAt,
+    );
+  }
+
+  CommunityPostEntity _mergeReactionFromList(
+    CommunityPostEntity post,
+    CommunityPostEntity? listPost,
+  ) {
+    if (listPost == null) {
+      return post;
+    }
+    return CommunityPostEntity(
+      id: post.id,
+      title: post.title,
+      content: post.content,
+      category: post.category,
+      images: post.images,
+      author: post.author,
+      viewCount: post.viewCount,
+      commentCount: listPost.commentCount,
+      likeCount: listPost.likeCount,
+      dislikeCount: listPost.dislikeCount,
+      myReaction: listPost.myReaction,
       createdAt: post.createdAt,
       updatedAt: post.updatedAt,
     );
@@ -654,12 +681,26 @@ class _CommentsSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          ...comments.map((comment) => _CommentItem(
-            comment,
-            onLike: () => onLike(comment.id),
-            onEditSave: (content) => onEditSave(comment.id, content),
-            onDelete: () => onDelete(comment.id),
-          )),
+          if (comments.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Center(
+                child: Text(
+                  '아직 작성된 댓글이 없습니다.',
+                  style: KBODiaGothicTextStyle.medium(
+                    fontSize: 14,
+                    color: AppColorStyles.gray2,
+                  ),
+                ),
+              ),
+            )
+          else
+            ...comments.map((comment) => _CommentItem(
+              comment,
+              onLike: () => onLike(comment.id),
+              onEditSave: (content) => onEditSave(comment.id, content),
+              onDelete: () => onDelete(comment.id),
+            )),
           if (hasMore || isLoadingMore) ...[
             const SizedBox(height: 8),
             Center(
