@@ -45,7 +45,7 @@ public class SecurityConfig {
 
                 // URL 권한 설정
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
+                        .requestMatchers("/error",
                                 "/api/v1/auth/**",
                                 "/api/v1/oauth/**",
                                 "/swagger-ui",
@@ -55,6 +55,10 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/api/v1/users/teams",
                                 "/api/v1/users/baseball-level"
+                                , "/api/v1/chat/**"
+                                , "/ws"
+                                , "/ws/**"
+
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
