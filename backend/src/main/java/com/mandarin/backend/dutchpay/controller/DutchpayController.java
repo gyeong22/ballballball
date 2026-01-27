@@ -32,7 +32,7 @@ public class DutchpayController {
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
         Long userId = userPrincipal.getUserId();
-        List<DutchpaySummaryResponse> res = dutchpayService.getDutchpays(userId);
+        List<DutchpaySummaryResponse> res = dutchpayService.getMyDutchpays(userId);
         return ResponseEntity.ok(ApiResponse.success(res));
     }
 
