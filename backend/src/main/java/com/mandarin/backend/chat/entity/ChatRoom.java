@@ -10,15 +10,14 @@ import lombok.NoArgsConstructor;
 @Getter
 @Entity
 @Table(name = "chat_room")
-@AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ChatRoom extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
-    @Column(length = 20)
+    @Column(length = 20, nullable = false)
     private ChatRoomType roomType; // DM | GROUP | OPEN
 
-    @Column(length = 255)
+    @Column(length = 255, nullable = false)
     private String title;
 
     @Column(columnDefinition = "TEXT")

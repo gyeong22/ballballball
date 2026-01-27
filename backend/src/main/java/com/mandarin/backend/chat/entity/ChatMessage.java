@@ -4,23 +4,24 @@ import com.mandarin.backend.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+@Getter
 @Entity
 @Table(
         name = "chat_message",
         indexes = {
-                @Index(columnList = "room_id, id")
+                @Index(name="idx_chat_message_room_id_id", columnList = "room_id, id")
         }
 )
-@AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ChatMessage extends BaseEntity {
 
-    @Column(nullable = false)
+    @Column(name = "room_id", nullable = false)
     private Long roomId;
 
-    @Column(nullable = false)
+    @Column(name = "user_id", nullable = false)
     private Long userId;
 
     @Enumerated(EnumType.STRING)
