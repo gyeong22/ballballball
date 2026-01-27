@@ -6,19 +6,24 @@ import com.mandarin.backend.user.entity.Team;
 import com.mandarin.backend.user.entity.User;
 import com.mandarin.backend.user.repository.TeamRepository;
 import com.mandarin.backend.user.repository.UserRepository;
+import com.mandarin.backend.user.storage.ImageStorage;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
 public class UserServiceImpl implements UserService {
     private final TeamRepository teamRepository;
     private final UserRepository userRepository;
-    public UserServiceImpl(TeamRepository teamRepository, UserRepository userRepository) {
+    private final ImageStorage imageStorage;
+    public UserServiceImpl(TeamRepository teamRepository, UserRepository userRepository, ImageStorage imageStorage) {
         this.teamRepository = teamRepository;
         this.userRepository = userRepository;
+        this.imageStorage = imageStorage;
     }
 
     public List<TeamResponse> getTeams(){
@@ -62,29 +67,37 @@ public class UserServiceImpl implements UserService {
         if(nickname.length() < 2 || nickname.length() > 12) {
             throw new IllegalArgumentException("닉네임은 2~12자여야 합니다.");
         }
-        if(!nickname.matches("^[가-힣a-zA-Z0-9_]+$")) {
+        if(!nickname.matches("^[가-힣a-zA-Z0-9_ ]+$")) {
             throw new IllegalArgumentException("닉네임은 한글, 영문, 숫자, 공백, _만 사용할 수 있습니다.");
         }
     }
 
 
     @Transactional
-    public OnboardingCompleteResponse completeResponse(Long userId, OnboardingCompleteRequest req) {
+    public OnboardingCompleteResponse completeOnboarding(Long userId, OnboardingCompleteRequest req) {
         // userId 가져와 -> 존재하는 userId?
         // 별명 입력 받음? -> 중복 체크 끝?
         // 응원팀 입력 받음?
         // 레벨 입력 받음?
         // 확인->닉네임 중복 체크 한 번 더 -> onboardingComplted = true;
-        User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
+
+        if (req == null) throw new IllegalArgumentException("요청이 비어있습니다.");
+        if (req.getNickname() == null) throw new IllegalArgumentException("닉네임을 입력해주세요.");
+        if (req.getTeamId() == null) throw new IllegalArgumentException("응원팀을 선택해주세요.");
+        if (req.getLevel() == null) throw new IllegalArgumentException("덕력 레벨을 선택해주세요.");
 
         String nickname = normalize(req.getNickname());
         validateNickname(nickname);
 
-        if(userRepository.existsByNickname(nickname)) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
+
+        if (userRepository.existsByNickname(nickname)) {
             throw new IllegalArgumentException("이미 사용 중인 닉네임입니다.");
         }
 
-        Team team = teamRepository.findById(req.getTeamId()).orElseThrow(() -> new IllegalArgumentException("존재하지 않는 팀입니다."));
+        Team team = teamRepository.findById(req.getTeamId())
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 팀입니다."));
 
         BaseballLevel level;
         try {
@@ -96,10 +109,8 @@ public class UserServiceImpl implements UserService {
         user.completeOnboarding(nickname, team.getTeamId(), level);
 
         try {
-            // flush로 즉시 unique 위반 감지(권장)
             userRepository.flush();
         } catch (DataIntegrityViolationException e) {
-            // DB에서 닉네임 unique 터진 경우
             throw new IllegalArgumentException("이미 사용 중인 닉네임입니다.");
         }
 
@@ -108,7 +119,84 @@ public class UserServiceImpl implements UserService {
                 user.getNickname(),
                 user.getFavoriteTeam(),
                 user.getBaseballLevel().name(),
-                true
+                user.getSignupCompleted()
+        );
+
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserResponse getMyProfile(Long userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
+
+        String favoriteTeamName = null;
+
+        Long favoriteTeamId = user.getFavoriteTeam(); // ← User에 있는 필드
+        if (favoriteTeamId != null) {
+            favoriteTeamName = teamRepository.findById(favoriteTeamId)
+                    .map(Team::getName)
+                    .orElse(null);
+        }
+
+        return new UserResponse(
+                user.getProfileImageUrl(),
+                user.getNickname(),
+                user.getEmail(),
+                user.getComment(),
+                user.getCompanionTemperature(),
+                favoriteTeamName,
+                0, 0 // 일단 동행 횟수 0으로 박아둠
+        );
+    }
+
+    @Transactional
+    public ProfileUpdateResponse updateMyProfile(Long userId, String rawNickname,String comment, MultipartFile profileImage){
+        User user = userRepository.findById(userId)
+                .orElseThrow(()->new IllegalArgumentException("존재하지 않는 사용자입니다."));
+
+        // 닉네임
+        if(rawNickname!=null) {
+            String nickname = normalize(rawNickname);
+            validateNickname(nickname);
+
+            // 닉네임이 실제로 바뀌는 경우
+            if (!nickname.equals(user.getNickname())) {
+                if (userRepository.existsByNicknameAndUserIdNot(nickname, userId)) {
+                    throw new IllegalArgumentException("이미 사용 중인 닉네임입니다.");
+                }
+                user.setNickname(nickname);
+            }
+        }
+
+        // 설명
+        if(comment!=null){
+            user.setComment(comment);
+        }
+
+        // 프로필 이미지
+        if (profileImage != null && !profileImage.isEmpty()) {
+            String contentType = profileImage.getContentType();
+            if (contentType == null || !contentType.startsWith("image/")) {
+                throw new IllegalArgumentException("이미지 파일만 업로드 가능합니다.");
+            }
+
+            String url = imageStorage.uploadProfileImage(userId, profileImage); // 나중에 S3로 교체
+            user.setProfileImageUrl(url);
+        }
+
+        ///  선택 ..
+        try {
+            userRepository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new IllegalArgumentException("이미 사용 중인 닉네임입니다.");
+        }
+
+        return new ProfileUpdateResponse(
+                user.getProfileImageUrl(),
+                user.getNickname(),
+                user.getComment()
         );
 
     }

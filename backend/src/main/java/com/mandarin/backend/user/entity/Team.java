@@ -22,4 +22,5 @@ public class Team {
 
     @Column(name="code", nullable = false, unique=true)
     private String code;
+
 }

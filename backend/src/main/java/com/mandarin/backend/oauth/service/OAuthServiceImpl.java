@@ -74,11 +74,15 @@ public class OAuthServiceImpl implements OAuthService{
             throw new OAuthException("NAVER_PROFILE_ERROR", "네이버 프로필 조회에 실패했습니다.");
         }
 
-        log.info("NAVER profile: id={}, email={}, name={}, nickname={}",
+        log.info("NAVER profile: id={}, name={}, email={}, gendr={}, age={}, birthYar={}, mobile={}",
                 profile.getResponse().getId(),
-                profile.getResponse().getEmail(),
                 profile.getResponse().getName(),
-                profile.getResponse().getNickname());
+                profile.getResponse().getEmail(),
+                profile.getResponse().getGender(),
+                profile.getResponse().getAge(),
+                profile.getResponse().getBirthyear(),
+                profile.getResponse().getMobile()
+        );
 
         String providerUserId = profile.getResponse().getId();
 
@@ -90,12 +94,12 @@ public class OAuthServiceImpl implements OAuthService{
         User user = socialLogin.getUser();
 
         // 4) JWT 발급 + Redis RT 저장
-        String accessToken = jwtTokenProvider.createAccessToken(user.getUserId(), user.getRole());
-        String refreshToken = jwtTokenProvider.createRefreshToken(user.getUserId(), user.getRole());
+        String accessToken = jwtTokenProvider.createAccessToken(user.getUserId(), user.getRole().name());
+        String refreshToken = jwtTokenProvider.createRefreshToken(user.getUserId(), user.getRole().name());
         Duration ttl = Duration.ofMinutes(refreshExpMin);
         refreshTokenRedisRepository.save(user.getUserId(), refreshToken, ttl);
 
-        return new TokenResponse(accessToken, refreshToken, user.getUserId(), user.getRole());
+        return new TokenResponse(accessToken, refreshToken, user.getUserId(), user.getRole().name());
     }
 
     @Override
@@ -106,19 +110,24 @@ public class OAuthServiceImpl implements OAuthService{
     }
 
 
-
-
-
     private SocialLogin signUpNewUserAndSocialLogin(NaverProfileResponse profile) {
         // 신규 유저: 온보딩 미완료 user 생성(필드 null) + social_login 연결
         User user = User.newSocialUser();
+
         userRepository.save(user);
 
         String providerUserId = profile.getResponse().getId();
-        String email = profile.getResponse().getEmail();
         String name = profile.getResponse().getName();
+        String email = profile.getResponse().getEmail();
+        String gender= profile.getResponse().getGender();
+        String age = profile.getResponse().getAge();
+        String birthYear= profile.getResponse().getBirthyear();
+        String mobile = profile.getResponse().getMobile();
 
-        SocialLogin sl = SocialLogin.of(user, PROVIDER_NAVER, providerUserId, email, name);
+        user.setName(name);
+        user.setEmail(email);
+
+        SocialLogin sl = SocialLogin.of(user, PROVIDER_NAVER, providerUserId, name, email, gender, age, birthYear, mobile);
         return socialLoginRepository.save(sl);
     }
 

@@ -5,8 +5,10 @@ import com.mandarin.backend.security.principal.UserPrincipal;
 import com.mandarin.backend.user.dto.*;
 import com.mandarin.backend.user.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -37,8 +39,27 @@ public class UserController {
     @PatchMapping("/me/profile")
     public ApiResponse<OnboardingCompleteResponse> complete(@AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody OnboardingCompleteRequest req) {
-        return ApiResponse.success("PROFILE_UPDATED", userService.completeResponse(principal.getUserId(), req));
-
+        return ApiResponse.success("PROFILE_UPDATED", userService.completeOnboarding(principal.getUserId(), req));
     }
+
+    @GetMapping("/me")
+    public ApiResponse<UserResponse> getMyProfile(@AuthenticationPrincipal UserPrincipal principal){
+        Long userId = principal.getUserId();
+        return ApiResponse.success(userService.getMyProfile(userId));
+    }
+
+    @PatchMapping(value = "/me", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<ProfileUpdateResponse> updateMyProfile(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam(required = false) String nickname,
+            @RequestParam(required = false) String comment,
+            @RequestParam(required = false) MultipartFile profileImage
+    ) {
+        ProfileUpdateResponse res = userService.updateMyProfile(
+                principal.getUserId(), nickname, comment, profileImage
+        );
+        return ApiResponse.success("프로필이 수정되었습니다.", res);
+    }
+
 
 }
