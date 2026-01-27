@@ -1,5 +1,7 @@
 package com.mandarin.backend.companion.entity;
 
+import com.mandarin.backend.companion.dto.CompanionCreateRequest;
+import com.mandarin.backend.companion.dto.CompanionUpdateRequest;
 import io.hypersistence.utils.hibernate.type.array.FloatArrayType;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -31,13 +33,37 @@ public class Companion {
 
     private int maxParticipants;
 
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private CompanionStatus status;
 
     private LocalDateTime createdAt;
 
     @Type(FloatArrayType.class)
     @Column(columnDefinition = "vector(1536)")
     private float[] companionAvgEmbedding;
+
+
+    public static Companion create(CompanionCreateRequest request, Long hostUserId){
+        return new Companion(
+                null,
+                hostUserId,
+                request.getCategory(),
+                request.getTitle(),
+                request.getContent(),
+                request.getMaxParticipants(),
+                CompanionStatus.valueOf(request.getStatus()),
+                LocalDateTime.now(),
+                null
+        );
+    }
+
+    public void updateFrom(CompanionUpdateRequest dto){
+        this.title = dto.getTitle();
+        this.content = dto.getContent();
+        this.category = dto.getCategory();
+        this.maxParticipants = dto.getMaxParticipants();
+        this.status = dto.getStatus();
+    }
 
 
 }
