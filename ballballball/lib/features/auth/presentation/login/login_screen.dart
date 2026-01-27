@@ -176,7 +176,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         width: 219,
                         height: 76,
                         child: Text(
-                          '볼볼볼',
+                          '뽈뽈뽈',
                           textAlign: TextAlign.center,
                           style: KBODiaGothicTextStyle.bold(
                             fontSize: 40,
@@ -227,7 +227,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 backgroundColor: AppColorStyles.white,
                                 borderColor: const Color(0xFFF7F7F7),
                                 onTap: _handleKakaoLogin,
-                                child: const _KakaoBubbleIcon(size: 28),
+                                child: const _KakaoBubbleIcon(size: 30),
                               ),
                             ],
                           ),
