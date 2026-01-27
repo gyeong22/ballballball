@@ -74,7 +74,9 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
     state = state.copyWith(
       isLoading: false,
       isNicknameChecked: result,
-      errorMessage: result ? null : '\uC774\uBBF8 \uC0AC\uC6A9\uC911\uC778 \uB2C9\uB124\uC784\uC785\uB2C8\uB2E4.',
+      errorMessage: result
+          ? null
+          : '이미 사용중인 닉네임입니다.',
     );
   }
 
@@ -85,7 +87,7 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
 
     if (nickname.isEmpty || team == null || level == null) {
       state = state.copyWith(
-        errorMessage: '모든 항목을 입력해주세요.',
+        errorMessage: '필수 항목을 모두 선택해주세요.',
       );
       return;
     }

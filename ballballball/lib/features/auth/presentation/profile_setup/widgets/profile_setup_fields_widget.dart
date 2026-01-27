@@ -52,11 +52,13 @@ class ProfileSetupNicknameField extends StatelessWidget {
     required this.controller,
     required this.onChanged,
     this.errorText,
+    this.successText,
   });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final String? errorText;
+  final String? successText;
 
   @override
   Widget build(BuildContext context) {
@@ -74,13 +76,30 @@ class ProfileSetupNicknameField extends StatelessWidget {
           ),
         ),
         if (errorText != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            errorText!,
-            style: KBODiaGothicTextStyle.light(
-              fontSize: 12,
-              height: 1.4,
-              color: AppColorStyles.warning,
+          const SizedBox(height: 2),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              errorText!,
+              style: KBODiaGothicTextStyle.light(
+                fontSize: 12,
+                height: 1.4,
+                color: AppColorStyles.warning,
+              ),
+            ),
+          ),
+        ],
+        if (successText != null) ...[
+          const SizedBox(height: 2),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              successText!,
+              style: KBODiaGothicTextStyle.light(
+                fontSize: 12,
+                height: 1.4,
+                color: AppColorStyles.primary100,
+              ),
             ),
           ),
         ],

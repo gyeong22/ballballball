@@ -1,11 +1,13 @@
+import '../api_response_dto.dart';
 import '../profile_setup_dto.dart';
 import '../team_dto.dart';
 import '../baseball_level_dto.dart';
 import 'profile_setup_data_source.dart';
+
 class MockProfileSetupDataSource implements ProfileSetupDataSource {
   static const _takenNicknames = [
     '관리자',
-    '뽈뽈뽈',
+    '볼볼볼',
     '게스트',
   ];
 
@@ -20,55 +22,78 @@ class MockProfileSetupDataSource implements ProfileSetupDataSource {
     TeamDto(id: 8, name: '한화 이글스'),
     TeamDto(id: 9, name: '롯데 자이언츠'),
     TeamDto(id: 10, name: '키움 히어로즈'),
-    TeamDto(id: 11, name: '응원하고 있는 팀이 없어요'),
+    TeamDto(id: 11, name: '응원하고 있는 팀이 없어요.'),
   ];
 
   static const _levels = [
-    BaseballLevelDto(code: 'NEWBIE', label: '뉴비'),
-    BaseballLevelDto(code: 'VETERAN', label: '고인물'),
+    BaseballLevelDto(code: 'NEWBIE', label: '뉴비 입니다.'),
+    BaseballLevelDto(code: 'VETERAN', label: '고인물 입니다.'),
   ];
 
   @override
-  Future<ProfileSetupDto> saveProfile(ProfileSetupDto profile) async {
+  Future<ApiResponseDto<ProfileSetupDto>> saveProfile(
+    ProfileSetupDto profile,
+  ) async {
     await Future.delayed(const Duration(milliseconds: 250));
     final isValid = await checkNickname(profile.nickname);
+    final isAvailable = isValid.data;
     final teamExists = _teams.any((team) => team.id == profile.favoriteTeamId);
     final levelExists =
         _levels.any((level) => level.code == profile.baseballLevel);
 
-    if (!isValid || !teamExists || !levelExists) {
+    if (!isAvailable || !teamExists || !levelExists) {
       throw StateError('Invalid profile setup payload.');
     }
 
-    return ProfileSetupDto(
-      nickname: profile.nickname,
-      favoriteTeamId: profile.favoriteTeamId,
-      baseballLevel: profile.baseballLevel,
-      userId: 12,
-      signupCompleted: true,
+    return ApiResponseDto(
+      success: true,
+      code: 'SUCCESS',
+      message: 'PROFILE_UPDATED',
+      data: ProfileSetupDto(
+        nickname: profile.nickname,
+        favoriteTeamId: profile.favoriteTeamId,
+        baseballLevel: profile.baseballLevel,
+        userId: 12,
+        signupCompleted: true,
+      ),
     );
   }
 
   @override
-  Future<bool> checkNickname(String nickname) async {
+  Future<ApiResponseDto<bool>> checkNickname(String nickname) async {
     await Future.delayed(const Duration(milliseconds: 200));
     final trimmed = nickname.trim();
-    if (trimmed.isEmpty || trimmed.length < 2) {
-      return false;
-    }
-    return !_takenNicknames
-        .any((value) => value.toLowerCase() == trimmed.toLowerCase());
+    final available = trimmed.isNotEmpty &&
+        trimmed.length >= 2 &&
+        !_takenNicknames
+            .any((value) => value.toLowerCase() == trimmed.toLowerCase());
+    return ApiResponseDto(
+      success: true,
+      code: 'SUCCESS',
+      message: available ? 'NICKNAME_AVAILABLE' : 'NICKNAME_TAKEN',
+      data: available,
+    );
   }
 
   @override
-  Future<List<TeamDto>> fetchTeams() async {
+  Future<ApiResponseDto<List<TeamDto>>> fetchTeams() async {
     await Future.delayed(const Duration(milliseconds: 200));
-    return List<TeamDto>.from(_teams);
+    return ApiResponseDto(
+      success: true,
+      code: 'SUCCESS',
+      message: 'TEAMS_FETCHED',
+      data: List<TeamDto>.from(_teams),
+    );
   }
 
   @override
-  Future<List<BaseballLevelDto>> fetchBaseballLevels() async {
+  Future<ApiResponseDto<List<BaseballLevelDto>>> fetchBaseballLevels() async {
     await Future.delayed(const Duration(milliseconds: 200));
-    return List<BaseballLevelDto>.from(_levels);
+    return ApiResponseDto(
+      success: true,
+      code: 'SUCCESS',
+      message: 'BASEBALL_LEVELS_FETCHED',
+      data: List<BaseballLevelDto>.from(_levels),
+    );
   }
 }

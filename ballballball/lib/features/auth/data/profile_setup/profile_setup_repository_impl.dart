@@ -12,24 +12,25 @@ class ProfileSetupRepositoryImpl implements ProfileSetupRepository {
   @override
   Future<ProfileSetupEntity> saveProfile(ProfileSetupEntity profile) async {
     final dto = ProfileSetupMapper.toDto(profile);
-    final saved = await _dataSource.saveProfile(dto);
-    return ProfileSetupMapper.toEntity(saved);
+    final response = await _dataSource.saveProfile(dto);
+    return ProfileSetupMapper.toEntity(response.data);
   }
 
   @override
-  Future<bool> checkNickname(String nickname) {
-    return _dataSource.checkNickname(nickname);
+  Future<bool> checkNickname(String nickname) async {
+    final response = await _dataSource.checkNickname(nickname);
+    return response.data;
   }
 
   @override
   Future<List<TeamEntity>> fetchTeams() async {
-    final dtos = await _dataSource.fetchTeams();
-    return dtos.map(ProfileSetupMapper.toTeamEntity).toList();
+    final response = await _dataSource.fetchTeams();
+    return response.data.map(ProfileSetupMapper.toTeamEntity).toList();
   }
 
   @override
   Future<List<BaseballLevelEntity>> fetchBaseballLevels() async {
-    final dtos = await _dataSource.fetchBaseballLevels();
-    return dtos.map(ProfileSetupMapper.toBaseballLevelEntity).toList();
+    final response = await _dataSource.fetchBaseballLevels();
+    return response.data.map(ProfileSetupMapper.toBaseballLevelEntity).toList();
   }
 }

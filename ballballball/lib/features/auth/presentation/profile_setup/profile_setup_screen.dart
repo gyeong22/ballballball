@@ -82,9 +82,16 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     final levels = levelsAsync.valueOrNull ?? const <BaseballLevelEntity>[];
     final canOpenTeams = teamsAsync.hasValue;
     final canOpenLevels = levelsAsync.hasValue;
-    final nicknameError = (state.errorMessage == '\uC774\uBBF8 \uC0AC\uC6A9\uC911\uC778 \uB2C9\uB124\uC784\uC785\uB2C8\uB2E4.' || state.errorMessage == '\uB2C9\uB124\uC784 \uC911\uBCF5 \uD655\uC778\uC744 \uD574\uC8FC\uC138\uC694.')
+    final nicknameError = (state.errorMessage ==
+                '이미 사용중인 닉네임입니다.' ||
+            state.errorMessage ==
+                '닉네임 중복 확인을 해주세요.')
         ? state.errorMessage
         : null;
+    final nicknameSuccess = (state.isNicknameChecked && state.errorMessage == null && state.nickname.trim().isNotEmpty)
+        ? '사용 가능한 닉네임입니다.'
+        : null;
+    final formError = state.errorMessage == '필수 항목을 모두 선택해주세요.' ? state.errorMessage : null;
     final canProceed = state.nickname.trim().isNotEmpty &&
         state.isNicknameChecked &&
         state.favoriteTeam != null &&
@@ -163,6 +170,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         controller: _nicknameController,
                         onChanged: viewModel.setNickname,
                         errorText: nicknameError,
+                        successText: nicknameSuccess,
                       ),
                     ),
                     Positioned(
@@ -197,6 +205,21 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         onTap: canOpenLevels ? () => _openSkillSheet(levels) : () {},
                       ),
                     ),
+                    if (formError != null)
+                      Positioned(
+                        left: 41,
+                        top: 520,
+                        width: 328,
+                        child: Text(
+                          formError!,
+                          textAlign: TextAlign.left,
+                          style: KBODiaGothicTextStyle.light(
+                            fontSize: 12,
+                            height: 1.4,
+                            color: AppColorStyles.warning,
+                          ),
+                        ),
+                      ),
                     Positioned(
                       left: 41,
                       top: 547,
@@ -205,9 +228,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       child: PrimaryButton(
                         text: '다음',
                         onPressed: () {
-                          if (!canProceed) {
-                            return;
-                          }
+                          viewModel.saveProfile();
                         },
                         isFullWidth: false,
                         width: 328,
