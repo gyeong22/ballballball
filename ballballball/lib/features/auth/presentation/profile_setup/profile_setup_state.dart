@@ -1,38 +1,18 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
 import '../../domain/profile_setup/baseball_level_entity.dart';
 import '../../domain/profile_setup/team_entity.dart';
 
-class ProfileSetupState {
-  final bool isLoading;
-  final String nickname;
-  final TeamEntity? favoriteTeam;
-  final BaseballLevelEntity? baseballLevel;
-  final bool isNicknameChecked;
-  final String? errorMessage;
+part 'profile_setup_state.freezed.dart';
 
-  const ProfileSetupState({
-    this.isLoading = false,
-    this.nickname = '',
-    this.favoriteTeam,
-    this.baseballLevel,
-    this.isNicknameChecked = false,
-    this.errorMessage,
-  });
-
-  ProfileSetupState copyWith({
-    bool? isLoading,
-    String? nickname,
+@freezed
+class ProfileSetupState with _$ProfileSetupState {
+  const factory ProfileSetupState({
+    @Default(false) bool isLoading,
+    @Default('') String nickname,
     TeamEntity? favoriteTeam,
     BaseballLevelEntity? baseballLevel,
-    bool? isNicknameChecked,
+    @Default(false) bool isNicknameChecked,
     String? errorMessage,
-  }) {
-    return ProfileSetupState(
-      isLoading: isLoading ?? this.isLoading,
-      nickname: nickname ?? this.nickname,
-      favoriteTeam: favoriteTeam ?? this.favoriteTeam,
-      baseballLevel: baseballLevel ?? this.baseballLevel,
-      isNicknameChecked: isNicknameChecked ?? this.isNicknameChecked,
-      errorMessage: errorMessage,
-    );
-  }
+  }) = _ProfileSetupState;
 }

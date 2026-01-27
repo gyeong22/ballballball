@@ -8,7 +8,7 @@ class ProfileSetupDataSourceImpl implements ProfileSetupDataSource {
   const ProfileSetupDataSourceImpl();
 
   @override
-  Future<ApiResponseDto<ProfileSetupDto>> saveProfile(
+  Future<ApiResponseDto<ProfileSetupDto>> postProfile(
     ProfileSetupDto profile,
   ) async {
     // TODO: Implement profile setup API.
@@ -16,7 +16,7 @@ class ProfileSetupDataSourceImpl implements ProfileSetupDataSource {
   }
 
   @override
-  Future<ApiResponseDto<bool>> checkNickname(String nickname) async {
+  Future<ApiResponseDto<bool>> fetchNicknameAvailability(String nickname) async {
     // TODO: Implement nickname duplication check API.
     throw UnimplementedError('Nickname check API not wired yet.');
   }

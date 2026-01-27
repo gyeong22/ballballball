@@ -1,4 +1,4 @@
-import 'package:riverpod/riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../data/profile_setup/data_source/mock_profile_setup_data_source.dart';
 import '../../data/profile_setup/data_source/profile_setup_data_source.dart';
@@ -7,36 +7,61 @@ import '../../domain/profile_setup/baseball_level_entity.dart';
 import '../../domain/profile_setup/profile_setup_entity.dart';
 import '../../domain/profile_setup/profile_setup_repository.dart';
 import '../../domain/profile_setup/team_entity.dart';
-import '../../domain/profile_setup/usecases/profile_setup_usecase.dart';
+import '../../domain/profile_setup/usecases/check_nickname_usecase.dart';
+import '../../domain/profile_setup/usecases/get_baseball_levels_usecase.dart';
+import '../../domain/profile_setup/usecases/get_teams_usecase.dart';
+import '../../domain/profile_setup/usecases/save_profile_usecase.dart';
 import 'profile_setup_state.dart';
 
-final profileSetupDataSourceProvider = Provider<ProfileSetupDataSource>((ref) {
+part 'profile_setup_provider.g.dart';
+
+// DataSource Provider
+@riverpod
+ProfileSetupDataSource profileSetupDataSource(ProfileSetupDataSourceRef ref) {
   return MockProfileSetupDataSource();
-});
+}
 
-final profileSetupRepositoryProvider = Provider<ProfileSetupRepository>((ref) {
+// Repository Provider
+@riverpod
+ProfileSetupRepository profileSetupRepository(ProfileSetupRepositoryRef ref) {
   return ProfileSetupRepositoryImpl(ref.watch(profileSetupDataSourceProvider));
-});
+}
 
-final profileSetupUseCaseProvider = Provider<ProfileSetupUseCase>((ref) {
-  return ProfileSetupUseCase(ref.watch(profileSetupRepositoryProvider));
-});
+// UseCase Providers
+@riverpod
+GetTeamsUseCase getTeamsUseCase(GetTeamsUseCaseRef ref) {
+  return GetTeamsUseCase(ref.watch(profileSetupRepositoryProvider));
+}
 
-final profileSetupTeamsProvider = FutureProvider<List<TeamEntity>>((ref) async {
-  return ref.watch(profileSetupUseCaseProvider).fetchTeams();
-});
+@riverpod
+GetBaseballLevelsUseCase getBaseballLevelsUseCase(GetBaseballLevelsUseCaseRef ref) {
+  return GetBaseballLevelsUseCase(ref.watch(profileSetupRepositoryProvider));
+}
 
-final profileSetupLevelsProvider =
-    FutureProvider<List<BaseballLevelEntity>>((ref) async {
-  return ref.watch(profileSetupUseCaseProvider).fetchBaseballLevels();
-});
+@riverpod
+CheckNicknameUseCase checkNicknameUseCase(CheckNicknameUseCaseRef ref) {
+  return CheckNicknameUseCase(ref.watch(profileSetupRepositoryProvider));
+}
 
-final profileSetupNotifierProvider =
-    NotifierProvider<ProfileSetupNotifier, ProfileSetupState>(
-  ProfileSetupNotifier.new,
-);
+@riverpod
+SaveProfileUseCase saveProfileUseCase(SaveProfileUseCaseRef ref) {
+  return SaveProfileUseCase(ref.watch(profileSetupRepositoryProvider));
+}
 
-class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
+// Data Providers
+@riverpod
+Future<List<TeamEntity>> profileSetupTeams(ProfileSetupTeamsRef ref) async {
+  return ref.watch(getTeamsUseCaseProvider)();
+}
+
+@riverpod
+Future<List<BaseballLevelEntity>> profileSetupLevels(ProfileSetupLevelsRef ref) async {
+  return ref.watch(getBaseballLevelsUseCaseProvider)();
+}
+
+// Notifier Provider
+@riverpod
+class ProfileSetupNotifier extends _$ProfileSetupNotifier {
   @override
   ProfileSetupState build() {
     return const ProfileSetupState();
@@ -69,14 +94,11 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
     }
 
     state = state.copyWith(isLoading: true, errorMessage: null);
-    final result =
-        await ref.read(profileSetupUseCaseProvider).checkNickname(nickname);
+    final result = await ref.read(checkNicknameUseCaseProvider)(nickname);
     state = state.copyWith(
       isLoading: false,
       isNicknameChecked: result,
-      errorMessage: result
-          ? null
-          : '이미 사용중인 닉네임입니다.',
+      errorMessage: result ? null : '이미 사용중인 닉네임입니다.',
     );
   }
 
@@ -100,7 +122,7 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
     }
 
     state = state.copyWith(isLoading: true, errorMessage: null);
-    await ref.read(profileSetupUseCaseProvider).saveProfile(
+    await ref.read(saveProfileUseCaseProvider)(
       ProfileSetupEntity(
         nickname: nickname,
         favoriteTeamId: team.id,

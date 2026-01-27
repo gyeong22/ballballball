@@ -31,11 +31,11 @@ class MockProfileSetupDataSource implements ProfileSetupDataSource {
   ];
 
   @override
-  Future<ApiResponseDto<ProfileSetupDto>> saveProfile(
+  Future<ApiResponseDto<ProfileSetupDto>> postProfile(
     ProfileSetupDto profile,
   ) async {
     await Future.delayed(const Duration(milliseconds: 250));
-    final isValid = await checkNickname(profile.nickname);
+    final isValid = await fetchNicknameAvailability(profile.nickname);
     final isAvailable = isValid.data;
     final teamExists = _teams.any((team) => team.id == profile.favoriteTeamId);
     final levelExists =
@@ -60,7 +60,7 @@ class MockProfileSetupDataSource implements ProfileSetupDataSource {
   }
 
   @override
-  Future<ApiResponseDto<bool>> checkNickname(String nickname) async {
+  Future<ApiResponseDto<bool>> fetchNicknameAvailability(String nickname) async {
     await Future.delayed(const Duration(milliseconds: 200));
     final trimmed = nickname.trim();
     final available = trimmed.isNotEmpty &&
