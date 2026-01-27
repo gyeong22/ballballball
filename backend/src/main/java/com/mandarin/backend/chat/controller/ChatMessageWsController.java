@@ -33,7 +33,7 @@ public class ChatMessageWsController {
                 .roomId(saved.getRoomId())
                 .senderId(saved.getUserId())     // 엔티티 필드가 userId니까 이게 맞음
                 .content(saved.getContent())
-                .sentAt(saved.getCreatedAt())
+                .createdAt(saved.getCreatedAt())
                 .build();
 
         messagingTemplate.convertAndSend("/topic/chat/rooms/" + roomId, payload);

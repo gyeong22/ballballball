@@ -13,5 +13,5 @@ public class ChatMessageBroadcastResponse {
     private Long roomId;
     private Long senderId;
     private String content;
-    private OffsetDateTime sentAt;
+    private OffsetDateTime createdAt;
 }
