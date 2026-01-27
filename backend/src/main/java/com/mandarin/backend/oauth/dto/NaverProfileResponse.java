@@ -14,9 +14,11 @@ public class NaverProfileResponse {
     @Setter
     public static class Response {
         private String id; // 소셜 제공 id (provider_user_id)
-        private String email;
-        private String nickname;
         private String name;
-        private String profile_image;
+        private String email;
+        private String gender; // F/M/U
+        private String age; // 연령대
+        private String birthyear;
+        private String mobile;
     }
 }
