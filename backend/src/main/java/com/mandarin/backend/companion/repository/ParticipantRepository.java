@@ -1,0 +1,49 @@
+package com.mandarin.backend.companion.repository;
+
+import com.mandarin.backend.companion.dto.ParticipantInfoResponse;
+import com.mandarin.backend.companion.entity.CompanionParticipant;
+import com.mandarin.backend.companion.entity.ParticipantStatus;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface ParticipantRepository extends JpaRepository<CompanionParticipant, Long> {
+
+    List<CompanionParticipant> findAllByCompanionIdAndStatus(
+            Long companionId,
+            ParticipantStatus status
+    );
+
+    Optional<CompanionParticipant> findByCompanionIdAndParticipantId(
+            Long companionId,
+            Long participantId
+    );
+
+    int countByCompanionIdAndStatus(
+            Long companionId,
+            ParticipantStatus status
+    );
+
+
+    @Query("""
+    select new com.mandarin.backend.companion.dto.ParticipantInfoResponse(
+        p.companionParticipantId,
+        u.profileImageUrl,
+        u.nickname
+    )
+    from CompanionParticipant p
+    join User u on p.participantId = u.userId
+    where p.companionId = :companionId
+      and p.status = :status
+""")
+    List<ParticipantInfoResponse> findParticipantInfos(
+            @Param("companionId") Long companionId,
+            @Param("status") ParticipantStatus status
+    );
+
+
+}

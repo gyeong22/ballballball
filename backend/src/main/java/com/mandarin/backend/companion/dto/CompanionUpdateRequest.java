@@ -1,5 +1,6 @@
 package com.mandarin.backend.companion.dto;
 
+import com.mandarin.backend.companion.entity.CompanionCategory;
 import com.mandarin.backend.companion.entity.CompanionStatus;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -17,7 +18,7 @@ public class CompanionUpdateRequest {
     private String title;
     private String content;
     private int maxParticipants;
-    private String category;
+    private CompanionCategory category;
     @Enumerated(EnumType.STRING)
     private CompanionStatus status;
 

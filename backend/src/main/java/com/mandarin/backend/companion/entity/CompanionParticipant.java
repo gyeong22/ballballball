@@ -2,12 +2,16 @@ package com.mandarin.backend.companion.entity;
 
 
 import jakarta.persistence.*;
+import lombok.*;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Entity
 @Table(name = "companion_participant")
+@AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
+@Builder
 public class CompanionParticipant {
 
     @Id
@@ -21,11 +25,25 @@ public class CompanionParticipant {
 
     private String role;
 
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private ParticipantStatus status;
 
     private LocalDateTime joinedAt;
 
-    private String appliedSource;
 
-    private UUID appliedRequestId;
+    public void updateStatus(String status){
+        this.status = ParticipantStatus.valueOf(status);
+    }
+
+    public static CompanionParticipant create(Long companionId, Long applicationId){
+        return new CompanionParticipant(
+                null,
+                companionId,
+                applicationId,
+                "MEMBER",
+                ParticipantStatus.ACTIVE,
+                LocalDateTime.now()
+        );
+    }
+
 }

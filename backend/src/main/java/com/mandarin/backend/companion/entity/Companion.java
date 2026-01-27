@@ -25,7 +25,8 @@ public class Companion {
 
     private Long hostUserId;
 
-    private String category;
+    @Enumerated(EnumType.STRING)
+    private CompanionCategory category;
 
     private String title;
 
@@ -63,6 +64,10 @@ public class Companion {
         this.category = dto.getCategory();
         this.maxParticipants = dto.getMaxParticipants();
         this.status = dto.getStatus();
+    }
+
+    public void updateStatus(String status){
+        this.status = CompanionStatus.valueOf(status);
     }
 
 
