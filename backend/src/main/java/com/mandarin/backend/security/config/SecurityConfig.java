@@ -53,7 +53,8 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/v3/api-docs",
                                 "/v3/api-docs/**",
-                                "/api/v1/users/teams"
+                                "/api/v1/users/teams",
+                                "/api/v1/users/baseball-level"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

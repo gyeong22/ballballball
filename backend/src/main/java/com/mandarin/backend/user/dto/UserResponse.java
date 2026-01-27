@@ -1,0 +1,19 @@
+package com.mandarin.backend.user.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+import java.math.BigDecimal;
+
+@Getter
+@AllArgsConstructor
+public class UserResponse {
+    private String profileImageUrl;
+    private String nickname;
+    private String email;
+    private String comment;
+    private BigDecimal companionTemperature;
+    private String favoriteTeam;
+    private int gameCount;
+    private int companionCount;
+}
