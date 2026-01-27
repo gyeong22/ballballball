@@ -1,7 +1,7 @@
-import '../api_response_dto.dart';
-import '../profile_setup_dto.dart';
-import '../team_dto.dart';
-import '../baseball_level_dto.dart';
+import '../dto/api_response_dto.dart';
+import '../dto/profile_setup_dto.dart';
+import '../dto/team_dto.dart';
+import '../dto/baseball_level_dto.dart';
 import 'profile_setup_data_source.dart';
 
 class ProfileSetupDataSourceImpl implements ProfileSetupDataSource {

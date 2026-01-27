@@ -1,9 +1,9 @@
 import '../../domain/profile_setup/profile_setup_entity.dart';
 import '../../domain/profile_setup/team_entity.dart';
 import '../../domain/profile_setup/baseball_level_entity.dart';
-import 'team_dto.dart';
-import 'baseball_level_dto.dart';
-import 'profile_setup_dto.dart';
+import 'dto/team_dto.dart';
+import 'dto/baseball_level_dto.dart';
+import 'dto/profile_setup_dto.dart';
 class ProfileSetupMapper {
   const ProfileSetupMapper._();
 

@@ -1,25 +1,24 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
 import '../../domain/login/login_entity.dart';
 
-class LoginState {
-  final bool isLoading;
-  final LoginEntity? result;
-  final String? errorMessage;
+part 'login_state.freezed.dart';
 
-  const LoginState({
-    this.isLoading = false,
-    this.result,
-    this.errorMessage,
-  });
+@freezed
+class LoginState with _$LoginState {
+  /// 초기 상태
+  const factory LoginState.initial() = _Initial;
 
-  LoginState copyWith({
-    bool? isLoading,
-    LoginEntity? result,
-    String? errorMessage,
-  }) {
-    return LoginState(
-      isLoading: isLoading ?? this.isLoading,
-      result: result ?? this.result,
-      errorMessage: errorMessage,
-    );
-  }
+  /// 로딩 중
+  const factory LoginState.loading() = _Loading;
+
+  /// 로그인 성공
+  const factory LoginState.success({
+    required LoginEntity result,
+  }) = _Success;
+
+  /// 에러 발생
+  const factory LoginState.error({
+    required String message,
+  }) = _Error;
 }

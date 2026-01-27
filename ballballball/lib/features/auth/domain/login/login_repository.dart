@@ -1,9 +1,13 @@
 import 'login_entity.dart';
 
-abstract class LoginRepository {
-  Future<LoginEntity> loginWithKakao();
+abstract interface class LoginRepository {
   Future<String> fetchNaverAuthorizeUrl();
   Future<LoginEntity> loginWithNaver({
+    required String code,
+    required String state,
+  });
+  Future<String> fetchKakaoAuthorizeUrl();
+  Future<LoginEntity> loginWithKakao({
     required String code,
     required String state,
   });

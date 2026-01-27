@@ -9,14 +9,9 @@ class LoginRepositoryImpl implements LoginRepository {
   const LoginRepositoryImpl(this._dataSource);
 
   @override
-  Future<LoginEntity> loginWithKakao() async {
-    final dto = await _dataSource.loginWithKakao();
-    return LoginMapper.toEntity(dto);
-  }
-
-  @override
-  Future<String> fetchNaverAuthorizeUrl() {
-    return _dataSource.fetchNaverAuthorizeUrl();
+  Future<String> fetchNaverAuthorizeUrl() async {
+    final response = await _dataSource.fetchNaverAuthorizeUrl();
+    return response.data.authorizeUrl;
   }
 
   @override
@@ -24,7 +19,24 @@ class LoginRepositoryImpl implements LoginRepository {
     required String code,
     required String state,
   }) async {
-    final dto = await _dataSource.loginWithNaver(code: code, state: state);
-    return LoginMapper.toEntity(dto);
+    final response =
+        await _dataSource.loginWithNaver(code: code, state: state);
+    return LoginMapper.toEntity(response.data);
+  }
+
+  @override
+  Future<String> fetchKakaoAuthorizeUrl() async {
+    final response = await _dataSource.fetchKakaoAuthorizeUrl();
+    return response.data.authorizeUrl;
+  }
+
+  @override
+  Future<LoginEntity> loginWithKakao({
+    required String code,
+    required String state,
+  }) async {
+    final response =
+        await _dataSource.loginWithKakao(code: code, state: state);
+    return LoginMapper.toEntity(response.data);
   }
 }

@@ -1,83 +1,127 @@
-import 'package:riverpod/riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/auth/auth_provider.dart';
 import '../../data/login/data_source/login_data_source.dart';
 import '../../data/login/data_source/mock_login_data_source.dart';
 import '../../data/login/login_repository_impl.dart';
 import '../../domain/login/login_entity.dart';
 import '../../domain/login/login_repository.dart';
-import '../../domain/login/usecases/login_usecase.dart';
-import '../../../../core/auth/auth_provider.dart';
+import '../../domain/login/usecases/fetch_kakao_url_usecase.dart';
+import '../../domain/login/usecases/fetch_naver_url_usecase.dart';
+import '../../domain/login/usecases/login_with_kakao_usecase.dart';
+import '../../domain/login/usecases/login_with_naver_usecase.dart';
 import 'login_state.dart';
 
-final loginDataSourceProvider = AutoDisposeProvider<LoginDataSource>((ref) {
+part 'login_provider.g.dart';
+
+// DataSource Provider
+@riverpod
+LoginDataSource loginDataSource(LoginDataSourceRef ref) {
   return MockLoginDataSource();
-});
+}
 
-final loginRepositoryProvider = AutoDisposeProvider<LoginRepository>((ref) {
+// Repository Provider
+@riverpod
+LoginRepository loginRepository(LoginRepositoryRef ref) {
   return LoginRepositoryImpl(ref.watch(loginDataSourceProvider));
-});
+}
 
-final loginUseCaseProvider = AutoDisposeProvider<LoginUseCase>((ref) {
-  return LoginUseCase(ref.watch(loginRepositoryProvider));
-});
+// UseCase Providers
+@riverpod
+FetchNaverUrlUseCase fetchNaverUrlUseCase(FetchNaverUrlUseCaseRef ref) {
+  return FetchNaverUrlUseCase(ref.watch(loginRepositoryProvider));
+}
 
-final loginNotifierProvider =
-AutoDisposeNotifierProvider<LoginNotifier, LoginState>(
-  LoginNotifier.new,
-);
+@riverpod
+LoginWithNaverUseCase loginWithNaverUseCase(LoginWithNaverUseCaseRef ref) {
+  return LoginWithNaverUseCase(ref.watch(loginRepositoryProvider));
+}
 
-class LoginNotifier extends AutoDisposeNotifier<LoginState> {
+@riverpod
+FetchKakaoUrlUseCase fetchKakaoUrlUseCase(FetchKakaoUrlUseCaseRef ref) {
+  return FetchKakaoUrlUseCase(ref.watch(loginRepositoryProvider));
+}
+
+@riverpod
+LoginWithKakaoUseCase loginWithKakaoUseCase(LoginWithKakaoUseCaseRef ref) {
+  return LoginWithKakaoUseCase(ref.watch(loginRepositoryProvider));
+}
+
+// Notifier Provider
+@riverpod
+class LoginNotifier extends _$LoginNotifier {
   @override
   LoginState build() {
-    return const LoginState();
+    return const LoginState.initial();
   }
 
-  Future<LoginEntity?> loginWithKakao() async {
-    return _run(() => ref.read(loginUseCaseProvider).loginWithKakao());
-  }
-
+  // 네이버 로그인 URL 가져오기
   Future<String?> fetchNaverAuthorizeUrl() async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
+    state = const LoginState.loading();
     try {
-      final url = await ref.read(loginUseCaseProvider).fetchNaverAuthorizeUrl();
-      state = state.copyWith(isLoading: false);
+      final url = await ref.read(fetchNaverUrlUseCaseProvider)();
+      state = const LoginState.initial();
       return url;
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = LoginState.error(message: e.toString());
       return null;
     }
   }
 
+  // 네이버 로그인 처리
   Future<LoginEntity?> loginWithNaver({
     required String code,
     required String state,
   }) async {
-    return _run(
-          () => ref.read(loginUseCaseProvider).loginWithNaver(
-        code: code,
-        state: state,
-      ),
+    return _processLogin(
+      () => ref.read(loginWithNaverUseCaseProvider)(code: code, state: state),
     );
   }
 
-  Future<LoginEntity?> _run(
-      Future<LoginEntity> Function() action,
-      ) async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
+  // 카카오 로그인 URL 가져오기
+  Future<String?> fetchKakaoAuthorizeUrl() async {
+    state = const LoginState.loading();
+    try {
+      final url = await ref.read(fetchKakaoUrlUseCaseProvider)();
+      state = const LoginState.initial();
+      return url;
+    } catch (e) {
+      state = LoginState.error(message: e.toString());
+      return null;
+    }
+  }
+
+  // 카카오 로그인 처리
+  Future<LoginEntity?> loginWithKakao({
+    required String code,
+    required String state,
+  }) async {
+    return _processLogin(
+      () => ref.read(loginWithKakaoUseCaseProvider)(code: code, state: state),
+    );
+  }
+
+  // 공통 로그인 처리 로직
+  Future<LoginEntity?> _processLogin(
+    Future<LoginEntity> Function() action,
+  ) async {
+    state = const LoginState.loading();
     try {
       final result = await action();
       final accessToken = result.accessToken;
       final refreshToken = result.refreshToken;
+
       if (accessToken != null && accessToken.isNotEmpty) {
         await ref.read(authNotifierProvider.notifier).setTokens(
-          accessToken: accessToken,
-          refreshToken: refreshToken,
-        );
+              accessToken: accessToken,
+              refreshToken: refreshToken,
+            );
       }
-      state = state.copyWith(isLoading: false, result: result);
+
+      state = LoginState.success(result: result);
       return result;
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = LoginState.error(message: e.toString());
       return null;
     }
   }
