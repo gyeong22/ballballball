@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 @Getter
 @AllArgsConstructor
 @Builder
-public class DutchpaySummaryResponse {
+public class DutchpaySummaryItem {
 
     private Long dutchpayId;
     private String title;

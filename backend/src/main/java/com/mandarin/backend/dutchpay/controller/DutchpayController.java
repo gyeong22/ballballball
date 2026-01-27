@@ -28,11 +28,11 @@ public class DutchpayController {
 
     // 더치페이 전체 조회
     @GetMapping
-    public ResponseEntity<ApiResponse<List<DutchpaySummaryResponse>>> getMyDutchpays(
+    public ResponseEntity<ApiResponse<List<DutchpaySummaryItem>>> getMyDutchpays(
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
         Long userId = userPrincipal.getUserId();
-        List<DutchpaySummaryResponse> res = dutchpayService.getMyDutchpays(userId);
+        List<DutchpaySummaryItem> res = dutchpayService.getMyDutchpays(userId);
         return ResponseEntity.ok(ApiResponse.success(res));
     }
 
