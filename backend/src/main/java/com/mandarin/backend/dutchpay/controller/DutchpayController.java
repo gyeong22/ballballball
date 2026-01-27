@@ -1,0 +1,71 @@
+package com.mandarin.backend.dutchpay.controller;
+
+import com.mandarin.backend.common.response.ApiResponse;
+import com.mandarin.backend.dutchpay.dto.request.DutchpayCancelRequest;
+import com.mandarin.backend.dutchpay.dto.request.DutchpayPaymentConfirmRequest;
+import com.mandarin.backend.dutchpay.dto.response.*;
+import com.mandarin.backend.dutchpay.service.DutchpayService;
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@Slf4j
+@RequestMapping("/api/v1/dutchpays")
+public class DutchpayController {
+    private final DutchpayService dutchpayService;
+
+    DutchpayController(DutchpayService dutchpayService) {
+        this.dutchpayService = dutchpayService;
+    }
+
+    // 더치페이 생성은 companion에서 처리
+
+    // 더치페이 상세 조회
+    @GetMapping("/{dutchpayId}")
+    public ResponseEntity<ApiResponse<DutchpayDetailResponse>> getDetail(
+            @PathVariable Long dutchpayId
+    ) {
+        DutchpayDetailResponse res = dutchpayService.getDetail(dutchpayId);
+        return ResponseEntity.ok(ApiResponse.success(res));
+    }
+
+    // 더치페이 결제 준비(order_id) 발급
+    @PostMapping("/{dutchpayId}/payments/prepare")
+    public ResponseEntity<ApiResponse<DutchpayPaymentPrepareResponse>> preparePayment(
+            @PathVariable Long dutchpayId
+    ) {
+        DutchpayPaymentPrepareResponse res = dutchpayService.preparePayment(dutchpayId);
+        return ResponseEntity.ok(ApiResponse.success(res));
+    }
+
+    // 결제 승인(POST)
+    @PostMapping("/{dutchpayId}/payments/confirm")
+    public ResponseEntity<ApiResponse<DutchpayPaymentConfirmResponse>> confirmPayment(
+            @PathVariable Long dutchpayId,
+            @Valid @RequestBody DutchpayPaymentConfirmRequest request
+    ) {
+        DutchpayPaymentConfirmResponse res = dutchpayService.confirmPayment(dutchpayId, request);
+        return ResponseEntity.ok(ApiResponse.success(res));
+    }
+
+    // 더치페이 취소
+    @PostMapping("/{dutchpayId}/cancel")
+    public ResponseEntity<ApiResponse<DutchpayCancelResponse>> cancel(
+            @PathVariable Long dutchpayId,
+            @Valid @RequestBody DutchpayCancelRequest request
+    ) {
+        DutchpayCancelResponse res = dutchpayService.cancel(dutchpayId, request);
+        return ResponseEntity.ok(ApiResponse.success(res));
+    }
+
+    // 환불 실패건에 대해 재시도 -> 지금 당장 쓰진 않을지도
+    @PostMapping("/{dutchpayId}/refunds/retry")
+    public ResponseEntity<ApiResponse<DutchpayRefundRetryResponse>> retryRefund(
+            @PathVariable Long dutchpayId
+    ) {
+        DutchpayRefundRetryResponse res = dutchpayService.retryRefund(dutchpayId);
+        return ResponseEntity.ok(ApiResponse.success(res));
+    }
+}
