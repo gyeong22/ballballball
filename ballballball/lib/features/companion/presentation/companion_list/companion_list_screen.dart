@@ -1,4 +1,6 @@
+import 'package:ballballball/features/companion/presentation/create/screen/companion_create_screen.dart';
 import 'package:ballballball/features/companion/presentation/detail/screen/companion_detail_screen.dart';
+import 'package:ballballball/features/companion/presentation/search/screen/companion_search_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -58,8 +60,11 @@ class _CompanionListScreenState extends ConsumerState<CompanionListScreen> {
           notifier.setCategory(companionCategory);
         },
         onSearchTap: () {
-          // TODO: 검색 화면으로 이동
-          // context.push('/companion/search');
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const CompanionSearchScreen(),
+            ),
+          );
         },
         trailing: IconButton(
           icon: const Icon(Icons.chat_bubble_outline),
@@ -79,8 +84,11 @@ class _CompanionListScreenState extends ConsumerState<CompanionListScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          // TODO: 동행 생성 화면으로 이동
-          // context.push('/companion/create');
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const CompanionCreateScreen(),
+            ),
+          );
         },
         child: const Icon(Icons.add),
       ),
