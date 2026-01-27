@@ -21,7 +21,7 @@ public class ChatRoomController {
 
     private final ChatRoomService chatRoomService;
 
-    @GetMapping
+    @GetMapping("/rooms")
     public ApiResponse<ChatRoomListResponse> myChatRooms(
         @AuthenticationPrincipal UserPrincipal principal,
         @RequestParam(required = false) Long cursor,
@@ -43,6 +43,8 @@ public class ChatRoomController {
             userId = ((UserPrincipal) principal).getUserId();
 
         }
+
+        log.info("[CHAT] resolved userId = {}", userId);
 
         // null 체크만 fallback
 //        Long userId = (principal != null) ? principal.getUserId() : 1L;
