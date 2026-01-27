@@ -5,10 +5,14 @@ import com.mandarin.backend.dutchpay.dto.request.DutchpayCancelRequest;
 import com.mandarin.backend.dutchpay.dto.request.DutchpayPaymentConfirmRequest;
 import com.mandarin.backend.dutchpay.dto.response.*;
 import com.mandarin.backend.dutchpay.service.DutchpayService;
+import com.mandarin.backend.security.principal.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @Slf4j
@@ -21,6 +25,16 @@ public class DutchpayController {
     }
 
     // 더치페이 생성은 companion에서 처리
+
+    // 더치페이 전체 조회
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<DutchpaySummaryResponse>>> getMyDutchpays(
+            @AuthenticationPrincipal UserPrincipal userPrincipal
+    ) {
+        Long userId = userPrincipal.getUserId();
+        List<DutchpaySummaryResponse> res = dutchpayService.getDutchpays(userId);
+        return ResponseEntity.ok(ApiResponse.success(res));
+    }
 
     // 더치페이 상세 조회
     @GetMapping("/{dutchpayId}")
