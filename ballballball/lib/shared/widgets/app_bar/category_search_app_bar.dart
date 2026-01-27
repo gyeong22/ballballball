@@ -26,7 +26,7 @@ class CategorySearchAppBar extends StatelessWidget implements PreferredSizeWidge
     this.searchHint = '키워드를 입력해주세요',
     this.trailing,
     this.backgroundColor,
-    this.categoryHeight = 50,
+    this.categoryHeight = 40,
   });
 
   @override
@@ -152,7 +152,7 @@ class _SearchBar extends StatelessWidget {
       onTap: onTap,
       child: Container(
         height: 46,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
           color: AppColorStyles.gray5.withAlpha(200),
           borderRadius: BorderRadius.circular(12),
