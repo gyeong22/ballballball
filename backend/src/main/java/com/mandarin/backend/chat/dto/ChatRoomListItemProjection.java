@@ -1,6 +1,7 @@
 package com.mandarin.backend.chat.dto;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 
 public interface ChatRoomListItemProjection {
     Long getRoomId();
@@ -13,6 +14,8 @@ public interface ChatRoomListItemProjection {
     String getLastMessageType();
     String getLastMessageContent();
     OffsetDateTime getLastMessageCreatedAt();
+
+    List<ChatRoomListItemProjection> findMyChatRooms(Long userId);
 
     Long getUnreadCount();
 }

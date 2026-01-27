@@ -20,6 +20,8 @@ import java.util.Optional;
  */
 public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, Long> {
 
+    // 내 방 목록: APPROVED만
+    List<ChatRoomMember> findByUserIdAndStatus(Long userId, ChatRoomMemberStatus status);
 
     // 1) 방-유저로 멤버 단건 조회
     Optional<ChatRoomMember> findByRoomIdAndUserId(Long roomId, Long userId);
