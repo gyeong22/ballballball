@@ -31,4 +31,12 @@ public class ChatMessage extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String content;
 
+    public static ChatMessage of(Long roomId, Long userId, ChatMessageType type, String content) {
+        ChatMessage m = new ChatMessage();
+        m.roomId = roomId;
+        m.userId = userId;
+        m.type = type;
+        m.content = content;
+        return m;
+    }
 }
