@@ -68,14 +68,63 @@ public class UserEmbeddingServiceImpl implements UserEmbeddingService {
         userEmbeddingRepository.save(user);
     }
 
-
+    @Transactional
     @Override
     public void updateByCompanionReview(Long userId, Long companionId, int rating) {
+        float[] vector = companionProfileEmbeddingRepository.findAvgEmbeddingByCompanionId(companionId);
 
+        // 없으면 fallback => return
+        if (vector == null || vector.length == 0) {
+            vector = companionContentEmbeddingRepository.findEmbeddingByCompanionId(companionId);
+        }
+        if (vector == null || vector.length == 0) return;
+
+        // 차원 확인
+        if(vector.length != EmbeddingConstants.DIM) {
+            throw new IllegalStateException(
+                    "임베딩 차원 불일치: " + vector.length
+            );
+        }
+
+        double weight = ratingToWeight(rating);
+        if(weight == 0.0) return; // 0이면 업데이트할 필요 없음
+
+        // 있으면 get, 없으면 새로 만들기
+        UserEmbedding user = userEmbeddingRepository.findByIdForUpdate(userId)
+                .orElseGet(() -> UserEmbedding.builder()
+                        .userId(userId)
+                        .embedding(null)
+                        .embeddingModel(modelName)
+                        .build()
+                );
+
+        float[] uNew = VectorUtil.weightedUpdate(
+                user.getEmbedding(),
+                vector,
+                EmbeddingConstants.REVIEW_BETA,
+                weight
+        );
+
+        user.updateEmbedding(uNew, modelName);
+        userEmbeddingRepository.save(user);
     }
 
+    private double ratingToWeight(int rating) {
+        // 3 이하는 다 마이너스
+        return switch (rating) {
+            case 5 -> 2.0;
+            case 4 -> 1.0;
+            case 3 -> -0.5; // 0?
+            case 2 -> -1.0;
+            case 1 -> -2.0;
+            default -> 0.0;  // 범위 밖이면 무시
+        };
+    }
+
+    @Transactional
     @Override
     public void updateByPostReaction(Long userId, Long postId, ReactionType reactionType) {
 
     }
+
 }
