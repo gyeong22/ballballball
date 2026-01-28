@@ -46,8 +46,19 @@ public class ChatRoomMember extends BaseEntity {
     @Column(name="left_at")
     private OffsetDateTime leftAt;
 
-    // 생성자
-    // 데이터 생성 (가입 요청) 시 PENDING으로 대기
+    // 호스트 참여
+    // - 자동 참여
+    public static ChatRoomMember host(Long roomId, Long userId) {
+        ChatRoomMember member = new ChatRoomMember();
+        member.roomId = roomId;
+        member.userId = userId;
+        member.role = ChatRole.HOST;
+        member.status = ChatRoomMemberStatus.APPROVED;
+        return member;
+    }
+
+    // 유저 참여
+    // - 데이터 생성 (가입 요청) 시 PENDING으로 대기
     public static ChatRoomMember join(Long roomId, Long userId, ChatRole role) {
         if (roomId == null || userId == null || role == null) {
             throw new IllegalArgumentException("roomId, userId, role must not be null");

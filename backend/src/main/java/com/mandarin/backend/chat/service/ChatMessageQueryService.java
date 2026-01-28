@@ -26,7 +26,10 @@ public class ChatMessageQueryService {
      */
 
     @Transactional(readOnly = true)
-    public ChatMessagePageResponse getMessages(Long roomId, Long cursorId, int size) {
+    public ChatMessagePageResponse getMessages( Long roomId,
+                                                Long userId,
+                                                Long cursorId,
+                                                int size) {
 
         List<ChatMessage> rows;
 

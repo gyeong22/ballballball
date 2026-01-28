@@ -5,6 +5,7 @@ import com.mandarin.backend.chat.entity.ChatRoomMember;
 import com.mandarin.backend.chat.entity.ChatRoomMemberStatus;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -41,45 +42,43 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
      * 정렬: 마지막 메시지 최신순 (없으면 뒤로)
      */
     @Query(value = """
-        SELECT
-            cr.id AS roomId,
-            cr.room_type AS roomType,
-            cr.title AS title,
-            cr.status AS roomStatus,
-            crm.last_read_message_id AS lastReadMessageId,
+      SELECT
+          cr.id AS roomId,
+          cr.room_type AS roomType,
+          cr.title AS title,
+          cr.status AS roomStatus,
+          crm.last_read_message_id AS lastReadMessageId,
 
-            lm.id AS lastMessageId,
-            lm.user_id AS lastMessageUserId,
-            lm.type AS lastMessageType,
-            lm.content AS lastMessageContent,
-            lm.created_at AS lastMessageCreatedAt,
+          lm.id AS lastMessageId,
+          lm.user_id AS lastMessageUserId,
+          lm.type AS lastMessageType,
+          lm.content AS lastMessageContent,
+          lm.created_at AS lastMessageCreatedAt,
 
-            uc.unread_count AS unreadCount
-        FROM chat_room_member crm
-        JOIN chat_room cr
-          ON cr.id = crm.room_id
-        -- 방별 마지막 메시지 1개
-        LEFT JOIN LATERAL (
-            SELECT m.id, m.user_id, m.type, m.content, m.created_at
-            FROM chat_message m
-            WHERE m.room_id = cr.id
-            ORDER BY m.id DESC
-            LIMIT 1
-        ) lm ON TRUE
-        -- 방별 unread count (내 메시지 제외, lastReadMessageId 이후)
-        LEFT JOIN LATERAL (
-            SELECT COUNT(*)::bigint AS unread_count
-            FROM chat_message um
-            WHERE um.room_id = cr.id
-              AND um.user_id <> :userId
-              AND um.id > COALESCE(crm.last_read_message_id, 0)
-        ) uc ON TRUE
-        WHERE crm.user_id = :userId
-          AND crm.status = 'APPROVED'
-          AND cr.status <> 'DELETED'
-        ORDER BY lm.id DESC NULLS LAST, cr.id DESC
-        LIMIT :size
-        """, nativeQuery = true)
+          uc.unread_count AS unreadCount
+      FROM chat_room_member crm
+      JOIN chat_room cr
+        ON cr.id = crm.room_id
+      LEFT JOIN LATERAL (
+          SELECT m.id, m.user_id, m.type, m.content, m.created_at
+          FROM chat_message m
+          WHERE m.room_id = cr.id
+          ORDER BY m.id DESC
+          LIMIT 1
+      ) lm ON TRUE
+      LEFT JOIN LATERAL (
+          SELECT COUNT(*)::bigint AS unread_count
+          FROM chat_message um
+          WHERE um.room_id = cr.id
+            AND um.user_id <> :userId
+            AND um.id > COALESCE(crm.last_read_message_id, 0)
+      ) uc ON TRUE
+      WHERE crm.user_id = :userId
+        AND crm.status = 'APPROVED'
+        AND cr.status <> 'DELETED'
+      ORDER BY lm.id DESC NULLS LAST, cr.id DESC
+      LIMIT :size
+      """, nativeQuery = true)
     List<ChatRoomListItemProjection> findChatRoomListFirstPage(
             @Param("userId") Long userId,
             @Param("size") int size
@@ -93,48 +92,62 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
      * lastMessage 없는 방도 페이지에 포함하고 싶으면 별도 정책/쿼리 필요.
      */
     @Query(value = """
-        SELECT
-            cr.id AS roomId,
-            cr.room_type AS roomType,
-            cr.title AS title,
-            cr.status AS roomStatus,
-            crm.last_read_message_id AS lastReadMessageId,
+      SELECT
+          cr.id AS roomId,
+          cr.room_type AS roomType,
+          cr.title AS title,
+          cr.status AS roomStatus,
+          crm.last_read_message_id AS lastReadMessageId,
 
-            lm.id AS lastMessageId,
-            lm.user_id AS lastMessageUserId,
-            lm.type AS lastMessageType,
-            lm.content AS lastMessageContent,
-            lm.created_at AS lastMessageCreatedAt,
+          lm.id AS lastMessageId,
+          lm.user_id AS lastMessageUserId,
+          lm.type AS lastMessageType,
+          lm.content AS lastMessageContent,
+          lm.created_at AS lastMessageCreatedAt,
 
-            uc.unread_count AS unreadCount
-        FROM chat_room_member crm
-        JOIN chat_room cr
-          ON cr.id = crm.room_id
-        LEFT JOIN LATERAL (
-            SELECT m.id, m.user_id, m.type, m.content, m.created_at
-            FROM chat_message m
-            WHERE m.room_id = cr.id
-            ORDER BY m.id DESC
-            LIMIT 1
-        ) lm ON TRUE
-        LEFT JOIN LATERAL (
-            SELECT COUNT(*)::bigint AS unread_count
-            FROM chat_message um
-            WHERE um.room_id = cr.id
-              AND um.user_id <> :userId
-              AND um.id > COALESCE(crm.last_read_message_id, 0)
-        ) uc ON TRUE
-        WHERE crm.user_id = :userId
-          AND crm.status = 'APPROVED'
-          AND cr.status <> 'DELETED'
-          AND lm.id IS NOT NULL
-          AND lm.id < :cursorLastMessageId
-        ORDER BY lm.id DESC, cr.id DESC
-        LIMIT :size
-        """, nativeQuery = true)
+          uc.unread_count AS unreadCount
+      FROM chat_room_member crm
+      JOIN chat_room cr
+        ON cr.id = crm.room_id
+      LEFT JOIN LATERAL (
+          SELECT m.id, m.user_id, m.type, m.content, m.created_at
+          FROM chat_message m
+          WHERE m.room_id = cr.id
+          ORDER BY m.id DESC
+          LIMIT 1
+      ) lm ON TRUE
+      LEFT JOIN LATERAL (
+          SELECT COUNT(*)::bigint AS unread_count
+          FROM chat_message um
+          WHERE um.room_id = cr.id
+            AND um.user_id <> :userId
+            AND um.id > COALESCE(crm.last_read_message_id, 0)
+      ) uc ON TRUE
+      WHERE crm.user_id = :userId
+        AND crm.status = 'APPROVED'
+        AND cr.status <> 'DELETED'
+        AND lm.id IS NOT NULL
+        AND lm.id < :cursorLastMessageId
+      ORDER BY lm.id DESC, cr.id DESC
+      LIMIT :size
+      """, nativeQuery = true)
     List<ChatRoomListItemProjection> findChatRoomListNextPage(
             @Param("userId") Long userId,
             @Param("cursorLastMessageId") Long cursorLastMessageId,
             @Param("size") int size
+    );
+
+    @Modifying
+    @Query("""
+      UPDATE ChatRoomMember m
+      SET m.lastReadMessageId = :lastReadMessageId
+      WHERE m.roomId = :roomId
+        AND m.userId = :userId
+        AND (m.lastReadMessageId IS NULL OR m.lastReadMessageId < :lastReadMessageId)
+  """)
+    int updateLastReadMessageId(
+            @Param("roomId") Long roomId,
+            @Param("userId") Long userId,
+            @Param("lastReadMessageId") Long lastReadMessageId
     );
 }
