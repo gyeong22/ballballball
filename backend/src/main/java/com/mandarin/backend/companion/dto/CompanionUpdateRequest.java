@@ -14,12 +14,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class CompanionUpdateRequest {
-
     private String title;
     private String content;
     private int maxParticipants;
     private CompanionCategory category;
     @Enumerated(EnumType.STRING)
     private CompanionStatus status;
-
 }

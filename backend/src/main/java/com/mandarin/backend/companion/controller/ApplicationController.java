@@ -21,10 +21,9 @@ public class ApplicationController {
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
-//    // 동행 신청 상세 조회
-//    @GetMapping("/{applicationId}")
-//    public ResponseEntity<?> getApplication(@PathVariable Long applicationId){
-//        companionService.getApplication(applicationId);
-//        return ResponseEntity.ok(ApiResponse.success(null));
-//    }
+    // 동행 신청 상세 조회
+    @GetMapping("/{applicationId}")
+    public ResponseEntity<?> getApplication(@PathVariable Long applicationId){
+        return ResponseEntity.ok(ApiResponse.success(companionService.getApplication(applicationId)));
+    }
 }
