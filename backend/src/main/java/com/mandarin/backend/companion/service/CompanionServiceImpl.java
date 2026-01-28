@@ -9,6 +9,7 @@ import com.mandarin.backend.companion.repository.ParticipantRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -31,6 +32,7 @@ public class CompanionServiceImpl implements CompanionService {
         return companion.getCompanionId();
     }
 
+    @Transactional
     @Override
     public void updateCompanion(Long companionId, CompanionUpdateRequest request) {
         Companion companion = companionRepository.findById(companionId)
@@ -115,21 +117,9 @@ public class CompanionServiceImpl implements CompanionService {
         return application.getApplicationId();
     }
 
-    @Override
-    public void approveCompanion(Long companionId, Long participantId) {
-        CompanionApplication application = applicationRepository.findByCompanionIdAndApplicationId(companionId, participantId)
-                .orElseThrow(() -> new IllegalArgumentException("동행 신청 내역이 존재하지 않습니다."));
 
-        //동행 참여 승인 REQUESTED -> APPROVED
-        application.updateStatus(ApplicationStatus.APPROVED);
 
-        // 동행 참여자 생성
-        CompanionParticipant participant =
-                CompanionParticipant.create(application.getCompanionId(), participantId);
-
-        participantRepository.save(participant);
-    }
-
+    @Transactional
     @Override
     public void exitCompanion(Long companionId, Long userId) {
         if (!companionRepository.existsById(companionId)) {
@@ -149,6 +139,23 @@ public class CompanionServiceImpl implements CompanionService {
         participant.updateStatus("LEFT");  //나감 처리
     }
 
+    @Transactional
+    @Override
+    public void approveApplication(Long applicationId) {
+        CompanionApplication application = applicationRepository.findById(applicationId)
+                .orElseThrow(() -> new IllegalArgumentException("동행 신청 내역이 존재하지 않습니다."));
+
+        //동행 참여 승인 REQUESTED -> APPROVED
+        application.updateStatus(ApplicationStatus.APPROVED);
+
+        // 동행 참여자 생성
+        CompanionParticipant participant =
+                CompanionParticipant.create(application.getCompanionId(), application.getApplicationId());
+
+        participantRepository.save(participant);
+    }
+
+    @Transactional
     @Override
     public void endCompanion(Long hostUserId, Long companionId) {
         Companion companion = companionRepository.findById(companionId)
@@ -156,7 +163,7 @@ public class CompanionServiceImpl implements CompanionService {
 
         // 현재 로그인한 유저가 방장인지 확인 로직
 
-        companion.updateStatus("CLOSED"); // 동행 종료 처리
+        companion.updateStatus("CLOSE"); // 동행 종료 처리
     }
 
 
@@ -195,6 +202,11 @@ public class CompanionServiceImpl implements CompanionService {
                 .stream()
                 .map(this::toInfoResponse)
                 .toList();
+    }
+
+    @Override
+    public ApplicationDetailResponse getAppliation(Long applicationId) {
+        return null;
     }
 
 

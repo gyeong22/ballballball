@@ -8,6 +8,7 @@ import com.mandarin.backend.companion.dto.CompanionUpdateRequest;
 import com.mandarin.backend.companion.entity.CompanionCategory;
 import com.mandarin.backend.companion.service.CompanionService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/companions")
@@ -32,11 +34,6 @@ public class CompanionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(Map.of("companionId", companionId)));
     }
 
-//    @PatchMapping("/{companionId}")
-//    public ResponseEntity<?> updateCompanion(@PathVariable Long companionId, @RequestBody CompanionUpdateRequest request){
-//        companionService.updateCompanion(companionId, request);
-//        return ResponseEntity.ok(ApiResponse.success(Map.of("companionId", companionId)));
-//    }
 
     @GetMapping
     public ResponseEntity<?> getCompanions(@RequestParam(required = false) String category){
@@ -81,24 +78,20 @@ public class CompanionController {
 
     //동행 종료
     @PatchMapping("/{companionId}/end")
-    public ResponseEntity<?> endCompanion(@PathVariable Long companionId, @RequestBody ApplicationCreateRequest req){
+    public ResponseEntity<?> endCompanion(@PathVariable Long companionId){
         companionService.endCompanion(1L, companionId);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
     //동행 나가기
     @PatchMapping("/{companionId}/leave")
-    public ResponseEntity<?> exitCompanion(@PathVariable Long companionId, @RequestBody ApplicationCreateRequest req){
+    public ResponseEntity<?> exitCompanion(@PathVariable Long companionId){  //userId 받아야 함
+        log.info("in exit");
         companionService.exitCompanion(companionId, 1L);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
-    //참여처리
-    @PatchMapping("/{companionId}")
-    public ResponseEntity<?> approveCompanion(@PathVariable Long companionId){
-        companionService.approveCompanion(companionId, 1L);
-        return ResponseEntity.ok(ApiResponse.success(null));
-    }
+
 
     @GetMapping("/{companionId}/participants/count")
     public ResponseEntity<?> getParticipantCount(@PathVariable Long companionId){
