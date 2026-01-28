@@ -5,6 +5,8 @@ import com.mandarin.backend.common.response.ApiResponse;
 import com.mandarin.backend.companion.dto.ApplicationCreateRequest;
 import com.mandarin.backend.companion.dto.CompanionCreateRequest;
 import com.mandarin.backend.companion.dto.CompanionUpdateRequest;
+import com.mandarin.backend.companion.embedding.entity.CompanionContentEmbedding;
+import com.mandarin.backend.companion.embedding.service.CompanionEmbService;
 import com.mandarin.backend.companion.service.CompanionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +24,7 @@ import java.util.Map;
 public class CompanionController {
 
     private final CompanionService companionService;
+    private final CompanionEmbService companionEmbService;
 
     @PostMapping
     public ResponseEntity<?> createCompanion(@RequestBody CompanionCreateRequest request){
@@ -32,12 +35,17 @@ public class CompanionController {
         // TODO: userId 변경하기
         companionService.participate(companionId, request.getHostUserId());
 
+        // TODO: 컨텐츠 임베딩 저장
+
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(Map.of("companionId", companionId)));
     }
 
     @PatchMapping("/{companionId}")
     public ResponseEntity<?> updateCompanion(@PathVariable Long companionId, @RequestBody CompanionUpdateRequest request){
         companionService.updateCompanion(companionId, request);
+
+        // TODO: 컨텐츠 임베딩 수정
+
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
