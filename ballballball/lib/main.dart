@@ -1,14 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'features/auth/presentation/login/login_screen.dart';
 import 'features/companion/presentation/companion_list/companion_list_screen.dart';
 import 'shared/widgets/navigation/main_scaffold.dart'; // Import MainScaffold
 
 void main() {
   runApp(
     const ProviderScope(
-      child: MyApp(),
+      child: App(),
     ),
   );
+}
+
+class App extends StatelessWidget {
+  const App({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'BallBallBall',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
+      ),
+      home: const LoginScreen(),
+    );
+  }
 }
 
 class MyApp extends StatefulWidget {
