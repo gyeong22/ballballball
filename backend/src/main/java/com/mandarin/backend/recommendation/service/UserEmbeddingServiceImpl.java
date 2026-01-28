@@ -125,6 +125,39 @@ public class UserEmbeddingServiceImpl implements UserEmbeddingService {
     @Override
     public void updateByPostReaction(Long userId, Long postId, ReactionType reactionType) {
 
+        float[] vector = postEmbeddingRepository.findEmbeddingByPostId(postId);
+
+        // 없으면 return
+        if (vector == null || vector.length == 0) return;
+
+        // 차원 확인
+        if (vector.length != EmbeddingConstants.DIM) {
+            throw new IllegalStateException(
+                    "임베딩 차원 불일치: " + vector.length
+            );
+        }
+
+        // LIKE면 +1, 아니면 -1
+        int sign = (reactionType == ReactionType.LIKE) ? +1 : -1;
+
+        // 있으면 get, 없으면 새로 만들기
+        UserEmbedding user = userEmbeddingRepository.findByIdForUpdate(userId)
+                .orElseGet(() -> UserEmbedding.builder()
+                        .userId(userId)
+                        .embedding(null)
+                        .embeddingModel(modelName)
+                        .build()
+                );
+
+        float[] uNew = VectorUtil.emaUpdate(
+                user.getEmbedding(),
+                vector,
+                EmbeddingConstants.POST_ALPHA,
+                sign
+        );
+
+        user.updateEmbedding(uNew, modelName);
+        userEmbeddingRepository.save(user);
     }
 
 }
