@@ -1,0 +1,256 @@
+// lib/features/companion/data/companion_list/data_source/mock_companion_data_source.dart
+
+import '../companion_list_dto.dart';
+import '../companion_response_dto.dart';
+import '../tag_dto.dart';
+import 'companion_data_source.dart';
+
+/// Mock DataSource (테스트/개발용)
+class MockCompanionDataSource implements CompanionDataSource {
+  // 메모리 내 데이터 저장
+  final List<CompanionDto> _companions = [];
+  // 카테고리 매핑 (companionId -> category)
+  final Map<int, String> _categoryMap = {};
+  bool _initialized = false;
+  int _nextId = 1;
+
+  /// 초기화 (한 번만 실행)
+  Future<void> _initializeIfNeeded() async {
+    if (_initialized) return;
+
+    // 초기 Mock 데이터 생성
+    _companions.addAll(_generateMockData());
+    _initialized = true;
+  }
+
+  /// 카테고리 매핑 추가
+  void _addCategoryMapping(int id, String category) {
+    _categoryMap[id] = category;
+  }
+
+  /// Mock 데이터 생성
+  List<CompanionDto> _generateMockData() {
+    final data = <CompanionDto>[];
+
+    // 같이가요 (MOVE) 카테고리
+    var id = _nextId++;
+    data.add(CompanionDto(
+      companionId: id,
+      title: '잠실야구장 같이 가요',
+      content: '5/15 두산 vs KIA 경기 같이 보러 가실 분! 응원 재밌게 해요~',
+      tags: [
+        const TagDto(tagId: 1, tagName: '종료후15분'),
+        const TagDto(tagId: 2, tagName: '20대여자'),
+        const TagDto(tagId: 3, tagName: '안전귀가'),
+      ],
+      currentParticipants: 2,
+      maxParticipants: 4,
+      profileImg: 'https://picsum.photos/200',
+      userId: 'user123',
+      username: '야구러버',
+      ageGroup: '20대',
+      gender: '여자',
+      status: 'OPEN',
+    ));
+    _categoryMap[id] = 'MOVE';
+
+    id = _nextId++;
+    data.add(CompanionDto(
+      companionId: id,
+      title: '고척돔 가는 버스 같이 타요',
+      content: '강남에서 출발합니다',
+      tags: [
+        const TagDto(tagId: 8, tagName: '이동'),
+        const TagDto(tagId: 9, tagName: '40대'),
+      ],
+      currentParticipants: 6,
+      maxParticipants: 8,
+      profileImg: 'https://picsum.photos/203',
+      userId: 'user999',
+      username: '버스매니아',
+      ageGroup: '40대',
+      gender: '여자',
+      status: 'OPEN',
+    ));
+    _categoryMap[id] = 'MOVE';
+
+    // 같이봐요 (WATCH) 카테고리
+    id = _nextId++;
+    data.add(CompanionDto(
+      companionId: id,
+      title: '오늘 직관하실 분',
+      content: '18:30 경기 시작입니다. 3루쪽에서 응원해요!',
+      tags: [
+        const TagDto(tagId: 4, tagName: '직관'),
+        const TagDto(tagId: 5, tagName: '30대남자'),
+      ],
+      currentParticipants: 1,
+      maxParticipants: 3,
+      profileImg: 'https://picsum.photos/201',
+      userId: 'user456',
+      username: '직관왕',
+      ageGroup: '30대',
+      gender: '남자',
+      status: 'OPEN',
+    ));
+    _categoryMap[id] = 'WATCH';
+
+    id = _nextId++;
+    data.add(CompanionDto(
+      companionId: id,
+      title: '야구 중계 같이 봐요',
+      content: '집에서 치맥하면서 같이 응원해요!',
+      tags: [
+        const TagDto(tagId: 10, tagName: '홈관'),
+        const TagDto(tagId: 11, tagName: '치맥'),
+      ],
+      currentParticipants: 3,
+      maxParticipants: 5,
+      profileImg: 'https://picsum.photos/204',
+      userId: 'user111',
+      username: '치맥러버',
+      ageGroup: '20대',
+      gender: '남자',
+      status: 'OPEN',
+    ));
+    _categoryMap[id] = 'WATCH';
+
+    // 같이사요 (BUY) 카테고리
+    id = _nextId++;
+    data.add(CompanionDto(
+      companionId: id,
+      title: '야구 용품 같이 사요',
+      content: '스포츠 용품점 같이 가실 분 찾아요',
+      tags: [
+        const TagDto(tagId: 6, tagName: '쇼핑'),
+        const TagDto(tagId: 7, tagName: '20대'),
+      ],
+      currentParticipants: 2,
+      maxParticipants: 2,
+      profileImg: 'https://picsum.photos/202',
+      userId: 'user789',
+      username: '쇼핑마스터',
+      ageGroup: '20대',
+      gender: '남자',
+      status: 'FULL',
+    ));
+    _categoryMap[id] = 'BUY';
+
+    id = _nextId++;
+    data.add(CompanionDto(
+      companionId: id,
+      title: '유니폼 공동구매 하실 분',
+      content: '두산 어웨이 유니폼 공구합니다. 5명 모이면 할인!',
+      tags: [
+        const TagDto(tagId: 12, tagName: '공구'),
+        const TagDto(tagId: 13, tagName: '유니폼'),
+      ],
+      currentParticipants: 3,
+      maxParticipants: 5,
+      profileImg: 'https://picsum.photos/205',
+      userId: 'user222',
+      username: '공구마스터',
+      ageGroup: '30대',
+      gender: '여자',
+      status: 'OPEN',
+    ));
+    _categoryMap[id] = 'BUY';
+
+    return data;
+  }
+
+  @override
+  Future<CompanionResponseDto> fetchCompanions({
+    required int page,
+    int size = 20,
+    String? category,
+    String? search,
+  }) async {
+    await _initializeIfNeeded();
+
+    // 테스트용 지연
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    // 필터링
+    var filtered = List<CompanionDto>.from(_companions);
+
+    // 카테고리 필터링
+    if (category != null && category.isNotEmpty) {
+      filtered = filtered.where((c) =>
+        _categoryMap[c.companionId] == category
+      ).toList();
+    }
+
+    // 검색 필터링
+    if (search != null && search.isNotEmpty) {
+      filtered = filtered.where((c) =>
+        c.title.contains(search) || c.content.contains(search)
+      ).toList();
+    }
+
+    // 페이지네이션
+    final start = page * size;
+    final end = (start + size).clamp(0, filtered.length);
+
+    if (start >= filtered.length) {
+      return CompanionResponseDto(
+        companions: [],
+        page: page,
+        totalPages: (filtered.length / size).ceil(),
+      );
+    }
+
+    final pageData = filtered.sublist(start, end);
+
+    return CompanionResponseDto(
+      companions: pageData,
+      page: page,
+      totalPages: (filtered.length / size).ceil(),
+    );
+  }
+
+  @override
+  Future<CompanionDto> fetchCompanionById(int id) async {
+    await _initializeIfNeeded();
+    await Future.delayed(const Duration(milliseconds: 300));
+
+    try {
+      return _companions.firstWhere((c) => c.companionId == id);
+    } catch (_) {
+      throw Exception('Companion not found: $id');
+    }
+  }
+
+  @override
+  Future<CompanionDto> postCompanion(Map<String, dynamic> data) async {
+    await _initializeIfNeeded();
+    await Future.delayed(const Duration(milliseconds: 800));
+
+    final newCompanion = CompanionDto(
+      companionId: _nextId++,
+      title: data['title'] as String,
+      content: data['content'] as String,
+      tags: [],
+      currentParticipants: 1,
+      maxParticipants: data['maxParticipants'] as int? ?? 4,
+      profileImg: data['profileImg'] as String? ?? 'https://picsum.photos/200',
+      userId: data['userId'] as String? ?? 'currentUser',
+      username: data['username'] as String? ?? '새로운유저',
+      ageGroup: data['ageGroup'] as String? ?? '20대',
+      gender: data['gender'] as String? ?? '남자',
+      status: 'OPEN',
+    );
+
+    _companions.insert(0, newCompanion); // 최신 순
+
+    return newCompanion;
+  }
+
+  @override
+  Future<void> deleteCompanion(int id) async {
+    await _initializeIfNeeded();
+    await Future.delayed(const Duration(milliseconds: 300));
+
+    _companions.removeWhere((c) => c.companionId == id);
+  }
+}
