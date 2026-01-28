@@ -74,9 +74,11 @@ public class DutchpayController {
     @PostMapping("/{dutchpayId}/cancel")
     public ResponseEntity<ApiResponse<DutchpayCancelResponse>> cancel(
             @PathVariable Long dutchpayId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
             @Valid @RequestBody DutchpayCancelRequest request
     ) {
-        DutchpayCancelResponse res = dutchpayService.cancel(dutchpayId, request);
+        Long userId = userPrincipal.getUserId();
+        DutchpayCancelResponse res = dutchpayService.cancel(dutchpayId, request, userId);
         return ResponseEntity.ok(ApiResponse.success(res));
     }
 

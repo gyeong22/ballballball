@@ -317,25 +317,75 @@ public class DutchpayServiceImpl implements DutchpayService {
 
     }
 
+    @Transactional
     @Override
-    public DutchpayCancelResponse cancel(Long dutchpayId, DutchpayCancelRequest request) {
-        // 방장만 가능
-        // validate
-        // 요청자 == dutchpay.createdBy
-        // dutchpay.status == PROCEEDING
+    public DutchpayCancelResponse cancel(Long dutchpayId, DutchpayCancelRequest request, Long userId) {
+
 
         // 각 payment에 대해 개별 환불 처리
+        Dutchpay dutchpay = dutchpayRepository.findById(dutchpayId)
+                .orElseThrow(() -> new IllegalStateException("존재하지 않는 더치페이입니다."));
 
-//        1. dutchpay.markCanceled()
-//        2. DONE payment들 조회
-//        3. for each payment:
-//        try:
-//        - toss cancel 호출
-//        - payment.markRefunded()
-//   catch:
-//        - payment.markRefundRequested()
-//        4. 결과 집계 후 response
-        return null;
+        // validate
+        // 만료 처리
+        OffsetDateTime now = OffsetDateTime.now();
+        if (dutchpay.isProceeding()
+                && dutchpay.getExpiresAt() != null
+                && now.isAfter(dutchpay.getExpiresAt())) {
+            dutchpay.markExpired();
+        }
+
+        // 1) 요청자 == dutchpay.createdBy
+        if (!dutchpay.getCreatedBy().equals(userId)) {
+            throw new IllegalStateException("더치페이를 생성한 사람만 취소할 수 있습니다.");
+        }
+
+        // 2) dutchpay.status == PROCEEDING
+        if (dutchpay.getStatus() != DutchpayStatus.PROCEEDING) {
+            throw new IllegalStateException("진행 중인 더치페이만 취소할 수 있습니다.");
+        }
+
+        // 1. dutchpay.markCanceled()
+        dutchpay.markCanceled();
+
+        // 2. DONE payment들 조회
+        List<DutchpayPayment> targetPayments = paymentRepository.findByDutchpayId(dutchpayId).stream()
+                .filter(p -> p.getStatus().isAlreadyPaid()) // DONE
+                .filter(p -> p.getPaymentKey() != null && !p.getPaymentKey().isBlank())
+                .toList();
+        // 3. for each payment:
+        int targetCount = targetPayments.size();
+        int refundedCount = 0;
+        int failedCount = 0;
+
+        for (DutchpayPayment p : targetPayments) {
+            try {
+                // - toss cancel 호출
+                tossPaymentsClient.cancel(p.getPaymentKey(), request.getCancelReason());
+
+                // 성공: REFUNDED
+                p.markRefunded();
+                refundedCount++;
+
+            } catch (HttpClientErrorException e) {
+                // 실패: 재시도 대상으로 남김
+                p.markRefundRequested("TOSS_CANCEL_FAILED", e.getResponseBodyAsString());
+                failedCount++;
+
+            } catch (Exception e) {
+                p.markRefundRequested("TOSS_CANCEL_ERROR", e.getMessage());
+                failedCount++;
+            }
+        }
+        return DutchpayCancelResponse.builder()
+                .dutchpayId(dutchpayId)
+                .status(dutchpay.getStatus()) // CANCELED
+                .refundSummary(DutchpayCancelResponse.RefundSummary.builder()
+                        .targetCount(targetCount)
+                        .refundedCount(refundedCount)
+                        .failedCount(failedCount)
+                        .build())
+                .build();
     }
 
     @Override
@@ -347,7 +397,7 @@ public class DutchpayServiceImpl implements DutchpayService {
 //        try:
 //        - toss cancel 재호출
 //        - markRefunded()
-//   catch:
+//        catch:
 //        - 유지
 //        3. 결과 집계
         return null;

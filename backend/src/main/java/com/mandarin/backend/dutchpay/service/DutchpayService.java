@@ -13,7 +13,7 @@ public interface DutchpayService {
 
     DutchpayPaymentConfirmResponse confirmPayment(Long dutchpayId, DutchpayPaymentConfirmRequest request, Long userId);
 
-    DutchpayCancelResponse cancel(Long dutchpayId, DutchpayCancelRequest request);
+    DutchpayCancelResponse cancel(Long dutchpayId, DutchpayCancelRequest request, Long userId);
 
     DutchpayRefundRetryResponse retryRefund(Long dutchpayId);
 

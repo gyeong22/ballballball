@@ -1,5 +1,6 @@
 package com.mandarin.backend.dutchpay.client;
 
+import com.mandarin.backend.dutchpay.dto.response.TossCancelResponse;
 import com.mandarin.backend.dutchpay.dto.response.TossConfirmResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -48,6 +49,28 @@ public class TossPaymentsClient {
             return res.getBody();
         } catch (HttpClientErrorException e) {
             log.error("Toss confirm failed: {}", e.getResponseBodyAsString());
+            throw e;
+        }
+    }
+    // https://docs.tosspayments.com/reference#%EA%B2%B0%EC%A0%9C-%EC%B7%A8%EC%86%8C
+    public TossCancelResponse cancel(String paymentKey, String cancelReason) {
+        String url = baseUrl + "/" + paymentKey + "/cancel";
+
+        // body에 취소 사유 담기
+        Map<String, Object> body = Map.of("cancelReason", cancelReason);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setBasicAuth(secretKey, "");
+
+        HttpEntity<?> entity = new HttpEntity<>(body, headers);
+
+        try {
+            ResponseEntity<TossCancelResponse> res =
+                    restTemplate.postForEntity(url, entity, TossCancelResponse.class);
+            return res.getBody();
+        } catch (HttpClientErrorException e) {
+            log.error("Toss cancel failed: {}", e.getResponseBodyAsString());
             throw e;
         }
     }
