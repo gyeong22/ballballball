@@ -4,6 +4,7 @@ import com.mandarin.backend.security.handler.JwtAccessDeniedHandler;
 import com.mandarin.backend.security.handler.JwtAuthenticationEntryPoint;
 import com.mandarin.backend.security.jwt.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value; // ✅ [추가] 프로퍼티 주입
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -16,19 +17,26 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
+
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final JwtAuthenticationEntryPoint authenticationEntryPoint;
     private final JwtAccessDeniedHandler accessDeniedHandler;
+
+    // ✅ [추가]
+    // application-dev.yml 에서 app.security.open=true 이면
+    // 개발 환경에서 인증/인가를 전부 우회하기 위한 플래그
+    @Value("${app.security.open:false}")
+    private boolean open;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
         http
-                .cors(cors->cors.disable())
+                .cors(cors -> cors.disable())
                 // CSRF 비활성화 (JWT는 필요 없음)
                 .csrf(csrf -> csrf.disable())
 
-                // 세션 사용 안 함
+                // 세션 사용 안 함 (JWT stateless)
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
@@ -38,14 +46,26 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.disable())
 
                 // 예외 처리
+                // ※ open=true일 때는 거의 호출되지 않지만,
+                //    open=false(운영)에서는 반드시 필요
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(authenticationEntryPoint) // 401
                         .accessDeniedHandler(accessDeniedHandler)             // 403
                 )
 
-                // URL 권한 설정
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/error",
+
+                // ✅ [핵심 변경 지점]
+                // 개발(open=true) / 운영(open=false) 분기 처리
+                .authorizeHttpRequests(auth -> {
+                    if (open) {
+                        // ✅ 개발 환경
+                        // 모든 요청을 인증 없이 허용
+                        // (Swagger, 프론트, Postman 전부 토큰 불필요)
+                        auth.anyRequest().permitAll();
+                    } else {
+                        // ✅ 운영/기본 환경
+                        // 기존에 허용하던 URL만 permitAll
+                        auth.requestMatchers(
                                 "/api/v1/auth/**",
                                 "/api/v1/oauth/**",
                                 "/swagger-ui",
@@ -55,15 +75,16 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/api/v1/users/teams",
                                 "/api/v1/users/baseball-level"
-                                , "/api/v1/chat/**"
-                                , "/ws"
-                                , "/ws/**"
+                        ).permitAll();
 
-                        ).permitAll()
-                        .anyRequest().authenticated()
-                )
+                        // 나머지는 인증 필요
+                        auth.anyRequest().authenticated();
+                    }
+                })
 
-                // JWT 필터 등록
+                // JWT 인증 필터
+                // ※ open=true여도 필터는 실행될 수 있으므로
+                //    필터 내부에서 "토큰 없으면 그냥 통과"해야 함
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
