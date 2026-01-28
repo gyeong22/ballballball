@@ -62,9 +62,11 @@ public class DutchpayController {
     @PostMapping("/{dutchpayId}/payments/confirm")
     public ResponseEntity<ApiResponse<DutchpayPaymentConfirmResponse>> confirmPayment(
             @PathVariable Long dutchpayId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
             @Valid @RequestBody DutchpayPaymentConfirmRequest request
     ) {
-        DutchpayPaymentConfirmResponse res = dutchpayService.confirmPayment(dutchpayId, request);
+        Long userId = userPrincipal.getUserId();
+        DutchpayPaymentConfirmResponse res = dutchpayService.confirmPayment(dutchpayId, request, userId);
         return ResponseEntity.ok(ApiResponse.success(res));
     }
 

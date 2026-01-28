@@ -11,7 +11,7 @@ public interface DutchpayService {
 
     DutchpayPaymentPrepareResponse preparePayment(Long dutchpayId, Long userId);
 
-    DutchpayPaymentConfirmResponse confirmPayment(Long dutchpayId, DutchpayPaymentConfirmRequest request);
+    DutchpayPaymentConfirmResponse confirmPayment(Long dutchpayId, DutchpayPaymentConfirmRequest request, Long userId);
 
     DutchpayCancelResponse cancel(Long dutchpayId, DutchpayCancelRequest request);
 

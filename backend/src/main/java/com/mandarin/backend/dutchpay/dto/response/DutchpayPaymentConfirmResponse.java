@@ -12,7 +12,7 @@ import java.time.OffsetDateTime;
 @Builder
 public class DutchpayPaymentConfirmResponse {
 
-    private DutchpayPaymentStatus paymentStatus; // DONE (또는 멱등)
+    private DutchpayPaymentStatus paymentStatus; // DONE of FAILED
     private DutchpayStatus dutchpayStatus;       // PROCEEDING or PAID
     private OffsetDateTime approvedAt;
 }

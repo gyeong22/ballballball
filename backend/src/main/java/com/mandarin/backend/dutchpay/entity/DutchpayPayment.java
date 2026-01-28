@@ -4,6 +4,8 @@ import com.mandarin.backend.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.OffsetDateTime;
+
 @Entity
 @Table(
         name = "dutchpay_payment",
@@ -46,6 +48,9 @@ public class DutchpayPayment extends BaseEntity {
     @Column(name = "fail_message", length = 255)
     private String failMessage;
 
+    @Column(name = "approved_at")
+    private OffsetDateTime approvedAt;
+
     /* ===== 상태 전이 메서드 ===== */
 
     /** prepare: orderId 발급 + 결제 시도 시작 */
@@ -57,12 +62,14 @@ public class DutchpayPayment extends BaseEntity {
     }
 
     /** confirm 성공 */
-    public void markDone(String newPaymentKey) {
-        this.paymentKey = newPaymentKey;
+    public void markDone(String paymentKey, OffsetDateTime approvedAt) {
+        this.paymentKey = paymentKey;
+        this.approvedAt = approvedAt;
         this.status = DutchpayPaymentStatus.DONE;
         this.failCode = null;
         this.failMessage = null;
     }
+
 
     /** confirm 실패 */
     public void markFailed(String code, String message) {
