@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../shared/widgets/app_bar/custom_app_bar.dart';
-import '../../../../shared/widgets/navigation/main_scaffold.dart';
 import '../../domain/entity/community_post_entity.dart';
 import '../community_create/community_create_screen.dart';
 import '../community_detail/community_detail_screen.dart';
@@ -21,7 +20,6 @@ class CommunityListScreen extends ConsumerStatefulWidget {
 
 class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
   late final ScrollController _scrollController;
-  static const int _bottomIndex = 3;
 
   @override
   void initState() {
@@ -52,9 +50,7 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(communityListNotifierProvider);
 
-    return MainScaffold(
-      currentIndex: _bottomIndex,
-      onNavigationTap: (_) {},
+    return Scaffold(
       backgroundColor: const Color(0xFFF3F3F3),
       appBar: CustomAppBar(
         backgroundColor: Colors.transparent,
