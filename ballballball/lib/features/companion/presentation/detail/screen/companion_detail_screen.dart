@@ -206,23 +206,23 @@ class CompanionDetailScreen extends ConsumerWidget {
     );
   }
 
-  /// 참가 신청 다이얼로그 표시
+  // 참가 신청 다이얼로그 표시
   void _showJoinDialog(BuildContext context, WidgetRef ref, dynamic companion) async {
     // 실명인증 체크
-    final currentUser = ref.read(currentUserProvider);
-    if (currentUser == null || !currentUser.isVerified) {
-      final shouldVerify = await IdentityVerificationDialog.show(context);
-      if (shouldVerify == true && context.mounted) {
-        // TODO: 실명인증 화면으로 이동
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('실명인증 화면으로 이동합니다'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-      return;
-    }
+    // final currentUser = ref.read(currentUserProvider);
+    // if (currentUser == null || !currentUser.isVerified) {
+    //   final shouldVerify = await IdentityVerificationDialog.show(context);
+    //   if (shouldVerify == true && context.mounted) {
+    //     // TODO: 실명인증 화면으로 이동
+    //     ScaffoldMessenger.of(context).showSnackBar(
+    //       const SnackBar(
+    //         content: Text('실명인증 화면으로 이동합니다'),
+    //         behavior: SnackBarBehavior.floating,
+    //       ),
+    //     );
+    //   }
+    //   return;
+    // }
 
     showDialog(
       context: context,

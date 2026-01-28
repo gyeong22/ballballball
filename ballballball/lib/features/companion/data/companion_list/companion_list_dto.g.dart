@@ -16,12 +16,12 @@ _$CompanionDtoImpl _$$CompanionDtoImplFromJson(Map<String, dynamic> json) =>
           .toList(),
       currentParticipants: (json['currentParticipants'] as num).toInt(),
       maxParticipants: (json['maxParticipants'] as num).toInt(),
-      profileImg: json['profileImg'] as String,
-      userId: json['userId'] as String,
-      username: json['username'] as String,
-      ageGroup: json['ageGroup'] as String,
-      gender: json['gender'] as String,
+      isParticipate: json['participate'] as bool? ?? false,
       status: json['status'] as String,
+      createdAt: json['createdAt'] == null
+          ? null
+          : DateTime.parse(json['createdAt'] as String),
+      user: UserSummaryDto.fromJson(json['user'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$$CompanionDtoImplToJson(_$CompanionDtoImpl instance) =>
@@ -32,10 +32,8 @@ Map<String, dynamic> _$$CompanionDtoImplToJson(_$CompanionDtoImpl instance) =>
       'tags': instance.tags,
       'currentParticipants': instance.currentParticipants,
       'maxParticipants': instance.maxParticipants,
-      'profileImg': instance.profileImg,
-      'userId': instance.userId,
-      'username': instance.username,
-      'ageGroup': instance.ageGroup,
-      'gender': instance.gender,
+      'participate': instance.isParticipate,
       'status': instance.status,
+      'createdAt': instance.createdAt?.toIso8601String(),
+      'user': instance.user,
     };

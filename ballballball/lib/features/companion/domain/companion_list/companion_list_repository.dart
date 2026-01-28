@@ -34,10 +34,14 @@ abstract interface class CompanionRepository {
   /// 동행 생성
   ///
   /// [companion] 생성할 동행 정보
+  /// [category] 동행 카테고리
   ///
-  /// Returns: 생성된 동행 정보
+  /// Returns: 생성된 동행 ID
   /// Throws: ValidationException, NetworkException 등
-  Future<CompanionEntity> createCompanion(CompanionEntity companion);
+  Future<int> createCompanion(
+    CompanionEntity companion, {
+    required CompanionCategory category,
+  });
 
   /// 동행 삭제
   ///

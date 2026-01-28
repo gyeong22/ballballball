@@ -7,12 +7,14 @@ part of 'tag_dto.dart';
 // **************************************************************************
 
 _$TagDtoImpl _$$TagDtoImplFromJson(Map<String, dynamic> json) => _$TagDtoImpl(
+      companionId: (json['companionId'] as num?)?.toInt(),
       tagId: (json['tagId'] as num).toInt(),
-      tagName: json['tagName'] as String,
+      tagName: json['name'] as String,
     );
 
 Map<String, dynamic> _$$TagDtoImplToJson(_$TagDtoImpl instance) =>
     <String, dynamic>{
+      'companionId': instance.companionId,
       'tagId': instance.tagId,
-      'tagName': instance.tagName,
+      'name': instance.tagName,
     };

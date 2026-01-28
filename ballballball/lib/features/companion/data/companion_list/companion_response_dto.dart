@@ -9,8 +9,8 @@ part 'companion_response_dto.g.dart';
 class CompanionResponseDto with _$CompanionResponseDto {
   const factory CompanionResponseDto({
     required List<CompanionDto> companions,
-    required int page,
-    required int totalPages,
+    @Default(0) int page,
+    @Default(1) int totalPages,
   }) = _CompanionResponseDto;
 
   factory CompanionResponseDto.fromJson(Map<String, dynamic> json) =>

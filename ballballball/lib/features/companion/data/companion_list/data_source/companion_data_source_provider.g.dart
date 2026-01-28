@@ -7,7 +7,7 @@ part of 'companion_data_source_provider.dart';
 // **************************************************************************
 
 String _$companionDataSourceHash() =>
-    r'6ef365970ae7a6ef93c159735a4d6e75666a726c';
+    r'61542b4cd4fc9b3203efcc1df691dfbda2736099';
 
 /// 동행 DataSource Provider
 /// Mock과 실제 API를 쉽게 전환할 수 있습니다.

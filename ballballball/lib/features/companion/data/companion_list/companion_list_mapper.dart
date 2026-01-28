@@ -15,11 +15,11 @@ class CompanionMapper {
       tags: TagMapper.toEntityList(dto.tags),
       currentParticipants: dto.currentParticipants,
       maxParticipants: dto.maxParticipants,
-      profileImg: dto.profileImg,
-      userId: dto.userId,
-      username: dto.username,
-      ageGroup: dto.ageGroup,
-      gender: dto.gender,
+      profileImg: dto.user.profileImg ?? '',
+      userId: dto.user.userId.toString(),
+      username: dto.user.username,
+      ageGroup: dto.user.ageGroup,
+      gender: dto.user.gender,
       status: CompanionStatus.fromApiString(dto.status),
     );
   }

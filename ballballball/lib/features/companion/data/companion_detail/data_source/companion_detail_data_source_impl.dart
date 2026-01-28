@@ -9,20 +9,31 @@ class CompanionDetailDataSourceImpl implements CompanionDetailDataSource {
 
   @override
   Future<CompanionDetailDto> fetchCompanionDetail(int companionId) async {
-    final response = await _dio.get('/api/companions/$companionId');
-    return CompanionDetailDto.fromJson(response.data['data']);
+    final response = await _dio.get('/api/v1/companions/$companionId');
+    return CompanionDetailDto.fromJson(response.data['data']['companion']);
   }
 
   @override
   Future<void> postJoinRequest(int companionId, String message) async {
     await _dio.post(
-      '/api/companions/$companionId/join',
-      data: {'message': message},
+      '/api/v1/companions/$companionId/applications',
+      data: {
+        'message': message,
+        'appliedSource': '',
+        'appliedRequestId': '',
+      },
     );
   }
 
   @override
   Future<void> deleteCancelJoin(int companionId) async {
-    await _dio.delete('/api/companions/$companionId/join');
+    await _dio.patch(
+      '/api/v1/companions/$companionId/leave',
+      data: {
+        'message': '',
+        'appliedSource': '',
+        'appliedRequestId': '',
+      },
+    );
   }
 }

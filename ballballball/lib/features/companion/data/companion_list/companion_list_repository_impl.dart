@@ -48,25 +48,22 @@ class CompanionRepositoryImpl implements CompanionRepository {
   }
 
   @override
-  Future<CompanionEntity> createCompanion(CompanionEntity companion) async {
+  Future<int> createCompanion(
+    CompanionEntity companion, {
+    required CompanionCategory category,
+  }) async {
     try {
-      // Entity → Map 변환
       final data = {
+        'hostUserId': int.tryParse(companion.userId) ?? 0,
+        'category': category.toApiString(),
         'title': companion.title,
         'content': companion.content,
         'maxParticipants': companion.maxParticipants,
-        'userId': companion.userId,
-        'username': companion.username,
-        'profileImg': companion.profileImg,
-        'ageGroup': companion.ageGroup,
-        'gender': companion.gender,
+        'status': 'OPEN',
       };
 
-      // DataSource 호출
-      final createdDto = await _dataSource.postCompanion(data);
-
-      // DTO → Entity 변환
-      return CompanionMapper.toEntity(createdDto);
+      // DataSource 호출 - 생성된 동행 ID 반환
+      return await _dataSource.postCompanion(data);
     } catch (e) {
       rethrow;
     }

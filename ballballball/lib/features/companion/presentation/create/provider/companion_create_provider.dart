@@ -69,9 +69,12 @@ class CompanionCreateNotifier extends _$CompanionCreateNotifier {
         status: CompanionStatus.open,
       );
 
-      final created = await repository.createCompanion(companion);
+      final companionId = await repository.createCompanion(
+        companion,
+        category: category,
+      );
 
-      state = CompanionCreateState.success(companionId: created.id);
+      state = CompanionCreateState.success(companionId: companionId);
       return true;
     } catch (e) {
       state = CompanionCreateState.error(message: e.toString());

@@ -20,7 +20,9 @@ TagDto _$TagDtoFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$TagDto {
+  int? get companionId => throw _privateConstructorUsedError;
   int get tagId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'name')
   String get tagName => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -33,7 +35,8 @@ abstract class $TagDtoCopyWith<$Res> {
   factory $TagDtoCopyWith(TagDto value, $Res Function(TagDto) then) =
       _$TagDtoCopyWithImpl<$Res, TagDto>;
   @useResult
-  $Res call({int tagId, String tagName});
+  $Res call(
+      {int? companionId, int tagId, @JsonKey(name: 'name') String tagName});
 }
 
 /// @nodoc
@@ -49,10 +52,15 @@ class _$TagDtoCopyWithImpl<$Res, $Val extends TagDto>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? companionId = freezed,
     Object? tagId = null,
     Object? tagName = null,
   }) {
     return _then(_value.copyWith(
+      companionId: freezed == companionId
+          ? _value.companionId
+          : companionId // ignore: cast_nullable_to_non_nullable
+              as int?,
       tagId: null == tagId
           ? _value.tagId
           : tagId // ignore: cast_nullable_to_non_nullable
@@ -72,7 +80,8 @@ abstract class _$$TagDtoImplCopyWith<$Res> implements $TagDtoCopyWith<$Res> {
       __$$TagDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({int tagId, String tagName});
+  $Res call(
+      {int? companionId, int tagId, @JsonKey(name: 'name') String tagName});
 }
 
 /// @nodoc
@@ -86,10 +95,15 @@ class __$$TagDtoImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? companionId = freezed,
     Object? tagId = null,
     Object? tagName = null,
   }) {
     return _then(_$TagDtoImpl(
+      companionId: freezed == companionId
+          ? _value.companionId
+          : companionId // ignore: cast_nullable_to_non_nullable
+              as int?,
       tagId: null == tagId
           ? _value.tagId
           : tagId // ignore: cast_nullable_to_non_nullable
@@ -105,19 +119,25 @@ class __$$TagDtoImplCopyWithImpl<$Res>
 /// @nodoc
 @JsonSerializable()
 class _$TagDtoImpl implements _TagDto {
-  const _$TagDtoImpl({required this.tagId, required this.tagName});
+  const _$TagDtoImpl(
+      {this.companionId,
+      required this.tagId,
+      @JsonKey(name: 'name') required this.tagName});
 
   factory _$TagDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$TagDtoImplFromJson(json);
 
   @override
+  final int? companionId;
+  @override
   final int tagId;
   @override
+  @JsonKey(name: 'name')
   final String tagName;
 
   @override
   String toString() {
-    return 'TagDto(tagId: $tagId, tagName: $tagName)';
+    return 'TagDto(companionId: $companionId, tagId: $tagId, tagName: $tagName)';
   }
 
   @override
@@ -125,13 +145,15 @@ class _$TagDtoImpl implements _TagDto {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$TagDtoImpl &&
+            (identical(other.companionId, companionId) ||
+                other.companionId == companionId) &&
             (identical(other.tagId, tagId) || other.tagId == tagId) &&
             (identical(other.tagName, tagName) || other.tagName == tagName));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, tagId, tagName);
+  int get hashCode => Object.hash(runtimeType, companionId, tagId, tagName);
 
   @JsonKey(ignore: true)
   @override
@@ -149,13 +171,18 @@ class _$TagDtoImpl implements _TagDto {
 
 abstract class _TagDto implements TagDto {
   const factory _TagDto(
-      {required final int tagId, required final String tagName}) = _$TagDtoImpl;
+      {final int? companionId,
+      required final int tagId,
+      @JsonKey(name: 'name') required final String tagName}) = _$TagDtoImpl;
 
   factory _TagDto.fromJson(Map<String, dynamic> json) = _$TagDtoImpl.fromJson;
 
   @override
+  int? get companionId;
+  @override
   int get tagId;
   @override
+  @JsonKey(name: 'name')
   String get tagName;
   @override
   @JsonKey(ignore: true)
