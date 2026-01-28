@@ -3,6 +3,8 @@ package com.mandarin.backend.auth.service;
 import com.mandarin.backend.auth.dto.TokenResponse;
 import com.mandarin.backend.security.jwt.JwtTokenProvider;
 import com.mandarin.backend.security.jwt.RefreshTokenRedisRepository;
+import com.mandarin.backend.user.entity.User;
+import com.mandarin.backend.user.repository.UserRepository;
 import io.jsonwebtoken.Claims;
 import org.springframework.stereotype.Service;
 
@@ -10,9 +12,13 @@ import org.springframework.stereotype.Service;
 public class AuthServiceImpl implements AuthService{
     private final JwtTokenProvider jwtTokenProvider;
     private final RefreshTokenRedisRepository refreshTokenRedisRepository;
-    public AuthServiceImpl(JwtTokenProvider jwtTokenProvider, RefreshTokenRedisRepository refreshTokenRedisRepository) {
+    private final UserRepository userRepository;
+    public AuthServiceImpl(JwtTokenProvider jwtTokenProvider,
+                           RefreshTokenRedisRepository refreshTokenRedisRepository,
+                           UserRepository userRepository) {
         this.jwtTokenProvider = jwtTokenProvider;
         this.refreshTokenRedisRepository = refreshTokenRedisRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -32,8 +38,16 @@ public class AuthServiceImpl implements AuthService{
             throw new IllegalArgumentException("저장된 리프레시 토큰과 일치하지 않습니다. 다시 로그인하세요.");
         }
 
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
+
         // 새로운 access token 발급
-        String newAccessToken = jwtTokenProvider.createAccessToken(userId, role);
+        String newAccessToken = jwtTokenProvider.createAccessToken(
+                userId,
+                role,
+                user.getSignupCompleted(),
+                user.getCompanionSurveyCompleted()
+        );
         return new TokenResponse(newAccessToken, refreshToken, userId, role);
     }
 

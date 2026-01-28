@@ -1,0 +1,440 @@
+package com.mandarin.backend.dutchpay.service;
+
+import com.mandarin.backend.dutchpay.client.TossPaymentsClient;
+import com.mandarin.backend.dutchpay.dto.request.DutchpayCancelRequest;
+import com.mandarin.backend.dutchpay.dto.request.DutchpayPaymentConfirmRequest;
+import com.mandarin.backend.dutchpay.dto.response.*;
+import com.mandarin.backend.dutchpay.entity.Dutchpay;
+import com.mandarin.backend.dutchpay.entity.DutchpayPayment;
+import com.mandarin.backend.dutchpay.entity.DutchpayPaymentStatus;
+import com.mandarin.backend.dutchpay.entity.DutchpayStatus;
+import com.mandarin.backend.dutchpay.repository.DutchpayPaymentRepository;
+import com.mandarin.backend.dutchpay.repository.DutchpayRepository;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.HttpClientErrorException;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@Slf4j
+public class DutchpayServiceImpl implements DutchpayService {
+
+    private final DutchpayRepository dutchpayRepository;
+    private final DutchpayPaymentRepository paymentRepository;
+    private final TossPaymentsClient tossPaymentsClient;
+
+    public DutchpayServiceImpl(DutchpayRepository dutchpayRepository, DutchpayPaymentRepository paymentRepository, TossPaymentsClient tossPaymentsClient) {
+        this.dutchpayRepository = dutchpayRepository;
+        this.paymentRepository = paymentRepository;
+        this.tossPaymentsClient = tossPaymentsClient;
+    }
+    @Transactional
+    @Override
+    public DutchpayDetailResponse getDetail(Long dutchpayId, Long userId) {
+        // 1. dutchpay 조회 (없으면 404)
+        Dutchpay dutchpay = dutchpayRepository.findById(dutchpayId)
+                .orElseThrow(() -> new IllegalStateException("존재하지 않는 더치페이입니다."));
+
+        // expiresat 확인하고 만료 처리
+        OffsetDateTime now = OffsetDateTime.now();
+        if (dutchpay.isProceeding() && dutchpay.getExpiresAt() != null && now.isAfter(dutchpay.getExpiresAt())) {
+            dutchpay.markExpired();
+        }
+
+        // 2. payment list 조회
+        List<DutchpayPayment> payments = paymentRepository.findByDutchpayId(dutchpayId);
+
+        // 3. progress 계산
+        // - paidCount
+        //         - totalCount
+        //         - paidAmount
+        int totalCnt = payments.size();
+        long paidAmount = payments.stream()
+                .filter(p -> p.getStatus() == DutchpayPaymentStatus.DONE)
+                .mapToLong(DutchpayPayment::getAmount)
+                .sum();
+
+        int paidCnt= (int) payments.stream()
+                .filter(p -> p.getStatus() == DutchpayPaymentStatus.DONE)
+                .count();
+
+        // 4. me = payment 중 userId == 나
+        DutchpayPayment myPayment = payments.stream()
+                .filter(p -> p.getUserId().equals(userId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("더치페이에 참여하지 않은 사용자입니다. userID = " + userId));
+
+        // 5. DTO 조립
+        // - splits
+        List<DutchpayDetailResponse.Split> splits = payments.stream()
+                .map(p -> DutchpayDetailResponse.Split.builder()
+                        .userId(p.getUserId())
+                        .amount(p.getAmount())
+                        .build())
+                .toList();
+        // - payments
+        List<DutchpayDetailResponse.PaymentStatusItem> paymentStatuses = payments.stream()
+                .map(p -> DutchpayDetailResponse.PaymentStatusItem.builder()
+                        .userId(p.getUserId())
+                        .status(p.getStatus())
+                        .build()
+                )
+                .toList();
+        return DutchpayDetailResponse.builder()
+                .dutchpayId(dutchpayId)
+                .companionId(dutchpay.getCompanionId())
+                .createdBy(dutchpay.getCreatedBy())
+                .title(dutchpay.getTitle())
+                .totalAmount(dutchpay.getTotalAmount())
+                .status(dutchpay.getStatus())
+                .expiresAt(dutchpay.getExpiresAt())
+                .createdAt(dutchpay.getCreatedAt())
+                .progress(DutchpayDetailResponse.Progress.builder()
+                        .paidCount(paidCnt)
+                        .totalCount(totalCnt)
+                        .paidAmount(paidAmount)
+                        .build())
+                .splits(splits)
+                .payments(paymentStatuses)
+                .me(DutchpayDetailResponse.Me.builder()
+                        .amount(myPayment.getAmount())
+                        .status(myPayment.getStatus())
+                        .build()
+                )
+                .build();
+    }
+
+    @Transactional
+    @Override
+    public List<DutchpaySummaryItem> getMyDutchpays(Long userId) {
+        // 1. paymentRepository.findByUserId(userId)
+        List<DutchpayPayment> payments = paymentRepository.findByUserId(userId);
+
+        // 2. 각 payment에 대해:
+        // - dutchpay 조회
+        // 3. List로 반환
+        return payments.stream().map(payment -> toSummaryItem(payment)).toList();
+    }
+
+    private DutchpaySummaryItem toSummaryItem(DutchpayPayment payment) {
+        // payment에 연결된 dutchpay 조회
+        Dutchpay dutchpay = dutchpayRepository.findById(payment.getDutchpayId())
+                .orElseThrow(() -> new IllegalStateException(
+                        "더치페이가 존재하지 않습니다. id=" + payment.getDutchpayId()
+                ));
+
+        // 만료됐으면 만료 처리 -> db에 저장
+        if (dutchpay.isProceeding()
+                && dutchpay.getExpiresAt() != null
+                && OffsetDateTime.now().isAfter(dutchpay.getExpiresAt())) {
+            dutchpay.markExpired();
+        }
+
+        return DutchpaySummaryItem.builder()
+                .dutchpayId(dutchpay.getId())
+                .title(dutchpay.getTitle())
+                .totalAmount(dutchpay.getTotalAmount())
+                .status(dutchpay.getStatus())
+                .expiresAt(dutchpay.getExpiresAt())
+                .createdAt(dutchpay.getCreatedAt())
+                .amount(payment.getAmount())
+                .paymentStatus(payment.getStatus())
+                .build();
+    }
+
+    @Override
+    public DutchpayPaymentPrepareResponse preparePayment(Long dutchpayId, Long userId) {
+
+
+        // 1. dutchpay 조회
+        Dutchpay dutchpay = dutchpayRepository.findById(dutchpayId)
+                .orElseThrow(() -> new IllegalStateException("존재하지 않는 더치페이입니다."));
+
+
+        // validate
+        // dutchpay.status == PROCEEDING
+        // (expiresAt != null) && now > expiresAt → 409
+        OffsetDateTime now = OffsetDateTime.now();
+        if (dutchpay.isProceeding() && dutchpay.getExpiresAt() != null && now.isAfter(dutchpay.getExpiresAt())) {
+            dutchpay.markExpired();
+        }
+
+        if (dutchpay.getStatus() != DutchpayStatus.PROCEEDING) {
+            throw new IllegalStateException("진행 중인 더치페이가 아닙니다.");
+        }
+
+        // payment.userId == 요청자
+        // payment.status.isPayable() == true
+        DutchpayPayment payment = (DutchpayPayment) paymentRepository.findByDutchpayIdAndUserId(dutchpayId, userId)
+                .orElseThrow(() -> new IllegalStateException("존재하지 않는 더치페이입니다."));
+
+        // 이미 결제 완료면 409
+        if (payment.getStatus().isAlreadyPaid()) {
+            throw new IllegalStateException("이미 결제 완료된 건입니다.");
+        }
+
+        // 환불 요청 등이면 안됨
+        if (!payment.getStatus().isPayable()) {
+            throw new IllegalStateException("결제 진행이 불가능한 상태입니다.");
+        }
+
+
+        // READY면 기존 orderId 그대로 반환
+        if (payment.getStatus() == DutchpayPaymentStatus.READY && payment.getOrderId() != null) {
+            return DutchpayPaymentPrepareResponse.builder()
+                    .orderId(payment.getOrderId())
+                    .amount(payment.getAmount())
+                    .build();
+        }
+
+        // 2. orderId 생성
+        String orderId = generateOrderId(dutchpayId, userId);
+
+        // 3. payment.markReady(orderId)
+        payment.makeReady(orderId);
+
+        // 4. save
+        paymentRepository.save(payment);
+
+        // 5. response(orderId, amount)
+        return DutchpayPaymentPrepareResponse.builder()
+                .orderId(orderId)
+                .amount(payment.getAmount())
+                .build();
+    }
+
+    private String generateOrderId(Long dutchpayId, Long userId) {
+        return "DP-" + dutchpayId + "-" + userId + "-" + UUID.randomUUID();
+    }
+
+    @Transactional
+    @Override
+    public DutchpayPaymentConfirmResponse confirmPayment(Long dutchpayId, DutchpayPaymentConfirmRequest request, Long userId) {
+        // validate
+        // orderId로 payment 조회
+        DutchpayPayment payment = paymentRepository.findByOrderId(request.getOrderId())
+                .orElseThrow(() -> new IllegalStateException("존재하지 않는 더치페이입니다."));
+
+        if (!payment.getDutchpayId().equals(dutchpayId)) {
+            throw new IllegalStateException("dutchpayId가 일치하지 않습니다.");
+        }
+        // payment.userId == 요청자
+        if(!payment.getUserId().equals(userId)) {
+            throw new IllegalStateException("결제자가 아닙니다.");
+        }
+
+        // request.amount == payment.amount
+        if(!payment.getAmount().equals(request.getAmount())) {
+            throw new IllegalStateException("결제 금액이 일치하지 않습니다.");
+        }
+
+        // 5) dutchpay 상태 확인
+        Dutchpay dutchpay = dutchpayRepository.findById(dutchpayId)
+                .orElseThrow(() -> new IllegalStateException("존재하지 않는 더치페이입니다."));
+
+        OffsetDateTime now = OffsetDateTime.now();
+        if (dutchpay.isProceeding() && dutchpay.getExpiresAt() != null && now.isAfter(dutchpay.getExpiresAt())) {
+            dutchpay.markExpired();
+        }
+        if (dutchpay.getStatus() != DutchpayStatus.PROCEEDING) {
+            throw new IllegalStateException("진행 중인 더치페이가 아닙니다.");
+        }
+
+        // 이미 DONE이면 바로 return(두 번 결제 X)
+        if (payment.getStatus().isAlreadyPaid()) {
+            return DutchpayPaymentConfirmResponse.builder()
+                    .paymentStatus(DutchpayPaymentStatus.DONE)
+                    .approvedAt(payment.getApprovedAt())
+                    .dutchpayStatus(dutchpay.getStatus())
+                    .build();
+        }
+
+        try {
+            // 1. Toss confirm API 호출
+            TossConfirmResponse tossRes = tossPaymentsClient.confirm(
+                    request.getPaymentKey(),
+                    request.getOrderId(),
+                    request.getAmount()
+            );
+
+            // 2. api 호출 성공:
+            // - payment.markDone(paymentKey)
+            // Toss의 status가 DONE일 때만 성공
+            if(!"DONE".equals(tossRes.getStatus())) {
+                payment.markFailed("NOT_DONE", "toss 결제 결과가 done이 아닙니다. status = " + tossRes.getStatus());
+
+                return DutchpayPaymentConfirmResponse.builder()
+                        .paymentStatus(DutchpayPaymentStatus.FAILED) // FAILED
+                        .dutchpayStatus(dutchpay.getStatus())        // PROCEEDING
+                        .approvedAt(null)
+                        .build();
+            }
+
+            payment.markDone(tossRes.getPaymentKey(), tossRes.getApprovedAt());
+
+
+        } catch (HttpClientErrorException e) {
+            // 3. 결제 실패:
+            // - payment.markFailed(code, message)
+            payment.markFailed("TOSS_CONFIRM_FAILED", e.getResponseBodyAsString());
+
+            return DutchpayPaymentConfirmResponse.builder()
+                    .paymentStatus(DutchpayPaymentStatus.FAILED)
+                    .dutchpayStatus(dutchpay.getStatus())
+                    .approvedAt(null)
+                    .build();
+        } catch (Exception e) {
+            payment.markFailed("TOSS_CONFIRM_ERROR", e.getMessage());
+
+            return DutchpayPaymentConfirmResponse.builder()
+                    .paymentStatus(DutchpayPaymentStatus.FAILED)
+                    .dutchpayStatus(dutchpay.getStatus())
+                    .approvedAt(null)
+                    .build();
+        }
+
+
+        // 4. save
+        // 5. 전원 DONE이면:
+        // - dutchpay.markPaid()
+        boolean allDone = paymentRepository.findByDutchpayId(dutchpayId).stream()
+                .allMatch(p -> p.getStatus().isAlreadyPaid());
+
+        if (allDone) {
+            dutchpay.markPaid();
+        }
+
+        // 6. response
+        return DutchpayPaymentConfirmResponse.builder()
+                .paymentStatus(DutchpayPaymentStatus.DONE)
+                .dutchpayStatus(dutchpay.getStatus()) // PROCEEDING or PAID
+                .approvedAt(payment.getApprovedAt())
+                .build();
+
+    }
+
+    @Transactional
+    @Override
+    public DutchpayCancelResponse cancel(Long dutchpayId, DutchpayCancelRequest request, Long userId) {
+
+
+        // 각 payment에 대해 개별 환불 처리
+        Dutchpay dutchpay = dutchpayRepository.findById(dutchpayId)
+                .orElseThrow(() -> new IllegalStateException("존재하지 않는 더치페이입니다."));
+
+        // validate
+        // 만료 처리
+        OffsetDateTime now = OffsetDateTime.now();
+        if (dutchpay.isProceeding()
+                && dutchpay.getExpiresAt() != null
+                && now.isAfter(dutchpay.getExpiresAt())) {
+            dutchpay.markExpired();
+        }
+
+        // 1) 요청자 == dutchpay.createdBy
+        if (!dutchpay.getCreatedBy().equals(userId)) {
+            throw new IllegalStateException("더치페이를 생성한 사람만 취소할 수 있습니다.");
+        }
+
+        // 2) dutchpay.status == PROCEEDING
+        if (dutchpay.getStatus() != DutchpayStatus.PROCEEDING) {
+            throw new IllegalStateException("진행 중인 더치페이만 취소할 수 있습니다.");
+        }
+
+        // 1. dutchpay.markCanceled()
+        dutchpay.markCanceled();
+
+        // 2. DONE payment들 조회
+        List<DutchpayPayment> targetPayments = paymentRepository.findByDutchpayId(dutchpayId).stream()
+                .filter(p -> p.getStatus().isAlreadyPaid()) // DONE
+                .filter(p -> p.getPaymentKey() != null && !p.getPaymentKey().isBlank())
+                .toList();
+        // 3. for each payment:
+        int targetCount = targetPayments.size();
+        int refundedCount = 0;
+        int failedCount = 0;
+
+        for (DutchpayPayment p : targetPayments) {
+            try {
+                // - toss cancel 호출
+                tossPaymentsClient.cancel(p.getPaymentKey(), request.getCancelReason());
+
+                // 성공: REFUNDED
+                p.markRefunded();
+                refundedCount++;
+
+            } catch (HttpClientErrorException e) {
+                // 실패: 재시도 대상으로 남김
+                p.markRefundRequested("TOSS_CANCEL_FAILED", e.getResponseBodyAsString());
+                failedCount++;
+
+            } catch (Exception e) {
+                p.markRefundRequested("TOSS_CANCEL_ERROR", e.getMessage());
+                failedCount++;
+            }
+        }
+        return DutchpayCancelResponse.builder()
+                .dutchpayId(dutchpayId)
+                .status(dutchpay.getStatus()) // CANCELED
+                .refundSummary(DutchpayCancelResponse.RefundSummary.builder()
+                        .targetCount(targetCount)
+                        .refundedCount(refundedCount)
+                        .failedCount(failedCount)
+                        .build())
+                .build();
+    }
+
+    @Override
+    public DutchpayRefundRetryResponse retryRefund(Long dutchpayId) {
+        // 대상: payment.status == REFUND_REQUESTED
+
+        // 1. 대상 payment 조회
+        Dutchpay dutchpay = dutchpayRepository.findById(dutchpayId)
+                .orElseThrow(() -> new IllegalStateException("존재하지 않는 더치페이입니다."));
+
+        List<DutchpayPayment> targetPayments = paymentRepository.findByDutchpayId(dutchpayId).stream()
+                .filter(p -> p.getStatus() == DutchpayPaymentStatus.REFUND_REQUESTED)
+                .filter(p -> p.getPaymentKey() != null && !p.getPaymentKey().isBlank())
+                .toList();
+
+        int targetCount = targetPayments.size();
+        int refundedCount = 0;
+        int stillFailedCount = 0;
+
+        for (DutchpayPayment p : targetPayments) {
+            try {
+                // - toss cancel 재호출
+                tossPaymentsClient.cancel(p.getPaymentKey(), "환불 재시도");
+
+                // 성공
+                p.markRefunded();
+                refundedCount++;
+
+            } catch (HttpClientErrorException e) {
+                // 실패: 재시도 대상으로 남김
+                p.markRefundRequested("TOSS_CANCEL_FAILED", e.getResponseBodyAsString());
+                stillFailedCount++;
+
+            } catch (Exception e) {
+                p.markRefundRequested("TOSS_CANCEL_ERROR", e.getMessage());
+                stillFailedCount++;
+            }
+        }
+        // 3. 결과 집계
+        return DutchpayRefundRetryResponse.builder()
+                .dutchpayId(dutchpayId)
+                .retrySummary(
+                        DutchpayRefundRetryResponse.RetrySummary.builder()
+                                .targetCount(targetCount)
+                                .refundedCount(refundedCount)
+                                .failedCount(stillFailedCount)
+                                .build()
+                )
+                .build();
+
+    }
+}

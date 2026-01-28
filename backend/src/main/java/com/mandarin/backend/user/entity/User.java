@@ -43,6 +43,9 @@ public class User {
     @Column(name = "signup_completed", nullable = false)
     private Boolean signupCompleted;
 
+    @Column(name = "companion_survey_completed", nullable = false)
+    private Boolean companionSurveyCompleted;
+
     @Column(name = "phone_number")
     private String phoneNumber;
 
@@ -75,6 +78,7 @@ public class User {
         if (this.createdAt == null) this.createdAt = OffsetDateTime.now();
         if (this.role == null) this.role = UserRole.USER;
         if (this.signupCompleted == null) this.signupCompleted = false;
+        if (this.companionSurveyCompleted == null) this.companionSurveyCompleted = false;
     }
 
     @PreUpdate
@@ -87,6 +91,7 @@ public class User {
         u.companionTemperature = new BigDecimal("36.5");
         u.role = UserRole.USER;
         u.signupCompleted = false;
+        u.companionSurveyCompleted = false;
         return u;
     }
 

@@ -36,7 +36,7 @@ public class CompanionParticipant {
         this.status = ParticipantStatus.valueOf(status);
     }
 
-    public static CompanionParticipant create(Long companionId, Long applicationId){
+    public static CompanionParticipant create(Long companionId, Long applicationId, String role){
         return new CompanionParticipant(
                 null,
                 companionId,
