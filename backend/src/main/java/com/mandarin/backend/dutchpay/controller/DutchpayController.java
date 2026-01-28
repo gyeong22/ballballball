@@ -39,9 +39,11 @@ public class DutchpayController {
     // 더치페이 상세 조회
     @GetMapping("/{dutchpayId}")
     public ResponseEntity<ApiResponse<DutchpayDetailResponse>> getDetail(
-            @PathVariable Long dutchpayId
+            @PathVariable Long dutchpayId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        DutchpayDetailResponse res = dutchpayService.getDetail(dutchpayId);
+        Long userId = userPrincipal.getUserId();
+        DutchpayDetailResponse res = dutchpayService.getDetail(dutchpayId, userId);
         return ResponseEntity.ok(ApiResponse.success(res));
     }
 
