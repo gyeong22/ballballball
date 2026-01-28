@@ -15,7 +15,11 @@ public final class VectorUtil {
             return l2Normalize(base);
         }
 
-        int n = Math.min(uOld.length, p.length);
+        if (uOld.length != p.length) {
+            throw new IllegalArgumentException("Vector dimension mismatch");
+        }
+        int n = uOld.length;
+
         float[] out = new float[n];
         double a = alpha;
         double oneMinus = 1.0 - a;
