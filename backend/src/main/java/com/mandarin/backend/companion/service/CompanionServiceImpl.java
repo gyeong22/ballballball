@@ -50,11 +50,8 @@ public class CompanionServiceImpl implements CompanionService {
 
     @Override
     public List<CompanionViewResponse> getCompanionList(Long userId) {
-        log.info("네?");
         List<CompanionViewResponse> baseViews =
                 companionRepository.findCompanionBaseViews();
-        log.info("in~!~!~!");
-        log.info("response : {}", baseViews);
         return buildCompanionViewResponses(baseViews, 1L);
     }
 
@@ -251,7 +248,6 @@ public class CompanionServiceImpl implements CompanionService {
             v.setCurrentParticipants(countMap.getOrDefault(id, 0));
             v.setParticipate(participatedSet.contains(id));
         });
-
         return baseViews;
     }
 

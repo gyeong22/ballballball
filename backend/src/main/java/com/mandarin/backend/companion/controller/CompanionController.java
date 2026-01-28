@@ -86,7 +86,6 @@ public class CompanionController {
     //동행 나가기
     @PatchMapping("/{companionId}/leave")
     public ResponseEntity<?> exitCompanion(@PathVariable Long companionId){  //userId 받아야 함
-        log.info("in exit");
         companionService.exitCompanion(companionId, 1L);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
