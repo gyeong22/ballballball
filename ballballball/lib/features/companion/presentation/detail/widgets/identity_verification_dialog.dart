@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_color_styles.dart';
+import '../../../../../core/theme/app_fonts.dart';
 
 /// 실명인증 필요 다이얼로그
 class IdentityVerificationDialog extends StatelessWidget {
@@ -38,38 +39,39 @@ class IdentityVerificationDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // 이미지 영역
-            Image.asset(
-              'assets/images/ballball_stop.png',
-              width: 140,
-              height: 140,
-            ),
-            const SizedBox(height: 20),
-
+            const SizedBox(height: 10),
             // 제목
             const Text(
-              '실명인증이 필요해요',
+              '잠깐!',
               style: TextStyle(
                 fontSize: 20,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: AppColorStyles.textPrimary,
                 letterSpacing: -0.5,
+                fontFamily: AppFonts.kboDiaGothic,
               ),
             ),
-            const SizedBox(height: 12),
-
+            const SizedBox(height: 4),
             // 설명
-            Text(
+            const Text(
               '동행에 참여하기 위해서는\n실명인증이 필요해요',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 15,
-                color: AppColorStyles.gray2,
+                fontSize: 20,
+                color: AppColorStyles.textPrimary,
+                fontWeight: FontWeight.w600,
                 height: 1.5,
+                fontFamily: AppFonts.kboDiaGothic,
               ),
             ),
-            const SizedBox(height: 28),
-
+            const SizedBox(height: 15),
+            // 이미지 영역
+            Image.asset(
+              'assets/images/ballball_stop.png',
+              width: 130,
+              height: 130,
+            ),
+            const SizedBox(height: 20),
             // 버튼들
             Column(
               children: [
@@ -91,7 +93,8 @@ class IdentityVerificationDialog extends StatelessWidget {
                       '실명인증하러가기',
                       style: TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
+                        fontFamily: AppFonts.kboDiaGothic,
                       ),
                     ),
                   ),
@@ -115,11 +118,14 @@ class IdentityVerificationDialog extends StatelessWidget {
                       '취소',
                       style: TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
+                        fontFamily: AppFonts.kboDiaGothic,
+                        color: AppColorStyles.primary100
                       ),
                     ),
                   ),
                 ),
+                const SizedBox(height: 10),
               ],
             ),
           ],

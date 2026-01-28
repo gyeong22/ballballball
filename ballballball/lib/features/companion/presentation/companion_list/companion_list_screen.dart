@@ -66,13 +66,6 @@ class _CompanionListScreenState extends ConsumerState<CompanionListScreen> {
             ),
           );
         },
-        trailing: IconButton(
-          icon: const Icon(Icons.chat_bubble_outline),
-          onPressed: () {
-            // TODO: 채팅 목록으로 이동
-            // context.push('/chat');
-          },
-        ),
       ),
       body: state.when(
         initial: () => const SizedBox.shrink(),
