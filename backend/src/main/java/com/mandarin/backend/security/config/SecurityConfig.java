@@ -53,6 +53,7 @@ public class SecurityConfig {
                         .accessDeniedHandler(accessDeniedHandler)             // 403
                 )
 
+
                 // ✅ [핵심 변경 지점]
                 // 개발(open=true) / 운영(open=false) 분기 처리
                 .authorizeHttpRequests(auth -> {
