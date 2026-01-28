@@ -1,12 +1,10 @@
 package com.mandarin.backend.recommendation.entity;
 
 import io.hypersistence.utils.hibernate.type.array.FloatArrayType;
+import io.netty.handler.codec.socksx.v4.Socks4CommandRequest;
 import jakarta.persistence.*;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.*;
 import org.hibernate.type.SqlTypes;
 import org.springframework.data.annotation.CreatedDate;
@@ -19,6 +17,7 @@ import java.time.OffsetDateTime;
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
+@Builder
 public class UserEmbedding { // extends BaseEntity하면 편함
     @Id
     private Long userId;
@@ -39,4 +38,9 @@ public class UserEmbedding { // extends BaseEntity하면 편함
     private OffsetDateTime updatedAt;
 
     private String userHash;
+
+    public void updateEmbedding(float[] embedding, String model) {
+        this.embedding = embedding;
+        this.embeddingModel = model;
+    }
 }

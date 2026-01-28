@@ -4,10 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.Array;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -21,6 +18,7 @@ import java.time.OffsetDateTime;
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
+@Builder
 public class PostEmbedding { // extends BaseEntity하면 편함
     @Id
     private Long postId;
@@ -41,4 +39,10 @@ public class PostEmbedding { // extends BaseEntity하면 편함
     private OffsetDateTime updatedAt;
 
     private String userHash;
+
+    public void updateEmbedding(float[] embedding, String model) {
+        this.embedding = embedding;
+        this.embeddingModel = model;
+    }
+
 }

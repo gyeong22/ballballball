@@ -1,10 +1,7 @@
 package com.mandarin.backend.recommendation.entity;
 
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.Array;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -18,6 +15,7 @@ import java.time.OffsetDateTime;
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
+@Builder
 public class CompanionProfileEmbedding { // extends BaseEntity하면 편함
 
     @Id
@@ -43,5 +41,10 @@ public class CompanionProfileEmbedding { // extends BaseEntity하면 편함
 
     private String recipeVersion;
 
-
+    public void updateEmbedding(float[] companionAvgEmbedding, String model, Long count, String recipeVersion) {
+        this.companionAvgEmbedding = companionAvgEmbedding;
+        this.embeddingModel = model;
+        this.companionAvgEmbeddingCount = count;
+        this.recipeVersion = recipeVersion;
+    }
 }
