@@ -1,6 +1,7 @@
 package com.mandarin.backend.companion.dto;
 
 
+import com.mandarin.backend.companion.entity.CompanionCategory;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -14,7 +15,7 @@ public class CompanionCreateRequest {
 
     private Long hostUserId;
 
-    private String category;
+    private CompanionCategory category;
 
     private String title;
 

@@ -2,10 +2,13 @@ package com.mandarin.backend.companion.controller;
 
 
 import com.mandarin.backend.common.response.ApiResponse;
+import com.mandarin.backend.companion.dto.ApplicationCreateRequest;
 import com.mandarin.backend.companion.dto.CompanionCreateRequest;
 import com.mandarin.backend.companion.dto.CompanionUpdateRequest;
+import com.mandarin.backend.companion.entity.CompanionCategory;
 import com.mandarin.backend.companion.service.CompanionService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,11 +16,11 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/companions")
 public class CompanionController {
-
 
     private final CompanionService companionService;
 
@@ -26,23 +29,24 @@ public class CompanionController {
         // 생성 직후 상세 페이지로 바로 이동해서 id 넘겨줌
         Long companionId = companionService.save(request, 1L);
 
+        // 동행 생성 후 동행 참여자에 방장도 넣어줘야 함
+
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(Map.of("companionId", companionId)));
     }
 
-    @PatchMapping("/{companionId}")
-    public ResponseEntity<?> updateCompanion(@PathVariable Long companionId, @RequestBody CompanionUpdateRequest request){
-        companionService.updateCompanion(companionId, request);
-        return ResponseEntity.ok(ApiResponse.success(Map.of("companionId", companionId)));
-    }
 
     @GetMapping
-    public ResponseEntity<?> getCompanions(){
-        return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionList())));
+    public ResponseEntity<?> getCompanions(@RequestParam(required = false) String category){
+        if(category == null){
+            return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionList(1L))));
+        }else{
+            return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionListByCategory(category))));
+        }
     }
 
     @DeleteMapping("/{companionId}")
     public ResponseEntity<?> deleteCompanion(@PathVariable Long companionId){
-        companionService.deleteCompanion(companionId);
+        companionService.deleteCompanion(1L, companionId);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
@@ -51,11 +55,64 @@ public class CompanionController {
         return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionListByType(1L,type))));
     }
 
+//    @GetMapping
+//    public ResponseEntity<?> getCompanionsByCategory(@RequestParam String category){
+//        return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionListByCategory(category))));
+//    }
+
     @GetMapping("/{companionId}")
     public ResponseEntity<?> getCompanionDetail(@PathVariable Long companionId){
 
         return ResponseEntity.ok(ApiResponse.success(Map.of("companion", companionService.getCompanion(companionId))));
     }
+
+
+
+    //동행신청
+    @PostMapping("/{companionId}/applications")
+    public ResponseEntity<?> applyCompanion(@PathVariable Long companionId, @RequestBody ApplicationCreateRequest req){
+        companionService.applyCompanion(companionId, 2L, req);
+        return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+
+    //동행 종료
+    @PatchMapping("/{companionId}/end")
+    public ResponseEntity<?> endCompanion(@PathVariable Long companionId){
+        companionService.endCompanion(1L, companionId);
+        return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+    //동행 나가기
+    @PatchMapping("/{companionId}/leave")
+    public ResponseEntity<?> exitCompanion(@PathVariable Long companionId){  //userId 받아야 함
+        log.info("in exit");
+        companionService.exitCompanion(companionId, 1L);
+        return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+
+
+    @GetMapping("/{companionId}/participants/count")
+    public ResponseEntity<?> getParticipantCount(@PathVariable Long companionId){
+
+        return ResponseEntity.ok(ApiResponse.success(Map.of("count", companionService.getParticipantCount(companionId))));
+    }
+
+
+    @GetMapping("/{companionId}/participants")
+    public ResponseEntity<?> getParticipants(@PathVariable Long companionId){
+
+        return ResponseEntity.ok(ApiResponse.success(Map.of("participants", companionService.getParticipants(companionId))));
+    }
+
+    @GetMapping("/{companionId}/applications")
+    public ResponseEntity<?> getApplications(@PathVariable Long companionId){
+
+        return ResponseEntity.ok(ApiResponse.success(Map.of("applications", companionService.getApplicants(companionId))));
+    }
+
+
 
 
 
