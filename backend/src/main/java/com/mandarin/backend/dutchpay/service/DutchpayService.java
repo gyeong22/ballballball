@@ -9,7 +9,7 @@ import java.util.List;
 public interface DutchpayService {
     DutchpayDetailResponse getDetail(Long dutchpayId, Long userId);
 
-    DutchpayPaymentPrepareResponse preparePayment(Long dutchpayId);
+    DutchpayPaymentPrepareResponse preparePayment(Long dutchpayId, Long userId);
 
     DutchpayPaymentConfirmResponse confirmPayment(Long dutchpayId, DutchpayPaymentConfirmRequest request);
 

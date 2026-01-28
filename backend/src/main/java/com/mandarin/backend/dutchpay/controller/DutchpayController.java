@@ -50,9 +50,11 @@ public class DutchpayController {
     // 더치페이 결제 준비(order_id) 발급
     @PostMapping("/{dutchpayId}/payments/prepare")
     public ResponseEntity<ApiResponse<DutchpayPaymentPrepareResponse>> preparePayment(
-            @PathVariable Long dutchpayId
+            @PathVariable Long dutchpayId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        DutchpayPaymentPrepareResponse res = dutchpayService.preparePayment(dutchpayId);
+        Long userId = userPrincipal.getUserId();
+        DutchpayPaymentPrepareResponse res = dutchpayService.preparePayment(dutchpayId, userId);
         return ResponseEntity.ok(ApiResponse.success(res));
     }
 

@@ -6,6 +6,7 @@ import com.mandarin.backend.dutchpay.dto.response.*;
 import com.mandarin.backend.dutchpay.entity.Dutchpay;
 import com.mandarin.backend.dutchpay.entity.DutchpayPayment;
 import com.mandarin.backend.dutchpay.entity.DutchpayPaymentStatus;
+import com.mandarin.backend.dutchpay.entity.DutchpayStatus;
 import com.mandarin.backend.dutchpay.repository.DutchpayPaymentRepository;
 import com.mandarin.backend.dutchpay.repository.DutchpayRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @Slf4j
@@ -26,7 +28,7 @@ public class DutchpayServiceImpl implements DutchpayService {
         this.dutchpayRepository = dutchpayRepository;
         this.paymentRepository = paymentRepository;
     }
-    @Transactional(readOnly = true)
+    @Transactional
     @Override
     public DutchpayDetailResponse getDetail(Long dutchpayId, Long userId) {
         // 1. dutchpay 조회 (없으면 404)
@@ -36,8 +38,6 @@ public class DutchpayServiceImpl implements DutchpayService {
         // expiresat 확인하고 만료 처리
         OffsetDateTime now = OffsetDateTime.now();
         if (dutchpay.isProceeding() && dutchpay.getExpiresAt() != null && now.isAfter(dutchpay.getExpiresAt())) {
-            // readOnly=true라 DB에는 반영 안 됨
-            // 추후 환불처리하고 하도록 연결
             dutchpay.markExpired();
         }
 
@@ -143,19 +143,69 @@ public class DutchpayServiceImpl implements DutchpayService {
     }
 
     @Override
-    public DutchpayPaymentPrepareResponse preparePayment(Long dutchpayId) {
+    public DutchpayPaymentPrepareResponse preparePayment(Long dutchpayId, Long userId) {
+
+
+        // 1. dutchpay 조회
+        Dutchpay dutchpay = dutchpayRepository.findById(dutchpayId)
+                .orElseThrow(() -> new IllegalStateException("존재하지 않는 더치페이입니다."));
+
+
         // validate
-        // 	dutchpay.status == PROCEEDING
+        // dutchpay.status == PROCEEDING
         // (expiresAt != null) && now > expiresAt → 409
+        OffsetDateTime now = OffsetDateTime.now();
+        if (dutchpay.isProceeding() && dutchpay.getExpiresAt() != null && now.isAfter(dutchpay.getExpiresAt())) {
+            dutchpay.markExpired();
+        }
+
+        if (dutchpay.getStatus() != DutchpayStatus.PROCEEDING) {
+            throw new IllegalStateException("진행 중인 더치페이가 아닙니다.");
+        }
+
         // payment.userId == 요청자
         // payment.status.isPayable() == true
+        DutchpayPayment payment = paymentRepository.findByDutchpayIdAndUserId((dutchpayId, userId)
+                .orElseThrow(() -> new IllegalStateException("존재하지 않는 더치페이입니다."));
 
-//        1. payment 조회
-//        2. orderId 생성
-//        3. payment.markReady(orderId)
-//        4. save
-//        5. response(orderId, amount)
-        return null;
+        // 이미 결제 완료면 409
+        if (payment.getStatus() == DutchpayPaymentStatus.DONE) {
+            throw new IllegalStateException("이미 결제 완료된 건입니다.");
+        }
+
+        // 환불 요청 등이면 안됨
+        if (payment.getStatus() == DutchpayPaymentStatus.CANCELED
+                || payment.getStatus() == DutchpayPaymentStatus.REFUND_REQUESTED
+                || payment.getStatus() == DutchpayPaymentStatus.REFUNDED) {
+            throw new IllegalStateException("결제 진행이 불가능한 상태입니다.");
+        }
+
+        // READY면 기존 orderId 그대로 반환
+        if (payment.getStatus() == DutchpayPaymentStatus.READY && payment.getOrderId() != null) {
+            return DutchpayPaymentPrepareResponse.builder()
+                    .orderId(payment.getOrderId())
+                    .amount(payment.getAmount())
+                    .build();
+        }
+
+        // 2. orderId 생성
+        String orderId = generateOrderId(dutchpayId, userId);
+
+        // 3. payment.markReady(orderId)
+        payment.makeReady(orderId);
+
+        // 4. save
+        paymentRepository.save(payment);
+
+        // 5. response(orderId, amount)
+        return DutchpayPaymentPrepareResponse.builder()
+                .orderId(orderId)
+                .amount(payment.getAmount())
+                .build();
+    }
+
+    private String generateOrderId(Long dutchpayId, Long userId) {
+        return "DP-" + dutchpayId + "-" + userId + "-" + UUID.randomUUID();
     }
 
     @Override

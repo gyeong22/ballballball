@@ -9,4 +9,6 @@ public interface DutchpayPaymentRepository extends JpaRepository<DutchpayPayment
     List<DutchpayPayment> findByUserId(Long userId);
 
     List<DutchpayPayment> findByDutchpayId(Long dutchpayId);
+
+    DutchpayPayment findByDutchpayIdAndUserId(Long dutchpayId, Long userId);
 }

@@ -89,4 +89,9 @@ public class DutchpayPayment extends BaseEntity {
         this.failCode = null;
         this.failMessage = null;
     }
+
+    public void makeReady(String orderId) {
+        this.orderId = orderId;
+        this.status = DutchpayPaymentStatus.READY;
+    }
 }
