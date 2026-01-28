@@ -4,17 +4,39 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 
 class NaverAuthCallback {
-  final String code;
-  final String state;
+  final String accessToken;
+  final String refreshToken;
+  final String? userId;
+  final String? role;
+  final bool? isNewUser;
+  final bool? signupCompleted;
 
-  const NaverAuthCallback({required this.code, required this.state});
+  const NaverAuthCallback({
+    required this.accessToken,
+    required this.refreshToken,
+    this.userId,
+    this.role,
+    this.isNewUser,
+    this.signupCompleted,
+  });
 }
 
 class KakaoAuthCallback {
-  final String code;
-  final String state;
+  final String accessToken;
+  final String refreshToken;
+  final String? userId;
+  final String? role;
+  final bool? isNewUser;
+  final bool? signupCompleted;
 
-  const KakaoAuthCallback({required this.code, required this.state});
+  const KakaoAuthCallback({
+    required this.accessToken,
+    required this.refreshToken,
+    this.userId,
+    this.role,
+    this.isNewUser,
+    this.signupCompleted,
+  });
 }
 
 class DeepLinkHandler {
@@ -51,23 +73,51 @@ class DeepLinkHandler {
   void _handleDeepLink(Uri uri) {
     debugPrint('DeepLink received: $uri');
 
-    // ballballball://auth/naver/callback?code=xxx&state=xxx
-    // ballballball://auth/kakao/callback?code=xxx&state=xxx
+    // ballballball://auth/naver/callback?accessToken=xxx&refreshToken=xxx&userId=1&role=USER
+    // ballballball://auth/kakao/callback?accessToken=xxx&refreshToken=xxx&userId=1&role=USER
     if (uri.scheme == 'ballballball' && uri.host == 'auth') {
       final pathSegments = uri.pathSegments;
       if (pathSegments.length >= 2 && pathSegments[1] == 'callback') {
         final provider = pathSegments[0];
-        final code = uri.queryParameters['code'];
-        final state = uri.queryParameters['state'];
+        final accessToken = uri.queryParameters['accessToken'];
+        final refreshToken = uri.queryParameters['refreshToken'];
+        final userId = uri.queryParameters['userId'];
+        final role = uri.queryParameters['role'];
+        final isNewUserStr = uri.queryParameters['isNewUser'];
+        final signupCompletedStr = uri.queryParameters['signupCompleted'];
 
-        if (code != null && state != null) {
+        // Parse boolean values
+        bool? isNewUser;
+        if (isNewUserStr != null) {
+          isNewUser = isNewUserStr.toLowerCase() == 'true';
+        }
+        bool? signupCompleted;
+        if (signupCompletedStr != null) {
+          signupCompleted = signupCompletedStr.toLowerCase() == 'true';
+        }
+
+        if (accessToken != null && refreshToken != null) {
           if (provider == 'naver') {
             _naverAuthCallbackController.add(
-              NaverAuthCallback(code: code, state: state),
+              NaverAuthCallback(
+                accessToken: accessToken,
+                refreshToken: refreshToken,
+                userId: userId,
+                role: role,
+                isNewUser: isNewUser,
+                signupCompleted: signupCompleted,
+              ),
             );
           } else if (provider == 'kakao') {
             _kakaoAuthCallbackController.add(
-              KakaoAuthCallback(code: code, state: state),
+              KakaoAuthCallback(
+                accessToken: accessToken,
+                refreshToken: refreshToken,
+                userId: userId,
+                role: role,
+                isNewUser: isNewUser,
+                signupCompleted: signupCompleted,
+              ),
             );
           }
         }

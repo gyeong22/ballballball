@@ -9,11 +9,11 @@ part of 'kakao_authorize_url_dto.dart';
 _$KakaoAuthorizeUrlDtoImpl _$$KakaoAuthorizeUrlDtoImplFromJson(
         Map<String, dynamic> json) =>
     _$KakaoAuthorizeUrlDtoImpl(
-      authorizeUrl: json['authorizeUrl'] as String? ?? '',
+      loginUrl: json['loginUrl'] as String? ?? '',
     );
 
 Map<String, dynamic> _$$KakaoAuthorizeUrlDtoImplToJson(
         _$KakaoAuthorizeUrlDtoImpl instance) =>
     <String, dynamic>{
-      'authorizeUrl': instance.authorizeUrl,
+      'loginUrl': instance.loginUrl,
     };

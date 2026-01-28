@@ -20,7 +20,7 @@ NaverAuthorizeUrlDto _$NaverAuthorizeUrlDtoFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$NaverAuthorizeUrlDto {
-  String get authorizeUrl => throw _privateConstructorUsedError;
+  String get loginUrl => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -34,7 +34,7 @@ abstract class $NaverAuthorizeUrlDtoCopyWith<$Res> {
           $Res Function(NaverAuthorizeUrlDto) then) =
       _$NaverAuthorizeUrlDtoCopyWithImpl<$Res, NaverAuthorizeUrlDto>;
   @useResult
-  $Res call({String authorizeUrl});
+  $Res call({String loginUrl});
 }
 
 /// @nodoc
@@ -51,12 +51,12 @@ class _$NaverAuthorizeUrlDtoCopyWithImpl<$Res,
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? authorizeUrl = null,
+    Object? loginUrl = null,
   }) {
     return _then(_value.copyWith(
-      authorizeUrl: null == authorizeUrl
-          ? _value.authorizeUrl
-          : authorizeUrl // ignore: cast_nullable_to_non_nullable
+      loginUrl: null == loginUrl
+          ? _value.loginUrl
+          : loginUrl // ignore: cast_nullable_to_non_nullable
               as String,
     ) as $Val);
   }
@@ -70,7 +70,7 @@ abstract class _$$NaverAuthorizeUrlDtoImplCopyWith<$Res>
       __$$NaverAuthorizeUrlDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String authorizeUrl});
+  $Res call({String loginUrl});
 }
 
 /// @nodoc
@@ -84,12 +84,12 @@ class __$$NaverAuthorizeUrlDtoImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? authorizeUrl = null,
+    Object? loginUrl = null,
   }) {
     return _then(_$NaverAuthorizeUrlDtoImpl(
-      authorizeUrl: null == authorizeUrl
-          ? _value.authorizeUrl
-          : authorizeUrl // ignore: cast_nullable_to_non_nullable
+      loginUrl: null == loginUrl
+          ? _value.loginUrl
+          : loginUrl // ignore: cast_nullable_to_non_nullable
               as String,
     ));
   }
@@ -98,18 +98,18 @@ class __$$NaverAuthorizeUrlDtoImplCopyWithImpl<$Res>
 /// @nodoc
 @JsonSerializable()
 class _$NaverAuthorizeUrlDtoImpl implements _NaverAuthorizeUrlDto {
-  const _$NaverAuthorizeUrlDtoImpl({this.authorizeUrl = ''});
+  const _$NaverAuthorizeUrlDtoImpl({this.loginUrl = ''});
 
   factory _$NaverAuthorizeUrlDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$NaverAuthorizeUrlDtoImplFromJson(json);
 
   @override
   @JsonKey()
-  final String authorizeUrl;
+  final String loginUrl;
 
   @override
   String toString() {
-    return 'NaverAuthorizeUrlDto(authorizeUrl: $authorizeUrl)';
+    return 'NaverAuthorizeUrlDto(loginUrl: $loginUrl)';
   }
 
   @override
@@ -117,13 +117,13 @@ class _$NaverAuthorizeUrlDtoImpl implements _NaverAuthorizeUrlDto {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$NaverAuthorizeUrlDtoImpl &&
-            (identical(other.authorizeUrl, authorizeUrl) ||
-                other.authorizeUrl == authorizeUrl));
+            (identical(other.loginUrl, loginUrl) ||
+                other.loginUrl == loginUrl));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, authorizeUrl);
+  int get hashCode => Object.hash(runtimeType, loginUrl);
 
   @JsonKey(ignore: true)
   @override
@@ -142,14 +142,14 @@ class _$NaverAuthorizeUrlDtoImpl implements _NaverAuthorizeUrlDto {
 }
 
 abstract class _NaverAuthorizeUrlDto implements NaverAuthorizeUrlDto {
-  const factory _NaverAuthorizeUrlDto({final String authorizeUrl}) =
+  const factory _NaverAuthorizeUrlDto({final String loginUrl}) =
       _$NaverAuthorizeUrlDtoImpl;
 
   factory _NaverAuthorizeUrlDto.fromJson(Map<String, dynamic> json) =
       _$NaverAuthorizeUrlDtoImpl.fromJson;
 
   @override
-  String get authorizeUrl;
+  String get loginUrl;
   @override
   @JsonKey(ignore: true)
   _$$NaverAuthorizeUrlDtoImplCopyWith<_$NaverAuthorizeUrlDtoImpl>

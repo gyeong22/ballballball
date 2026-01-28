@@ -13,7 +13,7 @@ class LoginDataSourceImpl implements LoginDataSource {
 
   @override
   Future<ApiResponseDto<NaverAuthorizeUrlDto>> fetchNaverAuthorizeUrl() async {
-    final response = await _dio.get('/api/v1/auth/naver/authorize-url');
+    final response = await _dio.get('/api/v1/oauth/naver/login-url');
     final data = _extractRoot(response.data);
     return ApiResponseDto.fromJson(
       data,
@@ -29,7 +29,7 @@ class LoginDataSourceImpl implements LoginDataSource {
     required String state,
   }) async {
     final response = await _dio.get(
-      '/api/v1/auth/naver/callback',
+      '/api/v1/oauth/naver/callback',
       queryParameters: {
         'code': code,
         'state': state,
@@ -46,7 +46,8 @@ class LoginDataSourceImpl implements LoginDataSource {
 
   @override
   Future<ApiResponseDto<KakaoAuthorizeUrlDto>> fetchKakaoAuthorizeUrl() async {
-    final response = await _dio.get('/api/v1/auth/kakao/authorize-url');
+    // TODO: 백엔드에 카카오 API 추가 필요
+    final response = await _dio.get('/api/v1/oauth/kakao/login-url');
     final data = _extractRoot(response.data);
     return ApiResponseDto.fromJson(
       data,
@@ -61,8 +62,9 @@ class LoginDataSourceImpl implements LoginDataSource {
     required String code,
     required String state,
   }) async {
+    // TODO: 백엔드에 카카오 API 추가 필요
     final response = await _dio.get(
-      '/api/v1/auth/kakao/callback',
+      '/api/v1/oauth/kakao/callback',
       queryParameters: {
         'code': code,
         'state': state,

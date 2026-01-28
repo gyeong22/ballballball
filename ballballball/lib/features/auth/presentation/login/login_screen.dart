@@ -4,13 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/deeplink/deep_link_handler.dart';
 import '../../../../core/deeplink/deep_link_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
+import '../../../../main.dart';
 import '../profile_setup/profile_setup_screen.dart';
 import 'login_provider.dart';
-import 'login_state.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -35,43 +36,47 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     _naverDeepLinkSubscription = handler.naverAuthCallbackStream.listen(
       (callback) {
-        _handleNaverCallback(callback.code, callback.state);
+        _handleAuthCallback(callback.accessToken, callback.refreshToken, callback.signupCompleted, 'naver');
       },
     );
 
     _kakaoDeepLinkSubscription = handler.kakaoAuthCallbackStream.listen(
       (callback) {
-        _handleKakaoCallback(callback.code, callback.state);
+        _handleAuthCallback(callback.accessToken, callback.refreshToken, callback.signupCompleted, 'kakao');
       },
     );
   }
 
-  Future<void> _handleNaverCallback(String code, String state) async {
-    final result = await ref.read(loginNotifierProvider.notifier).loginWithNaver(
-          code: code,
-          state: state,
+  Future<void> _handleAuthCallback(
+    String accessToken,
+    String refreshToken,
+    bool? signupCompleted,
+    String provider,
+  ) async {
+    debugPrint('🔵 [$provider Callback] accessToken: $accessToken');
+    debugPrint('🔵 [$provider Callback] signupCompleted: $signupCompleted');
+
+    // 토큰 저장
+    await ref.read(authNotifierProvider.notifier).setTokens(
+          accessToken: accessToken,
+          refreshToken: refreshToken,
         );
 
     if (!mounted) return;
 
-    if (result == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('로그인에 실패했습니다.')),
+    // 화면 전환
+    if (signupCompleted == true) {
+      // 기존 유저 → 홈
+      debugPrint('🟢 [$provider] → 홈으로 이동');
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const MyApp()),
+        (route) => false,
       );
-    }
-  }
-
-  Future<void> _handleKakaoCallback(String code, String state) async {
-    final result = await ref.read(loginNotifierProvider.notifier).loginWithKakao(
-          code: code,
-          state: state,
-        );
-
-    if (!mounted) return;
-
-    if (result == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('로그인에 실패했습니다.')),
+    } else {
+      // 신규 유저 → 프로필 설정
+      debugPrint('🟢 [$provider] → 프로필 설정으로 이동');
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const ProfileSetupScreen()),
       );
     }
   }
@@ -141,21 +146,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<LoginState>(loginNotifierProvider, (previous, next) {
-      next.whenOrNull(
-        success: (result) {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => const ProfileSetupScreen()),
-          );
-        },
-        error: (message) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(message)),
-          );
-        },
-      );
-    });
-
+    // 로딩 상태 (네이버/카카오 URL 가져올 때)
     final loginState = ref.watch(loginNotifierProvider);
 
     return Scaffold(
@@ -241,7 +232,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       bottom: 100,
                       child: Center(
                         child: TextButton(
-                          onPressed: () => _handleNaverCallback('mock_code', 'mock_state'),
+                          onPressed: () => _handleAuthCallback(
+                            'mock_access_token',
+                            'mock_refresh_token',
+                            false, // signupCompleted: false → 프로필 설정으로 이동
+                            'mock',
+                          ),
                           child: const Text(
                             '[DEV] Mock 로그인',
                             style: TextStyle(

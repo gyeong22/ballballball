@@ -20,7 +20,7 @@ KakaoAuthorizeUrlDto _$KakaoAuthorizeUrlDtoFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$KakaoAuthorizeUrlDto {
-  String get authorizeUrl => throw _privateConstructorUsedError;
+  String get loginUrl => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -34,7 +34,7 @@ abstract class $KakaoAuthorizeUrlDtoCopyWith<$Res> {
           $Res Function(KakaoAuthorizeUrlDto) then) =
       _$KakaoAuthorizeUrlDtoCopyWithImpl<$Res, KakaoAuthorizeUrlDto>;
   @useResult
-  $Res call({String authorizeUrl});
+  $Res call({String loginUrl});
 }
 
 /// @nodoc
@@ -51,12 +51,12 @@ class _$KakaoAuthorizeUrlDtoCopyWithImpl<$Res,
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? authorizeUrl = null,
+    Object? loginUrl = null,
   }) {
     return _then(_value.copyWith(
-      authorizeUrl: null == authorizeUrl
-          ? _value.authorizeUrl
-          : authorizeUrl // ignore: cast_nullable_to_non_nullable
+      loginUrl: null == loginUrl
+          ? _value.loginUrl
+          : loginUrl // ignore: cast_nullable_to_non_nullable
               as String,
     ) as $Val);
   }
@@ -70,7 +70,7 @@ abstract class _$$KakaoAuthorizeUrlDtoImplCopyWith<$Res>
       __$$KakaoAuthorizeUrlDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String authorizeUrl});
+  $Res call({String loginUrl});
 }
 
 /// @nodoc
@@ -84,12 +84,12 @@ class __$$KakaoAuthorizeUrlDtoImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? authorizeUrl = null,
+    Object? loginUrl = null,
   }) {
     return _then(_$KakaoAuthorizeUrlDtoImpl(
-      authorizeUrl: null == authorizeUrl
-          ? _value.authorizeUrl
-          : authorizeUrl // ignore: cast_nullable_to_non_nullable
+      loginUrl: null == loginUrl
+          ? _value.loginUrl
+          : loginUrl // ignore: cast_nullable_to_non_nullable
               as String,
     ));
   }
@@ -98,18 +98,18 @@ class __$$KakaoAuthorizeUrlDtoImplCopyWithImpl<$Res>
 /// @nodoc
 @JsonSerializable()
 class _$KakaoAuthorizeUrlDtoImpl implements _KakaoAuthorizeUrlDto {
-  const _$KakaoAuthorizeUrlDtoImpl({this.authorizeUrl = ''});
+  const _$KakaoAuthorizeUrlDtoImpl({this.loginUrl = ''});
 
   factory _$KakaoAuthorizeUrlDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$KakaoAuthorizeUrlDtoImplFromJson(json);
 
   @override
   @JsonKey()
-  final String authorizeUrl;
+  final String loginUrl;
 
   @override
   String toString() {
-    return 'KakaoAuthorizeUrlDto(authorizeUrl: $authorizeUrl)';
+    return 'KakaoAuthorizeUrlDto(loginUrl: $loginUrl)';
   }
 
   @override
@@ -117,13 +117,13 @@ class _$KakaoAuthorizeUrlDtoImpl implements _KakaoAuthorizeUrlDto {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$KakaoAuthorizeUrlDtoImpl &&
-            (identical(other.authorizeUrl, authorizeUrl) ||
-                other.authorizeUrl == authorizeUrl));
+            (identical(other.loginUrl, loginUrl) ||
+                other.loginUrl == loginUrl));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, authorizeUrl);
+  int get hashCode => Object.hash(runtimeType, loginUrl);
 
   @JsonKey(ignore: true)
   @override
@@ -142,14 +142,14 @@ class _$KakaoAuthorizeUrlDtoImpl implements _KakaoAuthorizeUrlDto {
 }
 
 abstract class _KakaoAuthorizeUrlDto implements KakaoAuthorizeUrlDto {
-  const factory _KakaoAuthorizeUrlDto({final String authorizeUrl}) =
+  const factory _KakaoAuthorizeUrlDto({final String loginUrl}) =
       _$KakaoAuthorizeUrlDtoImpl;
 
   factory _KakaoAuthorizeUrlDto.fromJson(Map<String, dynamic> json) =
       _$KakaoAuthorizeUrlDtoImpl.fromJson;
 
   @override
-  String get authorizeUrl;
+  String get loginUrl;
   @override
   @JsonKey(ignore: true)
   _$$KakaoAuthorizeUrlDtoImplCopyWith<_$KakaoAuthorizeUrlDtoImpl>

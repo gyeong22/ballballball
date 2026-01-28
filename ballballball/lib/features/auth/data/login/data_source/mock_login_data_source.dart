@@ -12,7 +12,7 @@ class MockLoginDataSource implements LoginDataSource {
       code: 'SUCCESS',
       message: '네이버 로그인 URL 발급',
       data: const NaverAuthorizeUrlDto(
-        authorizeUrl:
+        loginUrl:
             'https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=mock',
       ),
     );
@@ -44,7 +44,7 @@ class MockLoginDataSource implements LoginDataSource {
       code: 'SUCCESS',
       message: '카카오 로그인 URL 발급',
       data: const KakaoAuthorizeUrlDto(
-        authorizeUrl:
+        loginUrl:
             'https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=mock',
       ),
     );
