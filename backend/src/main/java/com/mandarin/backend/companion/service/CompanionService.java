@@ -1,9 +1,6 @@
 package com.mandarin.backend.companion.service;
 
 import com.mandarin.backend.companion.dto.*;
-import com.mandarin.backend.companion.entity.Companion;
-import com.mandarin.backend.companion.entity.CompanionParticipant;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 
@@ -46,7 +43,7 @@ public interface CompanionService {
     public void exitCompanion(Long companionId, Long userId);
 
     // 동행 참여 처리
-    public void approveCompanion(Long companionId, Long participantId);
+    public void approveApplication(Long applicationId);
 
     // 동행 참여자 수 조회 (APPROVED)
     public int getParticipantCount(Long companionId);
@@ -58,7 +55,8 @@ public interface CompanionService {
     public List<ParticipantInfoResponse> getApplicants(Long companionId);
 
 
-    // 동행
+    // 동행 신청 상세 조회
+    public ApplicationDetailResponse getAppliation(Long applicationId);
 
 
 }

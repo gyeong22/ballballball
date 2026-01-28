@@ -91,12 +91,7 @@ public class CompanionController {
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
-    //참여처리
-    @PatchMapping("/{companionId}")
-    public ResponseEntity<?> approveCompanion(@PathVariable Long companionId){
-        companionService.approveCompanion(companionId, 1L);
-        return ResponseEntity.ok(ApiResponse.success(null));
-    }
+
 
     @GetMapping("/{companionId}/participants/count")
     public ResponseEntity<?> getParticipantCount(@PathVariable Long companionId){
