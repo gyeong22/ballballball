@@ -162,7 +162,7 @@ class CompanionListScreen extends ConsumerWidget {
   
   void _navigateToDetail(BuildContext context, int companionId) {
     Navigator.of(context).pushNamed(
-      '/companion/detail',
+      '/companion/companion_detail',
       arguments: companionId,
     );
   }
@@ -643,7 +643,7 @@ Form(
 ```dart
 // 이동
 Navigator.of(context).pushNamed(
-  '/companion/detail',
+  '/companion/companion_detail',
   arguments: companionId,
 );
 
@@ -661,7 +661,7 @@ if (result == true) {
 ### 2. GoRouter (추천)
 ```dart
 // 이동
-context.go('/companion/detail/$companionId');
+context.go('/companion/companion_detail/$companionId');
 context.push('/companion/create');
 
 // 뒤로가기

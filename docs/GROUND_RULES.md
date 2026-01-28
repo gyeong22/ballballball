@@ -188,7 +188,7 @@ git checkout develop
 git pull origin develop
 
 # 3. 새 브랜치 생성 및 이동
-git checkout -b feature/movie-detail
+git checkout -b feature/movie-companion_detail
 
 # 4. 작업 진행...
 ```
@@ -208,7 +208,7 @@ git add path/to/file
 git commit -m "[Feat] 영화 상세 페이지 구현"
 
 # 4. 원격 저장소에 푸시
-git push origin feature/movie-detail
+git push origin feature/movie-companion_detail
 ```
 
 ### 3. MR(Merge Request) 생성
