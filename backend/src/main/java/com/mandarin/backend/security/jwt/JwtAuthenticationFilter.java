@@ -34,13 +34,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (open) return true;
 
         String uri = request.getRequestURI();
+        System.out.println("[JWT shouldNotFilter] uri=" + uri);
         return uri.startsWith("/api/v1/oauth/")
                 || uri.startsWith("/api/v1/auth/")
                 || uri.equals("/swagger-ui")
                 || uri.equals("/swagger-ui.html")
                 || uri.startsWith("/swagger-ui/")
                 || uri.startsWith("/v3/api-docs")
-                || uri.startsWith("/v3/api-docs/");
+                || uri.startsWith("/v3/api-docs/")
+                || uri.equals("/ws")
+                || uri.startsWith("/ws/")
+                || uri.equals("/error");
     }
 
     @Override

@@ -94,7 +94,12 @@ public class OAuthServiceImpl implements OAuthService{
         User user = socialLogin.getUser();
 
         // 4) JWT 발급 + Redis RT 저장
-        String accessToken = jwtTokenProvider.createAccessToken(user.getUserId(), user.getRole().name());
+        String accessToken = jwtTokenProvider.createAccessToken(
+                user.getUserId(),
+                user.getRole().name(),
+                user.getSignupCompleted(),
+                user.getCompanionSurveyCompleted()
+        );
         String refreshToken = jwtTokenProvider.createRefreshToken(user.getUserId(), user.getRole().name());
         Duration ttl = Duration.ofMinutes(refreshExpMin);
         refreshTokenRedisRepository.save(user.getUserId(), refreshToken, ttl);

@@ -7,12 +7,17 @@ import com.mandarin.backend.user.entity.User;
 import com.mandarin.backend.user.repository.TeamRepository;
 import com.mandarin.backend.user.repository.UserRepository;
 import com.mandarin.backend.user.storage.ImageStorage;
+import com.mandarin.backend.security.jwt.JwtProperties;
+import com.mandarin.backend.security.jwt.JwtTokenProvider;
+import com.mandarin.backend.security.jwt.RefreshTokenRedisRepository;
+import com.mandarin.backend.auth.dto.TokenResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.List;
 
 @Service
@@ -20,10 +25,21 @@ public class UserServiceImpl implements UserService {
     private final TeamRepository teamRepository;
     private final UserRepository userRepository;
     private final ImageStorage imageStorage;
-    public UserServiceImpl(TeamRepository teamRepository, UserRepository userRepository, ImageStorage imageStorage) {
+    private final JwtTokenProvider jwtTokenProvider;
+    private final RefreshTokenRedisRepository refreshTokenRedisRepository;
+    private final JwtProperties jwtProperties;
+    public UserServiceImpl(TeamRepository teamRepository,
+                           UserRepository userRepository,
+                           ImageStorage imageStorage,
+                           JwtTokenProvider jwtTokenProvider,
+                           RefreshTokenRedisRepository refreshTokenRedisRepository,
+                           JwtProperties jwtProperties) {
         this.teamRepository = teamRepository;
         this.userRepository = userRepository;
         this.imageStorage = imageStorage;
+        this.jwtTokenProvider = jwtTokenProvider;
+        this.refreshTokenRedisRepository = refreshTokenRedisRepository;
+        this.jwtProperties = jwtProperties;
     }
 
     public List<TeamResponse> getTeams(){
@@ -106,6 +122,7 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("유효하지 않은 덕력 레벨입니다.");
         }
 
+        boolean wasSignupCompleted = Boolean.TRUE.equals(user.getSignupCompleted());
         user.completeOnboarding(nickname, team.getTeamId(), level);
 
         try {
@@ -114,12 +131,18 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("이미 사용 중인 닉네임입니다.");
         }
 
+        TokenResponse token = null;
+        if (!wasSignupCompleted && Boolean.TRUE.equals(user.getSignupCompleted())) {
+            token = issueTokens(user);
+        }
+
         return new OnboardingCompleteResponse(
                 user.getUserId(),
                 user.getNickname(),
                 user.getFavoriteTeam(),
                 user.getBaseballLevel().name(),
-                user.getSignupCompleted()
+                user.getSignupCompleted(),
+                token
         );
 
     }
@@ -199,6 +222,20 @@ public class UserServiceImpl implements UserService {
                 user.getComment()
         );
 
+    }
+
+    private TokenResponse issueTokens(User user) {
+        String role = user.getRole().name();
+        String accessToken = jwtTokenProvider.createAccessToken(
+                user.getUserId(),
+                role,
+                user.getSignupCompleted(),
+                user.getCompanionSurveyCompleted()
+        );
+        String refreshToken = jwtTokenProvider.createRefreshToken(user.getUserId(), role);
+        Duration ttl = Duration.ofMinutes(jwtProperties.getRefreshExpMin());
+        refreshTokenRedisRepository.save(user.getUserId(), refreshToken, ttl);
+        return new TokenResponse(accessToken, refreshToken, user.getUserId(), role);
     }
 
 
