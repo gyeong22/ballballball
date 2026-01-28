@@ -1,13 +1,14 @@
-class CommunityCommentUpdateRequestDto {
-  final String content;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  const CommunityCommentUpdateRequestDto({
-    required this.content,
-  });
+part 'community_comment_update_request_dto.freezed.dart';
+part 'community_comment_update_request_dto.g.dart';
 
-  Map<String, dynamic> toJson() {
-    return {
-      'content': content,
-    };
-  }
+@freezed
+class CommunityCommentUpdateRequestDto with _$CommunityCommentUpdateRequestDto {
+  const factory CommunityCommentUpdateRequestDto({
+    required String content,
+  }) = _CommunityCommentUpdateRequestDto;
+
+  factory CommunityCommentUpdateRequestDto.fromJson(Map<String, dynamic> json) =>
+      _$CommunityCommentUpdateRequestDtoFromJson(json);
 }

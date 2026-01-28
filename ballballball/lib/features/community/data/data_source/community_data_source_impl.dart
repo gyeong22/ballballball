@@ -49,25 +49,9 @@ class CommunityDataSourceImpl implements CommunityDataSource {
   Future<CommunityPostDto> createPost(
       CommunityPostCreateRequestDto post,
       ) async {
-    final formData = FormData.fromMap({
-      'title': post.title,
-      'content': post.content,
-      'category': post.category,
-    });
-
-    for (final imagePath in post.images) {
-      if (imagePath.startsWith('http')) {
-        continue;
-      }
-      formData.files.add(MapEntry(
-        'images',
-        await MultipartFile.fromFile(imagePath),
-      ));
-    }
-
     final response = await _dio.post(
       '/api/v1/community/posts',
-      data: formData,
+      data: post.toJson(),
     );
     final data = _extractData(response.data);
     return CommunityPostDto.fromJson(data);
@@ -78,27 +62,10 @@ class CommunityDataSourceImpl implements CommunityDataSource {
       int postId,
       CommunityPostUpdateRequestDto post,
       ) async {
-    final formData = FormData.fromMap({
-      if (post.title != null) 'title': post.title,
-      if (post.content != null) 'content': post.content,
-      if (post.category != null) 'category': post.category,
-    });
-
-    if (post.images != null) {
-      for (final imagePath in post.images!) {
-        if (imagePath.startsWith('http')) {
-          continue;
-        }
-        formData.files.add(MapEntry(
-          'images',
-          await MultipartFile.fromFile(imagePath),
-        ));
-      }
-    }
-
+    final json = post.toJson()..removeWhere((key, value) => value == null);
     final response = await _dio.patch(
       '/api/v1/community/posts/$postId',
-      data: formData,
+      data: json,
     );
     final data = _extractData(response.data);
     return CommunityPostDto.fromJson(data);

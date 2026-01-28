@@ -1,31 +1,17 @@
-class CommunityReactionDto {
-  final bool reacted;
-  final String? reactionType;
-  final int likeCount;
-  final int dislikeCount;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  const CommunityReactionDto({
-    required this.reacted,
-    required this.reactionType,
-    required this.likeCount,
-    required this.dislikeCount,
-  });
+part 'community_reaction_dto.freezed.dart';
+part 'community_reaction_dto.g.dart';
 
-  factory CommunityReactionDto.fromJson(Map<String, dynamic> json) {
-    return CommunityReactionDto(
-      reacted: json['reacted'] as bool? ?? false,
-      reactionType: json['reactionType'] as String?,
-      likeCount: json['likeCount'] as int? ?? 0,
-      dislikeCount: json['dislikeCount'] as int? ?? 0,
-    );
-  }
+@freezed
+class CommunityReactionDto with _$CommunityReactionDto {
+  const factory CommunityReactionDto({
+    @Default(false) bool reacted,
+    String? reactionType,
+    @Default(0) int likeCount,
+    @Default(0) int dislikeCount,
+  }) = _CommunityReactionDto;
 
-  Map<String, dynamic> toJson() {
-    return {
-      'reacted': reacted,
-      'reactionType': reactionType,
-      'likeCount': likeCount,
-      'dislikeCount': dislikeCount,
-    };
-  }
+  factory CommunityReactionDto.fromJson(Map<String, dynamic> json) =>
+      _$CommunityReactionDtoFromJson(json);
 }

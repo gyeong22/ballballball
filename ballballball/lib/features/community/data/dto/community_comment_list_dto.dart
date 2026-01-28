@@ -1,35 +1,18 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
 import 'community_comment_dto.dart';
 
-class CommunityCommentListDto {
-  final List<CommunityCommentDto> items;
-  final String? nextCursor;
-  final bool hasMore;
+part 'community_comment_list_dto.freezed.dart';
+part 'community_comment_list_dto.g.dart';
 
-  const CommunityCommentListDto({
-    required this.items,
-    required this.nextCursor,
-    required this.hasMore,
-  });
+@freezed
+class CommunityCommentListDto with _$CommunityCommentListDto {
+  const factory CommunityCommentListDto({
+    @Default([]) List<CommunityCommentDto> items,
+    String? nextCursor,
+    @Default(false) bool hasMore,
+  }) = _CommunityCommentListDto;
 
-  factory CommunityCommentListDto.fromJson(Map<String, dynamic> json) {
-    final items = (json['items'] as List<dynamic>?)
-        ?.map((item) => CommunityCommentDto.fromJson(
-      item as Map<String, dynamic>? ?? const {},
-    ))
-        .toList() ??
-        const [];
-    return CommunityCommentListDto(
-      items: items,
-      nextCursor: json['nextCursor'] as String?,
-      hasMore: json['hasMore'] as bool? ?? false,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'items': items.map((item) => item.toJson()).toList(),
-      'nextCursor': nextCursor,
-      'hasMore': hasMore,
-    };
-  }
+  factory CommunityCommentListDto.fromJson(Map<String, dynamic> json) =>
+      _$CommunityCommentListDtoFromJson(json);
 }

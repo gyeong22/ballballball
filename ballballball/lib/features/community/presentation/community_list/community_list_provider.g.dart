@@ -7,7 +7,7 @@ part of 'community_list_provider.dart';
 // **************************************************************************
 
 String _$communityDataSourceHash() =>
-    r'f63898e748c1428fdce31eab24c107cb85e534c8';
+    r'6fa2172c95464bcad3fb95f6fff899308fbaa2c0';
 
 /// See also [communityDataSource].
 @ProviderFor(communityDataSource)
@@ -74,7 +74,7 @@ final communityReactionOverridesProvider = AutoDisposeNotifierProvider<
 typedef _$CommunityReactionOverrides
     = AutoDisposeNotifier<Map<int, CommunityReactionEntity>>;
 String _$communityListNotifierHash() =>
-    r'63e703b5a9e1efc505176a052afcb41acceb1477';
+    r'5f1609f59ba2296a34e3cf279fd9d69b91be3f2c';
 
 /// See also [CommunityListNotifier].
 @ProviderFor(CommunityListNotifier)

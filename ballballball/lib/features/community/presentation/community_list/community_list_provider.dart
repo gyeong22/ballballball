@@ -47,6 +47,10 @@ class CommunityListNotifier extends _$CommunityListNotifier {
     return const CommunityListState();
   }
 
+  String _sortToApi(PostSort sort) {
+    return sort == PostSort.hot ? 'hot' : 'new';
+  }
+
   Future<void> loadPosts({bool refresh = false}) async {
     if (state.isLoading || state.isLoadingMore) {
       return;
@@ -66,7 +70,7 @@ class CommunityListNotifier extends _$CommunityListNotifier {
 
     try {
       final result = await ref.read(communityUseCaseProvider).fetchPosts(
-        sort: 'new',
+        sort: _sortToApi(state.sort),
         cursor: refresh ? null : state.nextCursor,
         size: _pageSize,
       );
@@ -91,6 +95,12 @@ class CommunityListNotifier extends _$CommunityListNotifier {
     }
   }
 
+  void changeSort(PostSort sort) {
+    if (state.sort == sort) return;
+    state = state.copyWith(sort: sort);
+    loadPosts(refresh: true);
+  }
+
   Future<void> loadMore() async {
     if (!state.hasMore || state.isLoading || state.isLoadingMore) {
       return;
@@ -100,7 +110,7 @@ class CommunityListNotifier extends _$CommunityListNotifier {
 
     try {
       final result = await ref.read(communityUseCaseProvider).fetchPosts(
-        sort: 'new',
+        sort: _sortToApi(state.sort),
         cursor: state.nextCursor,
         size: _pageSize,
       );

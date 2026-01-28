@@ -1,59 +1,29 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'community_create_state.freezed.dart';
+
 /// 콘텐츠 블록 (텍스트 또는 이미지)
-sealed class ContentBlock {}
-
-class TextBlock extends ContentBlock {
-  final String text;
-  TextBlock(this.text);
-}
-
-class ImageBlock extends ContentBlock {
-  final String path;
-  ImageBlock(this.path);
+@freezed
+sealed class ContentBlock with _$ContentBlock {
+  const factory ContentBlock.text(String text) = TextBlock;
+  const factory ContentBlock.image(String path) = ImageBlock;
 }
 
 /// 게시글 작성 상태 (Form State 패턴)
-class CommunityCreateState {
-  final int? postId;
-  final bool isEditMode;
-  final String title;
-  final String category;
-  final List<ContentBlock> blocks;
-  final int activeBlockIndex;
-  final bool isSubmitting;
-  final String? errorMessage;
+@freezed
+class CommunityCreateState with _$CommunityCreateState {
+  const CommunityCreateState._();
 
-  const CommunityCreateState({
-    this.postId,
-    this.isEditMode = false,
-    this.title = '',
-    this.category = 'free',
-    this.blocks = const [],
-    this.activeBlockIndex = 0,
-    this.isSubmitting = false,
-    this.errorMessage,
-  });
-
-  CommunityCreateState copyWith({
+  const factory CommunityCreateState({
     int? postId,
-    bool? isEditMode,
-    String? title,
-    String? category,
-    List<ContentBlock>? blocks,
-    int? activeBlockIndex,
-    bool? isSubmitting,
+    @Default(false) bool isEditMode,
+    @Default('') String title,
+    @Default('free') String category,
+    @Default([]) List<ContentBlock> blocks,
+    @Default(0) int activeBlockIndex,
+    @Default(false) bool isSubmitting,
     String? errorMessage,
-  }) {
-    return CommunityCreateState(
-      postId: postId ?? this.postId,
-      isEditMode: isEditMode ?? this.isEditMode,
-      title: title ?? this.title,
-      category: category ?? this.category,
-      blocks: blocks ?? this.blocks,
-      activeBlockIndex: activeBlockIndex ?? this.activeBlockIndex,
-      isSubmitting: isSubmitting ?? this.isSubmitting,
-      errorMessage: errorMessage,
-    );
-  }
+  }) = _CommunityCreateState;
 
   /// 텍스트 블록들의 내용을 합친 문자열
   String get content {

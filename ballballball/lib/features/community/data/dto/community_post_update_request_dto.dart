@@ -1,22 +1,17 @@
-class CommunityPostUpdateRequestDto {
-  final String? title;
-  final String? content;
-  final String? category;
-  final List<String>? images;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  const CommunityPostUpdateRequestDto({
-    this.title,
-    this.content,
-    this.category,
-    this.images,
-  });
+part 'community_post_update_request_dto.freezed.dart';
+part 'community_post_update_request_dto.g.dart';
 
-  Map<String, dynamic> toJson() {
-    return {
-      if (title != null) 'title': title,
-      if (content != null) 'content': content,
-      if (category != null) 'category': category,
-      if (images != null) 'images': images,
-    };
-  }
+@freezed
+class CommunityPostUpdateRequestDto with _$CommunityPostUpdateRequestDto {
+  const factory CommunityPostUpdateRequestDto({
+    String? title,
+    String? content,
+    String? category,
+    List<String>? images,
+  }) = _CommunityPostUpdateRequestDto;
+
+  factory CommunityPostUpdateRequestDto.fromJson(Map<String, dynamic> json) =>
+      _$CommunityPostUpdateRequestDtoFromJson(json);
 }

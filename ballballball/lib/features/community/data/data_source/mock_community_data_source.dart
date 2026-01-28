@@ -415,29 +415,57 @@ class MockCommunityDataSource implements CommunityDataSource {
     };
   }
 
+  Map<String, dynamic> _encodePost(CommunityPostDto post) {
+    final json = post.toJson();
+    json['author'] = post.author.toJson();
+    return json;
+  }
+
+  Map<String, dynamic> _encodePostList(CommunityPostListDto dto) {
+    return {
+      'items': dto.items.map((item) => _encodePost(item)).toList(),
+      'nextCursor': dto.nextCursor,
+      'hasMore': dto.hasMore,
+    };
+  }
+
+  Map<String, dynamic> _encodeComment(CommunityCommentDto comment) {
+    final json = comment.toJson();
+    json['author'] = comment.author.toJson();
+    return json;
+  }
+
+  Map<String, dynamic> _encodeCommentList(CommunityCommentListDto dto) {
+    return {
+      'items': dto.items.map((item) => _encodeComment(item)).toList(),
+      'nextCursor': dto.nextCursor,
+      'hasMore': dto.hasMore,
+    };
+  }
+
   CommunityPostDto _decodePost(CommunityPostDto dto) {
-    final response = _wrapData(dto.toJson());
+    final response = _wrapData(_encodePost(dto));
     return CommunityPostDto.fromJson(
       response['data'] as Map<String, dynamic>? ?? const {},
     );
   }
 
   CommunityPostListDto _decodePostList(CommunityPostListDto dto) {
-    final response = _wrapData(dto.toJson());
+    final response = _wrapData(_encodePostList(dto));
     return CommunityPostListDto.fromJson(
       response['data'] as Map<String, dynamic>? ?? const {},
     );
   }
 
   CommunityCommentDto _decodeComment(CommunityCommentDto dto) {
-    final response = _wrapData(dto.toJson());
+    final response = _wrapData(_encodeComment(dto));
     return CommunityCommentDto.fromJson(
       response['data'] as Map<String, dynamic>? ?? const {},
     );
   }
 
   CommunityCommentListDto _decodeCommentList(CommunityCommentListDto dto) {
-    final response = _wrapData(dto.toJson());
+    final response = _wrapData(_encodeCommentList(dto));
     return CommunityCommentListDto.fromJson(
       response['data'] as Map<String, dynamic>? ?? const {},
     );

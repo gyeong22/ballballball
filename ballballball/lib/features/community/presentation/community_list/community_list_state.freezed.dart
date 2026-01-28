@@ -23,6 +23,7 @@ mixin _$CommunityListState {
   String? get nextCursor => throw _privateConstructorUsedError;
   bool get hasMore => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
+  PostSort get sort => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $CommunityListStateCopyWith<CommunityListState> get copyWith =>
@@ -42,7 +43,8 @@ abstract class $CommunityListStateCopyWith<$Res> {
       List<CommunityPostEntity> posts,
       String? nextCursor,
       bool hasMore,
-      String? errorMessage});
+      String? errorMessage,
+      PostSort sort});
 }
 
 /// @nodoc
@@ -65,6 +67,7 @@ class _$CommunityListStateCopyWithImpl<$Res, $Val extends CommunityListState>
     Object? nextCursor = freezed,
     Object? hasMore = null,
     Object? errorMessage = freezed,
+    Object? sort = null,
   }) {
     return _then(_value.copyWith(
       isLoading: null == isLoading
@@ -95,6 +98,10 @@ class _$CommunityListStateCopyWithImpl<$Res, $Val extends CommunityListState>
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
               as String?,
+      sort: null == sort
+          ? _value.sort
+          : sort // ignore: cast_nullable_to_non_nullable
+              as PostSort,
     ) as $Val);
   }
 }
@@ -114,7 +121,8 @@ abstract class _$$CommunityListStateImplCopyWith<$Res>
       List<CommunityPostEntity> posts,
       String? nextCursor,
       bool hasMore,
-      String? errorMessage});
+      String? errorMessage,
+      PostSort sort});
 }
 
 /// @nodoc
@@ -135,6 +143,7 @@ class __$$CommunityListStateImplCopyWithImpl<$Res>
     Object? nextCursor = freezed,
     Object? hasMore = null,
     Object? errorMessage = freezed,
+    Object? sort = null,
   }) {
     return _then(_$CommunityListStateImpl(
       isLoading: null == isLoading
@@ -165,6 +174,10 @@ class __$$CommunityListStateImplCopyWithImpl<$Res>
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
               as String?,
+      sort: null == sort
+          ? _value.sort
+          : sort // ignore: cast_nullable_to_non_nullable
+              as PostSort,
     ));
   }
 }
@@ -179,7 +192,8 @@ class _$CommunityListStateImpl implements _CommunityListState {
       final List<CommunityPostEntity> posts = const [],
       this.nextCursor,
       this.hasMore = true,
-      this.errorMessage})
+      this.errorMessage,
+      this.sort = PostSort.latest})
       : _posts = posts;
 
   @override
@@ -207,10 +221,13 @@ class _$CommunityListStateImpl implements _CommunityListState {
   final bool hasMore;
   @override
   final String? errorMessage;
+  @override
+  @JsonKey()
+  final PostSort sort;
 
   @override
   String toString() {
-    return 'CommunityListState(isLoading: $isLoading, isLoadingMore: $isLoadingMore, isInitialized: $isInitialized, posts: $posts, nextCursor: $nextCursor, hasMore: $hasMore, errorMessage: $errorMessage)';
+    return 'CommunityListState(isLoading: $isLoading, isLoadingMore: $isLoadingMore, isInitialized: $isInitialized, posts: $posts, nextCursor: $nextCursor, hasMore: $hasMore, errorMessage: $errorMessage, sort: $sort)';
   }
 
   @override
@@ -229,7 +246,8 @@ class _$CommunityListStateImpl implements _CommunityListState {
                 other.nextCursor == nextCursor) &&
             (identical(other.hasMore, hasMore) || other.hasMore == hasMore) &&
             (identical(other.errorMessage, errorMessage) ||
-                other.errorMessage == errorMessage));
+                other.errorMessage == errorMessage) &&
+            (identical(other.sort, sort) || other.sort == sort));
   }
 
   @override
@@ -241,7 +259,8 @@ class _$CommunityListStateImpl implements _CommunityListState {
       const DeepCollectionEquality().hash(_posts),
       nextCursor,
       hasMore,
-      errorMessage);
+      errorMessage,
+      sort);
 
   @JsonKey(ignore: true)
   @override
@@ -259,7 +278,8 @@ abstract class _CommunityListState implements CommunityListState {
       final List<CommunityPostEntity> posts,
       final String? nextCursor,
       final bool hasMore,
-      final String? errorMessage}) = _$CommunityListStateImpl;
+      final String? errorMessage,
+      final PostSort sort}) = _$CommunityListStateImpl;
 
   @override
   bool get isLoading;
@@ -275,6 +295,8 @@ abstract class _CommunityListState implements CommunityListState {
   bool get hasMore;
   @override
   String? get errorMessage;
+  @override
+  PostSort get sort;
   @override
   @JsonKey(ignore: true)
   _$$CommunityListStateImplCopyWith<_$CommunityListStateImpl> get copyWith =>

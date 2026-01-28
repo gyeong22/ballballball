@@ -1,27 +1,16 @@
-class CommunityUserDto {
-  final int id;
-  final String nickname;
-  final String? profileImageUrl;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  const CommunityUserDto({
-    required this.id,
-    required this.nickname,
-    this.profileImageUrl,
-  });
+part 'community_user_dto.freezed.dart';
+part 'community_user_dto.g.dart';
 
-  factory CommunityUserDto.fromJson(Map<String, dynamic> json) {
-    return CommunityUserDto(
-      id: json['id'] as int? ?? 0,
-      nickname: json['nickname'] as String? ?? '',
-      profileImageUrl: json['profileImageUrl'] as String?,
-    );
-  }
+@freezed
+class CommunityUserDto with _$CommunityUserDto {
+  const factory CommunityUserDto({
+    @Default(0) int id,
+    @Default('') String nickname,
+    String? profileImageUrl,
+  }) = _CommunityUserDto;
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'nickname': nickname,
-      'profileImageUrl': profileImageUrl,
-    };
-  }
+  factory CommunityUserDto.fromJson(Map<String, dynamic> json) =>
+      _$CommunityUserDtoFromJson(json);
 }
