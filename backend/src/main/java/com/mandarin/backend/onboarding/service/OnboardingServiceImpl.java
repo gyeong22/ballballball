@@ -1,18 +1,24 @@
 package com.mandarin.backend.onboarding.service;
 
+import com.mandarin.backend.auth.dto.TokenResponse;
 import com.mandarin.backend.onboarding.dto.OnboardingAnswerSubmitRequest;
 import com.mandarin.backend.onboarding.dto.OnboardingQuestionResponse;
+import com.mandarin.backend.onboarding.dto.OnboardingSubmitResponse;
 import com.mandarin.backend.onboarding.entity.OnboardingOption;
 import com.mandarin.backend.onboarding.entity.OnboardingQuestion;
 import com.mandarin.backend.onboarding.entity.UserOnboardingAnswer;
 import com.mandarin.backend.onboarding.repository.OnboardingRepository;
 import com.mandarin.backend.onboarding.repository.UserOnboardingAnswerRepository;
+import com.mandarin.backend.security.jwt.JwtProperties;
+import com.mandarin.backend.security.jwt.JwtTokenProvider;
+import com.mandarin.backend.security.jwt.RefreshTokenRedisRepository;
 import com.mandarin.backend.user.entity.User;
 import com.mandarin.backend.user.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.util.List;
 
 @Service
@@ -20,13 +26,22 @@ public class OnboardingServiceImpl implements OnboardingService {
     private final OnboardingRepository onboardingRepository;
     private final UserRepository userRepository;
     private final UserOnboardingAnswerRepository userOnboardingAnswerRepository;
+    private final JwtTokenProvider jwtTokenProvider;
+    private final RefreshTokenRedisRepository refreshTokenRedisRepository;
+    private final JwtProperties jwtProperties;
 
     public OnboardingServiceImpl(OnboardingRepository onboardingRepository,
                                  UserRepository userRepository,
-                                 UserOnboardingAnswerRepository userOnboardingAnswerRepository) {
+                                 UserOnboardingAnswerRepository userOnboardingAnswerRepository,
+                                 JwtTokenProvider jwtTokenProvider,
+                                 RefreshTokenRedisRepository refreshTokenRedisRepository,
+                                 JwtProperties jwtProperties) {
         this.onboardingRepository = onboardingRepository;
         this.userRepository =userRepository;
         this.userOnboardingAnswerRepository = userOnboardingAnswerRepository;
+        this.jwtTokenProvider = jwtTokenProvider;
+        this.refreshTokenRedisRepository = refreshTokenRedisRepository;
+        this.jwtProperties = jwtProperties;
     }
 
     @Override
@@ -56,7 +71,7 @@ public class OnboardingServiceImpl implements OnboardingService {
 
     @Override
     @Transactional
-    public void submitAnswer(Long userId, OnboardingAnswerSubmitRequest req) {
+    public OnboardingSubmitResponse submitAnswer(Long userId, OnboardingAnswerSubmitRequest req) {
 
         if (req.getQuestionId() == null) {
             throw new IllegalArgumentException("questionId는 필수입니다.");
@@ -94,6 +109,7 @@ public class OnboardingServiceImpl implements OnboardingService {
         userOnboardingAnswerRepository.deleteByUser_UserIdAndQuestion_QuestionId(userId, question.getQuestionId());
 
         User userRef = userRepository.getReferenceById(userId);
+        boolean wasCompanionSurveyCompleted = Boolean.TRUE.equals(userRef.getCompanionSurveyCompleted());
 
         List<UserOnboardingAnswer> answers = question.getOptions().stream()
                 .filter(o -> distinctOptionIds.contains(o.getOptionId()))
@@ -101,7 +117,38 @@ public class OnboardingServiceImpl implements OnboardingService {
                 .toList();
 
         userOnboardingAnswerRepository.saveAll(answers);
+
+        long totalQuestionCount = onboardingRepository.count();
+        TokenResponse token = null;
+        if (totalQuestionCount > 0) {
+            long answeredQuestionCount = userOnboardingAnswerRepository.countDistinctQuestionByUserId(userId);
+            if (answeredQuestionCount == totalQuestionCount && !Boolean.TRUE.equals(userRef.getCompanionSurveyCompleted())) {
+                userRef.setCompanionSurveyCompleted(true);
+            }
+        }
+
+        if (!wasCompanionSurveyCompleted && Boolean.TRUE.equals(userRef.getCompanionSurveyCompleted())) {
+            token = issueTokens(userRef);
+        }
+
+        return new OnboardingSubmitResponse(
+                Boolean.TRUE.equals(userRef.getCompanionSurveyCompleted()),
+                token
+        );
     }
 
+    private TokenResponse issueTokens(User user) {
+        String role = user.getRole().name();
+        String accessToken = jwtTokenProvider.createAccessToken(
+                user.getUserId(),
+                role,
+                user.getSignupCompleted(),
+                user.getCompanionSurveyCompleted()
+        );
+        String refreshToken = jwtTokenProvider.createRefreshToken(user.getUserId(), role);
+        Duration ttl = Duration.ofMinutes(jwtProperties.getRefreshExpMin());
+        refreshTokenRedisRepository.save(user.getUserId(), refreshToken, ttl);
+        return new TokenResponse(accessToken, refreshToken, user.getUserId(), role);
+    }
 
 }

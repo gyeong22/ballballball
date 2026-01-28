@@ -3,6 +3,7 @@ package com.mandarin.backend.onboarding.controller;
 import com.mandarin.backend.common.response.ApiResponse;
 import com.mandarin.backend.onboarding.dto.OnboardingAnswerSubmitRequest;
 import com.mandarin.backend.onboarding.dto.OnboardingQuestionResponse;
+import com.mandarin.backend.onboarding.dto.OnboardingSubmitResponse;
 import com.mandarin.backend.onboarding.service.OnboardingService;
 import com.mandarin.backend.security.principal.UserPrincipal;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,13 +25,13 @@ public class OnboardingController {
     }
 
     @PostMapping("/submit")
-    public ApiResponse<Void> submitAnswer(
+    public ApiResponse<OnboardingSubmitResponse> submitAnswer(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestBody OnboardingAnswerSubmitRequest req
             ) {
         Long userId = principal.getUserId();
-        onboardingService.submitAnswer(userId, req);
-        return ApiResponse.success(null);
+        OnboardingSubmitResponse res = onboardingService.submitAnswer(userId, req);
+        return ApiResponse.success(res);
     }
 
 }
