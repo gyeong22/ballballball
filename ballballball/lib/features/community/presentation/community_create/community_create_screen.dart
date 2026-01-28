@@ -1,15 +1,17 @@
-﻿import 'dart:io';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
-import '../../../../core/theme/app_fonts.dart';
 import '../../data/data_source/mock_community_data_source.dart';
 import '../../domain/entity/community_post_entity.dart';
 import 'community_create_provider.dart';
-import 'community_create_state.dart';
+import 'widgets/content_blocks_editor.dart';
+import 'widgets/create_app_bar.dart';
+import 'widgets/photo_section.dart';
+import 'widgets/title_field.dart';
 
 class CommunityCreateScreen extends ConsumerStatefulWidget {
   const CommunityCreateScreen({
@@ -35,17 +37,21 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final notifier = ref.read(communityCreateNotifierProvider.notifier);
-      if (widget.initialPost != null) {
-        notifier.initializeFromPost(widget.initialPost!);
-        _titleController.text = widget.initialPost!.title;
-      } else {
-        notifier.reset();
-        _titleController.clear();
-      }
-      _blockControllers.clear();
-      _blockFocusNodes.clear();
+      _initializeState();
     });
+  }
+
+  void _initializeState() {
+    final notifier = ref.read(communityCreateNotifierProvider.notifier);
+    if (widget.initialPost != null) {
+      notifier.initializeFromPost(widget.initialPost!);
+      _titleController.text = widget.initialPost!.title;
+    } else {
+      notifier.reset();
+      _titleController.clear();
+    }
+    _blockControllers.clear();
+    _blockFocusNodes.clear();
   }
 
   @override
@@ -73,7 +79,9 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
       _blockFocusNodes[index]!.addListener(() {
         if (_blockFocusNodes[index]!.hasFocus) {
           _activeBlockIndex = index;
-          ref.read(communityCreateNotifierProvider.notifier).setActiveBlock(index);
+          ref
+              .read(communityCreateNotifierProvider.notifier)
+              .setActiveBlock(index);
         }
       });
     }
@@ -87,7 +95,9 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
     );
 
     if (image != null) {
-      _insertImage(image.path);
+      final bytes = await image.readAsBytes();
+      final encoded = base64Encode(bytes);
+      _insertImage(encoded);
     }
   }
 
@@ -109,10 +119,10 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
     }
 
     ref.read(communityCreateNotifierProvider.notifier).insertImageAfterBlock(
-      _activeBlockIndex,
-      imagePath,
-      cursorPosition: cursorPos,
-    );
+          _activeBlockIndex,
+          imagePath,
+          cursorPosition: cursorPos,
+        );
 
     final blocksLength =
         ref.read(communityCreateNotifierProvider).blocks.length;
@@ -129,10 +139,15 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
     });
   }
 
+  void _handleRemovePhoto(int index) {
+    ref.read(communityCreateNotifierProvider.notifier).removeBlock(index);
+    _blockControllers.clear();
+    _blockFocusNodes.clear();
+  }
+
   Future<void> _handleSubmit() async {
-    final success = await ref
-        .read(communityCreateNotifierProvider.notifier)
-        .submit();
+    final success =
+        await ref.read(communityCreateNotifierProvider.notifier).submit();
 
     if (!mounted) return;
 
@@ -155,7 +170,10 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
 
     return Scaffold(
       backgroundColor: AppColorStyles.white,
-      appBar: _buildAppBar(state),
+      appBar: CreateAppBar(
+        state: state,
+        onSubmit: _handleSubmit,
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 21),
@@ -163,275 +181,37 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 12),
-              _buildTitleField(),
+              TitleField(
+                controller: _titleController,
+                onChanged: ref
+                    .read(communityCreateNotifierProvider.notifier)
+                    .updateTitle,
+              ),
               const Divider(color: AppColorStyles.gray4, height: 1),
               const SizedBox(height: 10),
-              _buildContentBlocks(state),
+              ContentBlocksEditor(
+                blocks: state.blocks,
+                getController: _getController,
+                getFocusNode: _getFocusNode,
+                onBlockTextChanged: ref
+                    .read(communityCreateNotifierProvider.notifier)
+                    .updateBlockText,
+                onBlockTapped: (index) => _activeBlockIndex = index,
+              ),
               const SizedBox(height: 36),
               const Divider(color: AppColorStyles.gray4, height: 1),
               const SizedBox(height: 8),
-              _buildPhotoSection(state),
+              PhotoSection(
+                state: state,
+                onAddPhoto: _pickImage,
+                onAddMockPhoto: _addMockImage,
+                onRemovePhoto: _handleRemovePhoto,
+              ),
               const SizedBox(height: 40),
             ],
           ),
         ),
       ),
     );
-  }
-
-  PreferredSizeWidget _buildAppBar(CommunityCreateState state) {
-    return AppBar(
-      backgroundColor: AppColorStyles.white,
-      elevation: 0,
-      leading: IconButton(
-        onPressed: () => Navigator.of(context).pop(),
-        icon: const Icon(Icons.arrow_back_ios_new),
-        color: AppColorStyles.black,
-        iconSize: 20,
-      ),
-      centerTitle: true,
-      title: null,
-      bottom: const PreferredSize(
-        preferredSize: Size.fromHeight(1),
-        child: Divider(height: 1, thickness: 1, color: AppColorStyles.gray4),
-      ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 16),
-          child: GestureDetector(
-            onTap: state.canSubmit ? _handleSubmit : null,
-            child: Center(
-              child: state.isSubmitting
-                  ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-                  : Text(
-                '등록',
-                style: KBODiaGothicTextStyle.light(
-                  fontSize: 18,
-                  color: state.canSubmit
-                      ? AppColorStyles.primary100
-                      : AppColorStyles.gray3,
-                  height: 1.2,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTitleField() {
-    return TextField(
-      controller: _titleController,
-      onChanged: (value) => ref
-          .read(communityCreateNotifierProvider.notifier)
-          .updateTitle(value),
-      style: KBODiaGothicTextStyle.light(
-        fontSize: 20,
-        color: AppColorStyles.black,
-        height: 1.05,
-      ),
-      decoration: InputDecoration(
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(vertical: 12),
-        hintText: '제목',
-        hintStyle: KBODiaGothicTextStyle.light(
-          fontSize: 20,
-          color: AppColorStyles.gray3,
-          height: 1.05,
-        ),
-        border: InputBorder.none,
-      ),
-    );
-  }
-  Widget _buildContentBlocks(CommunityCreateState state) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: state.blocks.asMap().entries.map((entry) {
-        final index = entry.key;
-        final block = entry.value;
-
-        if (block is TextBlock) {
-          return _buildTextBlock(index, block);
-        }
-        return const SizedBox.shrink();
-      }).toList(),
-    );
-  }
-
-  Widget _buildTextBlock(int index, TextBlock block) {
-    final controller = _getController(index, block.text);
-    final focusNode = _getFocusNode(index);
-
-    if (controller.text != block.text) {
-      controller.text = block.text;
-    }
-
-    return TextField(
-      controller: controller,
-      focusNode: focusNode,
-      onChanged: (value) {
-        ref.read(communityCreateNotifierProvider.notifier).updateBlockText(index, value);
-      },
-      onTap: () {
-        _activeBlockIndex = index;
-      },
-      maxLines: null,
-      minLines: index == 0 ? 6 : 1,
-      textAlignVertical: TextAlignVertical.top,
-      style: KBODiaGothicTextStyle.light(
-        fontSize: 15,
-        color: AppColorStyles.black,
-        height: 1.4,
-      ),
-      decoration: InputDecoration(
-        isDense: true,
-        contentPadding: EdgeInsets.zero,
-        hintText: index == 0 ? '게시글을 작성해주세요' : '',
-        hintStyle: KBODiaGothicTextStyle.light(
-          fontSize: 15,
-          color: AppColorStyles.gray3,
-          height: 1.4,
-        ),
-        border: InputBorder.none,
-      ),
-    );
-  }
-
-  Widget _buildImageWidget(String imagePath, {double? width}) {
-    if (imagePath.startsWith('http')) {
-      return Image.network(
-        imagePath,
-        width: width,
-        fit: width != null ? BoxFit.cover : BoxFit.contain,
-        errorBuilder: (context, error, stackTrace) {
-          return Container(
-            width: width ?? 200,
-            height: 150,
-            color: AppColorStyles.gray4,
-            child: const Icon(Icons.broken_image, color: AppColorStyles.gray2),
-          );
-        },
-      );
-    }
-    return Image.file(
-      File(imagePath),
-      width: width,
-      fit: width != null ? BoxFit.cover : BoxFit.contain,
-      errorBuilder: (context, error, stackTrace) {
-        return Container(
-          width: width ?? 200,
-          height: 150,
-          color: AppColorStyles.gray4,
-          child: const Icon(Icons.broken_image, color: AppColorStyles.gray2),
-        );
-      },
-    );
-  }
-
-  Widget _buildPhotoSection(CommunityCreateState state) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text(
-              '사진 등록(선택)',
-              style: KBODiaGothicTextStyle.light(
-                fontSize: 15,
-                color: AppColorStyles.gray3,
-                height: 1.4,
-              ),
-            ),
-            const Spacer(),
-            Text(
-              '*최대 5장까지 가능',
-              style: KBODiaGothicTextStyle.light(
-                fontSize: 11,
-                color: AppColorStyles.gray3,
-                height: 1.4,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            _buildAddPhotoButton(),
-            ..._buildPhotoThumbnails(state),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAddPhotoButton() {
-    return GestureDetector(
-      onTap: _pickImage,
-      onLongPress: _addMockImage,
-      child: Container(
-        width: 78,
-        height: 78,
-        decoration: BoxDecoration(
-          color: AppColorStyles.gray4,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: const Icon(
-          Icons.add,
-          size: 36,
-          color: AppColorStyles.gray2,
-        ),
-      ),
-    );
-  }
-
-  List<Widget> _buildPhotoThumbnails(CommunityCreateState state) {
-    return state.blocks.asMap().entries.where((entry) {
-      return entry.value is ImageBlock;
-    }).map((entry) {
-      final index = entry.key;
-      final block = entry.value as ImageBlock;
-      return Stack(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: _buildImageWidget(
-              block.path,
-              width: 78,
-            ),
-          ),
-          Positioned(
-            top: 4,
-            right: 4,
-            child: GestureDetector(
-              onTap: () {
-                ref.read(communityCreateNotifierProvider.notifier).removeBlock(index);
-                _blockControllers.clear();
-                _blockFocusNodes.clear();
-              },
-              child: Container(
-                width: 18,
-                height: 18,
-                decoration: BoxDecoration(
-                  color: AppColorStyles.black.withOpacity(0.54),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.close,
-                  size: 12,
-                  color: AppColorStyles.white,
-                ),
-              ),
-            ),
-          ),
-        ],
-      );
-    }).toList();
   }
 }

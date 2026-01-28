@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'community_user_dto.dart';
+import '../user/community_user_dto.dart';
 
 part 'community_comment_dto.freezed.dart';
 part 'community_comment_dto.g.dart';

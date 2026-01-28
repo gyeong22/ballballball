@@ -2,10 +2,10 @@ import '../../domain/entity/community_post_create_entity.dart';
 import '../../domain/entity/community_post_entity.dart';
 import '../../domain/entity/community_post_list_entity.dart';
 import '../../domain/entity/community_post_update_entity.dart';
-import '../dto/community_post_create_request_dto.dart';
-import '../dto/community_post_dto.dart';
-import '../dto/community_post_list_dto.dart';
-import '../dto/community_post_update_request_dto.dart';
+import '../dto/post/community_post_create_request_dto.dart';
+import '../dto/post/community_post_dto.dart';
+import '../dto/post/community_post_list_dto.dart';
+import '../dto/post/community_post_update_request_dto.dart';
 import 'community_user_mapper.dart';
 
 class CommunityPostMapper {

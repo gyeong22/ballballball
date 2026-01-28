@@ -1,13 +1,13 @@
-import '../dto/community_comment_create_request_dto.dart';
-import '../dto/community_comment_dto.dart';
-import '../dto/community_comment_list_dto.dart';
-import '../dto/community_comment_update_request_dto.dart';
-import '../dto/community_post_create_request_dto.dart';
-import '../dto/community_post_dto.dart';
-import '../dto/community_post_list_dto.dart';
-import '../dto/community_post_update_request_dto.dart';
-import '../dto/community_reaction_dto.dart';
-import '../dto/community_reaction_request_dto.dart';
+import '../dto/comment/community_comment_create_request_dto.dart';
+import '../dto/comment/community_comment_dto.dart';
+import '../dto/comment/community_comment_list_dto.dart';
+import '../dto/comment/community_comment_update_request_dto.dart';
+import '../dto/post/community_post_create_request_dto.dart';
+import '../dto/post/community_post_dto.dart';
+import '../dto/post/community_post_list_dto.dart';
+import '../dto/post/community_post_update_request_dto.dart';
+import '../dto/reaction/community_reaction_dto.dart';
+import '../dto/reaction/community_reaction_request_dto.dart';
 
 abstract interface class CommunityDataSource {
   Future<CommunityPostListDto> fetchPosts({

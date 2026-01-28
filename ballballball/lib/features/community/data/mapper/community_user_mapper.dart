@@ -1,5 +1,5 @@
 import '../../domain/entity/community_user_entity.dart';
-import '../dto/community_user_dto.dart';
+import '../dto/user/community_user_dto.dart';
 
 class CommunityUserMapper {
   const CommunityUserMapper._();

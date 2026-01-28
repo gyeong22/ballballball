@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_color_styles.dart';
 import '../../../../../core/theme/app_fonts.dart';
-import 'community_reaction_row.dart';
-import 'community_user_avatar.dart';
+import '../utils/time_formatter.dart';
 import '../../domain/entity/community_post_entity.dart';
+import 'community_reaction_row.dart';
+import 'post_header_row.dart';
 
 class CommunityPostCard extends StatelessWidget {
   final CommunityPostEntity post;
@@ -22,8 +23,9 @@ class CommunityPostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final timeAgo = _formatTimeAgo(post.createdAt);
-    final isEdited = post.updatedAt.isAfter(post.createdAt.add(const Duration(seconds: 1)));
+    final timeAgo = formatTimeAgo(post.createdAt);
+    final isEdited =
+        post.updatedAt.isAfter(post.createdAt.add(const Duration(seconds: 1)));
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
@@ -41,11 +43,16 @@ class CommunityPostCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _HeaderRow(
+          PostHeaderRow(
             nickname: post.author.nickname,
             profileImageUrl: post.author.profileImageUrl,
             timeAgo: timeAgo,
             isEdited: isEdited,
+            nicknameStyle: KBODiaGothicTextStyle.light(
+              fontSize: 14,
+              height: 1.4,
+              color: AppColorStyles.black,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
@@ -115,61 +122,6 @@ class CommunityPostCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  String _formatTimeAgo(DateTime createdAt) {
-    final diff = DateTime.now().difference(createdAt);
-    if (diff.inMinutes < 1) return '방금 전';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}분 전';
-    if (diff.inHours < 24) return '${diff.inHours}시간 전';
-    if (diff.inDays < 7) return '${diff.inDays}일 전';
-    final weeks = (diff.inDays / 7).floor();
-    return '${weeks}주 전';
-  }
-}
-
-class _HeaderRow extends StatelessWidget {
-  final String nickname;
-  final String? profileImageUrl;
-  final String timeAgo;
-  final bool isEdited;
-
-  const _HeaderRow({
-    required this.nickname,
-    required this.profileImageUrl,
-    required this.timeAgo,
-    this.isEdited = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        CommunityUserAvatar(
-          imageUrl: profileImageUrl,
-          radius: 14,
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            nickname,
-            style: KBODiaGothicTextStyle.light(
-              fontSize: 14,
-              height: 1.4,
-              color: AppColorStyles.black,
-            ),
-          ),
-        ),
-        Text(
-          isEdited ? '$timeAgo (수정됨)' : timeAgo,
-          style: KBODiaGothicTextStyle.medium(
-            fontSize: 14,
-            height: 1.4,
-            color: AppColorStyles.gray2,
-          ),
-        ),
-      ],
     );
   }
 }

@@ -4,24 +4,51 @@ import '../../domain/entity/community_comment_create_entity.dart';
 import '../../domain/entity/community_comment_entity.dart';
 import '../../domain/entity/community_comment_update_entity.dart';
 import '../../domain/entity/community_post_entity.dart';
+import '../../domain/entity/community_reaction_entity.dart';
 import '../community_list/community_list_provider.dart';
 import 'community_detail_state.dart';
 
-final communityDetailNotifierProvider = NotifierProvider.family<
+final communityDetailNotifierProvider = AutoDisposeNotifierProvider.family<
     CommunityDetailNotifier, CommunityDetailState, int>(
   CommunityDetailNotifier.new,
 );
 
 class CommunityDetailNotifier
-    extends FamilyNotifier<CommunityDetailState, int> {
+    extends AutoDisposeFamilyNotifier<CommunityDetailState, int> {
   late int _postId;
+  bool _isBound = false;
 
   @override
   CommunityDetailState build(int postId) {
     _postId = postId;
+    if (!_isBound) {
+      _bindExternalSources();
+      _isBound = true;
+    }
     state = const CommunityDetailState(isLoading: true);
+    _seedFromList();
     _load();
     return state;
+  }
+
+  void _bindExternalSources() {
+    ref.listen(communityListNotifierProvider, (_, __) {
+      _syncPostFromExternal();
+    });
+    ref.listen(communityReactionOverridesProvider, (_, __) {
+      _syncPostFromExternal();
+    });
+  }
+
+  void _seedFromList() {
+    final listState = ref.read(communityListNotifierProvider);
+    for (final item in listState.posts) {
+      if (item.id == _postId) {
+        final effective = _applyReactionOverride(_mergeReactionFromList(item));
+        state = state.copyWith(post: effective);
+        break;
+      }
+    }
   }
 
   Future<void> _load() async {
@@ -29,7 +56,8 @@ class CommunityDetailNotifier
       final post = await ref
           .read(communityUseCaseProvider)
           .fetchPostDetail(_postId);
-      state = state.copyWith(isLoading: false, post: post, errorMessage: null);
+      final effectivePost = _applyReactionOverride(_mergeReactionFromList(post));
+      state = state.copyWith(isLoading: false, post: effectivePost, errorMessage: null);
 
       final comments = await ref
           .read(communityUseCaseProvider)
@@ -68,6 +96,7 @@ class CommunityDetailNotifier
       );
       state = state.copyWith(
         comments: [created, ...state.comments],
+        errorMessage: null,
       );
       _updatePostCommentCount(1);
       ref
@@ -92,7 +121,7 @@ class CommunityDetailNotifier
       final nextComments = state.comments
           .map((comment) => comment.id == commentId ? updated : comment)
           .toList();
-      state = state.copyWith(comments: nextComments);
+      state = state.copyWith(comments: nextComments, errorMessage: null);
     } catch (e) {
       state = state.copyWith(errorMessage: e.toString());
     }
@@ -103,7 +132,8 @@ class CommunityDetailNotifier
       await ref.read(communityUseCaseProvider).deleteComment(commentId);
       state = state.copyWith(
         comments:
-        state.comments.where((comment) => comment.id != commentId).toList(),
+            state.comments.where((comment) => comment.id != commentId).toList(),
+        errorMessage: null,
       );
       _updatePostCommentCount(-1);
       ref
@@ -121,8 +151,9 @@ class CommunityDetailNotifier
       }
 
       final nextLiked = !comment.isLiked;
-      final nextCount =
-      nextLiked ? comment.likeCount + 1 : (comment.likeCount - 1).clamp(0, comment.likeCount);
+      final nextCount = nextLiked
+          ? comment.likeCount + 1
+          : (comment.likeCount - 1).clamp(0, comment.likeCount);
 
       return CommunityCommentEntity(
         id: comment.id,
@@ -146,6 +177,7 @@ class CommunityDetailNotifier
       return;
     }
 
+    final previous = current;
     final optimistic = _applyLocalToggle(current, type);
     state = state.copyWith(post: optimistic);
     ref.read(communityListNotifierProvider.notifier).applyReactionSnapshot(
@@ -177,7 +209,7 @@ class CommunityDetailNotifier
             createdAt: latest.createdAt,
             updatedAt: latest.updatedAt,
           );
-          state = state.copyWith(post: synced);
+          state = state.copyWith(post: synced, errorMessage: null);
           ref.read(communityListNotifierProvider.notifier).applyReactionSnapshot(
             postId: synced.id,
             likeCount: synced.likeCount,
@@ -186,15 +218,21 @@ class CommunityDetailNotifier
           );
         }
       } catch (_) {
-        // ignore for now
+        state = state.copyWith(
+          post: previous,
+          errorMessage: '반응 변경에 실패했습니다.',
+        );
+        ref.read(communityListNotifierProvider.notifier).applyReactionSnapshot(
+          postId: previous.id,
+          likeCount: previous.likeCount,
+          dislikeCount: previous.dislikeCount,
+          myReaction: previous.myReaction,
+        );
       }
     }
   }
 
-  CommunityPostEntity _applyLocalToggle(
-      CommunityPostEntity post,
-      String type,
-      ) {
+  CommunityPostEntity _applyLocalToggle(CommunityPostEntity post, String type) {
     final current = post.myReaction;
     var likeCount = post.likeCount;
     var dislikeCount = post.dislikeCount;
@@ -244,12 +282,12 @@ class CommunityDetailNotifier
     final raw = error.toString();
     final lower = raw.toLowerCase();
     if (raw.contains('Post not found') || lower.contains('404')) {
-      return '삭제되었거나 존재하지 않는 게시글입니다.';
+      return '게시글을 찾을 수 없습니다.';
     }
     if (lower.contains('403') || lower.contains('forbidden')) {
-      return '게시글을 볼 권한이 없습니다.';
+      return '접근 권한이 없습니다.';
     }
-    return '게시글을 불러오지 못했습니다.';
+    return '오류가 발생했습니다.';
   }
 
   Future<void> loadMoreComments() async {
@@ -268,6 +306,7 @@ class CommunityDetailNotifier
         comments: [...state.comments, ...result.comments],
         commentsNextCursor: result.nextCursor,
         commentsHasMore: result.hasMore,
+        errorMessage: null,
       );
     } catch (e) {
       state = state.copyWith(
@@ -300,6 +339,68 @@ class CommunityDetailNotifier
         createdAt: post.createdAt,
         updatedAt: post.updatedAt,
       ),
+    );
+  }
+
+  void _syncPostFromExternal() {
+    final post = state.post;
+    if (post == null) {
+      return;
+    }
+    final merged = _mergeReactionFromList(post);
+    final effective = _applyReactionOverride(merged);
+    state = state.copyWith(post: effective);
+  }
+
+  CommunityPostEntity _mergeReactionFromList(CommunityPostEntity post) {
+    final listState = ref.read(communityListNotifierProvider);
+    CommunityPostEntity? listPost;
+    for (final item in listState.posts) {
+      if (item.id == post.id) {
+        listPost = item;
+        break;
+      }
+    }
+    if (listPost == null) {
+      return post;
+    }
+    return CommunityPostEntity(
+      id: post.id,
+      title: post.title,
+      content: post.content,
+      category: post.category,
+      images: post.images,
+      author: post.author,
+      viewCount: post.viewCount,
+      commentCount: listPost.commentCount,
+      likeCount: listPost.likeCount,
+      dislikeCount: listPost.dislikeCount,
+      myReaction: listPost.myReaction,
+      createdAt: post.createdAt,
+      updatedAt: post.updatedAt,
+    );
+  }
+
+  CommunityPostEntity _applyReactionOverride(CommunityPostEntity post) {
+    final overrides = ref.read(communityReactionOverridesProvider);
+    final CommunityReactionEntity? override = overrides[post.id];
+    if (override == null) {
+      return post;
+    }
+    return CommunityPostEntity(
+      id: post.id,
+      title: post.title,
+      content: post.content,
+      category: post.category,
+      images: post.images,
+      author: post.author,
+      viewCount: post.viewCount,
+      commentCount: post.commentCount,
+      likeCount: override.likeCount,
+      dislikeCount: override.dislikeCount,
+      myReaction: override.reactionType,
+      createdAt: post.createdAt,
+      updatedAt: post.updatedAt,
     );
   }
 }

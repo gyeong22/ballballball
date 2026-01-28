@@ -1,14 +1,14 @@
-import '../dto/community_comment_create_request_dto.dart';
-import '../dto/community_comment_dto.dart';
-import '../dto/community_comment_list_dto.dart';
-import '../dto/community_comment_update_request_dto.dart';
-import '../dto/community_post_create_request_dto.dart';
-import '../dto/community_post_dto.dart';
-import '../dto/community_post_list_dto.dart';
-import '../dto/community_post_update_request_dto.dart';
-import '../dto/community_reaction_dto.dart';
-import '../dto/community_reaction_request_dto.dart';
-import '../dto/community_user_dto.dart';
+import '../dto/comment/community_comment_create_request_dto.dart';
+import '../dto/comment/community_comment_dto.dart';
+import '../dto/comment/community_comment_list_dto.dart';
+import '../dto/comment/community_comment_update_request_dto.dart';
+import '../dto/post/community_post_create_request_dto.dart';
+import '../dto/post/community_post_dto.dart';
+import '../dto/post/community_post_list_dto.dart';
+import '../dto/post/community_post_update_request_dto.dart';
+import '../dto/reaction/community_reaction_dto.dart';
+import '../dto/reaction/community_reaction_request_dto.dart';
+import '../dto/user/community_user_dto.dart';
 import 'community_data_source.dart';
 
 class MockCommunityDataSource implements CommunityDataSource {
@@ -17,7 +17,7 @@ class MockCommunityDataSource implements CommunityDataSource {
   final Set<int> _deletedPosts = {};
   final CommunityUserDto _currentUser = const CommunityUserDto(
     id: 1,
-    nickname: 'Mock User',
+    nickname: '야구러버',
     profileImageUrl: null,
   );
 
@@ -486,7 +486,7 @@ class MockCommunityDataSource implements CommunityDataSource {
     final users = [
       _currentUser,
       const CommunityUserDto(id: 2, nickname: 'BallFan', profileImageUrl: null),
-      const CommunityUserDto(id: 3, nickname: 'V13을 기다리며', profileImageUrl: null),
+      const CommunityUserDto(id: 3, nickname: '야구팬', profileImageUrl: null),
     ];
 
     final post101 = _seedPost(
