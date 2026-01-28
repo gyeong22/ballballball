@@ -5,7 +5,7 @@ import com.mandarin.backend.companion.dto.ApplicationCreateRequest;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Entity
@@ -26,7 +26,7 @@ public class CompanionApplication {
 
     private String message;
 
-    private LocalDateTime createdAt;
+    private OffsetDateTime createdAt;
 
     @Enumerated(EnumType.STRING)
     private ApplicationStatus status;
@@ -40,6 +40,8 @@ public class CompanionApplication {
                 .companionId(companionId)
                 .applicationId(userId)
                 .message(request.getMessage())
+                .createdAt(OffsetDateTime.now())
+                .status(ApplicationStatus.REQUESTED)
                 .appliedSource(request.getAppliedSource())
                 .appliedRequestId(request.getAppliedRequestId())
                 .build();

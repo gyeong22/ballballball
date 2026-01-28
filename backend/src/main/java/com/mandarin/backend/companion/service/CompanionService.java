@@ -16,7 +16,7 @@ public interface CompanionService {
     public Long save(CompanionCreateRequest req, Long userId);
 
     //동행 게시글 전체 조회
-    public List<CompanionViewResponse> getCompanionList();
+    public List<CompanionViewResponse> getCompanionList(Long userId);
     //내가 만든 동행 조회
     public List<CompanionViewResponse> getCompanionListByHost(Long hostUserId);
 

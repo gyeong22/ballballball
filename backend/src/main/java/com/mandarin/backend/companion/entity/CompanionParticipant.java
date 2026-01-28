@@ -4,7 +4,8 @@ package com.mandarin.backend.companion.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+
 
 @Entity
 @Table(name = "companion_participant")
@@ -28,7 +29,7 @@ public class CompanionParticipant {
     @Enumerated(EnumType.STRING)
     private ParticipantStatus status;
 
-    private LocalDateTime joinedAt;
+    private OffsetDateTime joinedAt;
 
 
     public void updateStatus(String status){
@@ -42,7 +43,7 @@ public class CompanionParticipant {
                 applicationId,
                 "MEMBER",
                 ParticipantStatus.ACTIVE,
-                LocalDateTime.now()
+                OffsetDateTime.now()
         );
     }
 

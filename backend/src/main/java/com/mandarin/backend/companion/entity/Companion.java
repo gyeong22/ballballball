@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Type;
 
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "companions")
@@ -37,7 +38,7 @@ public class Companion {
     @Enumerated(EnumType.STRING)
     private CompanionStatus status;
 
-    private LocalDateTime createdAt;
+    private OffsetDateTime createdAt;
 
     @Type(FloatArrayType.class)
     @Column(columnDefinition = "vector(1536)")
@@ -53,7 +54,7 @@ public class Companion {
                 request.getContent(),
                 request.getMaxParticipants(),
                 CompanionStatus.valueOf(request.getStatus()),
-                LocalDateTime.now(),
+                OffsetDateTime.now(),
                 null
         );
     }
