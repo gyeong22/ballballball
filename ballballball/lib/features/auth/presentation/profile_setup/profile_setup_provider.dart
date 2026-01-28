@@ -1,0 +1,134 @@
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../data/profile_setup/data_source/mock_profile_setup_data_source.dart';
+import '../../data/profile_setup/data_source/profile_setup_data_source.dart';
+import '../../data/profile_setup/profile_setup_repository_impl.dart';
+import '../../domain/profile_setup/baseball_level_entity.dart';
+import '../../domain/profile_setup/profile_setup_entity.dart';
+import '../../domain/profile_setup/profile_setup_repository.dart';
+import '../../domain/profile_setup/team_entity.dart';
+import '../../domain/profile_setup/usecases/check_nickname_usecase.dart';
+import '../../domain/profile_setup/usecases/get_baseball_levels_usecase.dart';
+import '../../domain/profile_setup/usecases/get_teams_usecase.dart';
+import '../../domain/profile_setup/usecases/save_profile_usecase.dart';
+import 'profile_setup_state.dart';
+
+part 'profile_setup_provider.g.dart';
+
+// DataSource Provider
+@riverpod
+ProfileSetupDataSource profileSetupDataSource(ProfileSetupDataSourceRef ref) {
+  return MockProfileSetupDataSource();
+}
+
+// Repository Provider
+@riverpod
+ProfileSetupRepository profileSetupRepository(ProfileSetupRepositoryRef ref) {
+  return ProfileSetupRepositoryImpl(ref.watch(profileSetupDataSourceProvider));
+}
+
+// UseCase Providers
+@riverpod
+GetTeamsUseCase getTeamsUseCase(GetTeamsUseCaseRef ref) {
+  return GetTeamsUseCase(ref.watch(profileSetupRepositoryProvider));
+}
+
+@riverpod
+GetBaseballLevelsUseCase getBaseballLevelsUseCase(GetBaseballLevelsUseCaseRef ref) {
+  return GetBaseballLevelsUseCase(ref.watch(profileSetupRepositoryProvider));
+}
+
+@riverpod
+CheckNicknameUseCase checkNicknameUseCase(CheckNicknameUseCaseRef ref) {
+  return CheckNicknameUseCase(ref.watch(profileSetupRepositoryProvider));
+}
+
+@riverpod
+SaveProfileUseCase saveProfileUseCase(SaveProfileUseCaseRef ref) {
+  return SaveProfileUseCase(ref.watch(profileSetupRepositoryProvider));
+}
+
+// Data Providers
+@riverpod
+Future<List<TeamEntity>> profileSetupTeams(ProfileSetupTeamsRef ref) async {
+  return ref.watch(getTeamsUseCaseProvider)();
+}
+
+@riverpod
+Future<List<BaseballLevelEntity>> profileSetupLevels(ProfileSetupLevelsRef ref) async {
+  return ref.watch(getBaseballLevelsUseCaseProvider)();
+}
+
+// Notifier Provider
+@riverpod
+class ProfileSetupNotifier extends _$ProfileSetupNotifier {
+  @override
+  ProfileSetupState build() {
+    return const ProfileSetupState();
+  }
+
+  void setNickname(String value) {
+    state = state.copyWith(
+      nickname: value,
+      isNicknameChecked: false,
+      errorMessage: null,
+    );
+  }
+
+  void setFavoriteTeam(TeamEntity? value) {
+    state = state.copyWith(favoriteTeam: value, errorMessage: null);
+  }
+
+  void setBaseballLevel(BaseballLevelEntity? value) {
+    state = state.copyWith(baseballLevel: value, errorMessage: null);
+  }
+
+  Future<void> checkNickname() async {
+    final nickname = state.nickname.trim();
+    if (nickname.isEmpty) {
+      state = state.copyWith(
+        isNicknameChecked: false,
+        errorMessage: '닉네임을 입력해주세요.',
+      );
+      return;
+    }
+
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    final result = await ref.read(checkNicknameUseCaseProvider)(nickname);
+    state = state.copyWith(
+      isLoading: false,
+      isNicknameChecked: result,
+      errorMessage: result ? null : '이미 사용중인 닉네임입니다.',
+    );
+  }
+
+  Future<void> saveProfile() async {
+    final nickname = state.nickname.trim();
+    final team = state.favoriteTeam;
+    final level = state.baseballLevel;
+
+    if (nickname.isEmpty || team == null || level == null) {
+      state = state.copyWith(
+        errorMessage: '필수 항목을 모두 선택해주세요.',
+      );
+      return;
+    }
+
+    if (!state.isNicknameChecked) {
+      state = state.copyWith(
+        errorMessage: '닉네임 중복 확인을 해주세요.',
+      );
+      return;
+    }
+
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    await ref.read(saveProfileUseCaseProvider)(
+      ProfileSetupEntity(
+        nickname: nickname,
+        favoriteTeamId: team.id,
+        baseballLevel: level.code,
+      ),
+    );
+    state = state.copyWith(isLoading: false);
+  }
+}
