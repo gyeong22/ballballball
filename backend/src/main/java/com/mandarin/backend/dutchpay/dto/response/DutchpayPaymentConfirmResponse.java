@@ -4,7 +4,7 @@ import com.mandarin.backend.dutchpay.entity.DutchpayPaymentStatus;
 import com.mandarin.backend.dutchpay.entity.DutchpayStatus;
 import lombok.*;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Getter
 @NoArgsConstructor
@@ -14,5 +14,5 @@ public class DutchpayPaymentConfirmResponse {
 
     private DutchpayPaymentStatus paymentStatus; // DONE (또는 멱등)
     private DutchpayStatus dutchpayStatus;       // PROCEEDING or PAID
-    private LocalDateTime approvedAt;
+    private OffsetDateTime approvedAt;
 }

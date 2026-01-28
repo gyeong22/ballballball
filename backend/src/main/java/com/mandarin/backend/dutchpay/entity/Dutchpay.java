@@ -19,7 +19,6 @@ public class Dutchpay extends BaseEntity {
 
     @Column(name = "created_by", nullable = false) // 더치페이를 생성한 회원의 userId
     private Long createdBy;
-
     @Column(name = "title", nullable = false, length = 100)
     private String title;
 

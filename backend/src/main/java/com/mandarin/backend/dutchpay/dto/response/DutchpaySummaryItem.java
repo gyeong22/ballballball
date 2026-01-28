@@ -6,7 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Getter
 @AllArgsConstructor
@@ -19,8 +19,8 @@ public class DutchpaySummaryItem {
     private Long totalAmount;
     private DutchpayStatus status; // 전체 더치페이의 상태
 
-    private LocalDateTime expiresAt;
-    private LocalDateTime createdAt;
+    private OffsetDateTime expiresAt;
+    private OffsetDateTime createdAt;
 
     private Long amount; // 내가 낼 돈
     private DutchpayPaymentStatus paymentStatus; // 내가 낼 결제의 상태

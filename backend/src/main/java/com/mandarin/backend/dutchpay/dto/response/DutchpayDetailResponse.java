@@ -4,7 +4,7 @@ import com.mandarin.backend.dutchpay.entity.DutchpayPaymentStatus;
 import com.mandarin.backend.dutchpay.entity.DutchpayStatus;
 import lombok.*;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 @Getter
@@ -21,8 +21,8 @@ public class DutchpayDetailResponse {
     private Long totalAmount;
     private DutchpayStatus status;
 
-    private LocalDateTime expiresAt;  // nullable
-    private LocalDateTime createdAt;
+    private OffsetDateTime expiresAt;  // nullable
+    private OffsetDateTime createdAt;
 
     private Progress progress;
 
