@@ -392,14 +392,49 @@ public class DutchpayServiceImpl implements DutchpayService {
     public DutchpayRefundRetryResponse retryRefund(Long dutchpayId) {
         // 대상: payment.status == REFUND_REQUESTED
 
-//        1. 대상 payment 조회
-//        2. for each:
-//        try:
-//        - toss cancel 재호출
-//        - markRefunded()
-//        catch:
-//        - 유지
-//        3. 결과 집계
-        return null;
+        // 1. 대상 payment 조회
+        Dutchpay dutchpay = dutchpayRepository.findById(dutchpayId)
+                .orElseThrow(() -> new IllegalStateException("존재하지 않는 더치페이입니다."));
+
+        List<DutchpayPayment> targetPayments = paymentRepository.findByDutchpayId(dutchpayId).stream()
+                .filter(p -> p.getStatus() == DutchpayPaymentStatus.REFUND_REQUESTED)
+                .filter(p -> p.getPaymentKey() != null && !p.getPaymentKey().isBlank())
+                .toList();
+
+        int targetCount = targetPayments.size();
+        int refundedCount = 0;
+        int stillFailedCount = 0;
+
+        for (DutchpayPayment p : targetPayments) {
+            try {
+                // - toss cancel 재호출
+                tossPaymentsClient.cancel(p.getPaymentKey(), "환불 재시도");
+
+                // 성공
+                p.markRefunded();
+                refundedCount++;
+
+            } catch (HttpClientErrorException e) {
+                // 실패: 재시도 대상으로 남김
+                p.markRefundRequested("TOSS_CANCEL_FAILED", e.getResponseBodyAsString());
+                stillFailedCount++;
+
+            } catch (Exception e) {
+                p.markRefundRequested("TOSS_CANCEL_ERROR", e.getMessage());
+                stillFailedCount++;
+            }
+        }
+        // 3. 결과 집계
+        return DutchpayRefundRetryResponse.builder()
+                .dutchpayId(dutchpayId)
+                .retrySummary(
+                        DutchpayRefundRetryResponse.RetrySummary.builder()
+                                .targetCount(targetCount)
+                                .refundedCount(refundedCount)
+                                .failedCount(stillFailedCount)
+                                .build()
+                )
+                .build();
+
     }
 }
