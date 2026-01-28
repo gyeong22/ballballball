@@ -9,6 +9,7 @@ import com.mandarin.backend.companion.repository.ParticipantRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -31,6 +32,7 @@ public class CompanionServiceImpl implements CompanionService {
         return companion.getCompanionId();
     }
 
+    @Transactional
     @Override
     public void updateCompanion(Long companionId, CompanionUpdateRequest request) {
         Companion companion = companionRepository.findById(companionId)
@@ -115,6 +117,7 @@ public class CompanionServiceImpl implements CompanionService {
         return application.getApplicationId();
     }
 
+    @Transactional
     @Override
     public void approveCompanion(Long companionId, Long participantId) {
         CompanionApplication application = applicationRepository.findByCompanionIdAndApplicationId(companionId, participantId)
@@ -130,6 +133,7 @@ public class CompanionServiceImpl implements CompanionService {
         participantRepository.save(participant);
     }
 
+    @Transactional
     @Override
     public void exitCompanion(Long companionId, Long userId) {
         if (!companionRepository.existsById(companionId)) {
@@ -149,6 +153,7 @@ public class CompanionServiceImpl implements CompanionService {
         participant.updateStatus("LEFT");  //나감 처리
     }
 
+    @Transactional
     @Override
     public void endCompanion(Long hostUserId, Long companionId) {
         Companion companion = companionRepository.findById(companionId)

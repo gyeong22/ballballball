@@ -58,6 +58,7 @@ public interface CompanionService {
     public List<ParticipantInfoResponse> getApplicants(Long companionId);
 
 
+    // 동행
 
 
 }
