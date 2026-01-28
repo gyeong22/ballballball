@@ -20,6 +20,8 @@ import java.util.Date;
 @Component
 public class JwtTokenProvider {
     public static final String CLAIM_ROLE = "role";
+    public static final String CLAIM_SIGNUP_COMPLETED = "signupCompleted";
+    public static final String CLAIM_COMPANION_SURVEY_COMPLETED = "companionSurveyCompleted";
     private final JwtProperties props;
     private final SecretKey secretKey;
 
@@ -30,13 +32,15 @@ public class JwtTokenProvider {
         );
     }
 
-    public String createAccessToken(Long userId, String role) {
+    public String createAccessToken(Long userId, String role, Boolean signupCompleted, Boolean companionSurveyCompleted) {
         Instant now = Instant.now();
         Instant exp = now.plus(props.getAccessExpMin(), ChronoUnit.MINUTES);
 
         return Jwts.builder()
                 .subject(String.valueOf(userId))
                 .claim(CLAIM_ROLE, role)
+                .claim(CLAIM_SIGNUP_COMPLETED, Boolean.TRUE.equals(signupCompleted))
+                .claim(CLAIM_COMPANION_SURVEY_COMPLETED, Boolean.TRUE.equals(companionSurveyCompleted))
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(exp))
                 .signWith(secretKey)

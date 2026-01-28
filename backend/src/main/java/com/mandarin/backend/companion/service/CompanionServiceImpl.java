@@ -304,7 +304,6 @@ public class CompanionServiceImpl implements CompanionService {
             v.setCurrentParticipants(countMap.getOrDefault(id, 0));
             v.setParticipate(participatedSet.contains(id));
         });
-
         return baseViews;
     }
 
