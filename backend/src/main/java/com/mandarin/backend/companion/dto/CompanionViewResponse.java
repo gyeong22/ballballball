@@ -1,5 +1,6 @@
 package com.mandarin.backend.companion.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mandarin.backend.companion.entity.CompanionStatus;
 import com.mandarin.backend.companion.entity.CompanionTag;
 import lombok.*;
@@ -19,6 +20,7 @@ public class CompanionViewResponse {
     private List<CompanionTagResponse> tags;
     private int currentParticipants;
     private int maxParticipants;
+    @JsonProperty("isParticipate")
     private boolean isParticipate;
     private String status;
     private OffsetDateTime createdAt;
