@@ -8,14 +8,13 @@ public interface ChatRoomListItemProjection {
     String getRoomType();
     String getTitle();
     String getRoomStatus();
+    Long getLastReadMessageId();
 
     Long getLastMessageId();
     Long getLastMessageUserId();
     String getLastMessageType();
     String getLastMessageContent();
     OffsetDateTime getLastMessageCreatedAt();
-
-    List<ChatRoomListItemProjection> findMyChatRooms(Long userId);
 
     Long getUnreadCount();
 }
