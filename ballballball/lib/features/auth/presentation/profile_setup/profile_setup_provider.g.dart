@@ -7,7 +7,7 @@ part of 'profile_setup_provider.dart';
 // **************************************************************************
 
 String _$profileSetupDataSourceHash() =>
-    r'b60c1492ca390bd2caa27b055097f6a5b260be0d';
+    r'0d0925ada736cf52ddd89d9e0ee74f10a9fe0c96';
 
 /// See also [profileSetupDataSource].
 @ProviderFor(profileSetupDataSource)
@@ -144,7 +144,7 @@ final profileSetupLevelsProvider =
 typedef ProfileSetupLevelsRef
     = AutoDisposeFutureProviderRef<List<BaseballLevelEntity>>;
 String _$profileSetupNotifierHash() =>
-    r'acc56fb910a800be797f762da9f0d67415181d98';
+    r'660c37780eca37ecd0432ebbc4e87c4888f11a77';
 
 /// See also [ProfileSetupNotifier].
 @ProviderFor(ProfileSetupNotifier)

@@ -1,7 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../data/profile_setup/data_source/mock_profile_setup_data_source.dart';
+import '../../../../core/providers/dio_provider.dart';
 import '../../data/profile_setup/data_source/profile_setup_data_source.dart';
+import '../../data/profile_setup/data_source/profile_setup_data_source_impl.dart';
 import '../../data/profile_setup/profile_setup_repository_impl.dart';
 import '../../domain/profile_setup/baseball_level_entity.dart';
 import '../../domain/profile_setup/profile_setup_entity.dart';
@@ -18,7 +19,7 @@ part 'profile_setup_provider.g.dart';
 // DataSource Provider
 @riverpod
 ProfileSetupDataSource profileSetupDataSource(ProfileSetupDataSourceRef ref) {
-  return MockProfileSetupDataSource();
+  return ProfileSetupDataSourceImpl(ref.watch(dioProvider));
 }
 
 // Repository Provider
@@ -125,7 +126,7 @@ class ProfileSetupNotifier extends _$ProfileSetupNotifier {
     await ref.read(saveProfileUseCaseProvider)(
       ProfileSetupEntity(
         nickname: nickname,
-        favoriteTeamId: team.id,
+        favoriteTeamId: team.teamId,
         baseballLevel: level.code,
       ),
     );
