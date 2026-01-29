@@ -1,105 +1,117 @@
 package com.mandarin.backend.recommendation.service;
 
+import com.mandarin.backend.companion.dto.CompanionViewResponse;
+import com.mandarin.backend.companion.repository.CompanionRepository;
+import com.mandarin.backend.recommendation.client.MlScoringClient;
 import com.mandarin.backend.recommendation.dto.*;
+import com.mandarin.backend.recommendation.entity.RecommendationActionLog;
+import com.mandarin.backend.recommendation.repository.RecommendationActionLogRepository;
+import com.mandarin.backend.recommendation.repository.RecommendationJdbcRepository;
+import com.mandarin.backend.recommendation.repository.UserEmbeddingJdbcRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
 public class RecommendationServiceImpl implements RecommendationService {
+
+    private final UserEmbeddingJdbcRepository userEmbeddingJdbcRepository;
+    private final RecommendationJdbcRepository recommendationJdbcRepository;
+    private final MlScoringClient mlScoringClient;
+    private final CompanionRepository companionRepository;
+    private final RecommendationActionLogRepository recommendationActionLogRepository;
+
+    public RecommendationServiceImpl(UserEmbeddingJdbcRepository userEmbeddingJdbcRepository, RecommendationJdbcRepository recommendationJdbcRepository, MlScoringClient mlScoringClient, CompanionRepository companionRepository, RecommendationActionLogRepository recommendationActionLogRepository) {
+        this.userEmbeddingJdbcRepository = userEmbeddingJdbcRepository;
+        this.recommendationJdbcRepository = recommendationJdbcRepository;
+        this.mlScoringClient = mlScoringClient;
+        this.companionRepository = companionRepository;
+        this.recommendationActionLogRepository = recommendationActionLogRepository;
+    }
+
     @Override
     public CompanionRecommendationResponse getRecommendations(CompanionRecommendationRequest req, long userId) {
 
         UUID sessionId = req.getSessionId();
-        int size = req.getSize();
+        UUID requestId = UUID.randomUUID();
 
-
-        return null;
-
-        /*
+        int size = (req.getSize() == null || req.getSize() <= 0) ? 5 : req.getSize();
 
         // 1. 유저 임베딩 조회
-        UserEmbedding userEmb = userEmbeddingRepository.findById(userId)
-                .orElseThrow(() -> new IllegalStateException("UserEmbedding not found: " + userId));
-        float[] userVec = userEmb.toFloatArray(); // TODO: vector -> float[] 변환 메서드
-
-        // 2. 후보 모임 조회(OPEN)
-        List<Long> candidateIds = companionRepository.findOpenCandidateIdsByTags(req.getTagNames(), 200);
-
-        if (candidateIds.isEmpty()) {
+        // UserEmbeddingJdbcRepository의 float[] getEmbedding(userId)
+        float[] userVec = userEmbeddingJdbcRepository.getEmbedding(userId);
+        if (userVec == null || userVec.length == 0) {
             return CompanionRecommendationResponse.builder()
                     .requestId(requestId)
+                    .sessionId(sessionId)
+                    .algo("fallback_no_userEmbedding")
+                    .companions(List.of())
+                    .build();
+        }
+        // 2. 후보 모임 조회
+        // TODO 2-1 태그 필터링(나중에)
+        // 2-2 cos 유사도 기준 top 30
+
+        // 특성들 받아오기(top K만)
+        List<FeatureRow> rows = recommendationJdbcRepository.findTopKFeatures(userVec, 30);
+
+        log.info("[RECO][CANDIDATES] rows.size={}", rows.size());
+        rows.stream().limit(3).forEach(r ->
+                log.info("[RECO][ROW] id={} simP={} simC={}",
+                        r.getCompanionId(), r.getSimUserMeetingProfile(), r.getSimUserMeetingContent())
+        );
+
+
+        if (rows.isEmpty()) {
+            return CompanionRecommendationResponse.builder()
+                    .requestId(requestId)
+                    .sessionId(sessionId)
+                    .algo("cosine_v1")
                     .companions(List.of())
                     .build();
         }
 
-        // 3. feature 계산
-        Instant now = Instant.now();
-        List<ScoreItem> scoreItems = new ArrayList<>();
+        // 3. LGBM /score 호출
+        // 3-3) ScoreItem 구성 (LGBM 입력)
+        List<ScoreItem> scoreItems = rows.stream()
+                .map(r -> new ScoreItem(
+                        r.getCompanionId(),
+                        new ScoreFeatures(
+                                r.getSimUserMeetingProfile(),
+                                r.getSimUserMeetingContent(),
+                                r.getMeetingProfileCount(),
+                                r.getMeetingAgeHours(),
+                                r.getRemainingSlots()
+                        )
+                ))
+                .toList();
 
-        for (Long companionId : candidateIds) {
+        ScoreResponse scoreResponse =
+                mlScoringClient.score(new ScoreRequest(requestId, scoreItems));
 
-            // 3-1) 메타 조회
-            Companion companion = companionRepository.findById(companionId).orElse(null);
-            if (companion == null) continue;
-
-            int remainingSlots = companionRepository.getRemainingSlots(companionId); // max - accepted
-            if (remainingSlots <= 0) continue;
-
-            int meetingProfileCount = companionProfileEmbeddingRepository.getProfileCount(companionId);
-
-            // created_at → meeting_age_hours
-            Instant createdAt = companion.getCreatedAt();   // 엔티티가 Instant면 그대로, 아니면 변환 필요
-            double meetingAgeHours = Duration.between(createdAt, now).toMinutes() / 60.0;
-
-            // 3-2) 벡터 조회
-            float[] profileVec = companionProfileEmbeddingRepository.findAvgEmbedding(companionId);
-            float[] contentVec = companionContentEmbeddingRepository.findEmbedding(companionId);
-
-            // 3-3) 유사도 계산
-            double simProfile = SimilarityUtil.cosine01(userVec, profileVec);
-            double simContent = SimilarityUtil.cosine01(userVec, contentVec);
-
-            ScoreFeatures features = ScoreFeatures.builder()
-                    .simUserMeetingProfile(simProfile)
-                    .simUserMeetingContent(simContent)
-                    .meetingProfileCount(meetingProfileCount)
-                    .meetingAgeHours(meetingAgeHours)
-                    .remainingSlots(remainingSlots)
-                    .build();
-
-            scoreItems.add(ScoreItem.builder()
-                    .companionId(companionId)
-                    .features(features)
-                    .build());
-        }
-
-        if (scoreItems.isEmpty()) {
+        // 실패 방지
+        if (scoreResponse == null || scoreResponse.getItems() == null || scoreResponse.getItems().isEmpty()) {
             return CompanionRecommendationResponse.builder()
                     .requestId(requestId)
+                    .sessionId(sessionId)
+                    .algo("score_failed")
                     .companions(List.of())
                     .build();
         }
 
-
-
-        // 4. LGBM /score 호출
-        ScoreRequest scoreRequest = ScoreRequest.builder()
-                .items(scoreItems)
-                .build();
-
-        ScoreResponse scoreResponse = mlScoringClient.score(scoreRequest);
-
-        // companionId -> score
         Map<Long, Double> scoreMap = scoreResponse.getItems().stream()
-                .collect(Collectors.toMap(ScoreResponse.Item::getCompanionId, ScoreResponse.Item::getScore));
-
-        // 5. score 기준 TopN 선정
+                .collect(Collectors.toMap(
+                        ScoreResponse.Item::getCompanionId,
+                        ScoreResponse.Item::getScore,
+                        (a, b) -> Math.max(a, b)
+                ));
 
         List<Long> topIds = scoreItems.stream()
                 .map(ScoreItem::getCompanionId)
@@ -108,66 +120,67 @@ public class RecommendationServiceImpl implements RecommendationService {
                 .limit(size)
                 .toList();
 
+        String algo = scoreResponse.getModelVersion();
+
+        // 추천 확인
         if (topIds.isEmpty()) {
             return CompanionRecommendationResponse.builder()
                     .requestId(requestId)
+                    .sessionId(sessionId)
+                    .algo(algo)
                     .companions(List.of())
                     .build();
         }
 
-        // 5-1) return용 자세한 정보 조회
-        List<CompanionViewResponse> views = companionRepository.findCompanionViewsByIds(topIds);
+        // 4. score 기준 TopN 선정
+        List<CompanionViewResponse> views = companionRepository.findCompanionViewsByIds(topIds, userId);
 
-        // 추천 순서 유지
+        if (views == null || views.isEmpty()) {
+            return CompanionRecommendationResponse.builder()
+                    .requestId(requestId)
+                    .sessionId(sessionId)
+                    .algo(algo)
+                    .companions(List.of())
+                    .build();
+        }
+
         Map<Long, CompanionViewResponse> viewMap = views.stream()
                 .collect(Collectors.toMap(CompanionViewResponse::getCompanionId, v -> v));
 
+        // 5. return할 TopN의 자세한 정보 조회해서 return
         List<CompanionViewResponse> ordered = new ArrayList<>();
         for (Long id : topIds) {
             CompanionViewResponse v = viewMap.get(id);
             if (v != null) ordered.add(v);
         }
 
-        // 5-1. return용 자세한 정보 조회
-
-        // 5-2. finalPosition 부여(1..N)   // 결과용
-        // 6. 저장 저장 (finalPosition 저장) Impression에
-        List<RecommendationImpression> impressions = new ArrayList<>();
-        Instant savedAt = Instant.now();
-
-        for (Long id : topIds) {
-            Double s = scoreMap.get(id);
-            if (s == null) continue;
-
-            impressions.add(RecommendationImpression.builder()
-                    .requestId(requestId)
-                    .sessionId(sessionId)
-                    .userId(userId)
-                    .companionId(id)
-                    .algoVersion("lgbm_v1")
-                    .scoreLgbm(s.floatValue())
-                    .createdAt(savedAt)
-                    .build());
-        }
-        recommendationImpressionRepository.saveAll(impressions);
-
-        // 8) ResponseDTO 생성
         return CompanionRecommendationResponse.builder()
                 .requestId(requestId)
+                .sessionId(sessionId)
+                .algo(algo) // scoreResponse modelVersion
                 .companions(ordered)
                 .build();
 
-        // 7. ResponseDTO 생성 (finalPosition 내려줌)
-
-
-         */
     }
 
+    @Transactional
     @Override
-    public RecommendationClickResponse click(RecommendationClickRequest req) {
-        // 1. validation
-        // 2. recommendationLog 저장
+    public RecommendationClickResponse click(RecommendationClickRequest req, Long userId) {
 
-        return null;
+        RecommendationActionLog saved = recommendationActionLogRepository.save(
+                RecommendationActionLog.builder()
+                        .requestId(req.getRequestId())
+                        .sessionId(req.getSessionId())
+                        .userId(userId)
+                        .companionId(req.getCompanionId())
+                        .actionType("CLICK")
+                        .build()
+        );
+
+        return RecommendationClickResponse.builder()
+                .actionId(saved.getActionId())
+                .createdAt(saved.getCreatedAt())
+                .build();
     }
+
 }

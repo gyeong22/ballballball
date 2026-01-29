@@ -1,0 +1,78 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/theme/app_color_styles.dart';
+import '../../../../temporary_user/current_user_provider.dart';
+import '../../domain/entity/community_post_entity.dart';
+import 'community_detail_provider.dart';
+import 'community_detail_state.dart';
+import '../widgets/comment_input_bar.dart';
+import '../widgets/detail_app_bar.dart';
+import '../widgets/detail_body.dart';
+import '../widgets/detail_error.dart';
+
+class CommunityDetailScreen extends ConsumerWidget {
+  final int postId;
+  final CommunityPostEntity? initialPost;
+
+  const CommunityDetailScreen({
+    super.key,
+    required this.postId,
+    this.initialPost,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(communityDetailNotifierProvider(postId));
+    final currentUser = ref.watch(currentUserProvider);
+    final currentUserNickname = currentUser?.nickname ?? '';
+    final post = state.post ?? initialPost;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF3F3F3),
+      appBar: const DetailAppBar(),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const Divider(height: 1, color: AppColorStyles.gray4),
+            Expanded(
+              child: _buildBody(
+                state: state,
+                post: post,
+                currentUserNickname: currentUserNickname,
+              ),
+            ),
+            CommentInputBar(
+              onSubmit: (text) => ref
+                  .read(communityDetailNotifierProvider(postId).notifier)
+                  .createComment(text),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody({
+    required CommunityDetailState state,
+    required CommunityPostEntity? post,
+    required String currentUserNickname,
+  }) {
+    if (state.isLoading && post == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (post == null) {
+      return DetailError(message: state.errorMessage);
+    }
+
+    return DetailBody(
+      post: post,
+      comments: state.comments,
+      isLoadingCommentsMore: state.isLoadingCommentsMore,
+      commentsHasMore: state.commentsHasMore,
+      currentUserNickname: currentUserNickname,
+    );
+  }
+}

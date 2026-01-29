@@ -12,6 +12,7 @@ import com.mandarin.backend.onboarding.repository.UserOnboardingAnswerRepository
 import com.mandarin.backend.security.jwt.JwtProperties;
 import com.mandarin.backend.security.jwt.JwtTokenProvider;
 import com.mandarin.backend.security.jwt.RefreshTokenRedisRepository;
+import com.mandarin.backend.user.embedding.service.UserEmbService;
 import com.mandarin.backend.user.entity.User;
 import com.mandarin.backend.user.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -29,19 +30,22 @@ public class OnboardingServiceImpl implements OnboardingService {
     private final JwtTokenProvider jwtTokenProvider;
     private final RefreshTokenRedisRepository refreshTokenRedisRepository;
     private final JwtProperties jwtProperties;
+    private final UserEmbService userEmbService;
 
     public OnboardingServiceImpl(OnboardingRepository onboardingRepository,
                                  UserRepository userRepository,
                                  UserOnboardingAnswerRepository userOnboardingAnswerRepository,
                                  JwtTokenProvider jwtTokenProvider,
                                  RefreshTokenRedisRepository refreshTokenRedisRepository,
-                                 JwtProperties jwtProperties) {
+                                 JwtProperties jwtProperties,
+                                 UserEmbService userEmbService) {
         this.onboardingRepository = onboardingRepository;
         this.userRepository =userRepository;
         this.userOnboardingAnswerRepository = userOnboardingAnswerRepository;
         this.jwtTokenProvider = jwtTokenProvider;
         this.refreshTokenRedisRepository = refreshTokenRedisRepository;
         this.jwtProperties = jwtProperties;
+        this.userEmbService = userEmbService;
     }
 
     @Override
@@ -129,6 +133,8 @@ public class OnboardingServiceImpl implements OnboardingService {
 
         if (!wasCompanionSurveyCompleted && Boolean.TRUE.equals(userRef.getCompanionSurveyCompleted())) {
             token = issueTokens(userRef);
+
+            userEmbService.createUserEmbeddingFromOnboarding(userId);
         }
 
         return new OnboardingSubmitResponse(

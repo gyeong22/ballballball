@@ -49,9 +49,12 @@ public class RecommendationController {
     }
 
     @PostMapping("/click")
-    public ResponseEntity<ApiResponse<RecommendationClickResponse>> click(@RequestBody RecommendationClickRequest req) {
+    public ResponseEntity<ApiResponse<RecommendationClickResponse>> click(
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @RequestBody RecommendationClickRequest req) {
 
-        RecommendationClickResponse res = recommendationService.click(req);
+        Long userId = userPrincipal.getUserId();
+        RecommendationClickResponse res = recommendationService.click(req, userId);
 
         return ResponseEntity.ok(ApiResponse.success(res));
     }

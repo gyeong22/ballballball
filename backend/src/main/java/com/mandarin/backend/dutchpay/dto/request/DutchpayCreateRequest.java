@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.*;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 @Getter
@@ -19,7 +19,7 @@ public class DutchpayCreateRequest {
     private String title;
 
     // 미입력 시 만료 없음
-    private LocalDateTime expiresAt;
+    private OffsetDateTime expiresAt;
 
     @NotEmpty
     private List<PaymentTarget> payments;
