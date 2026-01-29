@@ -13,8 +13,8 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.OffsetDateTime;
 
-@Entity
-@Table(name="post_embedding")
+//@Entity
+//@Table(name="post_embedding")
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
