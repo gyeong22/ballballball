@@ -9,6 +9,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
@@ -18,4 +20,5 @@ public class CompanionUpdateRequest {
     private String content;
     private int maxParticipants;
     private CompanionCategory category;
+    private List<CompanionTagRequest> tags;
 }
