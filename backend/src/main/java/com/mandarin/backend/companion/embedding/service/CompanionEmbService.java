@@ -11,4 +11,6 @@ public interface CompanionEmbService {
     void createProfileEmb(Long companionId, String text, int count, String ver);
 
     void updateProfileEmb(Long companionId, String text);
+
+    String embeddingTemplate(String title, String content, String [] tags);
 }
