@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Getter
-@AllArgsConstructor
 @NoArgsConstructor
 @Builder
 public class ParticipantInfoResponse {
@@ -19,5 +18,18 @@ public class ParticipantInfoResponse {
     private String profileImageUrl;
 
     private String nickname;
+
+
+    public ParticipantInfoResponse(
+            Long companionParticipantId,
+            Long userId,
+            String profileImageUrl,
+            String nickname
+    ) {
+        this.applicationId = companionParticipantId;
+        this.userId = userId;
+        this.profileImageUrl = profileImageUrl;
+        this.nickname = nickname;
+    }
 
 }
