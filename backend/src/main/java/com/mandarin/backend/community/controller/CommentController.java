@@ -7,20 +7,18 @@ import com.mandarin.backend.community.dto.CommentResponse;
 import com.mandarin.backend.community.dto.CommentUpdateRequest;
 import com.mandarin.backend.community.service.CommentService;
 import com.mandarin.backend.security.principal.UserPrincipal;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/v1/community")
 public class CommentController {
 
     private final CommentService commentService;
-
-    public CommentController(CommentService commentService) {
-        this.commentService = commentService;
-    }
 
     @PostMapping("/posts/{postId}/comments")
     public ResponseEntity<ApiResponse<CommentResponse>> create(

@@ -7,20 +7,19 @@ import com.mandarin.backend.community.dto.PostListResponse;
 import com.mandarin.backend.community.dto.PostUpdateRequest;
 import com.mandarin.backend.community.service.PostService;
 import com.mandarin.backend.security.principal.UserPrincipal;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/v1/community/posts")
 public class PostController {
 
     private final PostService postService;
 
-    public PostController(PostService postService) {
-        this.postService = postService;
-    }
 
     @PostMapping
     public ResponseEntity<ApiResponse<PostDetailResponse>> create(
