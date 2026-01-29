@@ -1,6 +1,5 @@
 package com.mandarin.backend.companion.controller;
 
-
 import com.mandarin.backend.common.response.ApiResponse;
 import com.mandarin.backend.companion.dto.ApplicationCreateRequest;
 import com.mandarin.backend.companion.dto.CompanionCreateRequest;
@@ -35,10 +34,17 @@ public class CompanionController {
         // TODO: userId 변경하기
         companionService.participate(companionId, request.getHostUserId());
 
-        // TODO: 동행 컨텐츠 임베딩 저장
+        // 동행 컨텐츠 임베딩 저장
         companionEmbService.createContentEmb(companionId,
-                companionEmbService.embeddingTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}));
+                companionEmbService.contentTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}));
 
+        // 동행 프로필 임베딩 저장
+        companionEmbService.createProfileEmb(
+                companionId,
+                companionEmbService.contentTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}),
+                1,
+                "v1"
+        );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(Map.of("companionId", companionId)));
     }
@@ -51,7 +57,7 @@ public class CompanionController {
 
         // TODO: 동행 컨텐츠 임베딩 수정
         companionEmbService.updateContentEmb(companionId,
-                companionEmbService.embeddingTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}));
+                companionEmbService.contentTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}));
 
         return ResponseEntity.ok(ApiResponse.success(null));
     }

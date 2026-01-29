@@ -32,8 +32,7 @@ public class CompanionProfileEmbedding {
 
     private String recipeVersion;
 
-    public void updateProfile(EmbeddingResult result, int count, String recipeVersion){
-        this.embeddingModel = result.embeddingModel();
+    public void updateProfile(int count, String recipeVersion){
         this.companionAvgEmbeddingCount = count;
         this.updatedAt = OffsetDateTime.now();
         this.recipeVersion = recipeVersion;

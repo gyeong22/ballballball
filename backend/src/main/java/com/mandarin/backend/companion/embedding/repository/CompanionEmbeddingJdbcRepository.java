@@ -31,7 +31,7 @@ public class CompanionEmbeddingJdbcRepository {
 
         String sql = """
             UPDATE companion_profile_embedding
-            SET embedding = ?::vector,
+            SET companion_avg_embedding = ?::vector,
                 updated_at = now()
             WHERE companion_id = ?
         """;
