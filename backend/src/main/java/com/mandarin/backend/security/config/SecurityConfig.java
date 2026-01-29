@@ -66,6 +66,8 @@ public class SecurityConfig {
                         // ✅ 운영/기본 환경
                         // 기존에 허용하던 URL만 permitAll
                         auth.requestMatchers(
+                                "/ws", //웹소켓 관련 추가
+                                "/ws/**", //웹소켓 관련 추가
                                 "/api/v1/auth/**",
                                 "/api/v1/oauth/**",
                                 "/swagger-ui",
