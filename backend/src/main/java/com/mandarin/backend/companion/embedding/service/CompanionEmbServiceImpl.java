@@ -45,7 +45,7 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
 
             contentEmbRepository.save(contentEmbedding);
 
-            jdbcRepository.updateEmbedding(companionId, result.embedding());
+            jdbcRepository.updateContentEmbedding(companionId, result.embedding());
 
 
         }catch (NoSuchAlgorithmException e){
@@ -68,7 +68,7 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
             throw new IllegalArgumentException("임베딩 생성 실패 (NoSuchAlgorithmException)", e);
         }
 
-        jdbcRepository.updateEmbedding(companionId, result.embedding());
+        jdbcRepository.updateContentEmbedding(companionId, result.embedding());
         emb.updateContent(result);
     }
 
@@ -76,39 +76,49 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
 
     @Override
     public void createProfileEmb(Long companionId, String text, int count, String ver) {
-        try{
+
+        try {
             EmbeddingResult result = embeddingService.embed(text);
+
             CompanionProfileEmbedding profileEmbedding =
                     CompanionProfileEmbedding.builder()
                             .companionId(companionId)
-                            .companionAvgEmbedding(result.embedding())
                             .embeddingModel(result.embeddingModel())
                             .companionAvgEmbeddingCount(count)
                             .updatedAt(OffsetDateTime.now())
                             .recipeVersion(ver)
                             .build();
 
-
             profileEmbRepository.save(profileEmbedding);
 
-        }catch (NoSuchAlgorithmException e){
-            log.error("create content embedding error: {}", e.getMessage());
+            jdbcRepository.updateProfileEmbedding(companionId, result.embedding());
+
+        } catch (NoSuchAlgorithmException e) {
+            log.error("create profile embedding error", e);
         }
     }
 
+
+    @Transactional
     @Override
-    public void updateProfileEmb(Long companionId, String text) {
+    public void updateProfileEmb(Long companionId, String text, int count, String ver) {
 
-        try{
-            EmbeddingResult result = embeddingService.embed(text);
-            CompanionProfileEmbedding profileEmbedding = profileEmbRepository.findByCompanionId(companionId);
+        CompanionProfileEmbedding profileEmbedding =
+                profileEmbRepository.findByCompanionId(companionId)
+                        .orElseThrow(() ->
+                                new IllegalStateException("프로필 임베딩 row 없음. companionId=" + companionId));
 
-//            profileEmbedding.updateProfile(result,);
-
-        }catch (NoSuchAlgorithmException e){
-            log.error("update content embedding error: {}", e.getMessage());
+        EmbeddingResult result;
+        try {
+            result = embeddingService.embed(text);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalArgumentException("프로필 임베딩 생성 실패", e);
         }
+
+        jdbcRepository.updateProfileEmbedding(companionId, result.embedding());
+        profileEmbedding.updateProfile(result, count, ver);
     }
+
 
     @Override
     public String embeddingTemplate(String title, String content, String[] tags) {
