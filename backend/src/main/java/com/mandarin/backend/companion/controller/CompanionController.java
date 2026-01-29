@@ -120,9 +120,14 @@ public class CompanionController {
     public ResponseEntity<?> exitCompanion(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal){  //userId 받아야 함
         Long userId = principal != null ? principal.getUserId() : 1L;
 
+        // 나가기 전 사람 수
+        int count = companionService.getParticipantCount(companionId);
+
         companionService.exitCompanion(companionId, userId);
 
         // TODO: 동행 프로필 임베딩 수정
+
+        companionEmbService.updateProfileEmbOnLeave(companionId, userId, count, "v1");
 
         return ResponseEntity.ok(ApiResponse.success(null));
     }
