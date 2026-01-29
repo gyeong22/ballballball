@@ -22,7 +22,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/companions")
 public class CompanionController {
-
+    // TODO(민경): swagger 작업
     private final CompanionService companionService;
     private final CompanionEmbService companionEmbService;
     private final UserEmbeddingService userEmbeddingService;
@@ -63,7 +63,6 @@ public class CompanionController {
 
         return ResponseEntity.ok(ApiResponse.success(null));
     }
-
 
     @GetMapping
     public ResponseEntity<?> getCompanions(@RequestParam(required = false) String category, @AuthenticationPrincipal UserPrincipal principal){
@@ -118,8 +117,10 @@ public class CompanionController {
 
     //동행 나가기
     @PatchMapping("/{companionId}/leave")
-    public ResponseEntity<?> exitCompanion(@PathVariable Long companionId){  //userId 받아야 함
-        companionService.exitCompanion(companionId, 1L);
+    public ResponseEntity<?> exitCompanion(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal){  //userId 받아야 함
+        Long userId = principal != null ? principal.getUserId() : 1L;
+
+        companionService.exitCompanion(companionId, userId);
 
         // TODO: 동행 프로필 임베딩 수정
 
@@ -146,9 +147,6 @@ public class CompanionController {
 
         return ResponseEntity.ok(ApiResponse.success(Map.of("applications", companionService.getApplicants(companionId))));
     }
-
-
-
 
 
 }
