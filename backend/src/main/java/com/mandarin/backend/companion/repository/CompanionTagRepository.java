@@ -11,12 +11,12 @@ public interface CompanionTagRepository extends JpaRepository<CompanionTag, Long
 
     @Query("""
         select new com.mandarin.backend.companion.dto.CompanionTagResponse(
-            t.companionId,
+            t.companion.companionId,
             t.companionTagId,
             t.tagName
         )
         from CompanionTag t
-        where t.companionId in :companionIds
+        where t.companion.companionId in :companionIds
     """)
     List<CompanionTagResponse> findTagsByCompanionIds(List<Long> companionIds);
 }

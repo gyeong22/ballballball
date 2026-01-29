@@ -34,6 +34,21 @@ public class CompanionServiceImpl implements CompanionService {
     @Override
     public Long save(CompanionCreateRequest req, Long userId) {
         Companion companion = Companion.create(req, userId);
+
+        List<CompanionTagRequest> tags = req.getTags();
+        if (tags != null) {
+            for (CompanionTagRequest tagReq : tags) {
+                CompanionTag tag = new CompanionTag(
+                        null,
+                        tagReq.getTagId(),
+                        tagReq.getTagName(),
+                        companion
+                );
+                companion.addTag(tag);
+            }
+        }
+
+
         companionRepository.save(companion);
         return companion.getCompanionId();
     }
@@ -65,18 +80,17 @@ public class CompanionServiceImpl implements CompanionService {
     public List<CompanionViewResponse> getCompanionListByHost(Long hostUserId) {
         List<CompanionViewResponse> baseViews =
                 companionRepository.findCompanionViewByHosted(hostUserId);
-        return buildCompanionViewResponses(baseViews, 1L);
+        return buildCompanionViewResponses(baseViews, hostUserId);
     }
 
     @Override
     public List<CompanionViewResponse> getCompanionListByType(Long userId, String type) {
         List<CompanionViewResponse> baseViews;
-
+        log.info("type : {}, userId: {}", type, userId);
         if ("hosted".equals(type)) {  //내가 만든 동행
             baseViews = companionRepository.findCompanionViewByHosted(userId);
-            return buildCompanionViewResponses(baseViews, 1L);
+            return buildCompanionViewResponses(baseViews, userId);
         } else { //내가 참여한 동행
-            log.info("");
             baseViews = companionRepository.findCompanionViewByParticipated(userId);
             return buildCompanionViewResponses(baseViews, userId);
         }
@@ -90,7 +104,7 @@ public class CompanionServiceImpl implements CompanionService {
     }
 
     @Override
-    public CompanionViewResponse getCompanion(Long companionId) {
+    public CompanionViewResponse getCompanion(Long companionId, Long userId) {
         CompanionViewResponse baseView =
                 companionRepository.findCompanionViewById(companionId)
                         .orElseThrow(() ->
@@ -99,7 +113,7 @@ public class CompanionServiceImpl implements CompanionService {
 
         return buildCompanionViewResponses(
                 List.of(baseView),
-                1L
+                userId
         ).get(0);
     }
 
