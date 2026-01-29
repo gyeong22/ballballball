@@ -1,10 +1,9 @@
-import '../../companion_list/tag_entity.dart';
 
 class CompanionDetailEntity {
   final int companionId;
   final String title;
   final String content;
-  final List<TagEntity> tags;
+  final List<String> tagNames;
   final int currentParticipants;
   final int maxParticipants;
   final bool isParticipate;
@@ -20,7 +19,7 @@ class CompanionDetailEntity {
     required this.companionId,
     required this.title,
     required this.content,
-    required this.tags,
+    required this.tagNames,
     required this.currentParticipants,
     required this.maxParticipants,
     required this.isParticipate,

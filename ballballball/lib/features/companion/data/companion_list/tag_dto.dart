@@ -6,8 +6,9 @@ part 'tag_dto.g.dart';
 @freezed
 class TagDto with _$TagDto {
   const factory TagDto({
+    int? companionId,
     required int tagId,
-    required String tagName,
+    @JsonKey(name: 'name') required String tagName,
   }) = _TagDto;
 
   factory TagDto.fromJson(Map<String, dynamic> json) =>

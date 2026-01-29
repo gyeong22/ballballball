@@ -2,7 +2,6 @@
 import '../../domain/companion_list/companion_list_entity.dart';
 import '../../domain/companion_list/companion_status.dart';
 import 'companion_list_dto.dart';
-import 'tag_mapper.dart';
 
 /// CompanionDto ↔ CompanionEntity 변환
 class CompanionMapper {
@@ -12,14 +11,14 @@ class CompanionMapper {
       id: dto.companionId,
       title: dto.title,
       content: dto.content,
-      tags: TagMapper.toEntityList(dto.tags),
+      tagNames: dto.tags.map((tag) => tag.tagName).toList(),
       currentParticipants: dto.currentParticipants,
       maxParticipants: dto.maxParticipants,
-      profileImg: dto.profileImg,
-      userId: dto.userId,
-      username: dto.username,
-      ageGroup: dto.ageGroup,
-      gender: dto.gender,
+      profileImg: dto.user.profileImg ?? '',
+      userId: dto.user.userId.toString(),
+      username: dto.user.username,
+      ageGroup: dto.user.ageGroup,
+      gender: dto.user.gender,
       status: CompanionStatus.fromApiString(dto.status),
     );
   }

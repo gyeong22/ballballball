@@ -1,5 +1,6 @@
 
 import '../../companion_list/tag_dto.dart';
+import '../../companion_list/user_summary_dto.dart';
 import '../dto/companion_detail_dto.dart';
 import 'companion_detail_data_source.dart';
 
@@ -27,13 +28,15 @@ class MockCompanionDetailDataSource implements CompanionDetailDataSource {
         currentParticipants: 2,
         maxParticipants: 4,
         isParticipate: false,
-        profileImg: 'https://picsum.photos/200',
-        userId: 'user123',
-        username: '야구러버',
-        ageGroup: '20대',
-        gender: '여자',
         status: 'OPEN',
         createdAt: now.subtract(const Duration(hours: 3)),
+        user: const UserSummaryDto(
+          userId: 123,
+          profileImg: 'https://picsum.photos/200',
+          username: '야구러버',
+          ageGroup: '20대',
+          gender: '여자',
+        ),
       ),
       2: CompanionDetailDto(
         companionId: 2,
@@ -44,15 +47,17 @@ class MockCompanionDetailDataSource implements CompanionDetailDataSource {
           TagDto(tagId: 9, tagName: '40대'),
         ],
         currentParticipants: 6,
-        maxParticipants: 8,
-        isParticipate: false,
-        profileImg: 'https://picsum.photos/203',
-        userId: 'user999',
-        username: '버스매니아',
-        ageGroup: '40대',
-        gender: '여자',
+        isParticipate: true,
         status: 'OPEN',
         createdAt: now.subtract(const Duration(days: 1, hours: 5)),
+        user: const UserSummaryDto(
+          userId: 999,
+          profileImg: 'https://picsum.photos/203',
+          username: '버스매니아',
+          ageGroup: '40대',
+          gender: '여자',
+        ),
+        maxParticipants: 4,
       ),
       // 같이봐요 (WATCH)
       3: CompanionDetailDto(
@@ -66,13 +71,15 @@ class MockCompanionDetailDataSource implements CompanionDetailDataSource {
         currentParticipants: 1,
         maxParticipants: 3,
         isParticipate: false,
-        profileImg: 'https://picsum.photos/201',
-        userId: 'user456',
-        username: '직관왕',
-        ageGroup: '30대',
-        gender: '남자',
         status: 'OPEN',
         createdAt: now.subtract(const Duration(minutes: 45)),
+        user: const UserSummaryDto(
+          userId: 456,
+          profileImg: 'https://picsum.photos/201',
+          username: '직관왕',
+          ageGroup: '30대',
+          gender: '남자',
+        ),
       ),
       4: CompanionDetailDto(
         companionId: 4,
@@ -85,13 +92,15 @@ class MockCompanionDetailDataSource implements CompanionDetailDataSource {
         currentParticipants: 3,
         maxParticipants: 5,
         isParticipate: false,
-        profileImg: 'https://picsum.photos/204',
-        userId: 'user111',
-        username: '치맥러버',
-        ageGroup: '20대',
-        gender: '남자',
         status: 'OPEN',
         createdAt: now.subtract(const Duration(days: 2)),
+        user: const UserSummaryDto(
+          userId: 111,
+          profileImg: 'https://picsum.photos/204',
+          username: '치맥러버',
+          ageGroup: '20대',
+          gender: '남자',
+        ),
       ),
       // 같이사요 (BUY)
       5: CompanionDetailDto(
@@ -105,13 +114,15 @@ class MockCompanionDetailDataSource implements CompanionDetailDataSource {
         currentParticipants: 2,
         maxParticipants: 2,
         isParticipate: false,
-        profileImg: 'https://picsum.photos/202',
-        userId: 'user789',
-        username: '쇼핑마스터',
-        ageGroup: '20대',
-        gender: '남자',
         status: 'FULL',
         createdAt: now.subtract(const Duration(days: 5)),
+        user: const UserSummaryDto(
+          userId: 789,
+          profileImg: 'https://picsum.photos/202',
+          username: '쇼핑마스터',
+          ageGroup: '20대',
+          gender: '남자',
+        ),
       ),
       6: CompanionDetailDto(
         companionId: 6,
@@ -124,13 +135,15 @@ class MockCompanionDetailDataSource implements CompanionDetailDataSource {
         currentParticipants: 3,
         maxParticipants: 5,
         isParticipate: false,
-        profileImg: 'https://picsum.photos/205',
-        userId: 'user222',
-        username: '공구마스터',
-        ageGroup: '30대',
-        gender: '여자',
         status: 'OPEN',
         createdAt: now.subtract(const Duration(hours: 12)),
+        user: const UserSummaryDto(
+          userId: 222,
+          profileImg: 'https://picsum.photos/205',
+          username: '공구마스터',
+          ageGroup: '30대',
+          gender: '여자',
+        ),
       ),
     };
 
