@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import '../companion_list_dto.dart';
 import '../companion_response_dto.dart';
+import '../dto/companion_recommendation_dto.dart';
 import 'companion_data_source.dart';
 
 /// 동행 DataSource 실제 API 구현
@@ -73,5 +74,26 @@ class CompanionDataSourceImpl implements CompanionDataSource {
       '/api/v1/companions/$id',
       data: data,
     );
+  }
+
+  @override
+  Future<CompanionRecommendationDto> fetchRecommendations({
+    required String sessionId,
+    int size = 3,
+  }) async {
+    final response = await _dio.get(
+      '/api/v1/companions/recommendations',
+      queryParameters: {
+        'size': size,
+      },
+      options: Options(
+        headers: {
+          'X-Session-Id': sessionId,
+        },
+      ),
+    );
+
+    final data = response.data['data'] as Map<String, dynamic>;
+    return CompanionRecommendationDto.fromJson(data);
   }
 }

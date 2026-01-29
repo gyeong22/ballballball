@@ -6,7 +6,7 @@ part 'user_summary_dto.g.dart';
 @freezed
 class UserSummaryDto with _$UserSummaryDto {
   const factory UserSummaryDto({
-    required int userId,
+    int? userId,
     String? profileImg,
     required String username,
     required String ageGroup,

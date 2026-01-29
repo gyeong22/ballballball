@@ -62,4 +62,16 @@ abstract interface class CompanionRepository {
     CompanionEntity companion, {
     required CompanionCategory category,
   });
+
+  /// 추천 동행 조회
+  ///
+  /// [sessionId] 세션 ID
+  /// [size] 추천 개수 (기본값: 3)
+  ///
+  /// Returns: 추천 동행 목록
+  /// Throws: NetworkException, ServerException 등
+  Future<List<CompanionEntity>> getRecommendations({
+    required String sessionId,
+    int size = 3,
+  });
 }

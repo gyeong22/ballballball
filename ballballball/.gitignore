@@ -44,12 +44,12 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Flutter generated
+/build/
+linux/flutter/
+windows/flutter/
+macos/Flutter/
 
-# Platform specific generated files
-**/linux/flutter/generated_plugin_registrant.*
-**/linux/flutter/generated_plugins.cmake
-**/windows/flutter/generated_plugin_registrant.*
-**/windows/flutter/generated_plugins.cmake
 
 # Root level miscellaneous
 /nul

@@ -2,6 +2,7 @@
 
 import '../companion_list_dto.dart';
 import '../companion_response_dto.dart';
+import '../dto/companion_recommendation_dto.dart';
 import '../tag_dto.dart';
 import '../user_summary_dto.dart';
 import 'companion_data_source.dart';
@@ -305,5 +306,27 @@ class MockCompanionDataSource implements CompanionDataSource {
     if (data['category'] != null) {
       _categoryMap[id] = data['category'] as String;
     }
+  }
+
+  @override
+  Future<CompanionRecommendationDto> fetchRecommendations({
+    required String sessionId,
+    int size = 3,
+  }) async {
+    await _initializeIfNeeded();
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    // Mock: OPEN 상태인 동행 중 랜덤하게 반환
+    final openCompanions = _companions
+        .where((c) => c.status == 'OPEN')
+        .take(size)
+        .toList();
+
+    return CompanionRecommendationDto(
+      requestId: DateTime.now().millisecondsSinceEpoch.toString(),
+      sessionId: sessionId,
+      algo: 'mock_v1',
+      companions: openCompanions,
+    );
   }
 }
