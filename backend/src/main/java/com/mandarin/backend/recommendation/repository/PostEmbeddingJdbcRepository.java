@@ -35,11 +35,11 @@ public class PostEmbeddingJdbcRepository {
         );
     }
 
-    public void upsertEmbedding(Long postId, float[] embedding) {
+    public void upsertEmbedding(Long postId, float[] embedding, String contentHash) {
         String modelName = "text-embedding-3-small";
         jdbcTemplate.update("""
-        INSERT INTO user_embedding(post_id, embedding, embedding_model, created_at, updated_at)
-        VALUES (?, ?::vector, ?, now(), now())
+        INSERT INTO user_embedding(post_id, embedding, embedding_model, created_at, updated_at, content_hash)
+        VALUES (?, ?::vector, ?, now(), now(), ?)
         ON CONFLICT (post_id)
         DO UPDATE SET
             embedding = EXCLUDED.embedding,
@@ -49,6 +49,7 @@ public class PostEmbeddingJdbcRepository {
             ps.setLong(1, postId);
             ps.setObject(2, new com.pgvector.PGvector(embedding));
             ps.setString(3, modelName);
+            ps.setString(4, contentHash);
         });
     }
 }
