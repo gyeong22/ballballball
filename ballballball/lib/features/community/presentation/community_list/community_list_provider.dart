@@ -1,17 +1,16 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../data/data_source/community_data_source.dart';
-import '../../data/data_source/mock_community_data_source.dart';
+import '../../data/data_source/community_data_source_impl.dart';
 import '../../data/repository/community_repository_impl.dart';
 import '../../domain/entity/community_post_entity.dart';
 import '../../domain/entity/community_reaction_entity.dart';
 import '../../domain/repository/community_repository.dart';
 import '../../domain/usecase/community_usecase.dart';
+import '../../../../core/providers/dio_provider.dart';
 import 'community_list_state.dart';
 
 part 'community_list_provider.g.dart';
-
-final _mockCommunityDataSource = MockCommunityDataSource();
 
 @riverpod
 class CommunityReactionOverrides extends _$CommunityReactionOverrides {
@@ -25,7 +24,8 @@ class CommunityReactionOverrides extends _$CommunityReactionOverrides {
 
 @riverpod
 CommunityDataSource communityDataSource(CommunityDataSourceRef ref) {
-  return _mockCommunityDataSource;
+  final dio = ref.watch(dioProvider);
+  return CommunityDataSourceImpl(dio);
 }
 
 @riverpod

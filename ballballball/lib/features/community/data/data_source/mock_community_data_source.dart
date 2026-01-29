@@ -244,12 +244,15 @@ class MockCommunityDataSource implements CommunityDataSource {
     _findPost(postId);
     final list = _comments.putIfAbsent(postId, () => []);
     final newId = _nextCommentId();
+    final now = _nowString();
     final created = CommunityCommentDto(
       commentId: newId,
       postId: postId,
       author: _userForId(_currentUserId),
       content: comment.content,
       status: 'ACTIVE',
+      createdAt: now,
+      updatedAt: now,
     );
     list.insert(0, created);
     _updateCommentCount(postId, list.length);
@@ -262,12 +265,15 @@ class MockCommunityDataSource implements CommunityDataSource {
       CommunityCommentUpdateRequestDto comment,
       ) async {
     final target = _findComment(commentId);
+    final now = _nowString();
     final updated = CommunityCommentDto(
       commentId: target.commentId,
       postId: target.postId,
       author: target.author,
       content: comment.content,
       status: target.status,
+      createdAt: target.createdAt,
+      updatedAt: now,
     );
     _replaceComment(updated);
     return updated;
@@ -623,12 +629,18 @@ class MockCommunityDataSource implements CommunityDataSource {
     required int authorId,
     required String content,
   }) {
+    final createdAt = DateTime.now()
+        .toUtc()
+        .subtract(Duration(minutes: commentId % 180))
+        .toIso8601String();
     return CommunityCommentDto(
       commentId: commentId,
       postId: postId,
       author: _userForId(authorId),
       content: content,
       status: 'ACTIVE',
+      createdAt: createdAt,
+      updatedAt: createdAt,
     );
   }
 

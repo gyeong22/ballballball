@@ -14,6 +14,8 @@ class CommunityCommentDto with _$CommunityCommentDto {
     @Default(CommunityUserDto()) CommunityUserDto author,
     @Default('') String content,
     @Default('ACTIVE') String status,
+    @Default('') String createdAt,
+    @Default('') String updatedAt,
   }) = _CommunityCommentDto;
 
   factory CommunityCommentDto.fromJson(Map<String, dynamic> json) =>

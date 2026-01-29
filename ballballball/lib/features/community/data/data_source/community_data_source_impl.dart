@@ -42,7 +42,7 @@ class CommunityDataSourceImpl implements CommunityDataSource {
   Future<CommunityPostDto> fetchPostDetail(int postId) async {
     final response = await _dio.get('/api/v1/community/posts/$postId');
     final data = _extractData(response.data);
-    return CommunityPostDto.fromJson(data);
+    return CommunityPostDto.fromJson(_normalizePostResponse(data));
   }
 
   @override
@@ -54,7 +54,7 @@ class CommunityDataSourceImpl implements CommunityDataSource {
       data: post.toJson(),
     );
     final data = _extractData(response.data);
-    return CommunityPostDto.fromJson(data);
+    return CommunityPostDto.fromJson(_normalizePostResponse(data));
   }
 
   @override
@@ -68,7 +68,7 @@ class CommunityDataSourceImpl implements CommunityDataSource {
       data: json,
     );
     final data = _extractData(response.data);
-    return CommunityPostDto.fromJson(data);
+    return CommunityPostDto.fromJson(_normalizePostResponse(data));
   }
 
   @override
@@ -147,5 +147,33 @@ class CommunityDataSourceImpl implements CommunityDataSource {
       return responseData;
     }
     throw StateError('Unexpected response format.');
+  }
+
+  Map<String, dynamic> _normalizePostResponse(Map<String, dynamic> data) {
+    final normalized = Map<String, dynamic>.from(data);
+
+    if (!normalized.containsKey('author') &&
+        normalized['authorId'] is num) {
+      final authorId = (normalized['authorId'] as num).toInt();
+      normalized['author'] = {
+        'userId': authorId,
+        'nickname': '',
+        'profileImageUrl': null,
+      };
+    }
+
+    if (!normalized.containsKey('media') && normalized['images'] is List) {
+      final images = normalized['images'] as List;
+      normalized['media'] = images
+          .where((url) => url is String && url.isNotEmpty)
+          .map((url) => {
+                'mediaId': 0,
+                'type': 'IMAGE',
+                'url': url,
+              })
+          .toList();
+    }
+
+    return normalized;
   }
 }

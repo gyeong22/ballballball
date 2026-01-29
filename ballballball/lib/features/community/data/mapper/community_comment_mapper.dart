@@ -13,15 +13,14 @@ class CommunityCommentMapper {
   const CommunityCommentMapper._();
 
   static CommunityCommentEntity toEntity(CommunityCommentDto dto) {
-    final now = DateTime.now();
     return CommunityCommentEntity(
       id: dto.commentId,
       postId: dto.postId,
       author: _toUserEntity(dto.author),
       content: dto.content,
       status: dto.status,
-      createdAt: now,
-      updatedAt: now,
+      createdAt: _parseDate(dto.createdAt),
+      updatedAt: _parseDate(dto.updatedAt),
     );
   }
 
@@ -56,5 +55,9 @@ class CommunityCommentMapper {
       nickname: dto.nickname,
       profileImageUrl: dto.profileImageUrl,
     );
+  }
+
+  static DateTime _parseDate(String value) {
+    return DateTime.tryParse(value) ?? DateTime.fromMillisecondsSinceEpoch(0);
   }
 }
