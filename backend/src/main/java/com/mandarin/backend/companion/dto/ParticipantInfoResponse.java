@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 @Builder
 public class ParticipantInfoResponse {
 
+    private Long applicationId;
+
     private Long userId;
 
     private String profileImageUrl;

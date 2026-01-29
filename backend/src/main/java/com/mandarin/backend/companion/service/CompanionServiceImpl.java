@@ -113,7 +113,7 @@ public class CompanionServiceImpl implements CompanionService {
     public List<CompanionViewResponse> getCompanionList(Long userId) {
         List<CompanionViewResponse> baseViews =
                 companionRepository.findCompanionBaseViews();
-        return buildCompanionViewResponses(baseViews, 1L);
+        return buildCompanionViewResponses(baseViews, userId);
     }
 
     @Override
@@ -159,7 +159,7 @@ public class CompanionServiceImpl implements CompanionService {
 
 
     @Override
-    public Long applyCompanion(Long companionId, Long applicationId, ApplicationCreateRequest req) {
+    public Long applyCompanion(Long companionId, Long applicantId, ApplicationCreateRequest req) {
         if (!companionRepository.existsById(companionId)) {
             throw new IllegalArgumentException("동행이 존재하지 않습니다.");
         }
@@ -168,11 +168,11 @@ public class CompanionServiceImpl implements CompanionService {
 
 
         CompanionApplication application =
-                CompanionApplication.create(req, companionId, applicationId);
+                CompanionApplication.create(req, companionId, applicantId);
 
         applicationRepository.save(application);
 
-        return application.getApplicationId();
+        return application.getCompanionApplicationId();
     }
 
 
@@ -208,7 +208,7 @@ public class CompanionServiceImpl implements CompanionService {
 
         // 동행 참여자 생성
         CompanionParticipant participant =
-                CompanionParticipant.create(application.getCompanionId(), application.getApplicationId(), "MEMBER");
+                CompanionParticipant.create(application.getCompanionId(), application.getApplicantId(), "MEMBER");
 
         participantRepository.save(participant);
 
@@ -283,7 +283,7 @@ public class CompanionServiceImpl implements CompanionService {
 //        SocialLogin socialLogin = socialLoginRepository.findByUser(user).orElse(null);
 
         return new ApplicationDetailResponse(
-                application.getApplicationId(),
+                application.getApplicantId(),
                 application.getCreatedAt(),
                 application.getMessage(),
 
@@ -291,7 +291,7 @@ public class CompanionServiceImpl implements CompanionService {
                 companion.getTitle(),
 
                 1L,
-                "오오타니 민경",
+                "오오타니 민경",  // 이부분 수정 필요
                 "20대",
                 "여자",
                 null
@@ -374,7 +374,8 @@ public class CompanionServiceImpl implements CompanionService {
 
     private ParticipantInfoResponse toInfoResponse(CompanionApplication application) {
         return ParticipantInfoResponse.builder()
-                .userId(application.getApplicationId())
+                .applicationId(application.getCompanionApplicationId())
+                .userId(application.getApplicantId())
                 .profileImageUrl(null)
                 .nickname("야구 광인")
                 .build();
