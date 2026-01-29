@@ -1,5 +1,6 @@
 package com.mandarin.backend.recommendation.service;
 
+import com.mandarin.backend.community.entity.ReactionType;
 import com.mandarin.backend.recommendation.entity.UserEmbedding;
 import com.mandarin.backend.recommendation.repository.CompanionContentEmbeddingRepository;
 import com.mandarin.backend.recommendation.repository.CompanionProfileEmbeddingRepository;

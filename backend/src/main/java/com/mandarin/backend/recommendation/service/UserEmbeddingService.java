@@ -1,5 +1,7 @@
 package com.mandarin.backend.recommendation.service;
 
+import com.mandarin.backend.community.entity.ReactionType;
+
 public interface UserEmbeddingService {
     // 동행 신청 → 유저 프로필 벡터 EMA 업데이트
     // 동행 후기(별점) → 유저 프로필 벡터 weighted 업데이트
@@ -10,5 +12,4 @@ public interface UserEmbeddingService {
 
     void updateByPostReaction(Long userId, Long postId, ReactionType reactionType);
 
-    enum ReactionType { LIKE, DISLIKE }
 }
