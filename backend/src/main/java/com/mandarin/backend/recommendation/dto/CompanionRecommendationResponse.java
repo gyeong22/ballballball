@@ -1,6 +1,7 @@
 package com.mandarin.backend.recommendation.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.mandarin.backend.companion.dto.CompanionViewResponse;
 import lombok.*;
 
 import java.util.List;
@@ -26,5 +27,5 @@ public class CompanionRecommendationResponse {
      */
     private String algo;
 
-    private List<CompanionRecommendationItem> items;
+    private List<CompanionViewResponse> companions;
 }
