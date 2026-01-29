@@ -2,10 +2,7 @@ package com.mandarin.backend.recommendation.service;
 
 import com.mandarin.backend.community.entity.ReactionType;
 import com.mandarin.backend.recommendation.entity.UserEmbedding;
-import com.mandarin.backend.recommendation.repository.CompanionContentEmbeddingRepository;
-import com.mandarin.backend.recommendation.repository.CompanionProfileEmbeddingRepository;
-import com.mandarin.backend.recommendation.repository.PostEmbeddingRepository;
-import com.mandarin.backend.recommendation.repository.UserEmbeddingRepository;
+import com.mandarin.backend.recommendation.repository.*;
 import com.mandarin.backend.recommendation.util.EmbeddingConstants;
 import com.mandarin.backend.recommendation.util.VectorUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -17,16 +14,21 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserEmbeddingServiceImpl implements UserEmbeddingService {
     private final String modelName = "text-embedding-3-small";
 
-    private final UserEmbeddingRepository userEmbeddingRepository;
-    private final PostEmbeddingRepository postEmbeddingRepository;
-    private final CompanionProfileEmbeddingRepository companionProfileEmbeddingRepository;
-    private final CompanionContentEmbeddingRepository companionContentEmbeddingRepository;
+//    private final UserEmbeddingRepository userEmbeddingRepository;
+//    private final PostEmbeddingRepository postEmbeddingRepository;
+//    private final CompanionProfileEmbeddingRepository companionProfileEmbeddingRepository;
+//    private final CompanionContentEmbeddingRepository companionContentEmbeddingRepository;
 
-    public UserEmbeddingServiceImpl(UserEmbeddingRepository userEmbeddingRepository, PostEmbeddingRepository postEmbeddingRepository, CompanionProfileEmbeddingRepository companionProfileEmbeddingRepository, CompanionContentEmbeddingRepository companionContentEmbeddingRepository) {
-        this.userEmbeddingRepository = userEmbeddingRepository;
-        this.postEmbeddingRepository = postEmbeddingRepository;
-        this.companionContentEmbeddingRepository = companionContentEmbeddingRepository;
-        this.companionProfileEmbeddingRepository = companionProfileEmbeddingRepository;
+    private final UserEmbeddingJdbcRepository userEmbeddingJdbcRepository;
+    private final PostEmbeddingJdbcRepository postEmbeddingJdbcRepository;
+    private final CompanionProfileEmbeddingJdbcRepository companionProfileEmbeddingJdbcRepository;
+    private final CompanionContentEmbeddingJdbcRepository companionContentEmbeddingJdbcRepository;
+
+    public UserEmbeddingServiceImpl(UserEmbeddingJdbcRepository userEmbeddingJdbcRepository, PostEmbeddingJdbcRepository postEmbeddingJdbcRepository, CompanionProfileEmbeddingJdbcRepository companionProfileEmbeddingJdbcRepository, CompanionContentEmbeddingJdbcRepository companionContentEmbeddingJdbcRepository) {
+        this.userEmbeddingJdbcRepository = userEmbeddingJdbcRepository;
+        this.postEmbeddingJdbcRepository = postEmbeddingJdbcRepository;
+        this.companionProfileEmbeddingJdbcRepository = companionProfileEmbeddingJdbcRepository;
+        this.companionContentEmbeddingJdbcRepository = companionContentEmbeddingJdbcRepository;
     }
 
 
@@ -34,11 +36,11 @@ public class UserEmbeddingServiceImpl implements UserEmbeddingService {
     @Transactional
     @Override
     public void updateByCompanionApply(Long userId, Long companionId) {
-        float[] vector = companionProfileEmbeddingRepository.findAvgEmbeddingByCompanionId(companionId);
+        float[] vector = companionProfileEmbeddingJdbcRepository.getAvgEmbedding(companionId);
 
         // 없으면 fallback => return
         if (vector == null || vector.length == 0) {
-            vector = companionContentEmbeddingRepository.findEmbeddingByCompanionId(companionId);
+            vector = companionContentEmbeddingJdbcRepository.getEmbedding(companionId);
         }
         if (vector == null || vector.length == 0) return;
 
@@ -50,33 +52,20 @@ public class UserEmbeddingServiceImpl implements UserEmbeddingService {
         }
 
         // 있으면 get, 없으면 새로 만들기
-        UserEmbedding user = userEmbeddingRepository.findByIdForUpdate(userId)
-                .orElseGet(() -> UserEmbedding.builder()
-                        .userId(userId)
-                        .embedding(null)
-                        .embeddingModel(modelName)
-                        .build()
-                );
+        float[] uOld = userEmbeddingJdbcRepository.getEmbedding(userId);
+        float[] uNew = VectorUtil.emaUpdate(uOld, vector, EmbeddingConstants.APPLY_ALPHA, +1);
+        userEmbeddingJdbcRepository.upsertEmbedding(userId, uNew, modelName);
 
-        float[] uNew = VectorUtil.emaUpdate(
-                user.getEmbedding(),
-                vector,
-                EmbeddingConstants.APPLY_ALPHA,
-                +1
-        );
-
-        user.updateEmbedding(uNew, modelName);
-        userEmbeddingRepository.save(user);
     }
 
     @Transactional
     @Override
     public void updateByCompanionReview(Long userId, Long companionId, int rating) {
-        float[] vector = companionProfileEmbeddingRepository.findAvgEmbeddingByCompanionId(companionId);
+        float[] vector = companionProfileEmbeddingJdbcRepository.getAvgEmbedding(companionId);
 
         // 없으면 fallback => return
         if (vector == null || vector.length == 0) {
-            vector = companionContentEmbeddingRepository.findEmbeddingByCompanionId(companionId);
+            vector = companionContentEmbeddingJdbcRepository.getEmbedding(companionId);
         }
         if (vector == null || vector.length == 0) return;
 
@@ -91,23 +80,10 @@ public class UserEmbeddingServiceImpl implements UserEmbeddingService {
         if(weight == 0.0) return; // 0이면 업데이트할 필요 없음
 
         // 있으면 get, 없으면 새로 만들기
-        UserEmbedding user = userEmbeddingRepository.findByIdForUpdate(userId)
-                .orElseGet(() -> UserEmbedding.builder()
-                        .userId(userId)
-                        .embedding(null)
-                        .embeddingModel(modelName)
-                        .build()
-                );
+        float[] uOld = userEmbeddingJdbcRepository.getEmbedding(userId);
+        float[] uNew = VectorUtil.weightedUpdate(uOld, vector, EmbeddingConstants.REVIEW_BETA, weight);
+        userEmbeddingJdbcRepository.upsertEmbedding(userId, uNew, modelName);
 
-        float[] uNew = VectorUtil.weightedUpdate(
-                user.getEmbedding(),
-                vector,
-                EmbeddingConstants.REVIEW_BETA,
-                weight
-        );
-
-        user.updateEmbedding(uNew, modelName);
-        userEmbeddingRepository.save(user);
     }
 
     private double ratingToWeight(int rating) {
@@ -126,7 +102,7 @@ public class UserEmbeddingServiceImpl implements UserEmbeddingService {
     @Override
     public void updateByPostReaction(Long userId, Long postId, ReactionType reactionType) {
 
-        float[] vector = postEmbeddingRepository.findEmbeddingByPostId(postId);
+        float[] vector = postEmbeddingJdbcRepository.getEmbedding(postId);
 
         // 없으면 return
         if (vector == null || vector.length == 0) return;
@@ -142,23 +118,10 @@ public class UserEmbeddingServiceImpl implements UserEmbeddingService {
         int sign = (reactionType == ReactionType.LIKE) ? +1 : -1;
 
         // 있으면 get, 없으면 새로 만들기
-        UserEmbedding user = userEmbeddingRepository.findByIdForUpdate(userId)
-                .orElseGet(() -> UserEmbedding.builder()
-                        .userId(userId)
-                        .embedding(null)
-                        .embeddingModel(modelName)
-                        .build()
-                );
+        float[] uOld = userEmbeddingJdbcRepository.getEmbedding(userId);
+        float[] uNew = VectorUtil.emaUpdate(uOld, vector, EmbeddingConstants.POST_ALPHA, sign);
+        userEmbeddingJdbcRepository.upsertEmbedding(userId, uNew, modelName);
 
-        float[] uNew = VectorUtil.emaUpdate(
-                user.getEmbedding(),
-                vector,
-                EmbeddingConstants.POST_ALPHA,
-                sign
-        );
-
-        user.updateEmbedding(uNew, modelName);
-        userEmbeddingRepository.save(user);
     }
 
 }
