@@ -16,7 +16,6 @@ public class PostServiceImpl implements PostService {
 
     private static final int PREVIEW_LENGTH = 80;
     private static final String SORT_LATEST = "LATEST";
-    private static final String MEDIA_TYPE_IMAGE = "IMAGE";
     private static final String CDN_BASE_URL = "https://cdn.example.com";
 
     private final PostRepository postRepository;
@@ -190,7 +189,7 @@ public class PostServiceImpl implements PostService {
         List<PostMedia> medias = new ArrayList<>();
         for (String key : images) {
             if (key == null || key.isBlank()) continue;
-            PostMedia media = PostMedia.of(postId, MEDIA_TYPE_IMAGE, key);
+            PostMedia media = PostMedia.of(postId, PostMediaType.IMAGE, key);
             medias.add(media);
         }
         if (!medias.isEmpty()) {
@@ -233,20 +232,11 @@ public class PostServiceImpl implements PostService {
     private List<PostMediaResponse> toMediaResponses(List<PostMedia> medias) {
         List<PostMediaResponse> result = new ArrayList<>();
         for (PostMedia media : medias) {
-            PostMediaType type = parseMediaType(media.getMediaType());
+            PostMediaType type = media.getMediaType();
             String url = toMediaUrl(media.getMediaKey());
             result.add(PostMediaResponse.of(media.getId(), type, url));
         }
         return result;
-    }
-
-    private PostMediaType parseMediaType(String mediaType) {
-        if (mediaType == null || mediaType.isBlank()) return PostMediaType.IMAGE;
-        try {
-            return PostMediaType.valueOf(mediaType.toUpperCase());
-        } catch (IllegalArgumentException ex) {
-            return PostMediaType.IMAGE;
-        }
     }
 
     private String toMediaUrl(String mediaKey) {
