@@ -54,7 +54,7 @@ public class UserEmbeddingServiceImpl implements UserEmbeddingService {
         // 있으면 get, 없으면 새로 만들기
         float[] uOld = userEmbeddingJdbcRepository.getEmbedding(userId);
         float[] uNew = VectorUtil.emaUpdate(uOld, vector, EmbeddingConstants.APPLY_ALPHA, +1);
-        userEmbeddingJdbcRepository.upsertEmbedding(userId, uNew, modelName);
+        userEmbeddingJdbcRepository.upsertEmbedding(userId, uNew);
 
     }
 
