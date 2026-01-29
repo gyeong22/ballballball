@@ -1,0 +1,94 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'community_list_provider.dart';
+
+// **************************************************************************
+// RiverpodGenerator
+// **************************************************************************
+
+String _$communityDataSourceHash() =>
+    r'6fa2172c95464bcad3fb95f6fff899308fbaa2c0';
+
+/// See also [communityDataSource].
+@ProviderFor(communityDataSource)
+final communityDataSourceProvider =
+    AutoDisposeProvider<CommunityDataSource>.internal(
+  communityDataSource,
+  name: r'communityDataSourceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$communityDataSourceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef CommunityDataSourceRef = AutoDisposeProviderRef<CommunityDataSource>;
+String _$communityRepositoryHash() =>
+    r'6fc0107761aaa3fa54dd1a2cc446436a5485e0a0';
+
+/// See also [communityRepository].
+@ProviderFor(communityRepository)
+final communityRepositoryProvider =
+    AutoDisposeProvider<CommunityRepository>.internal(
+  communityRepository,
+  name: r'communityRepositoryProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$communityRepositoryHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef CommunityRepositoryRef = AutoDisposeProviderRef<CommunityRepository>;
+String _$communityUseCaseHash() => r'46d7940c644a91d3167b053151c3655dd3fcbfae';
+
+/// See also [communityUseCase].
+@ProviderFor(communityUseCase)
+final communityUseCaseProvider = AutoDisposeProvider<CommunityUseCase>.internal(
+  communityUseCase,
+  name: r'communityUseCaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$communityUseCaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef CommunityUseCaseRef = AutoDisposeProviderRef<CommunityUseCase>;
+String _$communityReactionOverridesHash() =>
+    r'ed40fb56cd461b4e9bb4414a65cc8f3868666644';
+
+/// See also [CommunityReactionOverrides].
+@ProviderFor(CommunityReactionOverrides)
+final communityReactionOverridesProvider = AutoDisposeNotifierProvider<
+    CommunityReactionOverrides, Map<int, CommunityReactionEntity>>.internal(
+  CommunityReactionOverrides.new,
+  name: r'communityReactionOverridesProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$communityReactionOverridesHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef _$CommunityReactionOverrides
+    = AutoDisposeNotifier<Map<int, CommunityReactionEntity>>;
+String _$communityListNotifierHash() =>
+    r'5f1609f59ba2296a34e3cf279fd9d69b91be3f2c';
+
+/// See also [CommunityListNotifier].
+@ProviderFor(CommunityListNotifier)
+final communityListNotifierProvider = AutoDisposeNotifierProvider<
+    CommunityListNotifier, CommunityListState>.internal(
+  CommunityListNotifier.new,
+  name: r'communityListNotifierProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$communityListNotifierHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef _$CommunityListNotifier = AutoDisposeNotifier<CommunityListState>;
+// ignore_for_file: type=lint
+// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member
