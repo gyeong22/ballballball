@@ -3,30 +3,32 @@ package com.mandarin.backend.community.dto;
 import com.mandarin.backend.community.entity.Post;
 import com.mandarin.backend.community.entity.PostStatus;
 import com.mandarin.backend.community.entity.ReactionType;
+import lombok.Getter;
 
 import java.time.OffsetDateTime;
 import java.util.List;
 
+@Getter
 public class PostDetailResponse {
-    private Long postId;
-    private Long authorId;
-    private CategorySummary category;
-    private String title;
-    private String content;
-    private List<String> images;
-    private PostStatus status;
-    private PostStatsResponse stats;
-    private ReactionType myReaction;
-    private OffsetDateTime createdAt;
-    private OffsetDateTime updatedAt;
+    private final Long postId;
+    private final AuthorSummaryResponse author;
+    private final CategorySummary category;
+    private final String title;
+    private final String content;
+    private final List<PostMediaResponse> media;
+    private final PostStatus status;
+    private final PostStatsResponse stats;
+    private final ReactionType myReaction;
+    private final OffsetDateTime createdAt;
+    private final OffsetDateTime updatedAt;
 
     private PostDetailResponse(
             Long postId,
-            Long authorId,
+            AuthorSummaryResponse author,
             CategorySummary category,
             String title,
             String content,
-            List<String> images,
+            List<PostMediaResponse> media,
             PostStatus status,
             PostStatsResponse stats,
             ReactionType myReaction,
@@ -34,11 +36,11 @@ public class PostDetailResponse {
             OffsetDateTime updatedAt
     ) {
         this.postId = postId;
-        this.authorId = authorId;
+        this.author = author;
         this.category = category;
         this.title = title;
         this.content = content;
-        this.images = images;
+        this.media = media;
         this.status = status;
         this.stats = stats;
         this.myReaction = myReaction;
@@ -46,14 +48,20 @@ public class PostDetailResponse {
         this.updatedAt = updatedAt;
     }
 
-    public static PostDetailResponse of(Post post, List<String> images, PostStatsResponse stats, ReactionType myReaction) {
+    public static PostDetailResponse of(
+            Post post,
+            AuthorSummaryResponse author,
+            List<PostMediaResponse> media,
+            PostStatsResponse stats,
+            ReactionType myReaction
+    ) {
         return new PostDetailResponse(
                 post.getId(),
-                post.getAuthorId(),
+                author,
                 CategorySummary.of(post.getCategory()),
                 post.getTitle(),
                 post.getContent(),
-                images,
+                media,
                 post.getStatus(),
                 stats,
                 myReaction,
@@ -61,16 +69,4 @@ public class PostDetailResponse {
                 post.getUpdatedAt()
         );
     }
-
-    public Long getPostId() { return postId; }
-    public Long getAuthorId() { return authorId; }
-    public CategorySummary getCategory() { return category; }
-    public String getTitle() { return title; }
-    public String getContent() { return content; }
-    public List<String> getImages() { return images; }
-    public PostStatus getStatus() { return status; }
-    public PostStatsResponse getStats() { return stats; }
-    public ReactionType getMyReaction() { return myReaction; }
-    public OffsetDateTime getCreatedAt() { return createdAt; }
-    public OffsetDateTime getUpdatedAt() { return updatedAt; }
 }
