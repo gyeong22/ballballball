@@ -82,7 +82,7 @@ public class UserEmbeddingServiceImpl implements UserEmbeddingService {
         // 있으면 get, 없으면 새로 만들기
         float[] uOld = userEmbeddingJdbcRepository.getEmbedding(userId);
         float[] uNew = VectorUtil.weightedUpdate(uOld, vector, EmbeddingConstants.REVIEW_BETA, weight);
-        userEmbeddingJdbcRepository.upsertEmbedding(userId, uNew, modelName);
+        userEmbeddingJdbcRepository.upsertEmbedding(userId, uNew);
 
     }
 
@@ -120,7 +120,7 @@ public class UserEmbeddingServiceImpl implements UserEmbeddingService {
         // 있으면 get, 없으면 새로 만들기
         float[] uOld = userEmbeddingJdbcRepository.getEmbedding(userId);
         float[] uNew = VectorUtil.emaUpdate(uOld, vector, EmbeddingConstants.POST_ALPHA, sign);
-        userEmbeddingJdbcRepository.upsertEmbedding(userId, uNew, modelName);
+        userEmbeddingJdbcRepository.upsertEmbedding(userId, uNew);
 
     }
 
