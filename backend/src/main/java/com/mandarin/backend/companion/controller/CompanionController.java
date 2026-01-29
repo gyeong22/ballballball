@@ -6,8 +6,12 @@ import com.mandarin.backend.companion.dto.CompanionCreateRequest;
 import com.mandarin.backend.companion.dto.CompanionUpdateRequest;
 import com.mandarin.backend.companion.embedding.service.CompanionEmbService;
 import com.mandarin.backend.companion.service.CompanionService;
+import com.mandarin.backend.dutchpay.dto.request.DutchpayCreateRequest;
+import com.mandarin.backend.dutchpay.dto.response.DutchpayCreateResponse;
+import com.mandarin.backend.dutchpay.service.DutchpayService;
 import com.mandarin.backend.recommendation.service.UserEmbeddingService;
 import com.mandarin.backend.security.principal.UserPrincipal;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -26,6 +30,7 @@ public class CompanionController {
     private final CompanionService companionService;
     private final CompanionEmbService companionEmbService;
     private final UserEmbeddingService userEmbeddingService;
+    private final DutchpayService dutchpayService;
 
     @PostMapping
     public ResponseEntity<?> createCompanion(@RequestBody CompanionCreateRequest request){
@@ -153,5 +158,15 @@ public class CompanionController {
         return ResponseEntity.ok(ApiResponse.success(Map.of("applications", companionService.getApplicants(companionId))));
     }
 
+    @PostMapping("/{companionId}/dutchpays")
+    public ResponseEntity<ApiResponse<DutchpayCreateResponse>> createDutchpay(
+            @PathVariable Long companionId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @Valid @RequestBody DutchpayCreateRequest request
+    ) {
+        Long userId = userPrincipal.getUserId();
 
+        DutchpayCreateResponse res = dutchpayService.create(companionId, userId, request);
+        return ResponseEntity.status(201).body(ApiResponse.success(res));
+    }
 }
