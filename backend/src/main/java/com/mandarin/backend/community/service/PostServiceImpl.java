@@ -1,17 +1,23 @@
 package com.mandarin.backend.community.service;
 
+import com.mandarin.backend.common.ai.embedding.dto.EmbeddingResult;
+import com.mandarin.backend.common.ai.embedding.service.EmbeddingService;
 import com.mandarin.backend.community.dto.*;
 import com.mandarin.backend.community.entity.*;
 import com.mandarin.backend.community.repository.*;
 import com.mandarin.backend.companion.dto.UserSummaryResponse;
+import com.mandarin.backend.recommendation.repository.PostEmbeddingJdbcRepository;
 import com.mandarin.backend.user.entity.User;
 import com.mandarin.backend.user.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
 @Service
+@Slf4j
 public class PostServiceImpl implements PostService {
 
     private static final int PREVIEW_LENGTH = 80;
@@ -24,6 +30,8 @@ public class PostServiceImpl implements PostService {
     private final PostMediaRepository postMediaRepository;
     private final PostReactionRepository postReactionRepository;
     private final UserRepository userRepository;
+    private final PostEmbeddingJdbcRepository postEmbeddingJdbcRepository;
+    private final EmbeddingService embeddingService;
 
     public PostServiceImpl(
             PostRepository postRepository,
@@ -31,7 +39,9 @@ public class PostServiceImpl implements PostService {
             PostStatsRepository postStatsRepository,
             PostMediaRepository postMediaRepository,
             PostReactionRepository postReactionRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            PostEmbeddingJdbcRepository postEmbeddingJdbcRepository,
+            EmbeddingService embeddingService
     ) {
         this.postRepository = postRepository;
         this.categoryRepository = categoryRepository;
@@ -39,6 +49,8 @@ public class PostServiceImpl implements PostService {
         this.postMediaRepository = postMediaRepository;
         this.postReactionRepository = postReactionRepository;
         this.userRepository = userRepository;
+        this.postEmbeddingJdbcRepository = postEmbeddingJdbcRepository;
+        this.embeddingService = embeddingService;
     }
 
     @Override
@@ -59,6 +71,17 @@ public class PostServiceImpl implements PostService {
         List<PostMediaResponse> media = toMediaResponses(
                 postMediaRepository.findByPostIdOrderByIdAsc(saved.getId())
         );
+
+        // TODO: embedding 저장
+        // 1. embedding 생성
+        String text = makeEmebeddingContent(request.getTitle(), request.getContent());
+        try {
+            EmbeddingResult embeddingResult = embeddingService.embed(text);
+            // 2. embedding 저장
+            postEmbeddingJdbcRepository.upsertEmbedding(post.getId(), embeddingResult.embedding(), embeddingResult.contentHash());
+        } catch (NoSuchAlgorithmException e) {
+            log.error("post embedding error: {}", e.getMessage());
+        }
 
         return PostDetailResponse.of(saved, author, media, stats, null);
     }
@@ -163,8 +186,29 @@ public class PostServiceImpl implements PostService {
         List<PostMediaResponse> media = toMediaResponses(
                 postMediaRepository.findByPostIdOrderByIdAsc(postId)
         );
+        // TODO: embedding 저장
+        // 1. embedding 생성
+        String text = makeEmebeddingContent(request.getTitle(), request.getContent());
+        try {
+            EmbeddingResult embeddingResult = embeddingService.embed(text);
+            // 2. embedding 저장
+            postEmbeddingJdbcRepository.upsertEmbedding(postId, embeddingResult.embedding(), embeddingResult.contentHash());
+        } catch (NoSuchAlgorithmException e) {
+            log.error("post embedding error: {}", e.getMessage());
+        }
 
         return PostDetailResponse.of(post, author, media, stats, null);
+    }
+
+    private String makeEmebeddingContent(String title, String content) {
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("[COMMUNITY_POST]\n")
+                .append("제목: ").append(title).append('\n')
+                .append("본문: ").append(content);
+
+        return sb.toString().trim();
+
     }
 
     @Override
