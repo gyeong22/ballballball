@@ -33,6 +33,7 @@ public class CompanionServiceImpl implements CompanionService {
 
     @Override
     public Long save(CompanionCreateRequest req, Long userId) {
+        log.info("userId : {}", userId);
         Companion companion = Companion.create(req, userId);
 
         List<CompanionTagRequest> tags = req.getTags();
@@ -97,10 +98,10 @@ public class CompanionServiceImpl implements CompanionService {
     }
 
     @Override
-    public List<CompanionViewResponse> getCompanionListByCategory(String category) {
+    public List<CompanionViewResponse> getCompanionListByCategory(String category, Long userId) {
         List<CompanionViewResponse> baseViews =
                 companionRepository.findCompanionViewByCategory(CompanionCategory.valueOf(category));
-        return buildCompanionViewResponses(baseViews, 1L);
+        return buildCompanionViewResponses(baseViews, userId);
     }
 
     @Override
