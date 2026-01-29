@@ -7,7 +7,7 @@ part of 'community_list_provider.dart';
 // **************************************************************************
 
 String _$communityDataSourceHash() =>
-    r'6fa2172c95464bcad3fb95f6fff899308fbaa2c0';
+    r'bdd481c4ad5c1d3b16ea76ad26cf31050d4f67a4';
 
 /// See also [communityDataSource].
 @ProviderFor(communityDataSource)

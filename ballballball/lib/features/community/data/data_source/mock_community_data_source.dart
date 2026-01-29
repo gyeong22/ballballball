@@ -19,6 +19,7 @@ class MockCommunityDataSource implements CommunityDataSource {
   final List<CommunityPostDto> _posts = [];
   final Map<int, List<CommunityCommentDto>> _comments = {};
   final Set<int> _deletedPosts = {};
+  final Set<int> _likedComments = {}; // 현재 사용자가 좋아요한 댓글 ID
   final int _currentUserId = 999;
 
   static const List<String> mockImageUrls = [
@@ -251,6 +252,8 @@ class MockCommunityDataSource implements CommunityDataSource {
       author: _userForId(_currentUserId),
       content: comment.content,
       status: 'ACTIVE',
+      likeCount: 0,
+      isLiked: false,
       createdAt: now,
       updatedAt: now,
     );
@@ -272,6 +275,8 @@ class MockCommunityDataSource implements CommunityDataSource {
       author: target.author,
       content: comment.content,
       status: target.status,
+      likeCount: target.likeCount,
+      isLiked: target.isLiked,
       createdAt: target.createdAt,
       updatedAt: now,
     );
@@ -285,6 +290,39 @@ class MockCommunityDataSource implements CommunityDataSource {
     final list = _comments[target.postId] ?? [];
     list.removeWhere((item) => item.commentId == commentId);
     _updateCommentCount(target.postId, list.length);
+  }
+
+  @override
+  Future<CommunityCommentDto> toggleCommentLike(int commentId) async {
+    final target = _findComment(commentId);
+    final isCurrentlyLiked = _likedComments.contains(commentId);
+
+    int newLikeCount;
+    bool newIsLiked;
+
+    if (isCurrentlyLiked) {
+      _likedComments.remove(commentId);
+      newLikeCount = target.likeCount > 0 ? target.likeCount - 1 : 0;
+      newIsLiked = false;
+    } else {
+      _likedComments.add(commentId);
+      newLikeCount = target.likeCount + 1;
+      newIsLiked = true;
+    }
+
+    final updated = CommunityCommentDto(
+      commentId: target.commentId,
+      postId: target.postId,
+      author: target.author,
+      content: target.content,
+      status: target.status,
+      likeCount: newLikeCount,
+      isLiked: newIsLiked,
+      createdAt: target.createdAt,
+      updatedAt: target.updatedAt,
+    );
+    _replaceComment(updated);
+    return updated;
   }
 
   List<CommunityPostDto> _filterPosts(int? categoryId) {
@@ -513,24 +551,28 @@ class MockCommunityDataSource implements CommunityDataSource {
         postId: 101,
         authorId: 3,
         content: 'I was there too. The vibe was great.',
+        likeCount: 8,
       ),
       _seedComment(
         commentId: 202,
         postId: 101,
         authorId: _currentUserId,
         content: 'Share some photos if you have any.',
+        likeCount: 2,
       ),
       _seedComment(
         commentId: 208,
         postId: 101,
         authorId: 2,
         content: 'The pitching duel was intense.',
+        likeCount: 15,
       ),
       _seedComment(
         commentId: 209,
         postId: 101,
         authorId: _currentUserId,
         content: 'I want to go again next weekend.',
+        likeCount: 5,
       ),
     ];
 
@@ -540,18 +582,21 @@ class MockCommunityDataSource implements CommunityDataSource {
         postId: 102,
         authorId: 2,
         content: 'The defensive spark changed everything.',
+        likeCount: 12,
       ),
       _seedComment(
         commentId: 210,
         postId: 102,
         authorId: 3,
         content: 'That was a tough inning to watch.',
+        likeCount: 3,
       ),
       _seedComment(
         commentId: 211,
         postId: 102,
         authorId: _currentUserId,
         content: 'Momentum flipped so fast.',
+        likeCount: 7,
       ),
     ];
 
@@ -561,6 +606,7 @@ class MockCommunityDataSource implements CommunityDataSource {
         postId: 104,
         authorId: 3,
         content: 'They usually post updates on the official IG.',
+        likeCount: 4,
       ),
     ];
 
@@ -570,18 +616,21 @@ class MockCommunityDataSource implements CommunityDataSource {
         postId: 105,
         authorId: 2,
         content: 'Bring your cheering gear.',
+        likeCount: 9,
       ),
       _seedComment(
         commentId: 206,
         postId: 105,
         authorId: _currentUserId,
         content: 'Check the weather before you go.',
+        likeCount: 1,
       ),
       _seedComment(
         commentId: 207,
         postId: 105,
         authorId: 3,
         content: 'Review the seating map for the away section.',
+        likeCount: 6,
       ),
     ];
   }
@@ -628,6 +677,7 @@ class MockCommunityDataSource implements CommunityDataSource {
     required int postId,
     required int authorId,
     required String content,
+    int likeCount = 0,
   }) {
     final createdAt = DateTime.now()
         .toUtc()
@@ -639,6 +689,8 @@ class MockCommunityDataSource implements CommunityDataSource {
       author: _userForId(authorId),
       content: content,
       status: 'ACTIVE',
+      likeCount: likeCount,
+      isLiked: false,
       createdAt: createdAt,
       updatedAt: createdAt,
     );

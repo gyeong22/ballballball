@@ -120,4 +120,10 @@ class CommunityRepositoryImpl implements CommunityRepository {
     return _dataSource.deleteComment(commentId);
   }
 
+  @override
+  Future<CommunityCommentEntity> toggleCommentLike(int commentId) async {
+    final dto = await _dataSource.toggleCommentLike(commentId);
+    return CommunityCommentMapper.toEntity(dto);
+  }
+
 }

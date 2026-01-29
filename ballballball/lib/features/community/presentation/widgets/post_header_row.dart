@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import 'community_user_avatar.dart';
+import 'live_time_ago.dart';
 
 class PostHeaderRow extends StatelessWidget {
   final String nickname;
   final String? profileImageUrl;
-  final String timeAgo;
+  final DateTime createdAt;
   final bool isEdited;
   final double avatarRadius;
   final double nicknameFontSize;
@@ -18,7 +19,7 @@ class PostHeaderRow extends StatelessWidget {
     super.key,
     required this.nickname,
     required this.profileImageUrl,
-    required this.timeAgo,
+    required this.createdAt,
     this.isEdited = false,
     this.avatarRadius = 14,
     this.nicknameFontSize = 14,
@@ -46,8 +47,9 @@ class PostHeaderRow extends StatelessWidget {
                 ),
           ),
         ),
-        Text(
-          isEdited ? '$timeAgo (수정됨)' : timeAgo,
+        LiveTimeAgo(
+          createdAt: createdAt,
+          isEdited: isEdited,
           style: timeStyle ??
               KBODiaGothicTextStyle.medium(
                 fontSize: 13,

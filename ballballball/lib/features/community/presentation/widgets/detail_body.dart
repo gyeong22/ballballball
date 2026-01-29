@@ -64,6 +64,9 @@ class DetailBody extends ConsumerWidget {
               post.id,
               commentId,
             ),
+            onLike: (commentId) => ref
+                .read(communityDetailNotifierProvider(post.id).notifier)
+                .toggleCommentLike(commentId),
           ),
         ],
       ),

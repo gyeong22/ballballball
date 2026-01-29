@@ -25,6 +25,8 @@ mixin _$CommunityCommentDto {
   CommunityUserDto get author => throw _privateConstructorUsedError;
   String get content => throw _privateConstructorUsedError;
   String get status => throw _privateConstructorUsedError;
+  int get likeCount => throw _privateConstructorUsedError;
+  bool get isLiked => throw _privateConstructorUsedError;
   String get createdAt => throw _privateConstructorUsedError;
   String get updatedAt => throw _privateConstructorUsedError;
 
@@ -46,6 +48,8 @@ abstract class $CommunityCommentDtoCopyWith<$Res> {
       CommunityUserDto author,
       String content,
       String status,
+      int likeCount,
+      bool isLiked,
       String createdAt,
       String updatedAt});
 
@@ -70,6 +74,8 @@ class _$CommunityCommentDtoCopyWithImpl<$Res, $Val extends CommunityCommentDto>
     Object? author = null,
     Object? content = null,
     Object? status = null,
+    Object? likeCount = null,
+    Object? isLiked = null,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -94,6 +100,14 @@ class _$CommunityCommentDtoCopyWithImpl<$Res, $Val extends CommunityCommentDto>
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
               as String,
+      likeCount: null == likeCount
+          ? _value.likeCount
+          : likeCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      isLiked: null == isLiked
+          ? _value.isLiked
+          : isLiked // ignore: cast_nullable_to_non_nullable
+              as bool,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -128,6 +142,8 @@ abstract class _$$CommunityCommentDtoImplCopyWith<$Res>
       CommunityUserDto author,
       String content,
       String status,
+      int likeCount,
+      bool isLiked,
       String createdAt,
       String updatedAt});
 
@@ -151,6 +167,8 @@ class __$$CommunityCommentDtoImplCopyWithImpl<$Res>
     Object? author = null,
     Object? content = null,
     Object? status = null,
+    Object? likeCount = null,
+    Object? isLiked = null,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -175,6 +193,14 @@ class __$$CommunityCommentDtoImplCopyWithImpl<$Res>
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
               as String,
+      likeCount: null == likeCount
+          ? _value.likeCount
+          : likeCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      isLiked: null == isLiked
+          ? _value.isLiked
+          : isLiked // ignore: cast_nullable_to_non_nullable
+              as bool,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -196,6 +222,8 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
       this.author = const CommunityUserDto(),
       this.content = '',
       this.status = 'ACTIVE',
+      this.likeCount = 0,
+      this.isLiked = false,
       this.createdAt = '',
       this.updatedAt = ''});
 
@@ -219,6 +247,12 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
   final String status;
   @override
   @JsonKey()
+  final int likeCount;
+  @override
+  @JsonKey()
+  final bool isLiked;
+  @override
+  @JsonKey()
   final String createdAt;
   @override
   @JsonKey()
@@ -226,7 +260,7 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
 
   @override
   String toString() {
-    return 'CommunityCommentDto(commentId: $commentId, postId: $postId, author: $author, content: $content, status: $status, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'CommunityCommentDto(commentId: $commentId, postId: $postId, author: $author, content: $content, status: $status, likeCount: $likeCount, isLiked: $isLiked, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -240,6 +274,9 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
             (identical(other.author, author) || other.author == author) &&
             (identical(other.content, content) || other.content == content) &&
             (identical(other.status, status) || other.status == status) &&
+            (identical(other.likeCount, likeCount) ||
+                other.likeCount == likeCount) &&
+            (identical(other.isLiked, isLiked) || other.isLiked == isLiked) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -248,9 +285,8 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, commentId, postId, author, content, status,
-          createdAt, updatedAt);
+  int get hashCode => Object.hash(runtimeType, commentId, postId, author,
+      content, status, likeCount, isLiked, createdAt, updatedAt);
 
   @JsonKey(ignore: true)
   @override
@@ -274,6 +310,8 @@ abstract class _CommunityCommentDto implements CommunityCommentDto {
       final CommunityUserDto author,
       final String content,
       final String status,
+      final int likeCount,
+      final bool isLiked,
       final String createdAt,
       final String updatedAt}) = _$CommunityCommentDtoImpl;
 
@@ -290,6 +328,10 @@ abstract class _CommunityCommentDto implements CommunityCommentDto {
   String get content;
   @override
   String get status;
+  @override
+  int get likeCount;
+  @override
+  bool get isLiked;
   @override
   String get createdAt;
   @override

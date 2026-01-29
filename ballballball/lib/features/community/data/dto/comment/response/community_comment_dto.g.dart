@@ -16,6 +16,8 @@ _$CommunityCommentDtoImpl _$$CommunityCommentDtoImplFromJson(
           : CommunityUserDto.fromJson(json['author'] as Map<String, dynamic>),
       content: json['content'] as String? ?? '',
       status: json['status'] as String? ?? 'ACTIVE',
+      likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
+      isLiked: json['isLiked'] as bool? ?? false,
       createdAt: json['createdAt'] as String? ?? '',
       updatedAt: json['updatedAt'] as String? ?? '',
     );
@@ -28,6 +30,8 @@ Map<String, dynamic> _$$CommunityCommentDtoImplToJson(
       'author': instance.author,
       'content': instance.content,
       'status': instance.status,
+      'likeCount': instance.likeCount,
+      'isLiked': instance.isLiked,
       'createdAt': instance.createdAt,
       'updatedAt': instance.updatedAt,
     };

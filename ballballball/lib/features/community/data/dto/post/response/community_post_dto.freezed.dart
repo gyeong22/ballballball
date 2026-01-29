@@ -234,7 +234,7 @@ class __$$CommunityPostDtoImplCopyWithImpl<$Res>
           : content // ignore: cast_nullable_to_non_nullable
               as String,
       media: null == media
-          ? _value._images
+          ? _value._media
           : media // ignore: cast_nullable_to_non_nullable
               as List<CommunityPostMediaDto>,
       status: null == status
@@ -276,7 +276,7 @@ class _$CommunityPostDtoImpl implements _CommunityPostDto {
       this.myReaction,
       this.createdAt = '',
       this.updatedAt = ''})
-      : _images = media;
+      : _media = media;
 
   factory _$CommunityPostDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$CommunityPostDtoImplFromJson(json);
@@ -296,13 +296,13 @@ class _$CommunityPostDtoImpl implements _CommunityPostDto {
   @override
   @JsonKey()
   final String content;
-  final List<CommunityPostMediaDto> _images;
+  final List<CommunityPostMediaDto> _media;
   @override
   @JsonKey()
   List<CommunityPostMediaDto> get media {
-    if (_images is EqualUnmodifiableListView) return _images;
+    if (_media is EqualUnmodifiableListView) return _media;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_images);
+    return EqualUnmodifiableListView(_media);
   }
 
   @override
@@ -336,7 +336,7 @@ class _$CommunityPostDtoImpl implements _CommunityPostDto {
                 other.category == category) &&
             (identical(other.title, title) || other.title == title) &&
             (identical(other.content, content) || other.content == content) &&
-            const DeepCollectionEquality().equals(other._images, _images) &&
+            const DeepCollectionEquality().equals(other._media, _media) &&
             (identical(other.status, status) || other.status == status) &&
             (identical(other.stats, stats) || other.stats == stats) &&
             (identical(other.myReaction, myReaction) ||
@@ -356,7 +356,7 @@ class _$CommunityPostDtoImpl implements _CommunityPostDto {
       category,
       title,
       content,
-      const DeepCollectionEquality().hash(_images),
+      const DeepCollectionEquality().hash(_media),
       status,
       stats,
       myReaction,

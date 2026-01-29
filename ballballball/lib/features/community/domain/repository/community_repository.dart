@@ -49,4 +49,6 @@ abstract interface class CommunityRepository {
       );
 
   Future<void> deleteComment(int commentId);
+
+  Future<CommunityCommentEntity> toggleCommentLike(int commentId);
 }

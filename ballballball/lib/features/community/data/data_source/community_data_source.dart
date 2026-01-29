@@ -50,4 +50,6 @@ abstract interface class CommunityDataSource {
       );
 
   Future<void> deleteComment(int commentId);
+
+  Future<CommunityCommentDto> toggleCommentLike(int commentId);
 }

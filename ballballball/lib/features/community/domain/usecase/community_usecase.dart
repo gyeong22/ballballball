@@ -83,4 +83,8 @@ class CommunityUseCase {
   Future<void> deleteComment(int commentId) {
     return _repository.deleteComment(commentId);
   }
+
+  Future<CommunityCommentEntity> toggleCommentLike(int commentId) {
+    return _repository.toggleCommentLike(commentId);
+  }
 }

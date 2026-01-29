@@ -138,6 +138,15 @@ class CommunityDataSourceImpl implements CommunityDataSource {
     await _dio.delete('/api/v1/community/comments/$commentId');
   }
 
+  @override
+  Future<CommunityCommentDto> toggleCommentLike(int commentId) async {
+    final response = await _dio.post(
+      '/api/v1/community/comments/$commentId/like',
+    );
+    final data = _extractData(response.data);
+    return CommunityCommentDto.fromJson(data);
+  }
+
   Map<String, dynamic> _extractData(dynamic responseData) {
     if (responseData is Map<String, dynamic>) {
       final data = responseData['data'];

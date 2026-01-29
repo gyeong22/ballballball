@@ -62,7 +62,7 @@ class _CommentInputBarState extends State<CommentInputBar> {
               child: TextField(
                 controller: _controller,
                 decoration: InputDecoration(
-                  hintText: '댓글을 남겨주세요.',
+                  hintText: '나의 의견 한마디',
                   hintStyle: KBODiaGothicTextStyle.medium(
                     fontSize: 14,
                     color: AppColorStyles.gray2,

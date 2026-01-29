@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_color_styles.dart';
 import '../../../../../core/theme/app_fonts.dart';
-import '../utils/time_formatter.dart';
 import '../../domain/entity/community_post_entity.dart';
 import 'community_reaction_row.dart';
 import 'post_header_row.dart';
@@ -23,7 +22,6 @@ class CommunityPostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final timeAgo = formatTimeAgo(post.createdAt);
     final isEdited =
         post.updatedAt.isAfter(post.createdAt.add(const Duration(seconds: 1)));
 
@@ -34,7 +32,7 @@ class CommunityPostCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -46,7 +44,7 @@ class CommunityPostCard extends StatelessWidget {
           PostHeaderRow(
             nickname: post.author.nickname,
             profileImageUrl: post.author.profileImageUrl,
-            timeAgo: timeAgo,
+            createdAt: post.createdAt,
             isEdited: isEdited,
             nicknameStyle: KBODiaGothicTextStyle.light(
               fontSize: 14,

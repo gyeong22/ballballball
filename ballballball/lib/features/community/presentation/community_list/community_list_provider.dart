@@ -1,13 +1,12 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../data/data_source/community_data_source.dart';
-import '../../data/data_source/community_data_source_impl.dart';
+import '../../data/data_source/mock_community_data_source.dart';
 import '../../data/repository/community_repository_impl.dart';
 import '../../domain/entity/community_post_entity.dart';
 import '../../domain/entity/community_reaction_entity.dart';
 import '../../domain/repository/community_repository.dart';
 import '../../domain/usecase/community_usecase.dart';
-import '../../../../core/providers/dio_provider.dart';
 import 'community_list_state.dart';
 
 part 'community_list_provider.g.dart';
@@ -22,10 +21,13 @@ class CommunityReactionOverrides extends _$CommunityReactionOverrides {
   }
 }
 
+// Mock 데이터 소스 싱글톤 인스턴스
+final _mockDataSource = MockCommunityDataSource();
+
 @riverpod
 CommunityDataSource communityDataSource(CommunityDataSourceRef ref) {
-  final dio = ref.watch(dioProvider);
-  return CommunityDataSourceImpl(dio);
+  // TODO: API 연결 시 CommunityDataSourceImpl(dio)로 변경
+  return _mockDataSource;
 }
 
 @riverpod

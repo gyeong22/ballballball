@@ -42,7 +42,7 @@ Map<String, dynamic> _$$CommunityPostDtoImplToJson(
       'category': instance.category,
       'title': instance.title,
       'content': instance.content,
-      'media': instance.media.map((e) => e.toJson()).toList(),
+      'media': instance.media,
       'status': instance.status,
       'stats': instance.stats,
       'myReaction': instance.myReaction,

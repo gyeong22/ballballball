@@ -1,7 +1,6 @@
 import 'package:riverpod/riverpod.dart';
 
 import '../../domain/entity/community_comment_create_entity.dart';
-import '../../domain/entity/community_comment_entity.dart';
 import '../../domain/entity/community_comment_update_entity.dart';
 import '../../domain/entity/community_post_entity.dart';
 import '../../domain/entity/community_reaction_entity.dart';
@@ -32,10 +31,10 @@ class CommunityDetailNotifier
   }
 
   void _bindExternalSources() {
-    ref.listen(communityListNotifierProvider, (_, __) {
+    ref.listen(communityListNotifierProvider, (prev, next) {
       _syncPostFromExternal();
     });
-    ref.listen(communityReactionOverridesProvider, (_, __) {
+    ref.listen(communityReactionOverridesProvider, (prev, next) {
       _syncPostFromExternal();
     });
   }
@@ -136,6 +135,20 @@ class CommunityDetailNotifier
       ref
           .read(communityListNotifierProvider.notifier)
           .updateCommentCount(postId: _postId, delta: -1);
+    } catch (e) {
+      state = state.copyWith(errorMessage: e.toString());
+    }
+  }
+
+  Future<void> toggleCommentLike(int commentId) async {
+    try {
+      final updated = await ref
+          .read(communityUseCaseProvider)
+          .toggleCommentLike(commentId);
+      final nextComments = state.comments
+          .map((comment) => comment.id == commentId ? updated : comment)
+          .toList();
+      state = state.copyWith(comments: nextComments, errorMessage: null);
     } catch (e) {
       state = state.copyWith(errorMessage: e.toString());
     }
