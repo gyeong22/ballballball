@@ -7,39 +7,33 @@ import lombok.Getter;
 @Getter
 public class CommentResponse {
 
-    private Long commentId;
-    private Long postId;
-    private Long authorId;
-    private String content;
-    private CommentStatus status;
+    private final Long commentId;
+    private final Long postId;
+    private final AuthorSummaryResponse author;
+    private final String content;
+    private final CommentStatus status;
 
     private CommentResponse(
             Long commentId,
             Long postId,
-            Long authorId,
+            AuthorSummaryResponse author,
             String content,
             CommentStatus status
     ) {
         this.commentId = commentId;
         this.postId = postId;
-        this.authorId = authorId;
+        this.author = author;
         this.content = content;
         this.status = status;
     }
 
-    public static CommentResponse of(Comment comment) {
+    public static CommentResponse of(Comment comment, AuthorSummaryResponse author) {
         return new CommentResponse(
                 comment.getId(),
                 comment.getPostId(),
-                comment.getAuthorId(),
+                author,
                 comment.getContent(),
                 comment.getStatus()
         );
     }
-
-    public Long getCommentId() { return commentId; }
-    public Long getPostId() { return postId; }
-    public Long getAuthorId() { return authorId; }
-    public String getContent() { return content; }
-    public CommentStatus getStatus() { return status; }
 }
