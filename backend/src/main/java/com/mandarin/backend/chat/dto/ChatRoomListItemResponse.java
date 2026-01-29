@@ -1,6 +1,7 @@
 package com.mandarin.backend.chat.dto;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 
 public record ChatRoomListItemResponse(
         Long roomId,
@@ -17,6 +18,9 @@ public record ChatRoomListItemResponse(
         Long unreadCount
 ) {
     public static ChatRoomListItemResponse from(ChatRoomListItemProjection p) {
+        OffsetDateTime lastMessageCreatedAt = p.getLastMessageCreatedAt() == null
+                ? null
+                : OffsetDateTime.ofInstant(p.getLastMessageCreatedAt(), ZoneOffset.UTC);
         return new ChatRoomListItemResponse(
                 p.getRoomId(),
                 p.getRoomType(),
@@ -26,7 +30,7 @@ public record ChatRoomListItemResponse(
                 p.getLastMessageUserId(),
                 p.getLastMessageType(),
                 p.getLastMessageContent(),
-                p.getLastMessageCreatedAt(),
+                lastMessageCreatedAt,
                 p.getUnreadCount()
         );
     }
