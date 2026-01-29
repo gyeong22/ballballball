@@ -122,8 +122,8 @@ class __$$CompanionResponseDtoImplCopyWithImpl<$Res>
 class _$CompanionResponseDtoImpl implements _CompanionResponseDto {
   const _$CompanionResponseDtoImpl(
       {required final List<CompanionDto> companions,
-      required this.page,
-      required this.totalPages})
+      this.page = 0,
+      this.totalPages = 1})
       : _companions = companions;
 
   factory _$CompanionResponseDtoImpl.fromJson(Map<String, dynamic> json) =>
@@ -138,8 +138,10 @@ class _$CompanionResponseDtoImpl implements _CompanionResponseDto {
   }
 
   @override
+  @JsonKey()
   final int page;
   @override
+  @JsonKey()
   final int totalPages;
 
   @override
@@ -183,8 +185,8 @@ class _$CompanionResponseDtoImpl implements _CompanionResponseDto {
 abstract class _CompanionResponseDto implements CompanionResponseDto {
   const factory _CompanionResponseDto(
       {required final List<CompanionDto> companions,
-      required final int page,
-      required final int totalPages}) = _$CompanionResponseDtoImpl;
+      final int page,
+      final int totalPages}) = _$CompanionResponseDtoImpl;
 
   factory _CompanionResponseDto.fromJson(Map<String, dynamic> json) =
       _$CompanionResponseDtoImpl.fromJson;

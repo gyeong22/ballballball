@@ -50,4 +50,6 @@ linux/flutter/
 windows/flutter/
 macos/Flutter/
 
-nul
+
+# Root level miscellaneous
+/nul

@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../companion_list/tag_dto.dart';
+import '../../companion_list/user_summary_dto.dart';
 
 part 'companion_detail_dto.freezed.dart';
 part 'companion_detail_dto.g.dart';
@@ -14,13 +15,9 @@ class CompanionDetailDto with _$CompanionDetailDto {
     required int currentParticipants,
     required int maxParticipants,
     required bool isParticipate,
-    required String profileImg,
-    required String userId,
-    required String username,
-    required String ageGroup,
-    required String gender,
     required String status,        // "OPEN", "CLOSED", "FULL"
     required DateTime createdAt,   // 작성 일시
+    required UserSummaryDto user,
   }) = _CompanionDetailDto;
 
   factory CompanionDetailDto.fromJson(Map<String, dynamic> json) =>

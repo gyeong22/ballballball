@@ -4,13 +4,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/theme/app_color_styles.dart';
 import '../../../domain/companion_list/companion_category.dart';
+import '../../../domain/detail/entity/companion_detail_entity.dart';
 import '../../companion_list/companion_list_provider.dart';
+import '../../detail/provider/companion_detail_provider.dart';
 import '../provider/companion_create_provider.dart';
 import '../state/companion_create_state.dart';
 
-/// 동행 글 작성 화면
+/// 동행 글 작성/수정 화면
 class CompanionCreateScreen extends ConsumerStatefulWidget {
-  const CompanionCreateScreen({super.key});
+  /// 수정 모드일 때 기존 데이터
+  final CompanionDetailEntity? editData;
+
+  const CompanionCreateScreen({
+    super.key,
+    this.editData,
+  });
+
+  /// 수정 모드인지 여부
+  bool get isEditMode => editData != null;
 
   @override
   ConsumerState<CompanionCreateScreen> createState() =>
@@ -28,6 +39,19 @@ class _CompanionCreateScreenState extends ConsumerState<CompanionCreateScreen> {
   final List<String> _tags = [];
 
   bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // 수정 모드일 때 기존 데이터로 초기화
+    if (widget.editData != null) {
+      final data = widget.editData!;
+      _titleController.text = data.title;
+      _contentController.text = data.content;
+      _maxParticipants = data.maxParticipants;
+      _tags.addAll(data.tagNames);
+    }
+  }
 
   @override
   void dispose() {
@@ -52,20 +76,24 @@ class _CompanionCreateScreenState extends ConsumerState<CompanionCreateScreen> {
             setState(() => _isSubmitting = false);
             // 목록 새로고침
             ref.read(companionListNotifierProvider.notifier).refresh();
+            // 수정 모드일 때 상세 화면도 새로고침
+            if (widget.isEditMode) {
+              ref.invalidate(companionDetailNotifierProvider(companionId));
+            }
             // 성공 메시지 및 화면 닫기
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('동행 글이 작성되었습니다'),
+              SnackBar(
+                content: Text(widget.isEditMode ? '동행 글이 수정되었습니다' : '동행 글이 작성되었습니다'),
                 behavior: SnackBarBehavior.floating,
               ),
             );
-            Navigator.of(context).pop();
+            Navigator.of(context).pop(true); // 수정 완료 시 true 반환
           },
           error: (message) {
             setState(() => _isSubmitting = false);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('작성 실패: $message'),
+                content: Text(widget.isEditMode ? '수정 실패: $message' : '작성 실패: $message'),
                 behavior: SnackBarBehavior.floating,
                 backgroundColor: AppColorStyles.warning,
               ),
@@ -513,13 +541,26 @@ class _CompanionCreateScreenState extends ConsumerState<CompanionCreateScreen> {
   void _handleSubmit() {
     if (!_formKey.currentState!.validate()) return;
 
-    ref.read(companionCreateNotifierProvider.notifier).submit(
-          title: _titleController.text.trim(),
-          content: _contentController.text.trim(),
-          category: _selectedCategory,
-          maxParticipants: _maxParticipants,
-          tags: _tags,
-        );
+    if (widget.isEditMode) {
+      // 수정 모드
+      ref.read(companionCreateNotifierProvider.notifier).update(
+            companionId: widget.editData!.companionId,
+            title: _titleController.text.trim(),
+            content: _contentController.text.trim(),
+            category: _selectedCategory,
+            maxParticipants: _maxParticipants,
+            tagNames: _tags,
+          );
+    } else {
+      // 생성 모드
+      ref.read(companionCreateNotifierProvider.notifier).submit(
+            title: _titleController.text.trim(),
+            content: _contentController.text.trim(),
+            category: _selectedCategory,
+            maxParticipants: _maxParticipants,
+            tagNames: _tags,
+          );
+    }
   }
 
   /// 나가기 확인 다이얼로그
@@ -560,9 +601,9 @@ class _CompanionCreateScreenState extends ConsumerState<CompanionCreateScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                '작성 취소',
-                style: TextStyle(
+              Text(
+                widget.isEditMode ? '수정 취소' : '작성 취소',
+                style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                   color: AppColorStyles.textPrimary,
@@ -571,7 +612,9 @@ class _CompanionCreateScreenState extends ConsumerState<CompanionCreateScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                '작성 중인 내용이 사라집니다.\n정말 나가시겠습니까?',
+                widget.isEditMode
+                    ? '수정 중인 내용이 사라집니다.\n정말 나가시겠습니까?'
+                    : '작성 중인 내용이 사라집니다.\n정말 나가시겠습니까?',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 15,

@@ -1,10 +1,13 @@
 package com.mandarin.backend.companion.dto;
 
 
+import com.mandarin.backend.companion.entity.CompanionCategory;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
 
 @Getter
 @AllArgsConstructor
@@ -14,7 +17,7 @@ public class CompanionCreateRequest {
 
     private Long hostUserId;
 
-    private String category;
+    private CompanionCategory category;
 
     private String title;
 
@@ -24,6 +27,6 @@ public class CompanionCreateRequest {
 
     private String status;
 
-    private float[] companionAvgEmbedding;
+    private List<CompanionTagRequest> tags;
 
 }

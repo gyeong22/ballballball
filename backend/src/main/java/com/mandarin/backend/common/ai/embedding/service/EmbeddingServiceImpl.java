@@ -53,13 +53,7 @@ public class EmbeddingServiceImpl implements EmbeddingService {
         String endpoint = baseUrl.endsWith("/") ? baseUrl + "embeddings" : baseUrl + "/embeddings";
 
         // 2. POST 보내기
-        String json = null;
-        try {
-            json = objectMapper.writeValueAsString(payload);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
-        HttpEntity<String> entity = new HttpEntity<>(json);
+        HttpEntity<JsonNode> entity = new HttpEntity<>(payload);
 
         ResponseEntity<String> response =
                 gmsRestTemplate.postForEntity(endpoint, entity, String.class);

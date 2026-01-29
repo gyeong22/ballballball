@@ -1,0 +1,25 @@
+package com.mandarin.backend.recommendation.dto;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@Getter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class ScoreRequest {
+    @NotNull
+    @JsonProperty("request_id")
+    private UUID requestId;
+
+    @NotEmpty
+    @Valid
+    private List<ScoreItem> items;
+}

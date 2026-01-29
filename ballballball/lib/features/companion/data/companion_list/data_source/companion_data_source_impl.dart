@@ -18,7 +18,7 @@ class CompanionDataSourceImpl implements CompanionDataSource {
   }) async {
     // API 호출 (예외는 그대로 throw)
     final response = await _dio.get(
-      '/api/companions',
+      '/api/v1/companions',
       queryParameters: {
         'page': page,
         'size': size,
@@ -45,25 +45,33 @@ class CompanionDataSourceImpl implements CompanionDataSource {
 
   @override
   Future<CompanionDto> fetchCompanionById(int id) async {
-    final response = await _dio.get('/api/companions/$id');
+    final response = await _dio.get('/api/v1/companions/$id');
 
     final data = response.data['data'] as Map<String, dynamic>;
     return CompanionDto.fromJson(data);
   }
 
   @override
-  Future<CompanionDto> postCompanion(Map<String, dynamic> data) async {
+  Future<int> postCompanion(Map<String, dynamic> data) async {
     final response = await _dio.post(
-      '/api/companions',
+      '/api/v1/companions',
       data: data,
     );
 
     final responseData = response.data['data'] as Map<String, dynamic>;
-    return CompanionDto.fromJson(responseData);
+    return responseData['companionId'] as int;
   }
 
   @override
   Future<void> deleteCompanion(int id) async {
-    await _dio.delete('/api/companions/$id');
+    await _dio.delete('/api/v1/companions/$id');
+  }
+
+  @override
+  Future<void> updateCompanion(int id, Map<String, dynamic> data) async {
+    await _dio.patch(
+      '/api/v1/companions/$id',
+      data: data,
+    );
   }
 }

@@ -7,7 +7,7 @@ part of 'companion_detail_data_source_provider.dart';
 // **************************************************************************
 
 String _$companionDetailDataSourceHash() =>
-    r'e827098607c10d2fa609d2002ff474cbe00419c4';
+    r'bc4c13717c06eaa00c2bfe3224ae475434791f43';
 
 /// See also [companionDetailDataSource].
 @ProviderFor(companionDetailDataSource)

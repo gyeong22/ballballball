@@ -27,14 +27,10 @@ mixin _$CompanionDetailDto {
   int get currentParticipants => throw _privateConstructorUsedError;
   int get maxParticipants => throw _privateConstructorUsedError;
   bool get isParticipate => throw _privateConstructorUsedError;
-  String get profileImg => throw _privateConstructorUsedError;
-  String get userId => throw _privateConstructorUsedError;
-  String get username => throw _privateConstructorUsedError;
-  String get ageGroup => throw _privateConstructorUsedError;
-  String get gender => throw _privateConstructorUsedError;
   String get status =>
       throw _privateConstructorUsedError; // "OPEN", "CLOSED", "FULL"
-  DateTime get createdAt => throw _privateConstructorUsedError;
+  DateTime get createdAt => throw _privateConstructorUsedError; // 작성 일시
+  UserSummaryDto get user => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -56,13 +52,11 @@ abstract class $CompanionDetailDtoCopyWith<$Res> {
       int currentParticipants,
       int maxParticipants,
       bool isParticipate,
-      String profileImg,
-      String userId,
-      String username,
-      String ageGroup,
-      String gender,
       String status,
-      DateTime createdAt});
+      DateTime createdAt,
+      UserSummaryDto user});
+
+  $UserSummaryDtoCopyWith<$Res> get user;
 }
 
 /// @nodoc
@@ -85,13 +79,9 @@ class _$CompanionDetailDtoCopyWithImpl<$Res, $Val extends CompanionDetailDto>
     Object? currentParticipants = null,
     Object? maxParticipants = null,
     Object? isParticipate = null,
-    Object? profileImg = null,
-    Object? userId = null,
-    Object? username = null,
-    Object? ageGroup = null,
-    Object? gender = null,
     Object? status = null,
     Object? createdAt = null,
+    Object? user = null,
   }) {
     return _then(_value.copyWith(
       companionId: null == companionId
@@ -122,26 +112,6 @@ class _$CompanionDetailDtoCopyWithImpl<$Res, $Val extends CompanionDetailDto>
           ? _value.isParticipate
           : isParticipate // ignore: cast_nullable_to_non_nullable
               as bool,
-      profileImg: null == profileImg
-          ? _value.profileImg
-          : profileImg // ignore: cast_nullable_to_non_nullable
-              as String,
-      userId: null == userId
-          ? _value.userId
-          : userId // ignore: cast_nullable_to_non_nullable
-              as String,
-      username: null == username
-          ? _value.username
-          : username // ignore: cast_nullable_to_non_nullable
-              as String,
-      ageGroup: null == ageGroup
-          ? _value.ageGroup
-          : ageGroup // ignore: cast_nullable_to_non_nullable
-              as String,
-      gender: null == gender
-          ? _value.gender
-          : gender // ignore: cast_nullable_to_non_nullable
-              as String,
       status: null == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
@@ -150,7 +120,19 @@ class _$CompanionDetailDtoCopyWithImpl<$Res, $Val extends CompanionDetailDto>
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
               as DateTime,
+      user: null == user
+          ? _value.user
+          : user // ignore: cast_nullable_to_non_nullable
+              as UserSummaryDto,
     ) as $Val);
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $UserSummaryDtoCopyWith<$Res> get user {
+    return $UserSummaryDtoCopyWith<$Res>(_value.user, (value) {
+      return _then(_value.copyWith(user: value) as $Val);
+    });
   }
 }
 
@@ -170,13 +152,12 @@ abstract class _$$CompanionDetailDtoImplCopyWith<$Res>
       int currentParticipants,
       int maxParticipants,
       bool isParticipate,
-      String profileImg,
-      String userId,
-      String username,
-      String ageGroup,
-      String gender,
       String status,
-      DateTime createdAt});
+      DateTime createdAt,
+      UserSummaryDto user});
+
+  @override
+  $UserSummaryDtoCopyWith<$Res> get user;
 }
 
 /// @nodoc
@@ -197,13 +178,9 @@ class __$$CompanionDetailDtoImplCopyWithImpl<$Res>
     Object? currentParticipants = null,
     Object? maxParticipants = null,
     Object? isParticipate = null,
-    Object? profileImg = null,
-    Object? userId = null,
-    Object? username = null,
-    Object? ageGroup = null,
-    Object? gender = null,
     Object? status = null,
     Object? createdAt = null,
+    Object? user = null,
   }) {
     return _then(_$CompanionDetailDtoImpl(
       companionId: null == companionId
@@ -234,26 +211,6 @@ class __$$CompanionDetailDtoImplCopyWithImpl<$Res>
           ? _value.isParticipate
           : isParticipate // ignore: cast_nullable_to_non_nullable
               as bool,
-      profileImg: null == profileImg
-          ? _value.profileImg
-          : profileImg // ignore: cast_nullable_to_non_nullable
-              as String,
-      userId: null == userId
-          ? _value.userId
-          : userId // ignore: cast_nullable_to_non_nullable
-              as String,
-      username: null == username
-          ? _value.username
-          : username // ignore: cast_nullable_to_non_nullable
-              as String,
-      ageGroup: null == ageGroup
-          ? _value.ageGroup
-          : ageGroup // ignore: cast_nullable_to_non_nullable
-              as String,
-      gender: null == gender
-          ? _value.gender
-          : gender // ignore: cast_nullable_to_non_nullable
-              as String,
       status: null == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
@@ -262,6 +219,10 @@ class __$$CompanionDetailDtoImplCopyWithImpl<$Res>
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
               as DateTime,
+      user: null == user
+          ? _value.user
+          : user // ignore: cast_nullable_to_non_nullable
+              as UserSummaryDto,
     ));
   }
 }
@@ -277,13 +238,9 @@ class _$CompanionDetailDtoImpl implements _CompanionDetailDto {
       required this.currentParticipants,
       required this.maxParticipants,
       required this.isParticipate,
-      required this.profileImg,
-      required this.userId,
-      required this.username,
-      required this.ageGroup,
-      required this.gender,
       required this.status,
-      required this.createdAt})
+      required this.createdAt,
+      required this.user})
       : _tags = tags;
 
   factory _$CompanionDetailDtoImpl.fromJson(Map<String, dynamic> json) =>
@@ -310,24 +267,17 @@ class _$CompanionDetailDtoImpl implements _CompanionDetailDto {
   @override
   final bool isParticipate;
   @override
-  final String profileImg;
-  @override
-  final String userId;
-  @override
-  final String username;
-  @override
-  final String ageGroup;
-  @override
-  final String gender;
-  @override
   final String status;
 // "OPEN", "CLOSED", "FULL"
   @override
   final DateTime createdAt;
+// 작성 일시
+  @override
+  final UserSummaryDto user;
 
   @override
   String toString() {
-    return 'CompanionDetailDto(companionId: $companionId, title: $title, content: $content, tags: $tags, currentParticipants: $currentParticipants, maxParticipants: $maxParticipants, isParticipate: $isParticipate, profileImg: $profileImg, userId: $userId, username: $username, ageGroup: $ageGroup, gender: $gender, status: $status, createdAt: $createdAt)';
+    return 'CompanionDetailDto(companionId: $companionId, title: $title, content: $content, tags: $tags, currentParticipants: $currentParticipants, maxParticipants: $maxParticipants, isParticipate: $isParticipate, status: $status, createdAt: $createdAt, user: $user)';
   }
 
   @override
@@ -346,17 +296,10 @@ class _$CompanionDetailDtoImpl implements _CompanionDetailDto {
                 other.maxParticipants == maxParticipants) &&
             (identical(other.isParticipate, isParticipate) ||
                 other.isParticipate == isParticipate) &&
-            (identical(other.profileImg, profileImg) ||
-                other.profileImg == profileImg) &&
-            (identical(other.userId, userId) || other.userId == userId) &&
-            (identical(other.username, username) ||
-                other.username == username) &&
-            (identical(other.ageGroup, ageGroup) ||
-                other.ageGroup == ageGroup) &&
-            (identical(other.gender, gender) || other.gender == gender) &&
             (identical(other.status, status) || other.status == status) &&
             (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt));
+                other.createdAt == createdAt) &&
+            (identical(other.user, user) || other.user == user));
   }
 
   @JsonKey(ignore: true)
@@ -370,13 +313,9 @@ class _$CompanionDetailDtoImpl implements _CompanionDetailDto {
       currentParticipants,
       maxParticipants,
       isParticipate,
-      profileImg,
-      userId,
-      username,
-      ageGroup,
-      gender,
       status,
-      createdAt);
+      createdAt,
+      user);
 
   @JsonKey(ignore: true)
   @override
@@ -402,13 +341,9 @@ abstract class _CompanionDetailDto implements CompanionDetailDto {
       required final int currentParticipants,
       required final int maxParticipants,
       required final bool isParticipate,
-      required final String profileImg,
-      required final String userId,
-      required final String username,
-      required final String ageGroup,
-      required final String gender,
       required final String status,
-      required final DateTime createdAt}) = _$CompanionDetailDtoImpl;
+      required final DateTime createdAt,
+      required final UserSummaryDto user}) = _$CompanionDetailDtoImpl;
 
   factory _CompanionDetailDto.fromJson(Map<String, dynamic> json) =
       _$CompanionDetailDtoImpl.fromJson;
@@ -428,19 +363,11 @@ abstract class _CompanionDetailDto implements CompanionDetailDto {
   @override
   bool get isParticipate;
   @override
-  String get profileImg;
-  @override
-  String get userId;
-  @override
-  String get username;
-  @override
-  String get ageGroup;
-  @override
-  String get gender;
-  @override
   String get status;
   @override // "OPEN", "CLOSED", "FULL"
   DateTime get createdAt;
+  @override // 작성 일시
+  UserSummaryDto get user;
   @override
   @JsonKey(ignore: true)
   _$$CompanionDetailDtoImplCopyWith<_$CompanionDetailDtoImpl> get copyWith =>
