@@ -103,33 +103,42 @@ class ProfileSetupNotifier extends _$ProfileSetupNotifier {
     );
   }
 
-  Future<void> saveProfile() async {
+  Future<bool> saveProfile() async {
     final nickname = state.nickname.trim();
     final team = state.favoriteTeam;
     final level = state.baseballLevel;
 
     if (nickname.isEmpty || team == null || level == null) {
       state = state.copyWith(
-        errorMessage: '필수 항목을 모두 선택해주세요.',
+        errorMessage: '??? ???????? ?????????.',
       );
-      return;
+      return false;
     }
 
     if (!state.isNicknameChecked) {
       state = state.copyWith(
-        errorMessage: '닉네임 중복 확인을 해주세요.',
+        errorMessage: '???????? ???????????.',
       );
-      return;
+      return false;
     }
 
     state = state.copyWith(isLoading: true, errorMessage: null);
-    await ref.read(saveProfileUseCaseProvider)(
-      ProfileSetupEntity(
-        nickname: nickname,
-        favoriteTeamId: team.teamId,
-        baseballLevel: level.code,
-      ),
-    );
-    state = state.copyWith(isLoading: false);
+    try {
+      await ref.read(saveProfileUseCaseProvider)(
+        ProfileSetupEntity(
+          nickname: nickname,
+          favoriteTeamId: team.teamId,
+          baseballLevel: level.code,
+        ),
+      );
+      state = state.copyWith(isLoading: false);
+      return true;
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Failed to save profile.',
+      );
+      return false;
+    }
   }
 }

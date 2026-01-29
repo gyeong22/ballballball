@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/auth/auth_provider.dart';
+import '../../../../core/providers/dio_provider.dart';
 import '../../../../core/deeplink/deep_link_handler.dart';
 import '../../../../core/deeplink/deep_link_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
@@ -65,16 +66,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!mounted) return;
 
     // 화면 전환
-    if (signupCompleted == true) {
-      // 기존 유저 → 홈
-      debugPrint('🟢 [$provider] → 홈으로 이동');
+    bool shouldGoHome = false;
+    try {
+      final dio = ref.read(dioProvider);
+      final response = await dio.get('/api/v1/users/me');
+      final body = response.data;
+      if (body is Map && body['data'] is Map) {
+        final data = body['data'] as Map;
+        final nickname = (data['nickname'] ?? '').toString().trim();
+        final favoriteTeam = (data['favoriteTeam'] ?? '').toString().trim();
+        if (nickname.isNotEmpty && favoriteTeam.isNotEmpty) {
+          shouldGoHome = true;
+        }
+      }
+    } catch (e) {
+      debugPrint('failed to fetch /users/me: $e');
+    }
+
+    if (!shouldGoHome && signupCompleted == true) {
+      shouldGoHome = true;
+    }
+
+    if (shouldGoHome) {
+      debugPrint('[$provider] go home');
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const MyApp()),
         (route) => false,
       );
     } else {
-      // 신규 유저 → 프로필 설정
-      debugPrint('🟢 [$provider] → 프로필 설정으로 이동');
+      debugPrint('[$provider] go profile setup');
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const ProfileSetupScreen()),
       );
@@ -221,29 +241,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 child: const _KakaoBubbleIcon(size: 30),
                               ),
                             ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    // TODO: 실제 API 연동 시 삭제
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 100,
-                      child: Center(
-                        child: TextButton(
-                          onPressed: () => _handleAuthCallback(
-                            'mock_access_token',
-                            'mock_refresh_token',
-                            false, // signupCompleted: false → 프로필 설정으로 이동
-                            'mock',
-                          ),
-                          child: const Text(
-                            '[DEV] Mock 로그인',
-                            style: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 14,
-                            ),
                           ),
                         ),
                       ),
