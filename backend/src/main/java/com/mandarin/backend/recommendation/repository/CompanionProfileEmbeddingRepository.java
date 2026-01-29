@@ -1,6 +1,6 @@
 package com.mandarin.backend.recommendation.repository;
 
-import com.mandarin.backend.recommendation.entity.CompanionProfileEmbedding;
+import com.mandarin.backend.companion.embedding.entity.CompanionProfileEmbedding;
 import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
