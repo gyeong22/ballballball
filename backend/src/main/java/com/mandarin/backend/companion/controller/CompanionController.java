@@ -6,6 +6,7 @@ import com.mandarin.backend.companion.dto.CompanionCreateRequest;
 import com.mandarin.backend.companion.dto.CompanionUpdateRequest;
 import com.mandarin.backend.companion.embedding.service.CompanionEmbService;
 import com.mandarin.backend.companion.service.CompanionService;
+import com.mandarin.backend.recommendation.service.UserEmbeddingService;
 import com.mandarin.backend.security.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +25,7 @@ public class CompanionController {
 
     private final CompanionService companionService;
     private final CompanionEmbService companionEmbService;
+    private final UserEmbeddingService userEmbeddingService;
 
     @PostMapping
     public ResponseEntity<?> createCompanion(@RequestBody CompanionCreateRequest request){
@@ -94,8 +96,12 @@ public class CompanionController {
 
     //동행신청
     @PostMapping("/{companionId}/applications")
-    public ResponseEntity<?> applyCompanion(@PathVariable Long companionId, @RequestBody ApplicationCreateRequest req){
-        companionService.applyCompanion(companionId, 2L, req);
+    public ResponseEntity<?> applyCompanion(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal, @RequestBody ApplicationCreateRequest req){
+        Long userId = principal != null ? principal.getUserId() : 1L;
+
+        companionService.applyCompanion(companionId, userId, req);
+
+        userEmbeddingService.updateByCompanionApply(userId, companionId);
 
         return ResponseEntity.ok(ApiResponse.success(null));
     }
