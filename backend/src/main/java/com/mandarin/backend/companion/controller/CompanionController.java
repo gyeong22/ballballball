@@ -35,7 +35,10 @@ public class CompanionController {
         // TODO: userId 변경하기
         companionService.participate(companionId, request.getHostUserId());
 
-        // TODO: 컨텐츠 임베딩 저장
+        // TODO: 동행 컨텐츠 임베딩 저장
+        companionEmbService.createContentEmb(companionId,
+                companionEmbService.embeddingTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}));
+
 
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(Map.of("companionId", companionId)));
     }
@@ -44,7 +47,11 @@ public class CompanionController {
     public ResponseEntity<?> updateCompanion(@PathVariable Long companionId, @RequestBody CompanionUpdateRequest request){
         companionService.updateCompanion(companionId, request);
 
-        // TODO: 컨텐츠 임베딩 수정
+        log.info("embedding update companionId={}", companionId);
+
+        // TODO: 동행 컨텐츠 임베딩 수정
+        companionEmbService.updateContentEmb(companionId,
+                companionEmbService.embeddingTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}));
 
         return ResponseEntity.ok(ApiResponse.success(null));
     }
@@ -82,6 +89,7 @@ public class CompanionController {
     @PostMapping("/{companionId}/applications")
     public ResponseEntity<?> applyCompanion(@PathVariable Long companionId, @RequestBody ApplicationCreateRequest req){
         companionService.applyCompanion(companionId, 2L, req);
+
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
@@ -97,6 +105,9 @@ public class CompanionController {
     @PatchMapping("/{companionId}/leave")
     public ResponseEntity<?> exitCompanion(@PathVariable Long companionId){  //userId 받아야 함
         companionService.exitCompanion(companionId, 1L);
+
+        // TODO: 동행 프로필 임베딩 수정
+
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 

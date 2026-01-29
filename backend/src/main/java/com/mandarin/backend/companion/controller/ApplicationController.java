@@ -18,6 +18,9 @@ public class ApplicationController {
     @PatchMapping("/{applicationId}/approve")
     public ResponseEntity<?> approveApplication(@PathVariable Long applicationId){
         companionService.approveApplication(applicationId);
+
+        //TODO: 동행 프로필 임베딩 추가
+
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 

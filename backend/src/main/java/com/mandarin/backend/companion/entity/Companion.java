@@ -40,10 +40,6 @@ public class Companion {
 
     private OffsetDateTime createdAt;
 
-    @Type(FloatArrayType.class)
-    @Column(columnDefinition = "vector(1536)")
-    private float[] companionAvgEmbedding;
-
 
     public static Companion create(CompanionCreateRequest request, Long hostUserId){
         return new Companion(
@@ -54,8 +50,7 @@ public class Companion {
                 request.getContent(),
                 request.getMaxParticipants(),
                 CompanionStatus.valueOf(request.getStatus()),
-                OffsetDateTime.now(),
-                null
+                OffsetDateTime.now()
         );
     }
 

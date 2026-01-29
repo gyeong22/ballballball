@@ -25,6 +25,4 @@ public class CompanionCreateRequest {
 
     private String status;
 
-    private float[] companionAvgEmbedding;
-
 }
