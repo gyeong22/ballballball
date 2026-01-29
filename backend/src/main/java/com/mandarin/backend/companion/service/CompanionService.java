@@ -21,7 +21,7 @@ public interface CompanionService {
     //동행 카테고리별 조회
     List<CompanionViewResponse> getCompanionListByCategory(String category);
     //동행 상세 조회
-    CompanionViewResponse getCompanion(Long companionId);
+    CompanionViewResponse getCompanion(Long companionId, Long userId);
 
     //동행 게시글 수정
     void updateCompanion(Long companionId, CompanionUpdateRequest request);
