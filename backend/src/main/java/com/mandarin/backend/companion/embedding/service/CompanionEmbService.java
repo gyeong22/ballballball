@@ -10,7 +10,11 @@ public interface CompanionEmbService {
 
     void createProfileEmb(Long companionId, String text, int count, String ver);
 
-    void updateProfileEmb(Long companionId, String text);
+    void updateProfileEmb(Long companionId, Long userId, int count, String ver);
 
-    String embeddingTemplate(String title, String content, String [] tags);
+    String contentTemplate(String title, String content, String [] tags);
+
+
+
+
 }

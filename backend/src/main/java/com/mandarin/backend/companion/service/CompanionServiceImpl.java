@@ -159,7 +159,7 @@ public class CompanionServiceImpl implements CompanionService {
 
     @Transactional
     @Override
-    public void approveApplication(Long applicationId) {
+    public CompanionApplication approveApplication(Long applicationId) {
         CompanionApplication application = applicationRepository.findById(applicationId)
                 .orElseThrow(() -> new IllegalArgumentException("동행 신청 내역이 존재하지 않습니다."));
 
@@ -171,6 +171,8 @@ public class CompanionServiceImpl implements CompanionService {
                 CompanionParticipant.create(application.getCompanionId(), application.getApplicationId(), "MEMBER");
 
         participantRepository.save(participant);
+
+        return application;
     }
 
     @Transactional

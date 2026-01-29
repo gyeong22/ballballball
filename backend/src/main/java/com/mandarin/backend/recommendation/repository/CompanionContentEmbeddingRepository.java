@@ -3,7 +3,6 @@ package com.mandarin.backend.recommendation.repository;
 import com.mandarin.backend.companion.embedding.entity.CompanionContentEmbedding;
 import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
 
 public interface CompanionContentEmbeddingRepository
         extends JpaRepository<CompanionContentEmbedding, Long> {
