@@ -59,6 +59,7 @@ class CompanionRepositoryImpl implements CompanionRepository {
         'title': companion.title,
         'content': companion.content,
         'maxParticipants': companion.maxParticipants,
+        'tagNames': companion.tagNames,
         'status': 'OPEN',
       };
 
@@ -73,6 +74,27 @@ class CompanionRepositoryImpl implements CompanionRepository {
   Future<void> deleteCompanion(int id) async {
     try {
       await _dataSource.deleteCompanion(id);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> updateCompanion(
+    int id,
+    CompanionEntity companion, {
+    required CompanionCategory category,
+  }) async {
+    try {
+      final data = {
+        'category': category.toApiString(),
+        'title': companion.title,
+        'content': companion.content,
+        'maxParticipants': companion.maxParticipants,
+        'tagNames': companion.tagNames,
+      };
+
+      await _dataSource.updateCompanion(id, data);
     } catch (e) {
       rethrow;
     }

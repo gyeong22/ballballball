@@ -47,8 +47,7 @@ class MockCompanionDetailDataSource implements CompanionDetailDataSource {
           TagDto(tagId: 9, tagName: '40대'),
         ],
         currentParticipants: 6,
-        maxParticipants: 8,
-        isParticipate: false,
+        isParticipate: true,
         status: 'OPEN',
         createdAt: now.subtract(const Duration(days: 1, hours: 5)),
         user: const UserSummaryDto(
@@ -58,6 +57,7 @@ class MockCompanionDetailDataSource implements CompanionDetailDataSource {
           ageGroup: '40대',
           gender: '여자',
         ),
+        maxParticipants: 4,
       ),
       // 같이봐요 (WATCH)
       3: CompanionDetailDto(

@@ -1,6 +1,5 @@
 
 import '../../../domain/detail/entity/companion_detail_entity.dart';
-import '../../companion_list/tag_mapper.dart';
 import '../dto/companion_detail_dto.dart';
 
 
@@ -10,7 +9,7 @@ class CompanionDetailMapper {
       companionId: dto.companionId,
       title: dto.title,
       content: dto.content,
-      tags: TagMapper.toEntityList(dto.tags),
+      tagNames: dto.tags.map((tag) => tag.tagName).toList(),
       currentParticipants: dto.currentParticipants,
       maxParticipants: dto.maxParticipants,
       isParticipate: dto.isParticipate,

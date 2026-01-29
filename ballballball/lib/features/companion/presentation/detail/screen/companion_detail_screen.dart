@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/app_small_button_styles.dart';
 import '../../../../../temporary_user/current_user_provider.dart';
 import '../../../../chat/presentation/screen/chat_room_screen.dart';
+import '../../create/screen/companion_create_screen.dart';
 import '../provider/companion_detail_provider.dart';
 import '../widgets/companion_detail_content.dart';
 import '../widgets/companion_detail_header.dart';
@@ -107,11 +108,7 @@ class CompanionDetailScreen extends ConsumerWidget {
     if (isHost) {
       return _actionButtonWrapper(
         child: OutlinedButton(
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('수정 기능은 준비 중입니다')),
-            );
-          },
+          onPressed: () => _navigateToEditScreen(context, companion),
           style: AppButtonStyles.outlinePrimary(),
           child: const Text(
             '수정',
@@ -375,6 +372,19 @@ class CompanionDetailScreen extends ConsumerWidget {
 
   void _showMoreOptions(BuildContext context) {
     // TODO: 신고, 공유 등 기능 구현
+  }
+
+  /// 수정 화면으로 이동
+  void _navigateToEditScreen(BuildContext context, dynamic companion) async {
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (context) => CompanionCreateScreen(
+          editData: companion,
+        ),
+      ),
+    );
+
+    // 수정 완료 시 상세 화면 새로고침 (이미 provider에서 invalidate 처리됨)
   }
 
   /// 채팅방으로 이동

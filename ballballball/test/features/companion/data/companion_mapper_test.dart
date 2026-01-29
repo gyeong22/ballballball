@@ -44,7 +44,8 @@ void main() {
       expect(entity.maxParticipants, 4);
       expect(entity.participantsDisplay, '2/4명');
       expect(entity.status, CompanionStatus.open);
-      expect(entity.tags.length, 2);
+      expect(entity.tagNames.length, 2);
+      expect(entity.tagNames, ['직관', '20대']);
     });
   });
 }

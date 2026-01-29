@@ -66,4 +66,12 @@ class CompanionDataSourceImpl implements CompanionDataSource {
   Future<void> deleteCompanion(int id) async {
     await _dio.delete('/api/v1/companions/$id');
   }
+
+  @override
+  Future<void> updateCompanion(int id, Map<String, dynamic> data) async {
+    await _dio.patch(
+      '/api/v1/companions/$id',
+      data: data,
+    );
+  }
 }

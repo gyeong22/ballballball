@@ -49,4 +49,17 @@ abstract interface class CompanionRepository {
   ///
   /// Throws: NotFoundException, NetworkException 등
   Future<void> deleteCompanion(int id);
+
+  /// 동행 수정
+  ///
+  /// [id] 수정할 동행 ID
+  /// [companion] 수정할 동행 정보
+  /// [category] 동행 카테고리
+  ///
+  /// Throws: NotFoundException, NetworkException 등
+  Future<void> updateCompanion(
+    int id,
+    CompanionEntity companion, {
+    required CompanionCategory category,
+  });
 }

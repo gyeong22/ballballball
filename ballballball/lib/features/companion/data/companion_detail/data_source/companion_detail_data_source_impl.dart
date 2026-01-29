@@ -10,6 +10,9 @@ class CompanionDetailDataSourceImpl implements CompanionDetailDataSource {
   @override
   Future<CompanionDetailDto> fetchCompanionDetail(int companionId) async {
     final response = await _dio.get('/api/v1/companions/$companionId');
+    print('!!!!!!!!!! COMPANION DETAIL API RESPONSE !!!!!!!!!!');
+    print(response.data['data']['companion']);
+    print('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!');
     return CompanionDetailDto.fromJson(response.data['data']['companion']);
   }
 

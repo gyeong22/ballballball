@@ -20,7 +20,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     return AuthState(
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken,
-    );
+    ).withParsedUserId();
   }
 
   Future<void> setTokens({
@@ -36,7 +36,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       AuthState(
         accessToken: accessToken,
         refreshToken: refreshToken,
-      ),
+      ).withParsedUserId(),
     );
   }
 
@@ -45,4 +45,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     await storage.clearTokens();
     state = const AsyncData(AuthState());
   }
+
+  /// 현재 사용자 ID 가져오기
+  int? get currentUserId => state.valueOrNull?.userId;
 }

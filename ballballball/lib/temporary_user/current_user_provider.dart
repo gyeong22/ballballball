@@ -20,10 +20,9 @@ class CurrentUser {
 
 @riverpod
 CurrentUser? currentUser(CurrentUserRef ref) {
-  // 임시 Mock 사용자
   // TODO: AuthProvider 생기면 여기만 바꾸면 됨
   return const CurrentUser(
-    id: '999',
+    id: '1',
     nickname: '야구러버',
     email: 'test@example.com',
     isVerified: false,

@@ -277,4 +277,33 @@ class MockCompanionDataSource implements CompanionDataSource {
 
     _companions.removeWhere((c) => c.companionId == id);
   }
+
+  @override
+  Future<void> updateCompanion(int id, Map<String, dynamic> data) async {
+    await _initializeIfNeeded();
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    final index = _companions.indexWhere((c) => c.companionId == id);
+    if (index == -1) {
+      throw Exception('Companion not found: $id');
+    }
+
+    final existing = _companions[index];
+    final updated = CompanionDto(
+      companionId: id,
+      title: data['title'] as String? ?? existing.title,
+      content: data['content'] as String? ?? existing.content,
+      tags: existing.tags,
+      currentParticipants: existing.currentParticipants,
+      maxParticipants: data['maxParticipants'] as int? ?? existing.maxParticipants,
+      isParticipate: existing.isParticipate,
+      status: existing.status,
+      user: existing.user,
+    );
+
+    _companions[index] = updated;
+    if (data['category'] != null) {
+      _categoryMap[id] = data['category'] as String;
+    }
+  }
 }
