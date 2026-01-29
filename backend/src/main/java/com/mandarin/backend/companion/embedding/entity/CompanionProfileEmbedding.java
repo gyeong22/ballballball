@@ -24,6 +24,10 @@ public class CompanionProfileEmbedding {
 
     private Long companionId;
 
+    @Type(FloatArrayType.class)
+    @Column(columnDefinition = "vector(1536)")
+    private float[] companionAvgEmbedding;
+
     private String embeddingModel;
 
     private int companionAvgEmbeddingCount;
@@ -33,6 +37,7 @@ public class CompanionProfileEmbedding {
     private String recipeVersion;
 
     public void updateProfile(EmbeddingResult result, int count, String recipeVersion){
+        this.companionAvgEmbedding = result.embedding();
         this.embeddingModel = result.embeddingModel();
         this.companionAvgEmbeddingCount = count;
         this.updatedAt = OffsetDateTime.now();
