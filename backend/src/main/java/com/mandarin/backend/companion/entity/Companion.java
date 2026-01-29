@@ -67,7 +67,6 @@ public class Companion {
         this.content = dto.getContent();
         this.category = dto.getCategory();
         this.maxParticipants = dto.getMaxParticipants();
-        this.status = dto.getStatus();
     }
 
     public void updateStatus(String status){

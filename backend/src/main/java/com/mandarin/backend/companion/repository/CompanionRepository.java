@@ -148,4 +148,41 @@ public interface CompanionRepository extends JpaRepository<Companion, Long> {
             @Param("companionId") Long companionId
     );
 
+    @Query("""
+        select new com.mandarin.backend.companion.dto.CompanionViewResponse(
+            c.companionId,
+            c.title,
+            c.content,
+            null,
+            0,
+            c.maxParticipants,
+            case
+                when exists (
+                    select 1
+                    from CompanionParticipant cp
+                    where cp.companionId = c.companionId
+                      and cp.participantId = :userId
+                )
+                then true
+                else false
+            end,
+            u.profileImageUrl,
+            u.userId,
+            u.nickname,
+            s.ageRange,
+            s.gender,
+            c.status,
+            c.createdAt
+        )
+        from Companion c
+        left join User u on u.userId = c.hostUserId
+        left join SocialLogin s on s.user = u
+        where c.companionId in :companionIds
+    """)
+    List<CompanionViewResponse> findCompanionViewsByIds(
+            @Param("companionIds") List<Long> companionIds,
+            @Param("userId") Long userId
+    );
+
+
 }

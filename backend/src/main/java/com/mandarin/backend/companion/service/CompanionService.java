@@ -1,6 +1,7 @@
 package com.mandarin.backend.companion.service;
 
 import com.mandarin.backend.companion.dto.*;
+import com.mandarin.backend.companion.entity.CompanionApplication;
 
 import java.util.List;
 
@@ -44,7 +45,7 @@ public interface CompanionService {
     void exitCompanion(Long companionId, Long userId);
 
     // 동행 참여 처리
-    void approveApplication(Long applicationId);
+    CompanionApplication approveApplication(Long applicationId);
 
     // 동행 참여자 수 조회 (APPROVED)
     int getParticipantCount(Long companionId);

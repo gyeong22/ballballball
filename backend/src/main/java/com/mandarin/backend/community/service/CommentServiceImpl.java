@@ -1,5 +1,6 @@
 package com.mandarin.backend.community.service;
 
+import com.mandarin.backend.community.dto.AuthorSummaryResponse;
 import com.mandarin.backend.community.dto.CommentCreateRequest;
 import com.mandarin.backend.community.dto.CommentListResponse;
 import com.mandarin.backend.community.dto.CommentResponse;
@@ -11,12 +12,13 @@ import com.mandarin.backend.community.entity.PostStatus;
 import com.mandarin.backend.community.repository.CommentRepository;
 import com.mandarin.backend.community.repository.PostRepository;
 import com.mandarin.backend.community.repository.PostStatsRepository;
+import com.mandarin.backend.companion.dto.UserSummaryResponse;
+import com.mandarin.backend.user.entity.User;
+import com.mandarin.backend.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Service
 public class CommentServiceImpl implements CommentService {
@@ -24,15 +26,18 @@ public class CommentServiceImpl implements CommentService {
     private final CommentRepository commentRepository;
     private final PostRepository postRepository;
     private final PostStatsRepository postStatsRepository;
+    private final UserRepository userRepository;
 
     public CommentServiceImpl(
             CommentRepository commentRepository,
             PostRepository postRepository,
-            PostStatsRepository postStatsRepository
+            PostStatsRepository postStatsRepository,
+            UserRepository userRepository
     ) {
         this.commentRepository = commentRepository;
         this.postRepository = postRepository;
         this.postStatsRepository = postStatsRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -44,7 +49,9 @@ public class CommentServiceImpl implements CommentService {
         Comment comment = Comment.of(authorId, post.getId(), request.getContent(), CommentStatus.ACTIVE);
         Comment saved = commentRepository.save(comment);
         postStatsRepository.changeCommentCount(postId, 1);
-        return CommentResponse.of(saved);
+
+        AuthorSummaryResponse author = loadAuthor(authorId);
+        return CommentResponse.of(saved, author);
     }
 
     @Override
@@ -55,9 +62,16 @@ public class CommentServiceImpl implements CommentService {
                 ? commentRepository.findActiveWithLimit(postId, CommentStatus.ACTIVE, limit)
                 : commentRepository.findActiveWithCursor(postId, CommentStatus.ACTIVE, cursor, limit);
 
+        List<Long> authorIds = new ArrayList<>();
+        for (Comment c : comments) {
+            authorIds.add(c.getAuthorId());
+        }
+        Map<Long, AuthorSummaryResponse> authors = loadAuthors(authorIds);
+
         List<CommentResponse> items = new ArrayList<>();
         for (Comment comment : comments) {
-            items.add(CommentResponse.of(comment));
+            AuthorSummaryResponse author = authors.get(comment.getAuthorId());
+            items.add(CommentResponse.of(comment, author));
         }
 
         Long nextCursor = comments.isEmpty() ? null : comments.get(comments.size() - 1).getId();
@@ -77,7 +91,9 @@ public class CommentServiceImpl implements CommentService {
             throw new IllegalArgumentException("FORBIDDEN");
         }
         comment.updateContent(request.getContent());
-        return CommentResponse.of(comment);
+
+        AuthorSummaryResponse author = loadAuthor(authorId);
+        return CommentResponse.of(comment, author);
     }
 
     @Override
@@ -92,5 +108,38 @@ public class CommentServiceImpl implements CommentService {
             comment.markDeleted();
             postStatsRepository.changeCommentCount(comment.getPostId(), -1);
         }
+    }
+
+    private AuthorSummaryResponse loadAuthor(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("USER_NOT_FOUND"));
+        UserSummaryResponse summary = UserSummaryResponse.builder()
+                .userId(user.getUserId())
+                .profileImg(user.getProfileImageUrl())
+                .username(user.getNickname())
+                .ageGroup(null)
+                .gender(null)
+                .build();
+        return AuthorSummaryResponse.from(summary);
+    }
+
+    private Map<Long, AuthorSummaryResponse> loadAuthors(List<Long> userIds) {
+        Map<Long, AuthorSummaryResponse> result = new HashMap<>();
+        if (userIds == null || userIds.isEmpty()) return result;
+
+        Set<Long> uniqueIds = new HashSet<>(userIds);
+        List<User> users = userRepository.findAllById(uniqueIds);
+
+        for (User user : users) {
+            UserSummaryResponse summary = UserSummaryResponse.builder()
+                    .userId(user.getUserId())
+                    .profileImg(user.getProfileImageUrl())
+                    .username(user.getNickname())
+                    .ageGroup(null)
+                    .gender(null)
+                    .build();
+            result.put(user.getUserId(), AuthorSummaryResponse.from(summary));
+        }
+        return result;
     }
 }

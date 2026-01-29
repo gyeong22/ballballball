@@ -11,15 +11,15 @@ import lombok.*;
 public class ScoreFeatures {
 
     @NotNull
-    @JsonProperty("sim_user_companion_profile") // 유저 성향 벡터 vs 동행 프로필 벡터 코사인 유사도
+    @JsonProperty("sim_user_meeting_profile") // 유저 성향 벡터 vs 동행 프로필 벡터 코사인 유사도
     private Double simUserCompanionProfile;
 
     @NotNull
-    @JsonProperty("sim_user_companion_content") // 유저 성향 벡터 vs 동행 제목/설명 임베딩 코사인 유사도
+    @JsonProperty("sim_user_meeting_content") // 유저 성향 벡터 vs 동행 제목/설명 임베딩 코사인 유사도
     private Double simUserCompanionContent;
 
     @NotNull // 동행의 프로필 벡터 연관: 현재 참여 인원
-    @JsonProperty("companion_profile_count")
+    @JsonProperty("meeting_profile_count")
     private Integer companionProfileCount;
 
     @NotNull

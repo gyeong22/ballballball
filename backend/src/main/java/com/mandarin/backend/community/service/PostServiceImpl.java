@@ -3,13 +3,13 @@ package com.mandarin.backend.community.service;
 import com.mandarin.backend.community.dto.*;
 import com.mandarin.backend.community.entity.*;
 import com.mandarin.backend.community.repository.*;
+import com.mandarin.backend.companion.dto.UserSummaryResponse;
+import com.mandarin.backend.user.entity.User;
+import com.mandarin.backend.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class PostServiceImpl implements PostService {
@@ -17,25 +17,29 @@ public class PostServiceImpl implements PostService {
     private static final int PREVIEW_LENGTH = 80;
     private static final String SORT_LATEST = "LATEST";
     private static final String MEDIA_TYPE_IMAGE = "IMAGE";
+    private static final String CDN_BASE_URL = "https://cdn.example.com";
 
     private final PostRepository postRepository;
     private final CategoryRepository categoryRepository;
     private final PostStatsRepository postStatsRepository;
     private final PostMediaRepository postMediaRepository;
     private final PostReactionRepository postReactionRepository;
+    private final UserRepository userRepository;
 
     public PostServiceImpl(
             PostRepository postRepository,
             CategoryRepository categoryRepository,
             PostStatsRepository postStatsRepository,
             PostMediaRepository postMediaRepository,
-            PostReactionRepository postReactionRepository
+            PostReactionRepository postReactionRepository,
+            UserRepository userRepository
     ) {
         this.postRepository = postRepository;
         this.categoryRepository = categoryRepository;
         this.postStatsRepository = postStatsRepository;
         this.postMediaRepository = postMediaRepository;
         this.postReactionRepository = postReactionRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -51,7 +55,13 @@ public class PostServiceImpl implements PostService {
         saveImages(saved.getId(), images);
 
         PostStatsResponse stats = PostStatsResponse.of(ensureStats(saved));
-        return PostDetailResponse.of(saved, images, stats, null);
+        AuthorSummaryResponse author = loadAuthor(authorId);
+
+        List<PostMediaResponse> media = toMediaResponses(
+                postMediaRepository.findByPostIdOrderByIdAsc(saved.getId())
+        );
+
+        return PostDetailResponse.of(saved, author, media, stats, null);
     }
 
     @Override
@@ -62,22 +72,37 @@ public class PostServiceImpl implements PostService {
         }
         int limit = size > 0 ? size : 30;
 
+        // ✅ 핵심: nativeQuery status는 String으로 넘긴다 (VARCHAR 컬럼 대응)
+        final String activeStatus = PostStatus.ACTIVE.name();
+
         List<Post> posts;
         if (categoryId == null) {
             posts = (cursor == null)
-                    ? postRepository.findActiveWithLimit(PostStatus.ACTIVE, limit)
-                    : postRepository.findActiveWithCursor(PostStatus.ACTIVE, cursor, limit);
+                    ? postRepository.findActiveWithLimit(activeStatus, limit)
+                    : postRepository.findActiveWithCursor(activeStatus, cursor, limit);
         } else {
             posts = (cursor == null)
-                    ? postRepository.findActiveWithCategoryLimit(PostStatus.ACTIVE, categoryId, limit)
-                    : postRepository.findActiveWithCategoryCursor(PostStatus.ACTIVE, categoryId, cursor, limit);
+                    ? postRepository.findActiveWithCategoryLimit(activeStatus, categoryId, limit)
+                    : postRepository.findActiveWithCategoryCursor(activeStatus, categoryId, cursor, limit);
         }
+
+        List<Long> authorIds = new ArrayList<>();
+        List<Long> postIds = new ArrayList<>();
+        for (Post post : posts) {
+            authorIds.add(post.getAuthorId());
+            postIds.add(post.getId());
+        }
+
+        Map<Long, AuthorSummaryResponse> authors = loadAuthors(authorIds);
+        Map<Long, String> thumbnailMap = loadThumbnailMap(postIds);
 
         List<PostListItemResponse> items = new ArrayList<>();
         for (Post post : posts) {
             String preview = preview(post.getContent());
             PostStatsResponse stats = statsForRead(post);
-            items.add(PostListItemResponse.of(post, preview, stats));
+            String thumbnailUrl = thumbnailMap.get(post.getId());
+            AuthorSummaryResponse author = authors.get(post.getAuthorId());
+            items.add(PostListItemResponse.of(post, preview, thumbnailUrl, author, stats));
         }
 
         Long nextCursor = posts.isEmpty() ? null : posts.get(posts.size() - 1).getId();
@@ -96,7 +121,9 @@ public class PostServiceImpl implements PostService {
                 .orElseGet(() -> postStatsRepository.save(PostStats.of(post)));
         PostStatsResponse stats = PostStatsResponse.of(statsEntity);
 
-        List<String> images = loadImages(postId);
+        List<PostMediaResponse> media = toMediaResponses(
+                postMediaRepository.findByPostIdOrderByIdAsc(postId)
+        );
 
         ReactionType myReaction = null;
         if (viewerId != null) {
@@ -104,7 +131,9 @@ public class PostServiceImpl implements PostService {
             myReaction = reaction.map(PostReaction::getReactionType).orElse(null);
         }
 
-        return PostDetailResponse.of(post, images, stats, myReaction);
+        AuthorSummaryResponse author = loadAuthor(post.getAuthorId());
+
+        return PostDetailResponse.of(post, author, media, stats, myReaction);
     }
 
     @Override
@@ -127,9 +156,16 @@ public class PostServiceImpl implements PostService {
 
         post.update(request.getTitle(), request.getContent(), category, null);
 
-        List<String> images = handleImagesUpdate(postId, request.getImages());
+        handleImagesUpdate(postId, request.getImages());
+
         PostStatsResponse stats = statsForRead(post);
-        return PostDetailResponse.of(post, images, stats, null);
+        AuthorSummaryResponse author = loadAuthor(post.getAuthorId());
+
+        List<PostMediaResponse> media = toMediaResponses(
+                postMediaRepository.findByPostIdOrderByIdAsc(postId)
+        );
+
+        return PostDetailResponse.of(post, author, media, stats, null);
     }
 
     @Override
@@ -162,23 +198,11 @@ public class PostServiceImpl implements PostService {
         }
     }
 
-    private List<String> loadImages(Long postId) {
-        List<PostMedia> medias = postMediaRepository.findByPostId(postId);
-        List<String> keys = new ArrayList<>();
-        for (PostMedia media : medias) {
-            keys.add(media.getMediaKey());
-        }
-        return keys;
-    }
-
-    private List<String> handleImagesUpdate(Long postId, List<String> images) {
-        if (images == null) {
-            return loadImages(postId);
-        }
+    private void handleImagesUpdate(Long postId, List<String> images) {
+        if (images == null) return;
         postMediaRepository.deleteByPostId(postId);
         List<String> normalized = normalizeImages(images);
         saveImages(postId, normalized);
-        return normalized;
     }
 
     private List<String> normalizeImages(List<String> images) {
@@ -194,7 +218,8 @@ public class PostServiceImpl implements PostService {
     private PostStats ensureStats(Post post) {
         PostStats stats = post.getStats();
         if (stats != null) return stats;
-        return postStatsRepository.findById(post.getId()).orElseGet(() -> postStatsRepository.save(PostStats.of(post)));
+        return postStatsRepository.findById(post.getId())
+                .orElseGet(() -> postStatsRepository.save(PostStats.of(post)));
     }
 
     private PostStatsResponse statsForRead(Post post) {
@@ -203,5 +228,81 @@ public class PostServiceImpl implements PostService {
         return postStatsRepository.findById(post.getId())
                 .map(PostStatsResponse::of)
                 .orElseGet(PostStatsResponse::empty);
+    }
+
+    private List<PostMediaResponse> toMediaResponses(List<PostMedia> medias) {
+        List<PostMediaResponse> result = new ArrayList<>();
+        for (PostMedia media : medias) {
+            PostMediaType type = parseMediaType(media.getMediaType());
+            String url = toMediaUrl(media.getMediaKey());
+            result.add(PostMediaResponse.of(media.getId(), type, url));
+        }
+        return result;
+    }
+
+    private PostMediaType parseMediaType(String mediaType) {
+        if (mediaType == null || mediaType.isBlank()) return PostMediaType.IMAGE;
+        try {
+            return PostMediaType.valueOf(mediaType.toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            return PostMediaType.IMAGE;
+        }
+    }
+
+    private String toMediaUrl(String mediaKey) {
+        if (mediaKey == null || mediaKey.isBlank()) return null;
+        if (CDN_BASE_URL.endsWith("/")) {
+            return CDN_BASE_URL + mediaKey;
+        }
+        return CDN_BASE_URL + "/" + mediaKey;
+    }
+
+    private AuthorSummaryResponse loadAuthor(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("USER_NOT_FOUND"));
+        UserSummaryResponse summary = UserSummaryResponse.builder()
+                .userId(user.getUserId())
+                .profileImg(user.getProfileImageUrl())
+                .username(user.getNickname())
+                .ageGroup(null)
+                .gender(null)
+                .build();
+        return AuthorSummaryResponse.from(summary);
+    }
+
+    private Map<Long, AuthorSummaryResponse> loadAuthors(List<Long> userIds) {
+        Map<Long, AuthorSummaryResponse> result = new HashMap<>();
+        if (userIds == null || userIds.isEmpty()) return result;
+
+        Set<Long> uniqueIds = new HashSet<>(userIds);
+        List<User> users = userRepository.findAllById(uniqueIds);
+
+        for (User user : users) {
+            UserSummaryResponse summary = UserSummaryResponse.builder()
+                    .userId(user.getUserId())
+                    .profileImg(user.getProfileImageUrl())
+                    .username(user.getNickname())
+                    .ageGroup(null)
+                    .gender(null)
+                    .build();
+            result.put(user.getUserId(), AuthorSummaryResponse.from(summary));
+        }
+        return result;
+    }
+
+    private Map<Long, String> loadThumbnailMap(List<Long> postIds) {
+        Map<Long, String> thumbnailMap = new HashMap<>();
+        if (postIds == null || postIds.isEmpty()) return thumbnailMap;
+
+        List<PostMedia> medias = postMediaRepository.findByPostIdInOrderByPostIdAscIdAsc(postIds);
+
+        Long currentPostId = null;
+        for (PostMedia media : medias) {
+            if (!media.getPostId().equals(currentPostId)) {
+                currentPostId = media.getPostId();
+                thumbnailMap.put(currentPostId, toMediaUrl(media.getMediaKey()));
+            }
+        }
+        return thumbnailMap;
     }
 }

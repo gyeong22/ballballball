@@ -1,14 +1,12 @@
 package com.mandarin.backend.companion.controller;
 
-
-import com.mandarin.backend.chat.service.ChatRoomService;
 import com.mandarin.backend.common.response.ApiResponse;
 import com.mandarin.backend.companion.dto.ApplicationCreateRequest;
 import com.mandarin.backend.companion.dto.CompanionCreateRequest;
 import com.mandarin.backend.companion.dto.CompanionUpdateRequest;
-import com.mandarin.backend.companion.embedding.entity.CompanionContentEmbedding;
 import com.mandarin.backend.companion.embedding.service.CompanionEmbService;
 import com.mandarin.backend.companion.service.CompanionService;
+import com.mandarin.backend.recommendation.service.UserEmbeddingService;
 import com.mandarin.backend.security.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +15,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -28,27 +25,28 @@ public class CompanionController {
 
     private final CompanionService companionService;
     private final CompanionEmbService companionEmbService;
-    private final ChatRoomService chatRoomService;
+    private final UserEmbeddingService userEmbeddingService;
 
     @PostMapping
-    public ResponseEntity<?> createCompanion(@RequestBody CompanionCreateRequest request, @AuthenticationPrincipal UserPrincipal principal){
-        // TODO(TEST): 임시 로그인 사용자
-        Long userId = principal != null ? principal.getUserId() : 1L;
-
-
+    public ResponseEntity<?> createCompanion(@RequestBody CompanionCreateRequest request){
         // 생성 직후 상세 페이지로 바로 이동해서 id 넘겨줌
-        Long companionId = companionService.save(request, userId);
+        Long companionId = companionService.save(request, request.getHostUserId());
 
         // 동행 생성 후 동행 참여자에 방장도 넣어줘야 함
         // TODO: userId 변경하기
-        companionService.participate(companionId, userId);
+        companionService.participate(companionId, request.getHostUserId());
 
-        // TODO: 동행 컨텐츠 임베딩 저장
+        // 동행 컨텐츠 임베딩 저장
         companionEmbService.createContentEmb(companionId,
-                companionEmbService.embeddingTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}));
+                companionEmbService.contentTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}));
 
-        // TODO: 동행 채팅방 자동 생성
-        chatRoomService.createCompanionChatRoom(companionId, userId);
+        // 동행 프로필 임베딩 저장
+        companionEmbService.createProfileEmb(
+                companionId,
+                companionEmbService.contentTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}),
+                1,
+                "v1"
+        );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(Map.of("companionId", companionId)));
     }
@@ -61,7 +59,7 @@ public class CompanionController {
 
         // TODO: 동행 컨텐츠 임베딩 수정
         companionEmbService.updateContentEmb(companionId,
-                companionEmbService.embeddingTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}));
+                companionEmbService.contentTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}));
 
         return ResponseEntity.ok(ApiResponse.success(null));
     }
@@ -70,7 +68,6 @@ public class CompanionController {
     @GetMapping
     public ResponseEntity<?> getCompanions(@RequestParam(required = false) String category, @AuthenticationPrincipal UserPrincipal principal){
         Long userId = principal != null ? principal.getUserId() : 1L;
-
         if(category == null){
             return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionList(userId))));
         }else{
@@ -79,18 +76,15 @@ public class CompanionController {
     }
 
     @DeleteMapping("/{companionId}")
-    public ResponseEntity<?> deleteCompanion(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal){
-        Long userId = principal != null ? principal.getUserId() : 1L;
-
-        companionService.deleteCompanion(userId, companionId);
+    public ResponseEntity<?> deleteCompanion(@PathVariable Long companionId){
+        companionService.deleteCompanion(1L, companionId);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
     @GetMapping("/my")
     public ResponseEntity<?> getCompanionsByType(@RequestParam String type, @AuthenticationPrincipal UserPrincipal principal){
         Long userId = principal != null ? principal.getUserId() : 1L;
-
-        return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionListByType(userId,type))));
+        return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionListByType(userId ,type))));
     }
 
 
@@ -109,25 +103,23 @@ public class CompanionController {
 
         companionService.applyCompanion(companionId, userId, req);
 
+        userEmbeddingService.updateByCompanionApply(userId, companionId);
+
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
 
     //동행 종료
     @PatchMapping("/{companionId}/end")
-    public ResponseEntity<?> endCompanion(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal){
-        Long userId = principal != null ? principal.getUserId() : 1L;
-
-        companionService.endCompanion(userId, companionId);
+    public ResponseEntity<?> endCompanion(@PathVariable Long companionId){
+        companionService.endCompanion(1L, companionId);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
     //동행 나가기
     @PatchMapping("/{companionId}/leave")
-    public ResponseEntity<?> exitCompanion(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal){
-        Long userId = principal != null ? principal.getUserId() : 1L;
-
-        companionService.exitCompanion(companionId, userId);
+    public ResponseEntity<?> exitCompanion(@PathVariable Long companionId){  //userId 받아야 함
+        companionService.exitCompanion(companionId, 1L);
 
         // TODO: 동행 프로필 임베딩 수정
 
