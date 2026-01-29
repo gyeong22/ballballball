@@ -34,7 +34,8 @@ public class UserEmbeddingJdbcRepository {
         );
     }
 
-    public void upsertEmbedding(Long userId, float[] embedding, String modelName) {
+    public void upsertEmbedding(Long userId, float[] embedding) {
+        String modelName = "text-embedding-3-small";
         jdbcTemplate.update("""
         INSERT INTO user_embedding(user_id, embedding, embedding_model, created_at, updated_at)
         VALUES (?, ?::vector, ?, now(), now())
