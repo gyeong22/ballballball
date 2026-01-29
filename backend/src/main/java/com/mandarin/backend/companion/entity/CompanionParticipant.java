@@ -41,7 +41,7 @@ public class CompanionParticipant {
                 null,
                 companionId,
                 applicationId,
-                "MEMBER",
+                role,
                 ParticipantStatus.ACTIVE,
                 OffsetDateTime.now()
         );

@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
@@ -25,6 +27,6 @@ public class CompanionCreateRequest {
 
     private String status;
 
-    private float[] companionAvgEmbedding;
+    private List<CompanionTagRequest> tags;
 
 }
