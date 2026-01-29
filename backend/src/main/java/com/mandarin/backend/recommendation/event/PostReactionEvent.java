@@ -1,6 +1,6 @@
 package com.mandarin.backend.recommendation.event;
 
-import com.mandarin.backend.recommendation.service.UserEmbeddingService.ReactionType;
+import com.mandarin.backend.community.entity.ReactionType;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
