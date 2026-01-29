@@ -8,6 +8,7 @@ import com.mandarin.backend.companion.dto.CompanionUpdateRequest;
 import com.mandarin.backend.companion.embedding.entity.CompanionContentEmbedding;
 import com.mandarin.backend.companion.embedding.service.CompanionEmbService;
 import com.mandarin.backend.companion.service.CompanionService;
+import com.mandarin.backend.recommendation.service.UserEmbeddingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -25,6 +26,7 @@ public class CompanionController {
 
     private final CompanionService companionService;
     private final CompanionEmbService companionEmbService;
+    private final UserEmbeddingService userEmbeddingService;
 
     @PostMapping
     public ResponseEntity<?> createCompanion(@RequestBody CompanionCreateRequest request){
@@ -77,19 +79,15 @@ public class CompanionController {
         return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionListByType(2L,type))));
     }
 
-
     @GetMapping("/{companionId}")
     public ResponseEntity<?> getCompanionDetail(@PathVariable Long companionId){
-
         return ResponseEntity.ok(ApiResponse.success(Map.of("companion", companionService.getCompanion(companionId))));
     }
-
 
     //동행신청
     @PostMapping("/{companionId}/applications")
     public ResponseEntity<?> applyCompanion(@PathVariable Long companionId, @RequestBody ApplicationCreateRequest req){
         companionService.applyCompanion(companionId, 2L, req);
-
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
