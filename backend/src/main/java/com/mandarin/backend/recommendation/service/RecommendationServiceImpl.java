@@ -4,12 +4,14 @@ import com.mandarin.backend.companion.dto.CompanionViewResponse;
 import com.mandarin.backend.companion.repository.CompanionRepository;
 import com.mandarin.backend.recommendation.client.MlScoringClient;
 import com.mandarin.backend.recommendation.dto.*;
+import com.mandarin.backend.recommendation.entity.RecommendationActionLog;
+import com.mandarin.backend.recommendation.repository.RecommendationActionLogRepository;
 import com.mandarin.backend.recommendation.repository.RecommendationJdbcRepository;
 import com.mandarin.backend.recommendation.repository.UserEmbeddingJdbcRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -24,12 +26,14 @@ public class RecommendationServiceImpl implements RecommendationService {
     private final RecommendationJdbcRepository recommendationJdbcRepository;
     private final MlScoringClient mlScoringClient;
     private final CompanionRepository companionRepository;
+    private final RecommendationActionLogRepository recommendationActionLogRepository;
 
-    public RecommendationServiceImpl(UserEmbeddingJdbcRepository userEmbeddingJdbcRepository, RecommendationJdbcRepository recommendationJdbcRepository, MlScoringClient mlScoringClient, CompanionRepository companionRepository) {
+    public RecommendationServiceImpl(UserEmbeddingJdbcRepository userEmbeddingJdbcRepository, RecommendationJdbcRepository recommendationJdbcRepository, MlScoringClient mlScoringClient, CompanionRepository companionRepository, RecommendationActionLogRepository recommendationActionLogRepository) {
         this.userEmbeddingJdbcRepository = userEmbeddingJdbcRepository;
         this.recommendationJdbcRepository = recommendationJdbcRepository;
         this.mlScoringClient = mlScoringClient;
         this.companionRepository = companionRepository;
+        this.recommendationActionLogRepository = recommendationActionLogRepository;
     }
 
     @Override
@@ -151,11 +155,24 @@ public class RecommendationServiceImpl implements RecommendationService {
 
     }
 
+    @Transactional
     @Override
-    public RecommendationClickResponse click(RecommendationClickRequest req) {
-        // 1. validation
-        // 2. recommendationLog 저장
+    public RecommendationClickResponse click(RecommendationClickRequest req, Long userId) {
 
-        return null;
+        RecommendationActionLog saved = recommendationActionLogRepository.save(
+                RecommendationActionLog.builder()
+                        .requestId(req.getRequestId())
+                        .sessionId(req.getSessionId())
+                        .userId(userId)
+                        .companionId(req.getCompanionId())
+                        .actionType("CLICK")
+                        .build()
+        );
+
+        return RecommendationClickResponse.builder()
+                .actionId(saved.getActionId())
+                .createdAt(saved.getCreatedAt())
+                .build();
     }
+
 }

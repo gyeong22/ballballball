@@ -8,5 +8,5 @@ import com.mandarin.backend.recommendation.dto.RecommendationClickResponse;
 public interface RecommendationService {
     CompanionRecommendationResponse getRecommendations(CompanionRecommendationRequest req, long userId);
 
-    RecommendationClickResponse click(RecommendationClickRequest req);
+    RecommendationClickResponse click(RecommendationClickRequest req, Long userId);
 }
