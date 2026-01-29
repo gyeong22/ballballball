@@ -21,7 +21,6 @@ class _HomeWidgetsPreviewScreenState extends State<HomeWidgetsPreviewScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF3F3F3),
       appBar: HomeAppBar(
-        showNotificationBadge: true,
         onNotificationTap: () {
           _showSnackBar('알림 버튼 클릭');
         },

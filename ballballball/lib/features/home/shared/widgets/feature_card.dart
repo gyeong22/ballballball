@@ -244,24 +244,109 @@ class RankingCard extends StatelessWidget {
 /// 티켓 저장 카드 (프리셋)
 class TicketStorageCard extends StatelessWidget {
   final VoidCallback? onTap;
-  final Widget? ticketIcon;
 
   const TicketStorageCard({
     super.key,
     this.onTap,
-    this.ticketIcon,
   });
 
   @override
   Widget build(BuildContext context) {
-    return FeatureCard(
-      type: FeatureCardType.ticketStorage,
-      title: '오늘도 직관!',
-      subtitle: '티켓 저장하기',
-      image: ticketIcon,
+    return GestureDetector(
       onTap: onTap,
+      child: Container(
+        width: 167,
+        height: 130,
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFE1E7),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: const Color(0xFFF4F4F4),
+            width: 1,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 제목
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: Text(
+                '오늘도 직관!',
+                style: KBODiaGothicTextStyle.bold(
+                  fontSize: 16,
+                  color: AppColorStyles.black,
+                ),
+              ),
+            ),
+            // 부제목
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              child: Text(
+                '티켓 저장하기',
+                style: KBODiaGothicTextStyle.bold(
+                  fontSize: 16,
+                  color: AppColorStyles.black,
+                ),
+              ),
+            ),
+            const Spacer(),
+            // 티켓 스캔 아이콘
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: SizedBox(
+                  width: 44,
+                  height: 36,
+                  child: CustomPaint(
+                    painter: _TicketScanIconPainter(),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
+}
+
+/// 티켓 스캔 아이콘 페인터
+class _TicketScanIconPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.black
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    final double cornerLength = 10;
+    final double w = size.width;
+    final double h = size.height;
+
+    // 좌상단 코너
+    canvas.drawLine(const Offset(0, 10), const Offset(0, 0), paint);
+    canvas.drawLine(const Offset(0, 0), Offset(cornerLength, 0), paint);
+
+    // 우상단 코너
+    canvas.drawLine(Offset(w - cornerLength, 0), Offset(w, 0), paint);
+    canvas.drawLine(Offset(w, 0), Offset(w, 10), paint);
+
+    // 좌하단 코너
+    canvas.drawLine(Offset(0, h - 10), Offset(0, h), paint);
+    canvas.drawLine(Offset(0, h), Offset(cornerLength, h), paint);
+
+    // 우하단 코너
+    canvas.drawLine(Offset(w - cornerLength, h), Offset(w, h), paint);
+    canvas.drawLine(Offset(w, h - 10), Offset(w, h), paint);
+
+    // 중앙 가로선
+    canvas.drawLine(Offset(8, h / 2), Offset(w - 8, h / 2), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// 내 기록 카드 (프리셋)
