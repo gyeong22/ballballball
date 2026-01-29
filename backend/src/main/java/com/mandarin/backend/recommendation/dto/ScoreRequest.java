@@ -15,10 +15,6 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 public class ScoreRequest {
-
-    @NotBlank
-    private String algo; // 모델명 (예: lgbm_v1)
-
     @NotNull
     @JsonProperty("request_id")
     private UUID requestId;

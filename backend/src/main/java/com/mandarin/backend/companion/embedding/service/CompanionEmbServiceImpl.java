@@ -7,6 +7,10 @@ import com.mandarin.backend.companion.embedding.entity.CompanionProfileEmbedding
 import com.mandarin.backend.companion.embedding.repository.CompanionEmbeddingJdbcRepository;
 import com.mandarin.backend.companion.embedding.repository.ContentEmbRepository;
 import com.mandarin.backend.companion.embedding.repository.ProfileEmbRepository;
+import com.mandarin.backend.recommendation.repository.CompanionContentEmbeddingJdbcRepository;
+import com.mandarin.backend.recommendation.repository.CompanionContentEmbeddingRepository;
+import com.mandarin.backend.recommendation.repository.UserEmbeddingJdbcRepository;
+import com.mandarin.backend.recommendation.util.VectorUtil;
 import com.pgvector.PGvector;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +31,8 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
 
     private final EmbeddingService embeddingService;
     private final CompanionEmbeddingJdbcRepository jdbcRepository;
+    private final UserEmbeddingJdbcRepository userEmbeddingJdbcRepository;
+    private final CompanionContentEmbeddingJdbcRepository companionContentEmbeddingJdbcRepository;
 
 
     @Override
@@ -45,7 +51,7 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
 
             contentEmbRepository.save(contentEmbedding);
 
-            jdbcRepository.updateEmbedding(companionId, result.embedding());
+            jdbcRepository.updateContentEmbedding(companionId, result.embedding());
 
 
         }catch (NoSuchAlgorithmException e){
@@ -68,7 +74,7 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
             throw new IllegalArgumentException("임베딩 생성 실패 (NoSuchAlgorithmException)", e);
         }
 
-        jdbcRepository.updateEmbedding(companionId, result.embedding());
+        jdbcRepository.updateContentEmbedding(companionId, result.embedding());
         emb.updateContent(result);
     }
 
@@ -76,42 +82,75 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
 
     @Override
     public void createProfileEmb(Long companionId, String text, int count, String ver) {
-        try{
+
+        try {
             EmbeddingResult result = embeddingService.embed(text);
+
             CompanionProfileEmbedding profileEmbedding =
                     CompanionProfileEmbedding.builder()
                             .companionId(companionId)
-                            .companionAvgEmbedding(result.embedding())
                             .embeddingModel(result.embeddingModel())
                             .companionAvgEmbeddingCount(count)
                             .updatedAt(OffsetDateTime.now())
                             .recipeVersion(ver)
                             .build();
 
-
             profileEmbRepository.save(profileEmbedding);
 
-        }catch (NoSuchAlgorithmException e){
-            log.error("create content embedding error: {}", e.getMessage());
+            jdbcRepository.updateProfileEmbedding(companionId, result.embedding());
+
+        } catch (NoSuchAlgorithmException e) {
+            log.error("create profile embedding error", e);
         }
     }
 
+
+    @Transactional
     @Override
-    public void updateProfileEmb(Long companionId, String text) {
+    public void updateProfileEmb(Long companionId, Long userId, int count, String ver) {
 
-        try{
-            EmbeddingResult result = embeddingService.embed(text);
-            CompanionProfileEmbedding profileEmbedding = profileEmbRepository.findByCompanionId(companionId);
+        CompanionProfileEmbedding profileEmbedding =
+                profileEmbRepository.findByCompanionId(companionId)
+                        .orElseThrow(() ->
+                                new IllegalStateException("프로필 임베딩 row 없음. companionId=" + companionId));
 
-//            profileEmbedding.updateProfile(result,);
 
-        }catch (NoSuchAlgorithmException e){
-            log.error("update content embedding error: {}", e.getMessage());
-        }
+        float [] avg_old = companionContentEmbeddingJdbcRepository.getEmbedding(companionId);
+
+        float [] user_vec = userEmbeddingJdbcRepository.getEmbedding(userId);
+
+
+
+        jdbcRepository.updateProfileEmbedding(companionId, averageAppend(avg_old, count, user_vec));
+        profileEmbedding.updateProfile(count, ver);
     }
 
+    public static float[] averageAppend(
+            float[] avgOld,
+            long count,
+            float[] userVec
+    ) {
+        int dim = userVec.length;
+        float[] avgNew = new float[dim];
+
+        if (count == 0) {
+            // 첫 참가자
+            System.arraycopy(userVec, 0, avgNew, 0, dim);
+            return VectorUtil.l2Normalize(avgNew);
+        }
+
+        float inv = 1.0f / (count + 1);
+
+        for (int i = 0; i < dim; i++) {
+            avgNew[i] = (avgOld[i] * count + userVec[i]) * inv;
+        }
+
+        return VectorUtil.l2Normalize(avgNew);
+    }
+
+
     @Override
-    public String embeddingTemplate(String title, String content, String[] tags) {
+    public String contentTemplate(String title, String content, String[] tags) {
 
         StringBuilder sb = new StringBuilder();
 
