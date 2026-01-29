@@ -4,14 +4,18 @@ import com.mandarin.backend.common.ai.embedding.dto.EmbeddingResult;
 import com.mandarin.backend.common.ai.embedding.service.EmbeddingService;
 import com.mandarin.backend.companion.embedding.entity.CompanionContentEmbedding;
 import com.mandarin.backend.companion.embedding.entity.CompanionProfileEmbedding;
+import com.mandarin.backend.companion.embedding.repository.CompanionEmbeddingJdbcRepository;
 import com.mandarin.backend.companion.embedding.repository.ContentEmbRepository;
 import com.mandarin.backend.companion.embedding.repository.ProfileEmbRepository;
+import com.pgvector.PGvector;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.security.NoSuchAlgorithmException;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -22,18 +26,17 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
     private final ProfileEmbRepository profileEmbRepository;
 
     private final EmbeddingService embeddingService;
+    private final CompanionEmbeddingJdbcRepository jdbcRepository;
 
 
     @Override
     public void createContentEmb(Long companionId, String text) {
 
         try{
-
             EmbeddingResult result = embeddingService.embed(text);
             CompanionContentEmbedding contentEmbedding =
                     CompanionContentEmbedding.builder()
                             .companionId(companionId)
-                            .embedding(result.embedding())
                             .embeddingModel(result.embeddingModel())
                             .createdAt(OffsetDateTime.now())
                             .updatedAt(OffsetDateTime.now())
@@ -42,24 +45,34 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
 
             contentEmbRepository.save(contentEmbedding);
 
+            jdbcRepository.updateEmbedding(companionId, result.embedding());
+
+
         }catch (NoSuchAlgorithmException e){
             log.error("create content embedding error: {}", e.getMessage());
         }
     }
 
+
+    @Transactional
     @Override
     public void updateContentEmb(Long companionId, String text) {
 
-        try{
-            EmbeddingResult result = embeddingService.embed(text);
-            CompanionContentEmbedding contentEmbedding = contentEmbRepository.findByCompanionId(companionId);
+        CompanionContentEmbedding emb = contentEmbRepository.findByCompanionId(companionId)
+                .orElseThrow(() -> new IllegalStateException("임베딩 row가 없습니다. companionId=" + companionId));
 
-            contentEmbedding.updateContent(result);
-
-        }catch (NoSuchAlgorithmException e){
-            log.error("update content embedding error: {}", e.getMessage());
+        EmbeddingResult result;
+        try {
+            result = embeddingService.embed(text);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalArgumentException("임베딩 생성 실패 (NoSuchAlgorithmException)", e);
         }
+
+        jdbcRepository.updateEmbedding(companionId, result.embedding());
+        emb.updateContent(result);
     }
+
+
 
     @Override
     public void createProfileEmb(Long companionId, String text, int count, String ver) {
@@ -95,5 +108,28 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
         }catch (NoSuchAlgorithmException e){
             log.error("update content embedding error: {}", e.getMessage());
         }
+    }
+
+    @Override
+    public String embeddingTemplate(String title, String content, String[] tags) {
+
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("[MEETING_PROFILE]\n")
+                .append("모임 제목: ").append(title).append("\n")
+                .append("소개: ").append(content);
+
+        if (tags != null && tags.length > 0) {
+            sb.append("\n태그: ");
+
+            for (int i = 0; i < tags.length; i++) {
+                sb.append(tags[i]);
+                if (i < tags.length - 1) {
+                    sb.append(", ");
+                }
+            }
+        }
+
+        return sb.toString();
     }
 }
