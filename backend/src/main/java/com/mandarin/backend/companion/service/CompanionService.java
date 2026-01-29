@@ -8,6 +8,7 @@ import java.util.List;
 
 public interface CompanionService {
 
+    // TODO: 파라미터명 통일하고 순서 맞추기
 
     //동행 게시글 작성
     //동행 게시글 작성
@@ -20,7 +21,7 @@ public interface CompanionService {
 
     List<CompanionViewResponse> getCompanionListByType(Long userId, String type);
     //동행 카테고리별 조회
-    List<CompanionViewResponse> getCompanionListByCategory(String category);
+    List<CompanionViewResponse> getCompanionListByCategory(String category, Long userId);
     //동행 상세 조회
     CompanionViewResponse getCompanion(Long companionId, Long userId);
 

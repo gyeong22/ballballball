@@ -6,6 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.OffsetDateTime;
+
 @Entity
 @Table(name = "companion_tag")
 @AllArgsConstructor
@@ -15,14 +17,16 @@ public class CompanionTag {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long companionTagId;
-
-    @Column(name = "tag_order")
-    private int order;
+    private Long tagId;
 
     private String tagName;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "companion_id", nullable = false)
     private Companion companion;
+
+    public void updateName(String name) {
+        this.tagName = name;
+    }
+
 }
