@@ -1,12 +1,11 @@
 package com.mandarin.backend.recommendation.dto;
 
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Builder
 @Getter
 @Setter
+@AllArgsConstructor(access = AccessLevel.PUBLIC)
 public class FeatureRow {
     private Long companionId;
     private Double simUserMeetingProfile;
