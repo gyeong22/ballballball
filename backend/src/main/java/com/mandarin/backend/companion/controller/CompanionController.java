@@ -76,7 +76,7 @@ public class CompanionController {
 
     @GetMapping("/my")
     public ResponseEntity<?> getCompanionsByType(@RequestParam String type){
-        return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionListByType(2L,type))));
+        return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionListByType(1L,type))));
     }
 
 
