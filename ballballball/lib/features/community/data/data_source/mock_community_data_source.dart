@@ -9,6 +9,7 @@ import '../dto/post/request/community_post_update_request_dto.dart';
 import '../dto/post/response/community_post_dto.dart';
 import '../dto/post/response/community_post_list_dto.dart';
 import '../dto/post/response/community_post_list_item_dto.dart';
+import '../dto/post/response/community_post_media_dto.dart';
 import '../dto/reaction/request/community_reaction_request_dto.dart';
 import '../dto/reaction/response/community_reaction_dto.dart';
 import '../dto/user/community_user_dto.dart';
@@ -58,7 +59,7 @@ class MockCommunityDataSource implements CommunityDataSource {
       title: post.title,
       preview: _getPreview(post.content),
       author: post.author,
-      thumbnailUrl: post.images.isNotEmpty ? post.images.first : null,
+      thumbnailUrl: post.media.isNotEmpty ? post.media.first.url : null,
       stats: post.stats,
       createdAt: post.createdAt,
       updatedAt: post.updatedAt,
@@ -110,7 +111,7 @@ class MockCommunityDataSource implements CommunityDataSource {
       ),
       title: post.title,
       content: post.content,
-      images: post.images ?? [],
+      media: _buildMedia(post.images ?? const []),
       status: 'ACTIVE',
       stats: const CommunityPostStatsDto(
         viewCount: 0,
@@ -158,7 +159,7 @@ class MockCommunityDataSource implements CommunityDataSource {
               name: _getCategoryName(post.categoryId!),
             )
           : target.category,
-      images: post.images ?? target.images,
+      media: post.images != null ? _buildMedia(post.images!) : target.media,
       updatedAt: _nowString(),
     );
     _replacePost(updated);
@@ -407,7 +408,7 @@ class MockCommunityDataSource implements CommunityDataSource {
         CommunityPostCategoryDto? category,
         String? title,
         String? content,
-        List<String>? images,
+        List<CommunityPostMediaDto>? media,
         String? status,
         CommunityPostStatsDto? stats,
         String? myReaction,
@@ -420,7 +421,7 @@ class MockCommunityDataSource implements CommunityDataSource {
       category: category ?? post.category,
       title: title ?? post.title,
       content: content ?? post.content,
-      images: images ?? post.images,
+      media: media ?? post.media,
       status: status ?? post.status,
       stats: stats ?? post.stats,
       myReaction: myReaction ?? post.myReaction,
@@ -603,7 +604,7 @@ class MockCommunityDataSource implements CommunityDataSource {
       ),
       title: title,
       content: content,
-      images: images,
+      media: _buildMedia(images),
       status: 'ACTIVE',
       stats: CommunityPostStatsDto(
         viewCount: viewCount,
@@ -629,6 +630,16 @@ class MockCommunityDataSource implements CommunityDataSource {
       content: content,
       status: 'ACTIVE',
     );
+  }
+
+  List<CommunityPostMediaDto> _buildMedia(List<String> urls) {
+    return urls.asMap().entries.map((entry) {
+      return CommunityPostMediaDto(
+        mediaId: entry.key + 1,
+        type: 'IMAGE',
+        url: entry.value,
+      );
+    }).toList();
   }
 
   CommunityUserDto _userForId(int userId) {

@@ -3,6 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../user/community_user_dto.dart';
 import '../common/community_post_category_dto.dart';
 import '../common/community_post_stats_dto.dart';
+import 'community_post_media_dto.dart';
 
 part 'community_post_dto.freezed.dart';
 part 'community_post_dto.g.dart';
@@ -16,7 +17,7 @@ class CommunityPostDto with _$CommunityPostDto {
     @Default(CommunityPostCategoryDto()) CommunityPostCategoryDto category,
     @Default('') String title,
     @Default('') String content,
-    @Default([]) List<String> images,
+    @Default([]) List<CommunityPostMediaDto> media,
     @Default('ACTIVE') String status,
     @Default(CommunityPostStatsDto()) CommunityPostStatsDto stats,
     String? myReaction,

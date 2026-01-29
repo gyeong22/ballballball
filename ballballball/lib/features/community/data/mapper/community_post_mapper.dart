@@ -8,6 +8,7 @@ import '../dto/post/request/community_post_update_request_dto.dart';
 import '../dto/post/response/community_post_dto.dart';
 import '../dto/post/response/community_post_list_dto.dart';
 import '../dto/post/response/community_post_list_item_dto.dart';
+import '../dto/post/response/community_post_media_dto.dart';
 import '../dto/user/community_user_dto.dart';
 
 class CommunityPostMapper {
@@ -21,7 +22,7 @@ class CommunityPostMapper {
       content: dto.content,
       category: dto.category.name,
       categoryId: dto.category.id,
-      images: dto.images,
+      images: _mediaUrls(dto.media),
       author: _toUserEntity(dto.author),
       viewCount: dto.stats.viewCount,
       commentCount: dto.stats.commentCount,
@@ -100,5 +101,13 @@ class CommunityPostMapper {
 
   static DateTime _parseDate(String value) {
     return DateTime.tryParse(value) ?? DateTime.fromMillisecondsSinceEpoch(0);
+  }
+
+  static List<String> _mediaUrls(List<CommunityPostMediaDto> media) {
+    return media
+        .where((item) => item.url.isNotEmpty)
+        .where((item) => item.type.isEmpty || item.type == 'IMAGE')
+        .map((item) => item.url)
+        .toList();
   }
 }

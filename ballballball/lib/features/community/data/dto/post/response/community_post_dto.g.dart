@@ -19,8 +19,9 @@ _$CommunityPostDtoImpl _$$CommunityPostDtoImplFromJson(
               json['category'] as Map<String, dynamic>),
       title: json['title'] as String? ?? '',
       content: json['content'] as String? ?? '',
-      images: (json['images'] as List<dynamic>?)
-              ?.map((e) => e as String)
+      media: (json['media'] as List<dynamic>?)
+              ?.map((e) =>
+                  CommunityPostMediaDto.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
       status: json['status'] as String? ?? 'ACTIVE',
@@ -41,7 +42,7 @@ Map<String, dynamic> _$$CommunityPostDtoImplToJson(
       'category': instance.category,
       'title': instance.title,
       'content': instance.content,
-      'images': instance.images,
+      'media': instance.media.map((e) => e.toJson()).toList(),
       'status': instance.status,
       'stats': instance.stats,
       'myReaction': instance.myReaction,

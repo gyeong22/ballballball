@@ -25,7 +25,7 @@ mixin _$CommunityPostDto {
   CommunityPostCategoryDto get category => throw _privateConstructorUsedError;
   String get title => throw _privateConstructorUsedError;
   String get content => throw _privateConstructorUsedError;
-  List<String> get images => throw _privateConstructorUsedError;
+  List<CommunityPostMediaDto> get media => throw _privateConstructorUsedError;
   String get status => throw _privateConstructorUsedError;
   CommunityPostStatsDto get stats => throw _privateConstructorUsedError;
   String? get myReaction => throw _privateConstructorUsedError;
@@ -50,7 +50,7 @@ abstract class $CommunityPostDtoCopyWith<$Res> {
       CommunityPostCategoryDto category,
       String title,
       String content,
-      List<String> images,
+      List<CommunityPostMediaDto> media,
       String status,
       CommunityPostStatsDto stats,
       String? myReaction,
@@ -80,7 +80,7 @@ class _$CommunityPostDtoCopyWithImpl<$Res, $Val extends CommunityPostDto>
     Object? category = null,
     Object? title = null,
     Object? content = null,
-    Object? images = null,
+    Object? media = null,
     Object? status = null,
     Object? stats = null,
     Object? myReaction = freezed,
@@ -108,10 +108,10 @@ class _$CommunityPostDtoCopyWithImpl<$Res, $Val extends CommunityPostDto>
           ? _value.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
-      images: null == images
-          ? _value.images
-          : images // ignore: cast_nullable_to_non_nullable
-              as List<String>,
+      media: null == media
+          ? _value.media
+          : media // ignore: cast_nullable_to_non_nullable
+              as List<CommunityPostMediaDto>,
       status: null == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
@@ -174,7 +174,7 @@ abstract class _$$CommunityPostDtoImplCopyWith<$Res>
       CommunityPostCategoryDto category,
       String title,
       String content,
-      List<String> images,
+      List<CommunityPostMediaDto> media,
       String status,
       CommunityPostStatsDto stats,
       String? myReaction,
@@ -205,7 +205,7 @@ class __$$CommunityPostDtoImplCopyWithImpl<$Res>
     Object? category = null,
     Object? title = null,
     Object? content = null,
-    Object? images = null,
+    Object? media = null,
     Object? status = null,
     Object? stats = null,
     Object? myReaction = freezed,
@@ -233,10 +233,10 @@ class __$$CommunityPostDtoImplCopyWithImpl<$Res>
           ? _value.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
-      images: null == images
+      media: null == media
           ? _value._images
-          : images // ignore: cast_nullable_to_non_nullable
-              as List<String>,
+          : media // ignore: cast_nullable_to_non_nullable
+              as List<CommunityPostMediaDto>,
       status: null == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
@@ -270,13 +270,13 @@ class _$CommunityPostDtoImpl implements _CommunityPostDto {
       this.category = const CommunityPostCategoryDto(),
       this.title = '',
       this.content = '',
-      final List<String> images = const [],
+      final List<CommunityPostMediaDto> media = const [],
       this.status = 'ACTIVE',
       this.stats = const CommunityPostStatsDto(),
       this.myReaction,
       this.createdAt = '',
       this.updatedAt = ''})
-      : _images = images;
+      : _images = media;
 
   factory _$CommunityPostDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$CommunityPostDtoImplFromJson(json);
@@ -296,10 +296,10 @@ class _$CommunityPostDtoImpl implements _CommunityPostDto {
   @override
   @JsonKey()
   final String content;
-  final List<String> _images;
+  final List<CommunityPostMediaDto> _images;
   @override
   @JsonKey()
-  List<String> get images {
+  List<CommunityPostMediaDto> get media {
     if (_images is EqualUnmodifiableListView) return _images;
     // ignore: implicit_dynamic_type
     return EqualUnmodifiableListView(_images);
@@ -322,7 +322,7 @@ class _$CommunityPostDtoImpl implements _CommunityPostDto {
 
   @override
   String toString() {
-    return 'CommunityPostDto(postId: $postId, author: $author, category: $category, title: $title, content: $content, images: $images, status: $status, stats: $stats, myReaction: $myReaction, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'CommunityPostDto(postId: $postId, author: $author, category: $category, title: $title, content: $content, media: $media, status: $status, stats: $stats, myReaction: $myReaction, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -385,7 +385,7 @@ abstract class _CommunityPostDto implements CommunityPostDto {
       final CommunityPostCategoryDto category,
       final String title,
       final String content,
-      final List<String> images,
+      final List<CommunityPostMediaDto> media,
       final String status,
       final CommunityPostStatsDto stats,
       final String? myReaction,
@@ -406,7 +406,7 @@ abstract class _CommunityPostDto implements CommunityPostDto {
   @override
   String get content;
   @override
-  List<String> get images;
+  List<CommunityPostMediaDto> get media;
   @override
   String get status;
   @override
