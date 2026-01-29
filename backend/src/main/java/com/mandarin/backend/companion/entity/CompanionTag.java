@@ -6,6 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.OffsetDateTime;
+
 @Entity
 @Table(name = "companion_tag")
 @AllArgsConstructor
@@ -25,4 +27,5 @@ public class CompanionTag {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "companion_id", nullable = false)
     private Companion companion;
+
 }
