@@ -72,15 +72,18 @@ public class PostServiceImpl implements PostService {
         }
         int limit = size > 0 ? size : 30;
 
+        // ✅ 핵심: nativeQuery status는 String으로 넘긴다 (VARCHAR 컬럼 대응)
+        final String activeStatus = PostStatus.ACTIVE.name();
+
         List<Post> posts;
         if (categoryId == null) {
             posts = (cursor == null)
-                    ? postRepository.findActiveWithLimit(PostStatus.ACTIVE, limit)
-                    : postRepository.findActiveWithCursor(PostStatus.ACTIVE, cursor, limit);
+                    ? postRepository.findActiveWithLimit(activeStatus, limit)
+                    : postRepository.findActiveWithCursor(activeStatus, cursor, limit);
         } else {
             posts = (cursor == null)
-                    ? postRepository.findActiveWithCategoryLimit(PostStatus.ACTIVE, categoryId, limit)
-                    : postRepository.findActiveWithCategoryCursor(PostStatus.ACTIVE, categoryId, cursor, limit);
+                    ? postRepository.findActiveWithCategoryLimit(activeStatus, categoryId, limit)
+                    : postRepository.findActiveWithCategoryCursor(activeStatus, categoryId, cursor, limit);
         }
 
         List<Long> authorIds = new ArrayList<>();
@@ -153,7 +156,7 @@ public class PostServiceImpl implements PostService {
 
         post.update(request.getTitle(), request.getContent(), category, null);
 
-        List<String> images = handleImagesUpdate(postId, request.getImages());
+        handleImagesUpdate(postId, request.getImages());
 
         PostStatsResponse stats = statsForRead(post);
         AuthorSummaryResponse author = loadAuthor(post.getAuthorId());
@@ -195,19 +198,11 @@ public class PostServiceImpl implements PostService {
         }
     }
 
-    private List<String> handleImagesUpdate(Long postId, List<String> images) {
-        if (images == null) {
-            List<PostMedia> medias = postMediaRepository.findByPostIdOrderByIdAsc(postId);
-            List<String> keys = new ArrayList<>();
-            for (PostMedia media : medias) {
-                keys.add(media.getMediaKey());
-            }
-            return keys;
-        }
+    private void handleImagesUpdate(Long postId, List<String> images) {
+        if (images == null) return;
         postMediaRepository.deleteByPostId(postId);
         List<String> normalized = normalizeImages(images);
         saveImages(postId, normalized);
-        return normalized;
     }
 
     private List<String> normalizeImages(List<String> images) {

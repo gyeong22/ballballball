@@ -18,6 +18,4 @@ public class CompanionUpdateRequest {
     private String content;
     private int maxParticipants;
     private CompanionCategory category;
-    @Enumerated(EnumType.STRING)
-    private CompanionStatus status;
 }
