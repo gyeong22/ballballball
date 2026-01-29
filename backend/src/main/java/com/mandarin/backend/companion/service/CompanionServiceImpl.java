@@ -90,7 +90,7 @@ public class CompanionServiceImpl implements CompanionService {
     }
 
     @Override
-    public CompanionViewResponse getCompanion(Long companionId) {
+    public CompanionViewResponse getCompanion(Long companionId, Long userId) {
         CompanionViewResponse baseView =
                 companionRepository.findCompanionViewById(companionId)
                         .orElseThrow(() ->
@@ -99,7 +99,7 @@ public class CompanionServiceImpl implements CompanionService {
 
         return buildCompanionViewResponses(
                 List.of(baseView),
-                1L
+                userId
         ).get(0);
     }
 

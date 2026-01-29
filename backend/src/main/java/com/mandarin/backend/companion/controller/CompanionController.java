@@ -8,10 +8,12 @@ import com.mandarin.backend.companion.dto.CompanionUpdateRequest;
 import com.mandarin.backend.companion.embedding.entity.CompanionContentEmbedding;
 import com.mandarin.backend.companion.embedding.service.CompanionEmbService;
 import com.mandarin.backend.companion.service.CompanionService;
+import com.mandarin.backend.security.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -79,9 +81,10 @@ public class CompanionController {
 
 
     @GetMapping("/{companionId}")
-    public ResponseEntity<?> getCompanionDetail(@PathVariable Long companionId){
+    public ResponseEntity<?> getCompanionDetail(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal){
+        Long userId = principal != null ? principal.getUserId() : 1L;
 
-        return ResponseEntity.ok(ApiResponse.success(Map.of("companion", companionService.getCompanion(companionId))));
+        return ResponseEntity.ok(ApiResponse.success(Map.of("companion", companionService.getCompanion(companionId, userId))));
     }
 
 
