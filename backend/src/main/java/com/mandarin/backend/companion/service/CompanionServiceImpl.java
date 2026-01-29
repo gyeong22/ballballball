@@ -6,6 +6,10 @@ import com.mandarin.backend.companion.repository.ApplicationRepository;
 import com.mandarin.backend.companion.repository.CompanionRepository;
 import com.mandarin.backend.companion.repository.CompanionTagRepository;
 import com.mandarin.backend.companion.repository.ParticipantRepository;
+import com.mandarin.backend.user.entity.SocialLogin;
+import com.mandarin.backend.user.entity.User;
+import com.mandarin.backend.user.repository.SocialLoginRepository;
+import com.mandarin.backend.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -23,6 +27,8 @@ public class CompanionServiceImpl implements CompanionService {
     private final ParticipantRepository participantRepository;
     private final ApplicationRepository applicationRepository;
     private final CompanionTagRepository companionTagRepository;
+    private final UserRepository userRepository;
+    private final SocialLoginRepository socialLoginRepository;
 
 
     @Override
@@ -50,11 +56,8 @@ public class CompanionServiceImpl implements CompanionService {
 
     @Override
     public List<CompanionViewResponse> getCompanionList(Long userId) {
-        log.info("네?");
         List<CompanionViewResponse> baseViews =
                 companionRepository.findCompanionBaseViews();
-        log.info("in~!~!~!");
-        log.info("response : {}", baseViews);
         return buildCompanionViewResponses(baseViews, 1L);
     }
 
@@ -73,6 +76,7 @@ public class CompanionServiceImpl implements CompanionService {
             baseViews = companionRepository.findCompanionViewByHosted(userId);
             return buildCompanionViewResponses(baseViews, null);
         } else { //내가 참여한 동행
+            log.info("");
             baseViews = companionRepository.findCompanionViewByParticipated(userId);
             return buildCompanionViewResponses(baseViews, userId);
         }
@@ -150,7 +154,7 @@ public class CompanionServiceImpl implements CompanionService {
 
         // 동행 참여자 생성
         CompanionParticipant participant =
-                CompanionParticipant.create(application.getCompanionId(), application.getApplicationId());
+                CompanionParticipant.create(application.getCompanionId(), application.getApplicationId(), "MEMBER");
 
         participantRepository.save(participant);
     }
@@ -205,8 +209,57 @@ public class CompanionServiceImpl implements CompanionService {
     }
 
     @Override
-    public ApplicationDetailResponse getAppliation(Long applicationId) {
-        return null;
+    @Transactional(readOnly = true)
+    public ApplicationDetailResponse getApplication(Long applicationId) {
+
+        CompanionApplication application = applicationRepository.findById(applicationId)
+                .orElseThrow(() -> new IllegalArgumentException("동행 신청 내역이 존재하지 않습니다."));
+
+
+        Companion companion = companionRepository.findById(application.getCompanionId())
+                .orElseThrow(() -> new IllegalArgumentException("동행 정보가 존재하지 않습니다."));
+
+
+//        User user = userRepository.findById(application.getApplicationId())
+//                .orElseThrow(() -> new IllegalArgumentException("신청 유저가 존재하지 않습니다."));
+//
+//
+//        SocialLogin socialLogin = socialLoginRepository.findByUser(user).orElse(null);
+
+        return new ApplicationDetailResponse(
+                application.getApplicationId(),
+                application.getCreatedAt(),
+                application.getMessage(),
+
+                companion.getCompanionId(),
+                companion.getTitle(),
+
+                1L,
+                "오오타니 민경",
+                "20대",
+                "여자",
+                null
+        );
+//        return new ApplicationDetailResponse(
+//                application.getApplicationId(),
+//                application.getCreatedAt(),
+//                application.getMessage(),
+//
+//                companion.getCompanionId(),
+//                companion.getTitle(),
+//
+//                user.getUserId(),
+//                user.getNickname(),
+//                socialLogin != null ? socialLogin.getAgeRange() : null,
+//                socialLogin != null ? socialLogin.getGender(): null,
+//                user.getProfileImageUrl()
+//        );
+    }
+
+    @Override
+    public void participate(Long companionId, Long participantId) {
+        CompanionParticipant participant = CompanionParticipant.create(companionId, participantId, "HOST");
+        participantRepository.save(participant);
     }
 
 
@@ -251,7 +304,6 @@ public class CompanionServiceImpl implements CompanionService {
             v.setCurrentParticipants(countMap.getOrDefault(id, 0));
             v.setParticipate(participatedSet.contains(id));
         });
-
         return baseViews;
     }
 
