@@ -2,17 +2,12 @@ package com.mandarin.backend.companion.controller;
 
 
 import com.mandarin.backend.common.response.ApiResponse;
-import com.mandarin.backend.companion.dto.ParticipantInfoResponse;
 import com.mandarin.backend.companion.embedding.service.CompanionEmbService;
 import com.mandarin.backend.companion.entity.CompanionApplication;
 import com.mandarin.backend.companion.service.CompanionService;
-import com.mandarin.backend.recommendation.repository.UserEmbeddingJdbcRepository;
-import com.mandarin.backend.recommendation.service.UserEmbeddingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/applications")
@@ -34,7 +29,7 @@ public class ApplicationController {
 
         int count = companionService.getParticipantCount(companionId) - 1;
 
-        companionEmbService.updateProfileEmb(
+        companionEmbService.updateProfileEmbOnJoin(
                 companionId,
                 applicationId,
                 count,

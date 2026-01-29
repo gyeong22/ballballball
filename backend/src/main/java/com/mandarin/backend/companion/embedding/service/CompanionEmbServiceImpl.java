@@ -107,7 +107,7 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
 
     @Transactional
     @Override
-    public void updateProfileEmb(Long companionId, Long userId, int count, String ver) {
+    public void updateProfileEmbOnJoin(Long companionId, Long userId, int count, String ver) {
 
         CompanionProfileEmbedding profileEmbedding =
                 profileEmbRepository.findByCompanionId(companionId)
@@ -148,6 +148,29 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
         return VectorUtil.l2Normalize(avgNew);
     }
 
+    public static float[] averageRemove(
+            float[] avgCur,
+            long count,
+            float[] userVec
+    ) {
+        int dim = avgCur != null ? avgCur.length : userVec.length;
+
+        if (count <= 1) {
+            // 마지막 유저가 나간 경우
+            return new float[dim]; // 근데 이런 일은 없긴 해요
+        }
+
+        float[] avgNew = new float[dim];
+
+        float inv = 1.0f / (count - 1);
+
+        for (int i = 0; i < dim; i++) {
+            avgNew[i] = (avgCur[i] * count - userVec[i]) * inv;
+        }
+
+        return VectorUtil.l2Normalize(avgNew);
+    }
+
 
     @Override
     public String contentTemplate(String title, String content, String[] tags) {
@@ -170,5 +193,23 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
         }
 
         return sb.toString();
+    }
+    @Transactional
+    @Override
+    public void updateProfileEmbOnLeave(Long companionId, Long userId, int count, String ver) {
+        CompanionProfileEmbedding profileEmbedding =
+                profileEmbRepository.findByCompanionId(companionId)
+                        .orElseThrow(() ->
+                                new IllegalStateException("프로필 임베딩 row 없음. companionId=" + companionId));
+
+
+        float [] avg_old = companionContentEmbeddingJdbcRepository.getEmbedding(companionId);
+
+        float [] user_vec = userEmbeddingJdbcRepository.getEmbedding(userId);
+
+
+
+        jdbcRepository.updateProfileEmbedding(companionId, averageRemove(avg_old, count, user_vec));
+        profileEmbedding.updateProfile(count, ver);
     }
 }
