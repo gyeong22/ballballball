@@ -8,4 +8,8 @@ import java.util.List;
 public interface PostMediaRepository extends JpaRepository<PostMedia, Long> {
     List<PostMedia> findByPostId(Long postId);
     void deleteByPostId(Long postId);
+
+    List<PostMedia> findByPostIdOrderByIdAsc(Long postId);
+    List<PostMedia> findByPostIdInOrderByPostIdAscIdAsc(List<Long> postIds);
+
 }
