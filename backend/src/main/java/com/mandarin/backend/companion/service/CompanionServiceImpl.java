@@ -65,7 +65,7 @@ public class CompanionServiceImpl implements CompanionService {
     public List<CompanionViewResponse> getCompanionListByHost(Long hostUserId) {
         List<CompanionViewResponse> baseViews =
                 companionRepository.findCompanionViewByHosted(hostUserId);
-        return buildCompanionViewResponses(baseViews, null);
+        return buildCompanionViewResponses(baseViews, 1L);
     }
 
     @Override
@@ -74,7 +74,7 @@ public class CompanionServiceImpl implements CompanionService {
 
         if ("hosted".equals(type)) {  //내가 만든 동행
             baseViews = companionRepository.findCompanionViewByHosted(userId);
-            return buildCompanionViewResponses(baseViews, null);
+            return buildCompanionViewResponses(baseViews, 1L);
         } else { //내가 참여한 동행
             log.info("");
             baseViews = companionRepository.findCompanionViewByParticipated(userId);
@@ -86,7 +86,7 @@ public class CompanionServiceImpl implements CompanionService {
     public List<CompanionViewResponse> getCompanionListByCategory(String category) {
         List<CompanionViewResponse> baseViews =
                 companionRepository.findCompanionViewByCategory(CompanionCategory.valueOf(category));
-        return buildCompanionViewResponses(baseViews, null);
+        return buildCompanionViewResponses(baseViews, 1L);
     }
 
     @Override
@@ -99,7 +99,7 @@ public class CompanionServiceImpl implements CompanionService {
 
         return buildCompanionViewResponses(
                 List.of(baseView),
-                null
+                1L
         ).get(0);
     }
 
