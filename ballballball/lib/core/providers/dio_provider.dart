@@ -29,12 +29,20 @@ Dio dio(DioRef ref) {
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) async {
-        final tokens = await ref.read(authStorageProvider).readTokens();
-        final accessToken = tokens.accessToken;
-        if (accessToken != null &&
-            accessToken.isNotEmpty &&
-            !options.headers.containsKey('Authorization')) {
-          options.headers['Authorization'] = 'Bearer $accessToken';
+        try {
+          final tokens = await ref.read(authStorageProvider).readTokens();
+          final accessToken = tokens.accessToken;
+          print('🔑 [Auth Interceptor] accessToken: ${accessToken != null ? "${accessToken.substring(0, 20)}..." : "null"}');
+          if (accessToken != null &&
+              accessToken.isNotEmpty &&
+              !options.headers.containsKey('Authorization')) {
+            options.headers['Authorization'] = 'Bearer $accessToken';
+            print('🔑 [Auth Interceptor] Authorization header added');
+          } else {
+            print('🔑 [Auth Interceptor] Token not added - token empty or header exists');
+          }
+        } catch (e) {
+          print('🔑 [Auth Interceptor] Error reading token: $e');
         }
         handler.next(options);
       },

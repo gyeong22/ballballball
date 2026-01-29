@@ -76,6 +76,7 @@ class _CompanionListScreenState extends ConsumerState<CompanionListScreen> {
         empty: () => const CompanionEmptyView(),
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'companion_fab',
         onPressed: () {
           Navigator.of(context).push(
             MaterialPageRoute(

@@ -285,7 +285,7 @@ class __$$ChatMessageListDataDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$ChatMessageListDataDtoImpl implements _ChatMessageListDataDto {
   const _$ChatMessageListDataDtoImpl(
-      {required final List<ChatMessageItemDto> messages,
+      {final List<ChatMessageItemDto> messages = const [],
       this.nextCursor,
       this.hasNext = false})
       : _messages = messages;
@@ -295,6 +295,7 @@ class _$ChatMessageListDataDtoImpl implements _ChatMessageListDataDto {
 
   final List<ChatMessageItemDto> _messages;
   @override
+  @JsonKey()
   List<ChatMessageItemDto> get messages {
     if (_messages is EqualUnmodifiableListView) return _messages;
     // ignore: implicit_dynamic_type
@@ -345,7 +346,7 @@ class _$ChatMessageListDataDtoImpl implements _ChatMessageListDataDto {
 
 abstract class _ChatMessageListDataDto implements ChatMessageListDataDto {
   const factory _ChatMessageListDataDto(
-      {required final List<ChatMessageItemDto> messages,
+      {final List<ChatMessageItemDto> messages,
       final int? nextCursor,
       final bool hasNext}) = _$ChatMessageListDataDtoImpl;
 

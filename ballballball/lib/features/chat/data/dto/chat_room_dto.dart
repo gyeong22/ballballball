@@ -17,7 +17,7 @@ class ChatRoomListResponseDto with _$ChatRoomListResponseDto {
 @freezed
 class ChatRoomListDataDto with _$ChatRoomListDataDto {
   const factory ChatRoomListDataDto({
-    required List<ChatRoomListItemDto> rooms,
+    @Default([]) List<ChatRoomListItemDto> rooms,
     int? nextCursor,
     @Default(false) bool hasNext,
   }) = _ChatRoomListDataDto;
@@ -60,7 +60,7 @@ class ChatRoomMemberListResponseDto with _$ChatRoomMemberListResponseDto {
 @freezed
 class ChatRoomMemberListDataDto with _$ChatRoomMemberListDataDto {
   const factory ChatRoomMemberListDataDto({
-    required List<ChatRoomMemberItemDto> members,
+    @Default([]) @JsonKey(name: 'items') List<ChatRoomMemberItemDto> members,
   }) = _ChatRoomMemberListDataDto;
 
   factory ChatRoomMemberListDataDto.fromJson(Map<String, dynamic> json) =>

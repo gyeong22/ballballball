@@ -25,8 +25,16 @@ class ChatDataSourceImpl implements ChatDataSource {
       data: {'companionId': companionId},
     );
 
-    final roomData = CreateCompanionChatRoomResponseDto.fromJson(response.data);
-    final roomId = roomData.data.roomId;
+    // 서버가 data를 int(roomId)로 직접 반환하는 경우 처리
+    final data = response.data['data'];
+    final int roomId;
+    if (data is int) {
+      roomId = data;
+    } else if (data is Map<String, dynamic>) {
+      roomId = data['roomId'] as int;
+    } else {
+      throw Exception('Unexpected response format for chat room creation');
+    }
 
     return getChatRoomById(roomId);
   }
@@ -42,7 +50,20 @@ class ChatDataSourceImpl implements ChatDataSource {
     final members = futures[0] as List<ChatRoomMemberItemDto>;
     final messages = futures[1] as List<ChatMessageEntity>;
 
-    final participants = ChatMapper.mapMemberListDtoToParticipants(members);
+    List<ChatParticipant> participants = ChatMapper.mapMemberListDtoToParticipants(members);
+
+    // 멤버 목록이 비어있으면 현재 사용자를 방장으로 추가
+    if (participants.isEmpty) {
+      final currentUserId = _getCurrentUserId();
+      participants = [
+        ChatParticipant(
+          id: currentUserId.toString(),
+          nickname: '나',
+          profileImg: '',
+          isHost: true,
+        ),
+      ];
+    }
 
     return ChatRoomEntity(
       id: roomId,

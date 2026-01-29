@@ -277,7 +277,7 @@ class __$$ChatRoomListDataDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$ChatRoomListDataDtoImpl implements _ChatRoomListDataDto {
   const _$ChatRoomListDataDtoImpl(
-      {required final List<ChatRoomListItemDto> rooms,
+      {final List<ChatRoomListItemDto> rooms = const [],
       this.nextCursor,
       this.hasNext = false})
       : _rooms = rooms;
@@ -287,6 +287,7 @@ class _$ChatRoomListDataDtoImpl implements _ChatRoomListDataDto {
 
   final List<ChatRoomListItemDto> _rooms;
   @override
+  @JsonKey()
   List<ChatRoomListItemDto> get rooms {
     if (_rooms is EqualUnmodifiableListView) return _rooms;
     // ignore: implicit_dynamic_type
@@ -337,7 +338,7 @@ class _$ChatRoomListDataDtoImpl implements _ChatRoomListDataDto {
 
 abstract class _ChatRoomListDataDto implements ChatRoomListDataDto {
   const factory _ChatRoomListDataDto(
-      {required final List<ChatRoomListItemDto> rooms,
+      {final List<ChatRoomListItemDto> rooms,
       final int? nextCursor,
       final bool hasNext}) = _$ChatRoomListDataDtoImpl;
 
@@ -868,6 +869,7 @@ ChatRoomMemberListDataDto _$ChatRoomMemberListDataDtoFromJson(
 
 /// @nodoc
 mixin _$ChatRoomMemberListDataDto {
+  @JsonKey(name: 'items')
   List<ChatRoomMemberItemDto> get members => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -882,7 +884,7 @@ abstract class $ChatRoomMemberListDataDtoCopyWith<$Res> {
           $Res Function(ChatRoomMemberListDataDto) then) =
       _$ChatRoomMemberListDataDtoCopyWithImpl<$Res, ChatRoomMemberListDataDto>;
   @useResult
-  $Res call({List<ChatRoomMemberItemDto> members});
+  $Res call({@JsonKey(name: 'items') List<ChatRoomMemberItemDto> members});
 }
 
 /// @nodoc
@@ -919,7 +921,7 @@ abstract class _$$ChatRoomMemberListDataDtoImplCopyWith<$Res>
       __$$ChatRoomMemberListDataDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({List<ChatRoomMemberItemDto> members});
+  $Res call({@JsonKey(name: 'items') List<ChatRoomMemberItemDto> members});
 }
 
 /// @nodoc
@@ -950,7 +952,8 @@ class __$$ChatRoomMemberListDataDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$ChatRoomMemberListDataDtoImpl implements _ChatRoomMemberListDataDto {
   const _$ChatRoomMemberListDataDtoImpl(
-      {required final List<ChatRoomMemberItemDto> members})
+      {@JsonKey(name: 'items')
+      final List<ChatRoomMemberItemDto> members = const []})
       : _members = members;
 
   factory _$ChatRoomMemberListDataDtoImpl.fromJson(Map<String, dynamic> json) =>
@@ -958,6 +961,7 @@ class _$ChatRoomMemberListDataDtoImpl implements _ChatRoomMemberListDataDto {
 
   final List<ChatRoomMemberItemDto> _members;
   @override
+  @JsonKey(name: 'items')
   List<ChatRoomMemberItemDto> get members {
     if (_members is EqualUnmodifiableListView) return _members;
     // ignore: implicit_dynamic_type
@@ -999,13 +1003,14 @@ class _$ChatRoomMemberListDataDtoImpl implements _ChatRoomMemberListDataDto {
 
 abstract class _ChatRoomMemberListDataDto implements ChatRoomMemberListDataDto {
   const factory _ChatRoomMemberListDataDto(
-          {required final List<ChatRoomMemberItemDto> members}) =
+          {@JsonKey(name: 'items') final List<ChatRoomMemberItemDto> members}) =
       _$ChatRoomMemberListDataDtoImpl;
 
   factory _ChatRoomMemberListDataDto.fromJson(Map<String, dynamic> json) =
       _$ChatRoomMemberListDataDtoImpl.fromJson;
 
   @override
+  @JsonKey(name: 'items')
   List<ChatRoomMemberItemDto> get members;
   @override
   @JsonKey(ignore: true)

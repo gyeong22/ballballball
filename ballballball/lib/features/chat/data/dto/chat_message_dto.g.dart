@@ -22,9 +22,11 @@ Map<String, dynamic> _$$ChatMessageListResponseDtoImplToJson(
 _$ChatMessageListDataDtoImpl _$$ChatMessageListDataDtoImplFromJson(
         Map<String, dynamic> json) =>
     _$ChatMessageListDataDtoImpl(
-      messages: (json['messages'] as List<dynamic>)
-          .map((e) => ChatMessageItemDto.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      messages: (json['messages'] as List<dynamic>?)
+              ?.map(
+                  (e) => ChatMessageItemDto.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
       nextCursor: (json['nextCursor'] as num?)?.toInt(),
       hasNext: json['hasNext'] as bool? ?? false,
     );

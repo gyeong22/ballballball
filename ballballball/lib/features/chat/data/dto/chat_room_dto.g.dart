@@ -21,9 +21,11 @@ Map<String, dynamic> _$$ChatRoomListResponseDtoImplToJson(
 _$ChatRoomListDataDtoImpl _$$ChatRoomListDataDtoImplFromJson(
         Map<String, dynamic> json) =>
     _$ChatRoomListDataDtoImpl(
-      rooms: (json['rooms'] as List<dynamic>)
-          .map((e) => ChatRoomListItemDto.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      rooms: (json['rooms'] as List<dynamic>?)
+              ?.map((e) =>
+                  ChatRoomListItemDto.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
       nextCursor: (json['nextCursor'] as num?)?.toInt(),
       hasNext: json['hasNext'] as bool? ?? false,
     );
@@ -82,15 +84,17 @@ Map<String, dynamic> _$$ChatRoomMemberListResponseDtoImplToJson(
 _$ChatRoomMemberListDataDtoImpl _$$ChatRoomMemberListDataDtoImplFromJson(
         Map<String, dynamic> json) =>
     _$ChatRoomMemberListDataDtoImpl(
-      members: (json['members'] as List<dynamic>)
-          .map((e) => ChatRoomMemberItemDto.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      members: (json['items'] as List<dynamic>?)
+              ?.map((e) =>
+                  ChatRoomMemberItemDto.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$$ChatRoomMemberListDataDtoImplToJson(
         _$ChatRoomMemberListDataDtoImpl instance) =>
     <String, dynamic>{
-      'members': instance.members,
+      'items': instance.members,
     };
 
 _$ChatRoomMemberItemDtoImpl _$$ChatRoomMemberItemDtoImplFromJson(
