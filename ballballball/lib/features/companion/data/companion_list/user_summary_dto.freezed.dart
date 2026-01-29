@@ -20,7 +20,7 @@ UserSummaryDto _$UserSummaryDtoFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$UserSummaryDto {
-  int get userId => throw _privateConstructorUsedError;
+  int? get userId => throw _privateConstructorUsedError;
   String? get profileImg => throw _privateConstructorUsedError;
   String get username => throw _privateConstructorUsedError;
   String get ageGroup => throw _privateConstructorUsedError;
@@ -39,7 +39,7 @@ abstract class $UserSummaryDtoCopyWith<$Res> {
       _$UserSummaryDtoCopyWithImpl<$Res, UserSummaryDto>;
   @useResult
   $Res call(
-      {int userId,
+      {int? userId,
       String? profileImg,
       String username,
       String ageGroup,
@@ -59,17 +59,17 @@ class _$UserSummaryDtoCopyWithImpl<$Res, $Val extends UserSummaryDto>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? userId = null,
+    Object? userId = freezed,
     Object? profileImg = freezed,
     Object? username = null,
     Object? ageGroup = null,
     Object? gender = null,
   }) {
     return _then(_value.copyWith(
-      userId: null == userId
+      userId: freezed == userId
           ? _value.userId
           : userId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as int?,
       profileImg: freezed == profileImg
           ? _value.profileImg
           : profileImg // ignore: cast_nullable_to_non_nullable
@@ -99,7 +99,7 @@ abstract class _$$UserSummaryDtoImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {int userId,
+      {int? userId,
       String? profileImg,
       String username,
       String ageGroup,
@@ -117,17 +117,17 @@ class __$$UserSummaryDtoImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? userId = null,
+    Object? userId = freezed,
     Object? profileImg = freezed,
     Object? username = null,
     Object? ageGroup = null,
     Object? gender = null,
   }) {
     return _then(_$UserSummaryDtoImpl(
-      userId: null == userId
+      userId: freezed == userId
           ? _value.userId
           : userId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as int?,
       profileImg: freezed == profileImg
           ? _value.profileImg
           : profileImg // ignore: cast_nullable_to_non_nullable
@@ -152,7 +152,7 @@ class __$$UserSummaryDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$UserSummaryDtoImpl implements _UserSummaryDto {
   const _$UserSummaryDtoImpl(
-      {required this.userId,
+      {this.userId,
       this.profileImg,
       required this.username,
       required this.ageGroup,
@@ -162,7 +162,7 @@ class _$UserSummaryDtoImpl implements _UserSummaryDto {
       _$$UserSummaryDtoImplFromJson(json);
 
   @override
-  final int userId;
+  final int? userId;
   @override
   final String? profileImg;
   @override
@@ -214,7 +214,7 @@ class _$UserSummaryDtoImpl implements _UserSummaryDto {
 
 abstract class _UserSummaryDto implements UserSummaryDto {
   const factory _UserSummaryDto(
-      {required final int userId,
+      {final int? userId,
       final String? profileImg,
       required final String username,
       required final String ageGroup,
@@ -224,7 +224,7 @@ abstract class _UserSummaryDto implements UserSummaryDto {
       _$UserSummaryDtoImpl.fromJson;
 
   @override
-  int get userId;
+  int? get userId;
   @override
   String? get profileImg;
   @override

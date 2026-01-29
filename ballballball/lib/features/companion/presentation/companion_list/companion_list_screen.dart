@@ -7,9 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/widgets/app_bar/category_search_app_bar.dart';
 import '../../domain/companion_list/companion_category.dart';
 import 'companion_list_provider.dart';
+import 'companion_recommendation_provider.dart';
 import 'widgets/companion_card.dart';
 import 'widgets/companion_empty_view.dart';
 import 'widgets/companion_loading_indicator.dart';
+import 'widgets/companion_recommendation_section.dart';
 
 /// 동행 목록 화면
 class CompanionListScreen extends ConsumerStatefulWidget {
@@ -97,32 +99,49 @@ class _CompanionListScreenState extends ConsumerState<CompanionListScreen> {
       ) {
     return RefreshIndicator(
       onRefresh: () async {
-        await ref.read(companionListNotifierProvider.notifier).refresh();
+        // 추천 목록과 일반 목록 동시 새로고침
+        await Future.wait([
+          ref.read(companionListNotifierProvider.notifier).refresh(),
+          ref.read(companionRecommendationNotifierProvider.notifier).refresh(),
+        ]);
       },
-      child: ListView.builder(
+      child: CustomScrollView(
         controller: _scrollController,
-        padding: const EdgeInsets.only(top: 8, bottom: 80),
-        itemCount: companions.length + (hasMore ? 1 : 0),
-        itemBuilder: (context, index) {
-          // 페이지네이션 로딩 표시
-          if (index >= companions.length) {
-            return const CompanionLoadingIndicator();
-          }
+        slivers: [
+          // 추천 동행 섹션
+          const SliverToBoxAdapter(
+            child: CompanionRecommendationSection(),
+          ),
+          // 일반 동행 목록
+          SliverPadding(
+            padding: const EdgeInsets.only(top: 8, bottom: 80),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  // 페이지네이션 로딩 표시
+                  if (index >= companions.length) {
+                    return const CompanionLoadingIndicator();
+                  }
 
-          final companion = companions[index];
-          return CompanionCard(
-            companion: companion,
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => CompanionDetailScreen(
-                    companionId: companion.id,
-                  ),
-                ),
-              );
-            },
-          );
-        },
+                  final companion = companions[index];
+                  return CompanionCard(
+                    companion: companion,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => CompanionDetailScreen(
+                            companionId: companion.id,
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+                childCount: companions.length + (hasMore ? 1 : 0),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

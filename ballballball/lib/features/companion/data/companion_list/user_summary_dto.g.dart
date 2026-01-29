@@ -8,7 +8,7 @@ part of 'user_summary_dto.dart';
 
 _$UserSummaryDtoImpl _$$UserSummaryDtoImplFromJson(Map<String, dynamic> json) =>
     _$UserSummaryDtoImpl(
-      userId: (json['userId'] as num).toInt(),
+      userId: (json['userId'] as num?)?.toInt(),
       profileImg: json['profileImg'] as String?,
       username: json['username'] as String,
       ageGroup: json['ageGroup'] as String,

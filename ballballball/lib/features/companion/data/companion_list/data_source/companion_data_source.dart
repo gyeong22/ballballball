@@ -1,5 +1,6 @@
 import '../companion_list_dto.dart';
 import '../companion_response_dto.dart';
+import '../dto/companion_recommendation_dto.dart';
 
 /// 동행 DataSource 인터페이스
 abstract interface class CompanionDataSource {
@@ -49,4 +50,16 @@ abstract interface class CompanionDataSource {
   ///
   /// Throws: DioException 등
   Future<void> updateCompanion(int id, Map<String, dynamic> data);
+
+  /// 추천 동행 조회
+  ///
+  /// [sessionId] 세션 ID
+  /// [size] 추천 개수 (기본값: 3)
+  ///
+  /// Returns: 추천 동행 응답 DTO
+  /// Throws: DioException 등
+  Future<CompanionRecommendationDto> fetchRecommendations({
+    required String sessionId,
+    int size = 3,
+  });
 }

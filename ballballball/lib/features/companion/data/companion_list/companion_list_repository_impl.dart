@@ -99,4 +99,21 @@ class CompanionRepositoryImpl implements CompanionRepository {
       rethrow;
     }
   }
+
+  @override
+  Future<List<CompanionEntity>> getRecommendations({
+    required String sessionId,
+    int size = 3,
+  }) async {
+    try {
+      final response = await _dataSource.fetchRecommendations(
+        sessionId: sessionId,
+        size: size,
+      );
+
+      return CompanionMapper.toEntityList(response.companions);
+    } catch (e) {
+      rethrow;
+    }
+  }
 }
