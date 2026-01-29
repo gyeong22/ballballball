@@ -2,12 +2,14 @@ package com.mandarin.backend.dutchpay.service;
 
 import com.mandarin.backend.dutchpay.client.TossPaymentsClient;
 import com.mandarin.backend.dutchpay.dto.request.DutchpayCancelRequest;
+import com.mandarin.backend.dutchpay.dto.request.DutchpayCreateRequest;
 import com.mandarin.backend.dutchpay.dto.request.DutchpayPaymentConfirmRequest;
 import com.mandarin.backend.dutchpay.dto.response.*;
 import com.mandarin.backend.dutchpay.entity.Dutchpay;
 import com.mandarin.backend.dutchpay.entity.DutchpayPayment;
 import com.mandarin.backend.dutchpay.entity.DutchpayPaymentStatus;
 import com.mandarin.backend.dutchpay.entity.DutchpayStatus;
+import com.mandarin.backend.dutchpay.repository.CompanionParticipantRepository;
 import com.mandarin.backend.dutchpay.repository.DutchpayPaymentRepository;
 import com.mandarin.backend.dutchpay.repository.DutchpayRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.HttpClientErrorException;
 
 import java.time.OffsetDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -26,11 +30,12 @@ public class DutchpayServiceImpl implements DutchpayService {
     private final DutchpayRepository dutchpayRepository;
     private final DutchpayPaymentRepository paymentRepository;
     private final TossPaymentsClient tossPaymentsClient;
-
-    public DutchpayServiceImpl(DutchpayRepository dutchpayRepository, DutchpayPaymentRepository paymentRepository, TossPaymentsClient tossPaymentsClient) {
+    private final CompanionParticipantRepository companionParticipantRepository;
+    public DutchpayServiceImpl(DutchpayRepository dutchpayRepository, DutchpayPaymentRepository paymentRepository, TossPaymentsClient tossPaymentsClient, CompanionParticipantRepository companionParticipantRepository) {
         this.dutchpayRepository = dutchpayRepository;
         this.paymentRepository = paymentRepository;
         this.tossPaymentsClient = tossPaymentsClient;
+        this.companionParticipantRepository = companionParticipantRepository;
     }
     @Transactional
     @Override
@@ -119,6 +124,86 @@ public class DutchpayServiceImpl implements DutchpayService {
         // 3. List로 반환
         return payments.stream().map(payment -> toSummaryItem(payment)).toList();
     }
+
+    @Transactional
+    @Override
+    public DutchpayCreateResponse create(Long companionId, Long userId, DutchpayCreateRequest request) {
+
+        // validate
+        OffsetDateTime now = OffsetDateTime.now();
+        if (request.getExpiresAt() != null && request.getExpiresAt().isBefore(now)) {
+            throw new IllegalStateException("현재 시각보다 만료 시각이 빠릅니다.");
+        }
+
+        // 동행 확인, 참여자 확인
+        List<Long> participantUserIds = companionParticipantRepository.findUserIdsByCompanionId(companionId);
+        if (participantUserIds.isEmpty()) {
+            throw new IllegalStateException("동행이 없거나 참여자가 없습니다. companionId=" + companionId);
+        }
+        Set<Long> participantSet = new HashSet<>(participantUserIds);
+
+        // 요청자 = 동행 참여자
+        if (!participantSet.contains(userId)) {
+            throw new IllegalStateException("동행 참여자만 더치페이를 생성할 수 있습니다.");
+        }
+
+        // 1) payments 검증: userId 중복 체크 + totalAmount 계산
+        long totalAmount = 0L;
+        Set<Long> seen = new HashSet<>();
+
+        for (DutchpayCreateRequest.PaymentTarget p : request.getPayments()) {
+
+            // userId 중복 방지
+            if (!seen.add(p.getUserId())) {
+                throw new IllegalStateException("payments.userId 중복입니다. userId=" + p.getUserId());
+            }
+
+            // 결제 대상자 전원 동행 참여자
+            if (!participantSet.contains(p.getUserId())) {
+                throw new IllegalStateException("동행 참여자가 아닌 유저가 포함되어 있습니다. userId=" + p.getUserId());
+            }
+
+            totalAmount += p.getAmount();
+        }
+
+        if (totalAmount <= 0) {
+            throw new IllegalStateException("총 금액이 0원 이하입니다.");
+        }
+
+        // 2) Dutchpay 생성/저장
+        Dutchpay dutchpay = Dutchpay.builder()
+                .companionId(companionId)
+                .createdBy(userId)
+                .title(request.getTitle())
+                .totalAmount(totalAmount)
+                .expiresAt(request.getExpiresAt())
+                .status(DutchpayStatus.PROCEEDING)
+                .build();
+
+        Dutchpay saved = dutchpayRepository.save(dutchpay);
+
+        // 3) DutchpayPayment N개 생성/저장
+        List<DutchpayPayment> payments = request.getPayments().stream()
+                .map(p -> DutchpayPayment.builder()
+                        .dutchpayId(saved.getId())
+                        .userId(p.getUserId())
+                        .amount(p.getAmount())
+                        .status(DutchpayPaymentStatus.READY)
+                        .build())
+                .toList();
+
+        paymentRepository.saveAll(payments);
+
+        // 4) Response 만들기
+        return DutchpayCreateResponse.builder()
+                .dutchpayId(saved.getId())
+                .status(saved.getStatus())          // PROCEEDING
+                .totalAmount(saved.getTotalAmount())
+                .expiresAt(saved.getExpiresAt())
+                .createdAt(saved.getCreatedAt())
+                .build();
+    }
+
 
     private DutchpaySummaryItem toSummaryItem(DutchpayPayment payment) {
         // payment에 연결된 dutchpay 조회
