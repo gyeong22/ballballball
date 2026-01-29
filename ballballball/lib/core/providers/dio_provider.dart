@@ -1,5 +1,6 @@
 // lib/core/providers/dio_provider.dart
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../error/dio_error_interceptor.dart';
 import '../auth/auth_provider.dart';
@@ -8,9 +9,14 @@ part 'dio_provider.g.dart';
 
 @riverpod
 Dio dio(DioRef ref) {
+  final host = kIsWeb
+      ? 'localhost'
+      : (defaultTargetPlatform == TargetPlatform.android
+          ? '10.0.2.2'
+          : 'localhost');
   final dio = Dio(
     BaseOptions(
-      baseUrl: 'https://api.example.com',
+      baseUrl: 'http://$host:8080',
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 10),
       sendTimeout: const Duration(seconds: 10),
