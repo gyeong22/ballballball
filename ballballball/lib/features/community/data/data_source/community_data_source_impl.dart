@@ -1,15 +1,15 @@
 import 'package:dio/dio.dart';
 
-import '../dto/comment/community_comment_create_request_dto.dart';
-import '../dto/comment/community_comment_dto.dart';
-import '../dto/comment/community_comment_list_dto.dart';
-import '../dto/comment/community_comment_update_request_dto.dart';
-import '../dto/post/community_post_create_request_dto.dart';
-import '../dto/post/community_post_dto.dart';
-import '../dto/post/community_post_list_dto.dart';
-import '../dto/post/community_post_update_request_dto.dart';
-import '../dto/reaction/community_reaction_dto.dart';
-import '../dto/reaction/community_reaction_request_dto.dart';
+import '../dto/comment/request/community_comment_create_request_dto.dart';
+import '../dto/comment/request/community_comment_update_request_dto.dart';
+import '../dto/comment/response/community_comment_dto.dart';
+import '../dto/comment/response/community_comment_list_dto.dart';
+import '../dto/post/request/community_post_create_request_dto.dart';
+import '../dto/post/request/community_post_update_request_dto.dart';
+import '../dto/post/response/community_post_dto.dart';
+import '../dto/post/response/community_post_list_dto.dart';
+import '../dto/reaction/request/community_reaction_request_dto.dart';
+import '../dto/reaction/response/community_reaction_dto.dart';
 import 'community_data_source.dart';
 
 class CommunityDataSourceImpl implements CommunityDataSource {
@@ -19,15 +19,15 @@ class CommunityDataSourceImpl implements CommunityDataSource {
 
   @override
   Future<CommunityPostListDto> fetchPosts({
-    String? category,
-    String sort = 'new',
-    String? cursor,
-    int size = 20,
+    int? categoryId,
+    String sort = 'LATEST',
+    int? cursor,
+    int size = 30,
   }) async {
     final query = <String, dynamic>{
-      if (category != null && category.isNotEmpty) 'category': category,
+      if (categoryId != null) 'categoryId': categoryId,
       'sort': sort,
-      if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+      if (cursor != null) 'cursor': cursor,
       'size': size,
     };
     final response = await _dio.get(
@@ -92,11 +92,11 @@ class CommunityDataSourceImpl implements CommunityDataSource {
   @override
   Future<CommunityCommentListDto> fetchComments(
       int postId, {
-        String? cursor,
-        int size = 20,
+        int? cursor,
+        int size = 50,
       }) async {
     final query = <String, dynamic>{
-      if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+      if (cursor != null) 'cursor': cursor,
       'size': size,
     };
     final response = await _dio.get(

@@ -9,8 +9,8 @@ part 'community_comment_list_dto.g.dart';
 class CommunityCommentListDto with _$CommunityCommentListDto {
   const factory CommunityCommentListDto({
     @Default([]) List<CommunityCommentDto> items,
-    String? nextCursor,
-    @Default(false) bool hasMore,
+    int? nextCursor,
+    @Default(false) bool hasNext,
   }) = _CommunityCommentListDto;
 
   factory CommunityCommentListDto.fromJson(Map<String, dynamic> json) =>

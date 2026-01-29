@@ -14,8 +14,8 @@ _$CommunityCommentListDtoImpl _$$CommunityCommentListDtoImplFromJson(
                   CommunityCommentDto.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
-      nextCursor: json['nextCursor'] as String?,
-      hasMore: json['hasMore'] as bool? ?? false,
+      nextCursor: (json['nextCursor'] as num?)?.toInt(),
+      hasNext: json['hasNext'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$$CommunityCommentListDtoImplToJson(
@@ -23,5 +23,5 @@ Map<String, dynamic> _$$CommunityCommentListDtoImplToJson(
     <String, dynamic>{
       'items': instance.items,
       'nextCursor': instance.nextCursor,
-      'hasMore': instance.hasMore,
+      'hasNext': instance.hasNext,
     };

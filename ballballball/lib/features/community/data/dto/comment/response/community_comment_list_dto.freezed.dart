@@ -22,8 +22,8 @@ CommunityCommentListDto _$CommunityCommentListDtoFromJson(
 /// @nodoc
 mixin _$CommunityCommentListDto {
   List<CommunityCommentDto> get items => throw _privateConstructorUsedError;
-  String? get nextCursor => throw _privateConstructorUsedError;
-  bool get hasMore => throw _privateConstructorUsedError;
+  int? get nextCursor => throw _privateConstructorUsedError;
+  bool get hasNext => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -37,8 +37,7 @@ abstract class $CommunityCommentListDtoCopyWith<$Res> {
           $Res Function(CommunityCommentListDto) then) =
       _$CommunityCommentListDtoCopyWithImpl<$Res, CommunityCommentListDto>;
   @useResult
-  $Res call(
-      {List<CommunityCommentDto> items, String? nextCursor, bool hasMore});
+  $Res call({List<CommunityCommentDto> items, int? nextCursor, bool hasNext});
 }
 
 /// @nodoc
@@ -57,7 +56,7 @@ class _$CommunityCommentListDtoCopyWithImpl<$Res,
   $Res call({
     Object? items = null,
     Object? nextCursor = freezed,
-    Object? hasMore = null,
+    Object? hasNext = null,
   }) {
     return _then(_value.copyWith(
       items: null == items
@@ -67,10 +66,10 @@ class _$CommunityCommentListDtoCopyWithImpl<$Res,
       nextCursor: freezed == nextCursor
           ? _value.nextCursor
           : nextCursor // ignore: cast_nullable_to_non_nullable
-              as String?,
-      hasMore: null == hasMore
-          ? _value.hasMore
-          : hasMore // ignore: cast_nullable_to_non_nullable
+              as int?,
+      hasNext: null == hasNext
+          ? _value.hasNext
+          : hasNext // ignore: cast_nullable_to_non_nullable
               as bool,
     ) as $Val);
   }
@@ -85,8 +84,7 @@ abstract class _$$CommunityCommentListDtoImplCopyWith<$Res>
       __$$CommunityCommentListDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call(
-      {List<CommunityCommentDto> items, String? nextCursor, bool hasMore});
+  $Res call({List<CommunityCommentDto> items, int? nextCursor, bool hasNext});
 }
 
 /// @nodoc
@@ -104,7 +102,7 @@ class __$$CommunityCommentListDtoImplCopyWithImpl<$Res>
   $Res call({
     Object? items = null,
     Object? nextCursor = freezed,
-    Object? hasMore = null,
+    Object? hasNext = null,
   }) {
     return _then(_$CommunityCommentListDtoImpl(
       items: null == items
@@ -114,10 +112,10 @@ class __$$CommunityCommentListDtoImplCopyWithImpl<$Res>
       nextCursor: freezed == nextCursor
           ? _value.nextCursor
           : nextCursor // ignore: cast_nullable_to_non_nullable
-              as String?,
-      hasMore: null == hasMore
-          ? _value.hasMore
-          : hasMore // ignore: cast_nullable_to_non_nullable
+              as int?,
+      hasNext: null == hasNext
+          ? _value.hasNext
+          : hasNext // ignore: cast_nullable_to_non_nullable
               as bool,
     ));
   }
@@ -129,7 +127,7 @@ class _$CommunityCommentListDtoImpl implements _CommunityCommentListDto {
   const _$CommunityCommentListDtoImpl(
       {final List<CommunityCommentDto> items = const [],
       this.nextCursor,
-      this.hasMore = false})
+      this.hasNext = false})
       : _items = items;
 
   factory _$CommunityCommentListDtoImpl.fromJson(Map<String, dynamic> json) =>
@@ -145,14 +143,14 @@ class _$CommunityCommentListDtoImpl implements _CommunityCommentListDto {
   }
 
   @override
-  final String? nextCursor;
+  final int? nextCursor;
   @override
   @JsonKey()
-  final bool hasMore;
+  final bool hasNext;
 
   @override
   String toString() {
-    return 'CommunityCommentListDto(items: $items, nextCursor: $nextCursor, hasMore: $hasMore)';
+    return 'CommunityCommentListDto(items: $items, nextCursor: $nextCursor, hasNext: $hasNext)';
   }
 
   @override
@@ -163,13 +161,13 @@ class _$CommunityCommentListDtoImpl implements _CommunityCommentListDto {
             const DeepCollectionEquality().equals(other._items, _items) &&
             (identical(other.nextCursor, nextCursor) ||
                 other.nextCursor == nextCursor) &&
-            (identical(other.hasMore, hasMore) || other.hasMore == hasMore));
+            (identical(other.hasNext, hasNext) || other.hasNext == hasNext));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType,
-      const DeepCollectionEquality().hash(_items), nextCursor, hasMore);
+      const DeepCollectionEquality().hash(_items), nextCursor, hasNext);
 
   @JsonKey(ignore: true)
   @override
@@ -189,8 +187,8 @@ class _$CommunityCommentListDtoImpl implements _CommunityCommentListDto {
 abstract class _CommunityCommentListDto implements CommunityCommentListDto {
   const factory _CommunityCommentListDto(
       {final List<CommunityCommentDto> items,
-      final String? nextCursor,
-      final bool hasMore}) = _$CommunityCommentListDtoImpl;
+      final int? nextCursor,
+      final bool hasNext}) = _$CommunityCommentListDtoImpl;
 
   factory _CommunityCommentListDto.fromJson(Map<String, dynamic> json) =
       _$CommunityCommentListDtoImpl.fromJson;
@@ -198,9 +196,9 @@ abstract class _CommunityCommentListDto implements CommunityCommentListDto {
   @override
   List<CommunityCommentDto> get items;
   @override
-  String? get nextCursor;
+  int? get nextCursor;
   @override
-  bool get hasMore;
+  bool get hasNext;
   @override
   @JsonKey(ignore: true)
   _$$CommunityCommentListDtoImplCopyWith<_$CommunityCommentListDtoImpl>

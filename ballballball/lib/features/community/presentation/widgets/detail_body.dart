@@ -42,9 +42,9 @@ class DetailBody extends ConsumerWidget {
             onLike: () => ref
                 .read(communityDetailNotifierProvider(post.id).notifier)
                 .toggleReaction('LIKE'),
-            onDislike: () => ref
+            onNotInterested: () => ref
                 .read(communityDetailNotifierProvider(post.id).notifier)
-                .toggleReaction('DISLIKE'),
+                .toggleReaction('NOT_INTERESTED'),
           ),
           const SizedBox(height: 23),
           CommentSection(
@@ -52,9 +52,6 @@ class DetailBody extends ConsumerWidget {
             isLoadingMore: isLoadingCommentsMore,
             hasMore: commentsHasMore,
             currentUserNickname: currentUserNickname,
-            onLike: (commentId) => ref
-                .read(communityDetailNotifierProvider(post.id).notifier)
-                .toggleCommentLike(commentId),
             onLoadMore: () => ref
                 .read(communityDetailNotifierProvider(post.id).notifier)
                 .loadMoreComments(),

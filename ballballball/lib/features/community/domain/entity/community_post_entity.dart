@@ -5,13 +5,14 @@ class CommunityPostEntity {
   final String title;
   final String content;
   final String category;
+  final int categoryId;
   final List<String> images;
   final CommunityUserEntity author;
   final int viewCount;
   final int commentCount;
   final int likeCount;
-  final int dislikeCount;
   final String? myReaction;
+  final String status;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -20,13 +21,14 @@ class CommunityPostEntity {
     required this.title,
     required this.content,
     required this.category,
+    required this.categoryId,
     required this.images,
     required this.author,
     required this.viewCount,
     required this.commentCount,
     required this.likeCount,
-    required this.dislikeCount,
     required this.myReaction,
+    required this.status,
     required this.createdAt,
     required this.updatedAt,
   });

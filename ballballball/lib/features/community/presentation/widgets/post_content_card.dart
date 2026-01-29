@@ -14,7 +14,7 @@ class PostContentCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onLike;
-  final VoidCallback onDislike;
+  final VoidCallback onNotInterested;
 
   const PostContentCard({
     super.key,
@@ -23,7 +23,7 @@ class PostContentCard extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onLike,
-    required this.onDislike,
+    required this.onNotInterested,
   });
 
   @override
@@ -105,9 +105,9 @@ class PostContentCard extends StatelessWidget {
             commentCount: post.commentCount,
             likeCount: post.likeCount,
             isLiked: post.myReaction == 'LIKE',
-            isDisliked: post.myReaction == 'DISLIKE',
+            isNotInterested: post.myReaction == 'NOT_INTERESTED',
             onLike: onLike,
-            onDislike: onDislike,
+            onNotInterested: onNotInterested,
             trailing: isOwner
                 ? PostOwnerActions(onEdit: onEdit, onDelete: onDelete)
                 : null,

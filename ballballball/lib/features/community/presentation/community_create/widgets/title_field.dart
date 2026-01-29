@@ -18,19 +18,19 @@ class TitleField extends StatelessWidget {
     return TextField(
       controller: controller,
       onChanged: onChanged,
-      style: KBODiaGothicTextStyle.light(
-        fontSize: 20,
+      style: KBODiaGothicTextStyle.medium(
+        fontSize: 14,
         color: AppColorStyles.black,
-        height: 1.05,
+        height: 1.4,
       ),
       decoration: InputDecoration(
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         hintText: '제목',
-        hintStyle: KBODiaGothicTextStyle.light(
-          fontSize: 20,
+        hintStyle: KBODiaGothicTextStyle.medium(
+          fontSize: 14,
           color: AppColorStyles.gray3,
-          height: 1.05,
+          height: 1.4,
         ),
         border: InputBorder.none,
       ),

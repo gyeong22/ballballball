@@ -11,12 +11,10 @@ _$CommunityCommentCreateRequestDtoImpl
             Map<String, dynamic> json) =>
         _$CommunityCommentCreateRequestDtoImpl(
           content: json['content'] as String,
-          parentCommentId: (json['parentCommentId'] as num?)?.toInt(),
         );
 
 Map<String, dynamic> _$$CommunityCommentCreateRequestDtoImplToJson(
         _$CommunityCommentCreateRequestDtoImpl instance) =>
     <String, dynamic>{
       'content': instance.content,
-      'parentCommentId': instance.parentCommentId,
     };

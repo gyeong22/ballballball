@@ -20,15 +20,11 @@ CommunityCommentDto _$CommunityCommentDtoFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$CommunityCommentDto {
-  int get id => throw _privateConstructorUsedError;
+  int get commentId => throw _privateConstructorUsedError;
   int get postId => throw _privateConstructorUsedError;
   CommunityUserDto get author => throw _privateConstructorUsedError;
   String get content => throw _privateConstructorUsedError;
-  int get likeCount => throw _privateConstructorUsedError;
-  bool get isLiked => throw _privateConstructorUsedError;
-  int? get parentCommentId => throw _privateConstructorUsedError;
-  String get createdAt => throw _privateConstructorUsedError;
-  String get updatedAt => throw _privateConstructorUsedError;
+  String get status => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -43,15 +39,11 @@ abstract class $CommunityCommentDtoCopyWith<$Res> {
       _$CommunityCommentDtoCopyWithImpl<$Res, CommunityCommentDto>;
   @useResult
   $Res call(
-      {int id,
+      {int commentId,
       int postId,
       CommunityUserDto author,
       String content,
-      int likeCount,
-      bool isLiked,
-      int? parentCommentId,
-      String createdAt,
-      String updatedAt});
+      String status});
 
   $CommunityUserDtoCopyWith<$Res> get author;
 }
@@ -69,20 +61,16 @@ class _$CommunityCommentDtoCopyWithImpl<$Res, $Val extends CommunityCommentDto>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? id = null,
+    Object? commentId = null,
     Object? postId = null,
     Object? author = null,
     Object? content = null,
-    Object? likeCount = null,
-    Object? isLiked = null,
-    Object? parentCommentId = freezed,
-    Object? createdAt = null,
-    Object? updatedAt = null,
+    Object? status = null,
   }) {
     return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
+      commentId: null == commentId
+          ? _value.commentId
+          : commentId // ignore: cast_nullable_to_non_nullable
               as int,
       postId: null == postId
           ? _value.postId
@@ -96,25 +84,9 @@ class _$CommunityCommentDtoCopyWithImpl<$Res, $Val extends CommunityCommentDto>
           ? _value.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
-      likeCount: null == likeCount
-          ? _value.likeCount
-          : likeCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      isLiked: null == isLiked
-          ? _value.isLiked
-          : isLiked // ignore: cast_nullable_to_non_nullable
-              as bool,
-      parentCommentId: freezed == parentCommentId
-          ? _value.parentCommentId
-          : parentCommentId // ignore: cast_nullable_to_non_nullable
-              as int?,
-      createdAt: null == createdAt
-          ? _value.createdAt
-          : createdAt // ignore: cast_nullable_to_non_nullable
-              as String,
-      updatedAt: null == updatedAt
-          ? _value.updatedAt
-          : updatedAt // ignore: cast_nullable_to_non_nullable
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
               as String,
     ) as $Val);
   }
@@ -137,15 +109,11 @@ abstract class _$$CommunityCommentDtoImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {int id,
+      {int commentId,
       int postId,
       CommunityUserDto author,
       String content,
-      int likeCount,
-      bool isLiked,
-      int? parentCommentId,
-      String createdAt,
-      String updatedAt});
+      String status});
 
   @override
   $CommunityUserDtoCopyWith<$Res> get author;
@@ -162,20 +130,16 @@ class __$$CommunityCommentDtoImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? id = null,
+    Object? commentId = null,
     Object? postId = null,
     Object? author = null,
     Object? content = null,
-    Object? likeCount = null,
-    Object? isLiked = null,
-    Object? parentCommentId = freezed,
-    Object? createdAt = null,
-    Object? updatedAt = null,
+    Object? status = null,
   }) {
     return _then(_$CommunityCommentDtoImpl(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
+      commentId: null == commentId
+          ? _value.commentId
+          : commentId // ignore: cast_nullable_to_non_nullable
               as int,
       postId: null == postId
           ? _value.postId
@@ -189,25 +153,9 @@ class __$$CommunityCommentDtoImplCopyWithImpl<$Res>
           ? _value.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
-      likeCount: null == likeCount
-          ? _value.likeCount
-          : likeCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      isLiked: null == isLiked
-          ? _value.isLiked
-          : isLiked // ignore: cast_nullable_to_non_nullable
-              as bool,
-      parentCommentId: freezed == parentCommentId
-          ? _value.parentCommentId
-          : parentCommentId // ignore: cast_nullable_to_non_nullable
-              as int?,
-      createdAt: null == createdAt
-          ? _value.createdAt
-          : createdAt // ignore: cast_nullable_to_non_nullable
-              as String,
-      updatedAt: null == updatedAt
-          ? _value.updatedAt
-          : updatedAt // ignore: cast_nullable_to_non_nullable
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
               as String,
     ));
   }
@@ -217,22 +165,18 @@ class __$$CommunityCommentDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
   const _$CommunityCommentDtoImpl(
-      {this.id = 0,
+      {this.commentId = 0,
       this.postId = 0,
       this.author = const CommunityUserDto(),
       this.content = '',
-      this.likeCount = 0,
-      this.isLiked = false,
-      this.parentCommentId,
-      this.createdAt = '',
-      this.updatedAt = ''});
+      this.status = 'ACTIVE'});
 
   factory _$CommunityCommentDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$CommunityCommentDtoImplFromJson(json);
 
   @override
   @JsonKey()
-  final int id;
+  final int commentId;
   @override
   @JsonKey()
   final int postId;
@@ -244,22 +188,11 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
   final String content;
   @override
   @JsonKey()
-  final int likeCount;
-  @override
-  @JsonKey()
-  final bool isLiked;
-  @override
-  final int? parentCommentId;
-  @override
-  @JsonKey()
-  final String createdAt;
-  @override
-  @JsonKey()
-  final String updatedAt;
+  final String status;
 
   @override
   String toString() {
-    return 'CommunityCommentDto(id: $id, postId: $postId, author: $author, content: $content, likeCount: $likeCount, isLiked: $isLiked, parentCommentId: $parentCommentId, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'CommunityCommentDto(commentId: $commentId, postId: $postId, author: $author, content: $content, status: $status)';
   }
 
   @override
@@ -267,25 +200,18 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$CommunityCommentDtoImpl &&
-            (identical(other.id, id) || other.id == id) &&
+            (identical(other.commentId, commentId) ||
+                other.commentId == commentId) &&
             (identical(other.postId, postId) || other.postId == postId) &&
             (identical(other.author, author) || other.author == author) &&
             (identical(other.content, content) || other.content == content) &&
-            (identical(other.likeCount, likeCount) ||
-                other.likeCount == likeCount) &&
-            (identical(other.isLiked, isLiked) || other.isLiked == isLiked) &&
-            (identical(other.parentCommentId, parentCommentId) ||
-                other.parentCommentId == parentCommentId) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.updatedAt, updatedAt) ||
-                other.updatedAt == updatedAt));
+            (identical(other.status, status) || other.status == status));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, id, postId, author, content,
-      likeCount, isLiked, parentCommentId, createdAt, updatedAt);
+  int get hashCode =>
+      Object.hash(runtimeType, commentId, postId, author, content, status);
 
   @JsonKey(ignore: true)
   @override
@@ -304,21 +230,17 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
 
 abstract class _CommunityCommentDto implements CommunityCommentDto {
   const factory _CommunityCommentDto(
-      {final int id,
+      {final int commentId,
       final int postId,
       final CommunityUserDto author,
       final String content,
-      final int likeCount,
-      final bool isLiked,
-      final int? parentCommentId,
-      final String createdAt,
-      final String updatedAt}) = _$CommunityCommentDtoImpl;
+      final String status}) = _$CommunityCommentDtoImpl;
 
   factory _CommunityCommentDto.fromJson(Map<String, dynamic> json) =
       _$CommunityCommentDtoImpl.fromJson;
 
   @override
-  int get id;
+  int get commentId;
   @override
   int get postId;
   @override
@@ -326,15 +248,7 @@ abstract class _CommunityCommentDto implements CommunityCommentDto {
   @override
   String get content;
   @override
-  int get likeCount;
-  @override
-  bool get isLiked;
-  @override
-  int? get parentCommentId;
-  @override
-  String get createdAt;
-  @override
-  String get updatedAt;
+  String get status;
   @override
   @JsonKey(ignore: true)
   _$$CommunityCommentDtoImplCopyWith<_$CommunityCommentDtoImpl> get copyWith =>

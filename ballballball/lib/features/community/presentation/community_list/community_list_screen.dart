@@ -174,9 +174,9 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
               onLike: () => ref
                   .read(communityListNotifierProvider.notifier)
                   .toggleReaction(postId: post.id, type: 'LIKE'),
-              onDislike: () => ref
+              onNotInterested: () => ref
                   .read(communityListNotifierProvider.notifier)
-                  .toggleReaction(postId: post.id, type: 'DISLIKE'),
+                  .toggleReaction(postId: post.id, type: 'NOT_INTERESTED'),
             ),
           );
         },

@@ -10,11 +10,12 @@ _$CommunityPostListDtoImpl _$$CommunityPostListDtoImplFromJson(
         Map<String, dynamic> json) =>
     _$CommunityPostListDtoImpl(
       items: (json['items'] as List<dynamic>?)
-              ?.map((e) => CommunityPostDto.fromJson(e as Map<String, dynamic>))
+              ?.map((e) =>
+                  CommunityPostListItemDto.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
-      nextCursor: json['nextCursor'] as String?,
-      hasMore: json['hasMore'] as bool? ?? false,
+      nextCursor: (json['nextCursor'] as num?)?.toInt(),
+      hasNext: json['hasNext'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$$CommunityPostListDtoImplToJson(
@@ -22,5 +23,5 @@ Map<String, dynamic> _$$CommunityPostListDtoImplToJson(
     <String, dynamic>{
       'items': instance.items,
       'nextCursor': instance.nextCursor,
-      'hasMore': instance.hasMore,
+      'hasNext': instance.hasNext,
     };

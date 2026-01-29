@@ -20,10 +20,9 @@ CommunityReactionDto _$CommunityReactionDtoFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$CommunityReactionDto {
-  bool get reacted => throw _privateConstructorUsedError;
-  String? get reactionType => throw _privateConstructorUsedError;
-  int get likeCount => throw _privateConstructorUsedError;
-  int get dislikeCount => throw _privateConstructorUsedError;
+  int get postId => throw _privateConstructorUsedError;
+  String? get myReaction => throw _privateConstructorUsedError;
+  CommunityPostStatsDto get stats => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -37,8 +36,9 @@ abstract class $CommunityReactionDtoCopyWith<$Res> {
           $Res Function(CommunityReactionDto) then) =
       _$CommunityReactionDtoCopyWithImpl<$Res, CommunityReactionDto>;
   @useResult
-  $Res call(
-      {bool reacted, String? reactionType, int likeCount, int dislikeCount});
+  $Res call({int postId, String? myReaction, CommunityPostStatsDto stats});
+
+  $CommunityPostStatsDtoCopyWith<$Res> get stats;
 }
 
 /// @nodoc
@@ -55,29 +55,32 @@ class _$CommunityReactionDtoCopyWithImpl<$Res,
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? reacted = null,
-    Object? reactionType = freezed,
-    Object? likeCount = null,
-    Object? dislikeCount = null,
+    Object? postId = null,
+    Object? myReaction = freezed,
+    Object? stats = null,
   }) {
     return _then(_value.copyWith(
-      reacted: null == reacted
-          ? _value.reacted
-          : reacted // ignore: cast_nullable_to_non_nullable
-              as bool,
-      reactionType: freezed == reactionType
-          ? _value.reactionType
-          : reactionType // ignore: cast_nullable_to_non_nullable
+      postId: null == postId
+          ? _value.postId
+          : postId // ignore: cast_nullable_to_non_nullable
+              as int,
+      myReaction: freezed == myReaction
+          ? _value.myReaction
+          : myReaction // ignore: cast_nullable_to_non_nullable
               as String?,
-      likeCount: null == likeCount
-          ? _value.likeCount
-          : likeCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      dislikeCount: null == dislikeCount
-          ? _value.dislikeCount
-          : dislikeCount // ignore: cast_nullable_to_non_nullable
-              as int,
+      stats: null == stats
+          ? _value.stats
+          : stats // ignore: cast_nullable_to_non_nullable
+              as CommunityPostStatsDto,
     ) as $Val);
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $CommunityPostStatsDtoCopyWith<$Res> get stats {
+    return $CommunityPostStatsDtoCopyWith<$Res>(_value.stats, (value) {
+      return _then(_value.copyWith(stats: value) as $Val);
+    });
   }
 }
 
@@ -89,8 +92,10 @@ abstract class _$$CommunityReactionDtoImplCopyWith<$Res>
       __$$CommunityReactionDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call(
-      {bool reacted, String? reactionType, int likeCount, int dislikeCount});
+  $Res call({int postId, String? myReaction, CommunityPostStatsDto stats});
+
+  @override
+  $CommunityPostStatsDtoCopyWith<$Res> get stats;
 }
 
 /// @nodoc
@@ -104,28 +109,23 @@ class __$$CommunityReactionDtoImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? reacted = null,
-    Object? reactionType = freezed,
-    Object? likeCount = null,
-    Object? dislikeCount = null,
+    Object? postId = null,
+    Object? myReaction = freezed,
+    Object? stats = null,
   }) {
     return _then(_$CommunityReactionDtoImpl(
-      reacted: null == reacted
-          ? _value.reacted
-          : reacted // ignore: cast_nullable_to_non_nullable
-              as bool,
-      reactionType: freezed == reactionType
-          ? _value.reactionType
-          : reactionType // ignore: cast_nullable_to_non_nullable
+      postId: null == postId
+          ? _value.postId
+          : postId // ignore: cast_nullable_to_non_nullable
+              as int,
+      myReaction: freezed == myReaction
+          ? _value.myReaction
+          : myReaction // ignore: cast_nullable_to_non_nullable
               as String?,
-      likeCount: null == likeCount
-          ? _value.likeCount
-          : likeCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      dislikeCount: null == dislikeCount
-          ? _value.dislikeCount
-          : dislikeCount // ignore: cast_nullable_to_non_nullable
-              as int,
+      stats: null == stats
+          ? _value.stats
+          : stats // ignore: cast_nullable_to_non_nullable
+              as CommunityPostStatsDto,
     ));
   }
 }
@@ -134,29 +134,25 @@ class __$$CommunityReactionDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$CommunityReactionDtoImpl implements _CommunityReactionDto {
   const _$CommunityReactionDtoImpl(
-      {this.reacted = false,
-      this.reactionType,
-      this.likeCount = 0,
-      this.dislikeCount = 0});
+      {this.postId = 0,
+      this.myReaction,
+      this.stats = const CommunityPostStatsDto()});
 
   factory _$CommunityReactionDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$CommunityReactionDtoImplFromJson(json);
 
   @override
   @JsonKey()
-  final bool reacted;
+  final int postId;
   @override
-  final String? reactionType;
-  @override
-  @JsonKey()
-  final int likeCount;
+  final String? myReaction;
   @override
   @JsonKey()
-  final int dislikeCount;
+  final CommunityPostStatsDto stats;
 
   @override
   String toString() {
-    return 'CommunityReactionDto(reacted: $reacted, reactionType: $reactionType, likeCount: $likeCount, dislikeCount: $dislikeCount)';
+    return 'CommunityReactionDto(postId: $postId, myReaction: $myReaction, stats: $stats)';
   }
 
   @override
@@ -164,19 +160,15 @@ class _$CommunityReactionDtoImpl implements _CommunityReactionDto {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$CommunityReactionDtoImpl &&
-            (identical(other.reacted, reacted) || other.reacted == reacted) &&
-            (identical(other.reactionType, reactionType) ||
-                other.reactionType == reactionType) &&
-            (identical(other.likeCount, likeCount) ||
-                other.likeCount == likeCount) &&
-            (identical(other.dislikeCount, dislikeCount) ||
-                other.dislikeCount == dislikeCount));
+            (identical(other.postId, postId) || other.postId == postId) &&
+            (identical(other.myReaction, myReaction) ||
+                other.myReaction == myReaction) &&
+            (identical(other.stats, stats) || other.stats == stats));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, reacted, reactionType, likeCount, dislikeCount);
+  int get hashCode => Object.hash(runtimeType, postId, myReaction, stats);
 
   @JsonKey(ignore: true)
   @override
@@ -196,22 +188,19 @@ class _$CommunityReactionDtoImpl implements _CommunityReactionDto {
 
 abstract class _CommunityReactionDto implements CommunityReactionDto {
   const factory _CommunityReactionDto(
-      {final bool reacted,
-      final String? reactionType,
-      final int likeCount,
-      final int dislikeCount}) = _$CommunityReactionDtoImpl;
+      {final int postId,
+      final String? myReaction,
+      final CommunityPostStatsDto stats}) = _$CommunityReactionDtoImpl;
 
   factory _CommunityReactionDto.fromJson(Map<String, dynamic> json) =
       _$CommunityReactionDtoImpl.fromJson;
 
   @override
-  bool get reacted;
+  int get postId;
   @override
-  String? get reactionType;
+  String? get myReaction;
   @override
-  int get likeCount;
-  @override
-  int get dislikeCount;
+  CommunityPostStatsDto get stats;
   @override
   @JsonKey(ignore: true)
   _$$CommunityReactionDtoImplCopyWith<_$CommunityReactionDtoImpl>

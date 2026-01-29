@@ -20,16 +20,14 @@ CommunityPostDto _$CommunityPostDtoFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$CommunityPostDto {
-  int get id => throw _privateConstructorUsedError;
+  int get postId => throw _privateConstructorUsedError;
+  CommunityUserDto get author => throw _privateConstructorUsedError;
+  CommunityPostCategoryDto get category => throw _privateConstructorUsedError;
   String get title => throw _privateConstructorUsedError;
   String get content => throw _privateConstructorUsedError;
-  String get category => throw _privateConstructorUsedError;
   List<String> get images => throw _privateConstructorUsedError;
-  CommunityUserDto get author => throw _privateConstructorUsedError;
-  int get viewCount => throw _privateConstructorUsedError;
-  int get commentCount => throw _privateConstructorUsedError;
-  int get likeCount => throw _privateConstructorUsedError;
-  int get dislikeCount => throw _privateConstructorUsedError;
+  String get status => throw _privateConstructorUsedError;
+  CommunityPostStatsDto get stats => throw _privateConstructorUsedError;
   String? get myReaction => throw _privateConstructorUsedError;
   String get createdAt => throw _privateConstructorUsedError;
   String get updatedAt => throw _privateConstructorUsedError;
@@ -47,21 +45,21 @@ abstract class $CommunityPostDtoCopyWith<$Res> {
       _$CommunityPostDtoCopyWithImpl<$Res, CommunityPostDto>;
   @useResult
   $Res call(
-      {int id,
+      {int postId,
+      CommunityUserDto author,
+      CommunityPostCategoryDto category,
       String title,
       String content,
-      String category,
       List<String> images,
-      CommunityUserDto author,
-      int viewCount,
-      int commentCount,
-      int likeCount,
-      int dislikeCount,
+      String status,
+      CommunityPostStatsDto stats,
       String? myReaction,
       String createdAt,
       String updatedAt});
 
   $CommunityUserDtoCopyWith<$Res> get author;
+  $CommunityPostCategoryDtoCopyWith<$Res> get category;
+  $CommunityPostStatsDtoCopyWith<$Res> get stats;
 }
 
 /// @nodoc
@@ -77,25 +75,31 @@ class _$CommunityPostDtoCopyWithImpl<$Res, $Val extends CommunityPostDto>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? id = null,
+    Object? postId = null,
+    Object? author = null,
+    Object? category = null,
     Object? title = null,
     Object? content = null,
-    Object? category = null,
     Object? images = null,
-    Object? author = null,
-    Object? viewCount = null,
-    Object? commentCount = null,
-    Object? likeCount = null,
-    Object? dislikeCount = null,
+    Object? status = null,
+    Object? stats = null,
     Object? myReaction = freezed,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
     return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
+      postId: null == postId
+          ? _value.postId
+          : postId // ignore: cast_nullable_to_non_nullable
               as int,
+      author: null == author
+          ? _value.author
+          : author // ignore: cast_nullable_to_non_nullable
+              as CommunityUserDto,
+      category: null == category
+          ? _value.category
+          : category // ignore: cast_nullable_to_non_nullable
+              as CommunityPostCategoryDto,
       title: null == title
           ? _value.title
           : title // ignore: cast_nullable_to_non_nullable
@@ -104,34 +108,18 @@ class _$CommunityPostDtoCopyWithImpl<$Res, $Val extends CommunityPostDto>
           ? _value.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
-      category: null == category
-          ? _value.category
-          : category // ignore: cast_nullable_to_non_nullable
-              as String,
       images: null == images
           ? _value.images
           : images // ignore: cast_nullable_to_non_nullable
               as List<String>,
-      author: null == author
-          ? _value.author
-          : author // ignore: cast_nullable_to_non_nullable
-              as CommunityUserDto,
-      viewCount: null == viewCount
-          ? _value.viewCount
-          : viewCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      commentCount: null == commentCount
-          ? _value.commentCount
-          : commentCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      likeCount: null == likeCount
-          ? _value.likeCount
-          : likeCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      dislikeCount: null == dislikeCount
-          ? _value.dislikeCount
-          : dislikeCount // ignore: cast_nullable_to_non_nullable
-              as int,
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as String,
+      stats: null == stats
+          ? _value.stats
+          : stats // ignore: cast_nullable_to_non_nullable
+              as CommunityPostStatsDto,
       myReaction: freezed == myReaction
           ? _value.myReaction
           : myReaction // ignore: cast_nullable_to_non_nullable
@@ -154,6 +142,22 @@ class _$CommunityPostDtoCopyWithImpl<$Res, $Val extends CommunityPostDto>
       return _then(_value.copyWith(author: value) as $Val);
     });
   }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $CommunityPostCategoryDtoCopyWith<$Res> get category {
+    return $CommunityPostCategoryDtoCopyWith<$Res>(_value.category, (value) {
+      return _then(_value.copyWith(category: value) as $Val);
+    });
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $CommunityPostStatsDtoCopyWith<$Res> get stats {
+    return $CommunityPostStatsDtoCopyWith<$Res>(_value.stats, (value) {
+      return _then(_value.copyWith(stats: value) as $Val);
+    });
+  }
 }
 
 /// @nodoc
@@ -165,22 +169,24 @@ abstract class _$$CommunityPostDtoImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {int id,
+      {int postId,
+      CommunityUserDto author,
+      CommunityPostCategoryDto category,
       String title,
       String content,
-      String category,
       List<String> images,
-      CommunityUserDto author,
-      int viewCount,
-      int commentCount,
-      int likeCount,
-      int dislikeCount,
+      String status,
+      CommunityPostStatsDto stats,
       String? myReaction,
       String createdAt,
       String updatedAt});
 
   @override
   $CommunityUserDtoCopyWith<$Res> get author;
+  @override
+  $CommunityPostCategoryDtoCopyWith<$Res> get category;
+  @override
+  $CommunityPostStatsDtoCopyWith<$Res> get stats;
 }
 
 /// @nodoc
@@ -194,25 +200,31 @@ class __$$CommunityPostDtoImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? id = null,
+    Object? postId = null,
+    Object? author = null,
+    Object? category = null,
     Object? title = null,
     Object? content = null,
-    Object? category = null,
     Object? images = null,
-    Object? author = null,
-    Object? viewCount = null,
-    Object? commentCount = null,
-    Object? likeCount = null,
-    Object? dislikeCount = null,
+    Object? status = null,
+    Object? stats = null,
     Object? myReaction = freezed,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
     return _then(_$CommunityPostDtoImpl(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
+      postId: null == postId
+          ? _value.postId
+          : postId // ignore: cast_nullable_to_non_nullable
               as int,
+      author: null == author
+          ? _value.author
+          : author // ignore: cast_nullable_to_non_nullable
+              as CommunityUserDto,
+      category: null == category
+          ? _value.category
+          : category // ignore: cast_nullable_to_non_nullable
+              as CommunityPostCategoryDto,
       title: null == title
           ? _value.title
           : title // ignore: cast_nullable_to_non_nullable
@@ -221,34 +233,18 @@ class __$$CommunityPostDtoImplCopyWithImpl<$Res>
           ? _value.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
-      category: null == category
-          ? _value.category
-          : category // ignore: cast_nullable_to_non_nullable
-              as String,
       images: null == images
           ? _value._images
           : images // ignore: cast_nullable_to_non_nullable
               as List<String>,
-      author: null == author
-          ? _value.author
-          : author // ignore: cast_nullable_to_non_nullable
-              as CommunityUserDto,
-      viewCount: null == viewCount
-          ? _value.viewCount
-          : viewCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      commentCount: null == commentCount
-          ? _value.commentCount
-          : commentCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      likeCount: null == likeCount
-          ? _value.likeCount
-          : likeCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      dislikeCount: null == dislikeCount
-          ? _value.dislikeCount
-          : dislikeCount // ignore: cast_nullable_to_non_nullable
-              as int,
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as String,
+      stats: null == stats
+          ? _value.stats
+          : stats // ignore: cast_nullable_to_non_nullable
+              as CommunityPostStatsDto,
       myReaction: freezed == myReaction
           ? _value.myReaction
           : myReaction // ignore: cast_nullable_to_non_nullable
@@ -269,16 +265,14 @@ class __$$CommunityPostDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$CommunityPostDtoImpl implements _CommunityPostDto {
   const _$CommunityPostDtoImpl(
-      {this.id = 0,
+      {this.postId = 0,
+      this.author = const CommunityUserDto(),
+      this.category = const CommunityPostCategoryDto(),
       this.title = '',
       this.content = '',
-      this.category = '',
       final List<String> images = const [],
-      this.author = const CommunityUserDto(),
-      this.viewCount = 0,
-      this.commentCount = 0,
-      this.likeCount = 0,
-      this.dislikeCount = 0,
+      this.status = 'ACTIVE',
+      this.stats = const CommunityPostStatsDto(),
       this.myReaction,
       this.createdAt = '',
       this.updatedAt = ''})
@@ -289,16 +283,19 @@ class _$CommunityPostDtoImpl implements _CommunityPostDto {
 
   @override
   @JsonKey()
-  final int id;
+  final int postId;
+  @override
+  @JsonKey()
+  final CommunityUserDto author;
+  @override
+  @JsonKey()
+  final CommunityPostCategoryDto category;
   @override
   @JsonKey()
   final String title;
   @override
   @JsonKey()
   final String content;
-  @override
-  @JsonKey()
-  final String category;
   final List<String> _images;
   @override
   @JsonKey()
@@ -310,19 +307,10 @@ class _$CommunityPostDtoImpl implements _CommunityPostDto {
 
   @override
   @JsonKey()
-  final CommunityUserDto author;
+  final String status;
   @override
   @JsonKey()
-  final int viewCount;
-  @override
-  @JsonKey()
-  final int commentCount;
-  @override
-  @JsonKey()
-  final int likeCount;
-  @override
-  @JsonKey()
-  final int dislikeCount;
+  final CommunityPostStatsDto stats;
   @override
   final String? myReaction;
   @override
@@ -334,7 +322,7 @@ class _$CommunityPostDtoImpl implements _CommunityPostDto {
 
   @override
   String toString() {
-    return 'CommunityPostDto(id: $id, title: $title, content: $content, category: $category, images: $images, author: $author, viewCount: $viewCount, commentCount: $commentCount, likeCount: $likeCount, dislikeCount: $dislikeCount, myReaction: $myReaction, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'CommunityPostDto(postId: $postId, author: $author, category: $category, title: $title, content: $content, images: $images, status: $status, stats: $stats, myReaction: $myReaction, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -342,21 +330,15 @@ class _$CommunityPostDtoImpl implements _CommunityPostDto {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$CommunityPostDtoImpl &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.title, title) || other.title == title) &&
-            (identical(other.content, content) || other.content == content) &&
+            (identical(other.postId, postId) || other.postId == postId) &&
+            (identical(other.author, author) || other.author == author) &&
             (identical(other.category, category) ||
                 other.category == category) &&
+            (identical(other.title, title) || other.title == title) &&
+            (identical(other.content, content) || other.content == content) &&
             const DeepCollectionEquality().equals(other._images, _images) &&
-            (identical(other.author, author) || other.author == author) &&
-            (identical(other.viewCount, viewCount) ||
-                other.viewCount == viewCount) &&
-            (identical(other.commentCount, commentCount) ||
-                other.commentCount == commentCount) &&
-            (identical(other.likeCount, likeCount) ||
-                other.likeCount == likeCount) &&
-            (identical(other.dislikeCount, dislikeCount) ||
-                other.dislikeCount == dislikeCount) &&
+            (identical(other.status, status) || other.status == status) &&
+            (identical(other.stats, stats) || other.stats == stats) &&
             (identical(other.myReaction, myReaction) ||
                 other.myReaction == myReaction) &&
             (identical(other.createdAt, createdAt) ||
@@ -369,16 +351,14 @@ class _$CommunityPostDtoImpl implements _CommunityPostDto {
   @override
   int get hashCode => Object.hash(
       runtimeType,
-      id,
+      postId,
+      author,
+      category,
       title,
       content,
-      category,
       const DeepCollectionEquality().hash(_images),
-      author,
-      viewCount,
-      commentCount,
-      likeCount,
-      dislikeCount,
+      status,
+      stats,
       myReaction,
       createdAt,
       updatedAt);
@@ -400,16 +380,14 @@ class _$CommunityPostDtoImpl implements _CommunityPostDto {
 
 abstract class _CommunityPostDto implements CommunityPostDto {
   const factory _CommunityPostDto(
-      {final int id,
+      {final int postId,
+      final CommunityUserDto author,
+      final CommunityPostCategoryDto category,
       final String title,
       final String content,
-      final String category,
       final List<String> images,
-      final CommunityUserDto author,
-      final int viewCount,
-      final int commentCount,
-      final int likeCount,
-      final int dislikeCount,
+      final String status,
+      final CommunityPostStatsDto stats,
       final String? myReaction,
       final String createdAt,
       final String updatedAt}) = _$CommunityPostDtoImpl;
@@ -418,25 +396,21 @@ abstract class _CommunityPostDto implements CommunityPostDto {
       _$CommunityPostDtoImpl.fromJson;
 
   @override
-  int get id;
+  int get postId;
+  @override
+  CommunityUserDto get author;
+  @override
+  CommunityPostCategoryDto get category;
   @override
   String get title;
   @override
   String get content;
   @override
-  String get category;
-  @override
   List<String> get images;
   @override
-  CommunityUserDto get author;
+  String get status;
   @override
-  int get viewCount;
-  @override
-  int get commentCount;
-  @override
-  int get likeCount;
-  @override
-  int get dislikeCount;
+  CommunityPostStatsDto get stats;
   @override
   String? get myReaction;
   @override

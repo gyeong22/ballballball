@@ -6,7 +6,7 @@ class CommunityUserMapper {
 
   static CommunityUserEntity toEntity(CommunityUserDto dto) {
     return CommunityUserEntity(
-      id: dto.id,
+      id: dto.userId,
       nickname: dto.nickname,
       profileImageUrl: dto.profileImageUrl,
     );
@@ -14,7 +14,7 @@ class CommunityUserMapper {
 
   static CommunityUserDto toDto(CommunityUserEntity entity) {
     return CommunityUserDto(
-      id: entity.id,
+      userId: entity.id,
       nickname: entity.nickname,
       profileImageUrl: entity.profileImageUrl,
     );

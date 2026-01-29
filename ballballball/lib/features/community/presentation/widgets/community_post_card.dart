@@ -11,14 +11,14 @@ class CommunityPostCard extends StatelessWidget {
   final CommunityPostEntity post;
   final VoidCallback onMore;
   final VoidCallback onLike;
-  final VoidCallback onDislike;
+  final VoidCallback onNotInterested;
 
   const CommunityPostCard({
     super.key,
     required this.post,
     required this.onMore,
     required this.onLike,
-    required this.onDislike,
+    required this.onNotInterested,
   });
 
   @override
@@ -114,11 +114,11 @@ class CommunityPostCard extends StatelessWidget {
           const SizedBox(height: 10),
           CommunityReactionRow(
             isLiked: post.myReaction == 'LIKE',
-            isDisliked: post.myReaction == 'DISLIKE',
+            isNotInterested: post.myReaction == 'NOT_INTERESTED',
             commentCount: post.commentCount,
             likeCount: post.likeCount,
             onLike: onLike,
-            onDislike: onDislike,
+            onNotInterested: onNotInterested,
           ),
         ],
       ),

@@ -7,7 +7,6 @@ import 'comment_item_body.dart';
 class CommentItem extends StatefulWidget {
   final CommunityCommentEntity comment;
   final String currentUserNickname;
-  final VoidCallback onLike;
   final ValueChanged<String> onEditSave;
   final VoidCallback onDelete;
 
@@ -15,7 +14,6 @@ class CommentItem extends StatefulWidget {
     super.key,
     required this.comment,
     required this.currentUserNickname,
-    required this.onLike,
     required this.onEditSave,
     required this.onDelete,
   });
@@ -97,7 +95,6 @@ class _CommentItemState extends State<CommentItem> {
       timeAgo: timeAgo,
       controller: _controller,
       focusNode: _focusNode,
-      onLike: widget.onLike,
       onStartEdit: _startEdit,
       onCancelEdit: _cancelEdit,
       onSaveEdit: _saveEdit,

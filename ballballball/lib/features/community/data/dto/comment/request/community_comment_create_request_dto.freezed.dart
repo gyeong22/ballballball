@@ -22,7 +22,6 @@ CommunityCommentCreateRequestDto _$CommunityCommentCreateRequestDtoFromJson(
 /// @nodoc
 mixin _$CommunityCommentCreateRequestDto {
   String get content => throw _privateConstructorUsedError;
-  int? get parentCommentId => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -38,7 +37,7 @@ abstract class $CommunityCommentCreateRequestDtoCopyWith<$Res> {
       _$CommunityCommentCreateRequestDtoCopyWithImpl<$Res,
           CommunityCommentCreateRequestDto>;
   @useResult
-  $Res call({String content, int? parentCommentId});
+  $Res call({String content});
 }
 
 /// @nodoc
@@ -56,17 +55,12 @@ class _$CommunityCommentCreateRequestDtoCopyWithImpl<$Res,
   @override
   $Res call({
     Object? content = null,
-    Object? parentCommentId = freezed,
   }) {
     return _then(_value.copyWith(
       content: null == content
           ? _value.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
-      parentCommentId: freezed == parentCommentId
-          ? _value.parentCommentId
-          : parentCommentId // ignore: cast_nullable_to_non_nullable
-              as int?,
     ) as $Val);
   }
 }
@@ -80,7 +74,7 @@ abstract class _$$CommunityCommentCreateRequestDtoImplCopyWith<$Res>
       __$$CommunityCommentCreateRequestDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String content, int? parentCommentId});
+  $Res call({String content});
 }
 
 /// @nodoc
@@ -97,17 +91,12 @@ class __$$CommunityCommentCreateRequestDtoImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? content = null,
-    Object? parentCommentId = freezed,
   }) {
     return _then(_$CommunityCommentCreateRequestDtoImpl(
       content: null == content
           ? _value.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
-      parentCommentId: freezed == parentCommentId
-          ? _value.parentCommentId
-          : parentCommentId // ignore: cast_nullable_to_non_nullable
-              as int?,
     ));
   }
 }
@@ -116,8 +105,7 @@ class __$$CommunityCommentCreateRequestDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$CommunityCommentCreateRequestDtoImpl
     implements _CommunityCommentCreateRequestDto {
-  const _$CommunityCommentCreateRequestDtoImpl(
-      {required this.content, this.parentCommentId});
+  const _$CommunityCommentCreateRequestDtoImpl({required this.content});
 
   factory _$CommunityCommentCreateRequestDtoImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -125,12 +113,10 @@ class _$CommunityCommentCreateRequestDtoImpl
 
   @override
   final String content;
-  @override
-  final int? parentCommentId;
 
   @override
   String toString() {
-    return 'CommunityCommentCreateRequestDto(content: $content, parentCommentId: $parentCommentId)';
+    return 'CommunityCommentCreateRequestDto(content: $content)';
   }
 
   @override
@@ -138,14 +124,12 @@ class _$CommunityCommentCreateRequestDtoImpl
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$CommunityCommentCreateRequestDtoImpl &&
-            (identical(other.content, content) || other.content == content) &&
-            (identical(other.parentCommentId, parentCommentId) ||
-                other.parentCommentId == parentCommentId));
+            (identical(other.content, content) || other.content == content));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, content, parentCommentId);
+  int get hashCode => Object.hash(runtimeType, content);
 
   @JsonKey(ignore: true)
   @override
@@ -166,8 +150,7 @@ class _$CommunityCommentCreateRequestDtoImpl
 abstract class _CommunityCommentCreateRequestDto
     implements CommunityCommentCreateRequestDto {
   const factory _CommunityCommentCreateRequestDto(
-      {required final String content,
-      final int? parentCommentId}) = _$CommunityCommentCreateRequestDtoImpl;
+      {required final String content}) = _$CommunityCommentCreateRequestDtoImpl;
 
   factory _CommunityCommentCreateRequestDto.fromJson(
           Map<String, dynamic> json) =
@@ -175,8 +158,6 @@ abstract class _CommunityCommentCreateRequestDto
 
   @override
   String get content;
-  @override
-  int? get parentCommentId;
   @override
   @JsonKey(ignore: true)
   _$$CommunityCommentCreateRequestDtoImplCopyWith<

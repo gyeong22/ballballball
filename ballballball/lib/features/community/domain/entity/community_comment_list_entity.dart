@@ -2,7 +2,7 @@ import 'community_comment_entity.dart';
 
 class CommunityCommentListEntity {
   final List<CommunityCommentEntity> comments;
-  final String? nextCursor;
+  final int? nextCursor;
   final bool hasMore;
 
   const CommunityCommentListEntity({

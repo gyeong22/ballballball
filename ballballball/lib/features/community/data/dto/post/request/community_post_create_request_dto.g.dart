@@ -9,20 +9,19 @@ part of 'community_post_create_request_dto.dart';
 _$CommunityPostCreateRequestDtoImpl
     _$$CommunityPostCreateRequestDtoImplFromJson(Map<String, dynamic> json) =>
         _$CommunityPostCreateRequestDtoImpl(
+          categoryId: (json['categoryId'] as num).toInt(),
           title: json['title'] as String,
           content: json['content'] as String,
-          category: json['category'] as String,
           images: (json['images'] as List<dynamic>?)
-                  ?.map((e) => e as String)
-                  .toList() ??
-              const [],
+              ?.map((e) => e as String)
+              .toList(),
         );
 
 Map<String, dynamic> _$$CommunityPostCreateRequestDtoImplToJson(
         _$CommunityPostCreateRequestDtoImpl instance) =>
     <String, dynamic>{
+      'categoryId': instance.categoryId,
       'title': instance.title,
       'content': instance.content,
-      'category': instance.category,
       'images': instance.images,
     };

@@ -21,10 +21,10 @@ CommunityPostCreateRequestDto _$CommunityPostCreateRequestDtoFromJson(
 
 /// @nodoc
 mixin _$CommunityPostCreateRequestDto {
+  int get categoryId => throw _privateConstructorUsedError;
   String get title => throw _privateConstructorUsedError;
   String get content => throw _privateConstructorUsedError;
-  String get category => throw _privateConstructorUsedError;
-  List<String> get images => throw _privateConstructorUsedError;
+  List<String>? get images => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -41,7 +41,7 @@ abstract class $CommunityPostCreateRequestDtoCopyWith<$Res> {
           CommunityPostCreateRequestDto>;
   @useResult
   $Res call(
-      {String title, String content, String category, List<String> images});
+      {int categoryId, String title, String content, List<String>? images});
 }
 
 /// @nodoc
@@ -58,12 +58,16 @@ class _$CommunityPostCreateRequestDtoCopyWithImpl<$Res,
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? categoryId = null,
     Object? title = null,
     Object? content = null,
-    Object? category = null,
-    Object? images = null,
+    Object? images = freezed,
   }) {
     return _then(_value.copyWith(
+      categoryId: null == categoryId
+          ? _value.categoryId
+          : categoryId // ignore: cast_nullable_to_non_nullable
+              as int,
       title: null == title
           ? _value.title
           : title // ignore: cast_nullable_to_non_nullable
@@ -72,14 +76,10 @@ class _$CommunityPostCreateRequestDtoCopyWithImpl<$Res,
           ? _value.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
-      category: null == category
-          ? _value.category
-          : category // ignore: cast_nullable_to_non_nullable
-              as String,
-      images: null == images
+      images: freezed == images
           ? _value.images
           : images // ignore: cast_nullable_to_non_nullable
-              as List<String>,
+              as List<String>?,
     ) as $Val);
   }
 }
@@ -94,7 +94,7 @@ abstract class _$$CommunityPostCreateRequestDtoImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String title, String content, String category, List<String> images});
+      {int categoryId, String title, String content, List<String>? images});
 }
 
 /// @nodoc
@@ -110,12 +110,16 @@ class __$$CommunityPostCreateRequestDtoImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? categoryId = null,
     Object? title = null,
     Object? content = null,
-    Object? category = null,
-    Object? images = null,
+    Object? images = freezed,
   }) {
     return _then(_$CommunityPostCreateRequestDtoImpl(
+      categoryId: null == categoryId
+          ? _value.categoryId
+          : categoryId // ignore: cast_nullable_to_non_nullable
+              as int,
       title: null == title
           ? _value.title
           : title // ignore: cast_nullable_to_non_nullable
@@ -124,14 +128,10 @@ class __$$CommunityPostCreateRequestDtoImplCopyWithImpl<$Res>
           ? _value.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
-      category: null == category
-          ? _value.category
-          : category // ignore: cast_nullable_to_non_nullable
-              as String,
-      images: null == images
+      images: freezed == images
           ? _value._images
           : images // ignore: cast_nullable_to_non_nullable
-              as List<String>,
+              as List<String>?,
     ));
   }
 }
@@ -141,10 +141,10 @@ class __$$CommunityPostCreateRequestDtoImplCopyWithImpl<$Res>
 class _$CommunityPostCreateRequestDtoImpl
     implements _CommunityPostCreateRequestDto {
   const _$CommunityPostCreateRequestDtoImpl(
-      {required this.title,
+      {required this.categoryId,
+      required this.title,
       required this.content,
-      required this.category,
-      final List<String> images = const []})
+      final List<String>? images})
       : _images = images;
 
   factory _$CommunityPostCreateRequestDtoImpl.fromJson(
@@ -152,23 +152,24 @@ class _$CommunityPostCreateRequestDtoImpl
       _$$CommunityPostCreateRequestDtoImplFromJson(json);
 
   @override
+  final int categoryId;
+  @override
   final String title;
   @override
   final String content;
+  final List<String>? _images;
   @override
-  final String category;
-  final List<String> _images;
-  @override
-  @JsonKey()
-  List<String> get images {
+  List<String>? get images {
+    final value = _images;
+    if (value == null) return null;
     if (_images is EqualUnmodifiableListView) return _images;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_images);
+    return EqualUnmodifiableListView(value);
   }
 
   @override
   String toString() {
-    return 'CommunityPostCreateRequestDto(title: $title, content: $content, category: $category, images: $images)';
+    return 'CommunityPostCreateRequestDto(categoryId: $categoryId, title: $title, content: $content, images: $images)';
   }
 
   @override
@@ -176,16 +177,16 @@ class _$CommunityPostCreateRequestDtoImpl
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$CommunityPostCreateRequestDtoImpl &&
+            (identical(other.categoryId, categoryId) ||
+                other.categoryId == categoryId) &&
             (identical(other.title, title) || other.title == title) &&
             (identical(other.content, content) || other.content == content) &&
-            (identical(other.category, category) ||
-                other.category == category) &&
             const DeepCollectionEquality().equals(other._images, _images));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, title, content, category,
+  int get hashCode => Object.hash(runtimeType, categoryId, title, content,
       const DeepCollectionEquality().hash(_images));
 
   @JsonKey(ignore: true)
@@ -207,22 +208,22 @@ class _$CommunityPostCreateRequestDtoImpl
 abstract class _CommunityPostCreateRequestDto
     implements CommunityPostCreateRequestDto {
   const factory _CommunityPostCreateRequestDto(
-      {required final String title,
+      {required final int categoryId,
+      required final String title,
       required final String content,
-      required final String category,
-      final List<String> images}) = _$CommunityPostCreateRequestDtoImpl;
+      final List<String>? images}) = _$CommunityPostCreateRequestDtoImpl;
 
   factory _CommunityPostCreateRequestDto.fromJson(Map<String, dynamic> json) =
       _$CommunityPostCreateRequestDtoImpl.fromJson;
 
   @override
+  int get categoryId;
+  @override
   String get title;
   @override
   String get content;
   @override
-  String get category;
-  @override
-  List<String> get images;
+  List<String>? get images;
   @override
   @JsonKey(ignore: true)
   _$$CommunityPostCreateRequestDtoImplCopyWith<

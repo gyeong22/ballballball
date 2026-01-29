@@ -4,13 +4,10 @@ import '../../../../../core/theme/app_color_styles.dart';
 import '../../../../../core/theme/app_fonts.dart';
 
 class CommentItemActions extends StatelessWidget {
-  final int likeCount;
-  final bool isLiked;
   final String timeAgo;
   final bool isEdited;
   final bool isOwner;
   final bool isEditing;
-  final VoidCallback onLike;
   final VoidCallback onStartEdit;
   final VoidCallback onCancelEdit;
   final VoidCallback onSaveEdit;
@@ -18,13 +15,10 @@ class CommentItemActions extends StatelessWidget {
 
   const CommentItemActions({
     super.key,
-    required this.likeCount,
-    required this.isLiked,
     required this.timeAgo,
     required this.isEdited,
     required this.isOwner,
     required this.isEditing,
-    required this.onLike,
     required this.onStartEdit,
     required this.onCancelEdit,
     required this.onSaveEdit,
@@ -35,27 +29,6 @@ class CommentItemActions extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        GestureDetector(
-          onTap: onLike,
-          child: SizedBox(
-            width: 20,
-            height: 20,
-            child: Icon(
-              isLiked ? Icons.favorite : Icons.favorite_border,
-              size: 20,
-              color: isLiked ? const Color(0xFFFF5656) : AppColorStyles.black,
-            ),
-          ),
-        ),
-        const SizedBox(width: 4),
-        Text(
-          '$likeCount',
-          style: KBODiaGothicTextStyle.medium(
-            fontSize: 14,
-            color: AppColorStyles.gray2,
-          ),
-        ),
-        const SizedBox(width: 18),
         Text(
           isEdited ? '$timeAgo (수정됨)' : timeAgo,
           style: KBODiaGothicTextStyle.medium(

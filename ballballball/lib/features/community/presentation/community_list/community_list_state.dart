@@ -13,7 +13,7 @@ class CommunityListState with _$CommunityListState {
     @Default(false) bool isLoadingMore,
     @Default(false) bool isInitialized,
     @Default([]) List<CommunityPostEntity> posts,
-    String? nextCursor,
+    int? nextCursor,
     @Default(true) bool hasMore,
     String? errorMessage,
     @Default(PostSort.latest) PostSort sort,

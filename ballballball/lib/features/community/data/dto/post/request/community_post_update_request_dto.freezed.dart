@@ -21,9 +21,9 @@ CommunityPostUpdateRequestDto _$CommunityPostUpdateRequestDtoFromJson(
 
 /// @nodoc
 mixin _$CommunityPostUpdateRequestDto {
+  int? get categoryId => throw _privateConstructorUsedError;
   String? get title => throw _privateConstructorUsedError;
   String? get content => throw _privateConstructorUsedError;
-  String? get category => throw _privateConstructorUsedError;
   List<String>? get images => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -41,7 +41,7 @@ abstract class $CommunityPostUpdateRequestDtoCopyWith<$Res> {
           CommunityPostUpdateRequestDto>;
   @useResult
   $Res call(
-      {String? title, String? content, String? category, List<String>? images});
+      {int? categoryId, String? title, String? content, List<String>? images});
 }
 
 /// @nodoc
@@ -58,12 +58,16 @@ class _$CommunityPostUpdateRequestDtoCopyWithImpl<$Res,
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? categoryId = freezed,
     Object? title = freezed,
     Object? content = freezed,
-    Object? category = freezed,
     Object? images = freezed,
   }) {
     return _then(_value.copyWith(
+      categoryId: freezed == categoryId
+          ? _value.categoryId
+          : categoryId // ignore: cast_nullable_to_non_nullable
+              as int?,
       title: freezed == title
           ? _value.title
           : title // ignore: cast_nullable_to_non_nullable
@@ -71,10 +75,6 @@ class _$CommunityPostUpdateRequestDtoCopyWithImpl<$Res,
       content: freezed == content
           ? _value.content
           : content // ignore: cast_nullable_to_non_nullable
-              as String?,
-      category: freezed == category
-          ? _value.category
-          : category // ignore: cast_nullable_to_non_nullable
               as String?,
       images: freezed == images
           ? _value.images
@@ -94,7 +94,7 @@ abstract class _$$CommunityPostUpdateRequestDtoImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String? title, String? content, String? category, List<String>? images});
+      {int? categoryId, String? title, String? content, List<String>? images});
 }
 
 /// @nodoc
@@ -110,12 +110,16 @@ class __$$CommunityPostUpdateRequestDtoImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? categoryId = freezed,
     Object? title = freezed,
     Object? content = freezed,
-    Object? category = freezed,
     Object? images = freezed,
   }) {
     return _then(_$CommunityPostUpdateRequestDtoImpl(
+      categoryId: freezed == categoryId
+          ? _value.categoryId
+          : categoryId // ignore: cast_nullable_to_non_nullable
+              as int?,
       title: freezed == title
           ? _value.title
           : title // ignore: cast_nullable_to_non_nullable
@@ -123,10 +127,6 @@ class __$$CommunityPostUpdateRequestDtoImplCopyWithImpl<$Res>
       content: freezed == content
           ? _value.content
           : content // ignore: cast_nullable_to_non_nullable
-              as String?,
-      category: freezed == category
-          ? _value.category
-          : category // ignore: cast_nullable_to_non_nullable
               as String?,
       images: freezed == images
           ? _value._images
@@ -141,7 +141,7 @@ class __$$CommunityPostUpdateRequestDtoImplCopyWithImpl<$Res>
 class _$CommunityPostUpdateRequestDtoImpl
     implements _CommunityPostUpdateRequestDto {
   const _$CommunityPostUpdateRequestDtoImpl(
-      {this.title, this.content, this.category, final List<String>? images})
+      {this.categoryId, this.title, this.content, final List<String>? images})
       : _images = images;
 
   factory _$CommunityPostUpdateRequestDtoImpl.fromJson(
@@ -149,11 +149,11 @@ class _$CommunityPostUpdateRequestDtoImpl
       _$$CommunityPostUpdateRequestDtoImplFromJson(json);
 
   @override
+  final int? categoryId;
+  @override
   final String? title;
   @override
   final String? content;
-  @override
-  final String? category;
   final List<String>? _images;
   @override
   List<String>? get images {
@@ -166,7 +166,7 @@ class _$CommunityPostUpdateRequestDtoImpl
 
   @override
   String toString() {
-    return 'CommunityPostUpdateRequestDto(title: $title, content: $content, category: $category, images: $images)';
+    return 'CommunityPostUpdateRequestDto(categoryId: $categoryId, title: $title, content: $content, images: $images)';
   }
 
   @override
@@ -174,16 +174,16 @@ class _$CommunityPostUpdateRequestDtoImpl
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$CommunityPostUpdateRequestDtoImpl &&
+            (identical(other.categoryId, categoryId) ||
+                other.categoryId == categoryId) &&
             (identical(other.title, title) || other.title == title) &&
             (identical(other.content, content) || other.content == content) &&
-            (identical(other.category, category) ||
-                other.category == category) &&
             const DeepCollectionEquality().equals(other._images, _images));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, title, content, category,
+  int get hashCode => Object.hash(runtimeType, categoryId, title, content,
       const DeepCollectionEquality().hash(_images));
 
   @JsonKey(ignore: true)
@@ -205,20 +205,20 @@ class _$CommunityPostUpdateRequestDtoImpl
 abstract class _CommunityPostUpdateRequestDto
     implements CommunityPostUpdateRequestDto {
   const factory _CommunityPostUpdateRequestDto(
-      {final String? title,
+      {final int? categoryId,
+      final String? title,
       final String? content,
-      final String? category,
       final List<String>? images}) = _$CommunityPostUpdateRequestDtoImpl;
 
   factory _CommunityPostUpdateRequestDto.fromJson(Map<String, dynamic> json) =
       _$CommunityPostUpdateRequestDtoImpl.fromJson;
 
   @override
+  int? get categoryId;
+  @override
   String? get title;
   @override
   String? get content;
-  @override
-  String? get category;
   @override
   List<String>? get images;
   @override

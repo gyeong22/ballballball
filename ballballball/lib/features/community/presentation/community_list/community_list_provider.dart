@@ -40,7 +40,7 @@ CommunityUseCase communityUseCase(CommunityUseCaseRef ref) {
 
 @riverpod
 class CommunityListNotifier extends _$CommunityListNotifier {
-  static const int _pageSize = 10;
+  static const int _pageSize = 30;
 
   @override
   CommunityListState build() {
@@ -48,7 +48,7 @@ class CommunityListNotifier extends _$CommunityListNotifier {
   }
 
   String _sortToApi(PostSort sort) {
-    return sort == PostSort.hot ? 'hot' : 'new';
+    return sort == PostSort.hot ? 'HOT' : 'LATEST';
   }
 
   Future<void> loadPosts({bool refresh = false}) async {
@@ -140,7 +140,7 @@ class CommunityListNotifier extends _$CommunityListNotifier {
     final optimisticPosts = [...state.posts];
     optimisticPosts[index] = optimistic;
     state = state.copyWith(posts: optimisticPosts);
-    _setReactionOverrideFromPost(postId, optimistic, type);
+    _setReactionOverrideFromPost(postId, optimistic);
 
     try {
       final reaction = await ref
@@ -155,13 +155,14 @@ class CommunityListNotifier extends _$CommunityListNotifier {
           title: latest.title,
           content: latest.content,
           category: latest.category,
+          categoryId: latest.categoryId,
           images: latest.images,
           author: latest.author,
-          viewCount: latest.viewCount,
-          commentCount: latest.commentCount,
+          viewCount: reaction.viewCount,
+          commentCount: reaction.commentCount,
           likeCount: reaction.likeCount,
-          dislikeCount: reaction.dislikeCount,
-          myReaction: reaction.reactionType,
+          myReaction: reaction.myReaction,
+          status: latest.status,
           createdAt: latest.createdAt,
           updatedAt: latest.updatedAt,
         );
@@ -179,27 +180,22 @@ class CommunityListNotifier extends _$CommunityListNotifier {
       ) {
     final current = post.myReaction;
     var likeCount = post.likeCount;
-    var dislikeCount = post.dislikeCount;
     String? nextReaction;
 
     if (current == type) {
+      // Toggle off
       nextReaction = null;
       if (current == 'LIKE') {
         likeCount = _decrement(likeCount);
-      } else if (current == 'DISLIKE') {
-        dislikeCount = _decrement(dislikeCount);
       }
     } else {
+      // Toggle on or switch
       if (current == 'LIKE') {
         likeCount = _decrement(likeCount);
-      } else if (current == 'DISLIKE') {
-        dislikeCount = _decrement(dislikeCount);
       }
       nextReaction = type;
       if (nextReaction == 'LIKE') {
         likeCount += 1;
-      } else if (nextReaction == 'DISLIKE') {
-        dislikeCount += 1;
       }
     }
 
@@ -208,13 +204,14 @@ class CommunityListNotifier extends _$CommunityListNotifier {
       title: post.title,
       content: post.content,
       category: post.category,
+      categoryId: post.categoryId,
       images: post.images,
       author: post.author,
       viewCount: post.viewCount,
       commentCount: post.commentCount,
       likeCount: likeCount,
-      dislikeCount: dislikeCount,
       myReaction: nextReaction,
+      status: post.status,
       createdAt: post.createdAt,
       updatedAt: post.updatedAt,
     );
@@ -225,7 +222,6 @@ class CommunityListNotifier extends _$CommunityListNotifier {
   void applyReactionSnapshot({
     required int postId,
     required int likeCount,
-    required int dislikeCount,
     required String? myReaction,
   }) {
     final index = state.posts.indexWhere((post) => post.id == postId);
@@ -239,13 +235,14 @@ class CommunityListNotifier extends _$CommunityListNotifier {
       title: target.title,
       content: target.content,
       category: target.category,
+      categoryId: target.categoryId,
       images: target.images,
       author: target.author,
       viewCount: target.viewCount,
       commentCount: target.commentCount,
       likeCount: likeCount,
-      dislikeCount: dislikeCount,
       myReaction: myReaction,
+      status: target.status,
       createdAt: target.createdAt,
       updatedAt: target.updatedAt,
     );
@@ -256,10 +253,11 @@ class CommunityListNotifier extends _$CommunityListNotifier {
     _setReactionOverride(
       postId,
       CommunityReactionEntity(
-        reacted: myReaction != null,
-        reactionType: myReaction,
+        postId: postId,
+        myReaction: myReaction,
+        viewCount: target.viewCount,
         likeCount: likeCount,
-        dislikeCount: dislikeCount,
+        commentCount: target.commentCount,
       ),
     );
   }
@@ -279,13 +277,14 @@ class CommunityListNotifier extends _$CommunityListNotifier {
       title: target.title,
       content: target.content,
       category: target.category,
+      categoryId: target.categoryId,
       images: target.images,
       author: target.author,
       viewCount: target.viewCount,
       commentCount: nextCount < 0 ? 0 : nextCount,
       likeCount: target.likeCount,
-      dislikeCount: target.dislikeCount,
       myReaction: target.myReaction,
+      status: target.status,
       createdAt: target.createdAt,
       updatedAt: target.updatedAt,
     );
@@ -302,15 +301,15 @@ class CommunityListNotifier extends _$CommunityListNotifier {
   void _setReactionOverrideFromPost(
       int postId,
       CommunityPostEntity post,
-      String requestedType,
       ) {
     _setReactionOverride(
       postId,
       CommunityReactionEntity(
-        reacted: post.myReaction == requestedType,
-        reactionType: post.myReaction,
+        postId: postId,
+        myReaction: post.myReaction,
+        viewCount: post.viewCount,
         likeCount: post.likeCount,
-        dislikeCount: post.dislikeCount,
+        commentCount: post.commentCount,
       ),
     );
   }

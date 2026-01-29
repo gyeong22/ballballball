@@ -20,9 +20,10 @@ CommunityPostListDto _$CommunityPostListDtoFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$CommunityPostListDto {
-  List<CommunityPostDto> get items => throw _privateConstructorUsedError;
-  String? get nextCursor => throw _privateConstructorUsedError;
-  bool get hasMore => throw _privateConstructorUsedError;
+  List<CommunityPostListItemDto> get items =>
+      throw _privateConstructorUsedError;
+  int? get nextCursor => throw _privateConstructorUsedError;
+  bool get hasNext => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -36,7 +37,8 @@ abstract class $CommunityPostListDtoCopyWith<$Res> {
           $Res Function(CommunityPostListDto) then) =
       _$CommunityPostListDtoCopyWithImpl<$Res, CommunityPostListDto>;
   @useResult
-  $Res call({List<CommunityPostDto> items, String? nextCursor, bool hasMore});
+  $Res call(
+      {List<CommunityPostListItemDto> items, int? nextCursor, bool hasNext});
 }
 
 /// @nodoc
@@ -55,20 +57,20 @@ class _$CommunityPostListDtoCopyWithImpl<$Res,
   $Res call({
     Object? items = null,
     Object? nextCursor = freezed,
-    Object? hasMore = null,
+    Object? hasNext = null,
   }) {
     return _then(_value.copyWith(
       items: null == items
           ? _value.items
           : items // ignore: cast_nullable_to_non_nullable
-              as List<CommunityPostDto>,
+              as List<CommunityPostListItemDto>,
       nextCursor: freezed == nextCursor
           ? _value.nextCursor
           : nextCursor // ignore: cast_nullable_to_non_nullable
-              as String?,
-      hasMore: null == hasMore
-          ? _value.hasMore
-          : hasMore // ignore: cast_nullable_to_non_nullable
+              as int?,
+      hasNext: null == hasNext
+          ? _value.hasNext
+          : hasNext // ignore: cast_nullable_to_non_nullable
               as bool,
     ) as $Val);
   }
@@ -82,7 +84,8 @@ abstract class _$$CommunityPostListDtoImplCopyWith<$Res>
       __$$CommunityPostListDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({List<CommunityPostDto> items, String? nextCursor, bool hasMore});
+  $Res call(
+      {List<CommunityPostListItemDto> items, int? nextCursor, bool hasNext});
 }
 
 /// @nodoc
@@ -98,20 +101,20 @@ class __$$CommunityPostListDtoImplCopyWithImpl<$Res>
   $Res call({
     Object? items = null,
     Object? nextCursor = freezed,
-    Object? hasMore = null,
+    Object? hasNext = null,
   }) {
     return _then(_$CommunityPostListDtoImpl(
       items: null == items
           ? _value._items
           : items // ignore: cast_nullable_to_non_nullable
-              as List<CommunityPostDto>,
+              as List<CommunityPostListItemDto>,
       nextCursor: freezed == nextCursor
           ? _value.nextCursor
           : nextCursor // ignore: cast_nullable_to_non_nullable
-              as String?,
-      hasMore: null == hasMore
-          ? _value.hasMore
-          : hasMore // ignore: cast_nullable_to_non_nullable
+              as int?,
+      hasNext: null == hasNext
+          ? _value.hasNext
+          : hasNext // ignore: cast_nullable_to_non_nullable
               as bool,
     ));
   }
@@ -121,32 +124,32 @@ class __$$CommunityPostListDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$CommunityPostListDtoImpl implements _CommunityPostListDto {
   const _$CommunityPostListDtoImpl(
-      {final List<CommunityPostDto> items = const [],
+      {final List<CommunityPostListItemDto> items = const [],
       this.nextCursor,
-      this.hasMore = false})
+      this.hasNext = false})
       : _items = items;
 
   factory _$CommunityPostListDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$CommunityPostListDtoImplFromJson(json);
 
-  final List<CommunityPostDto> _items;
+  final List<CommunityPostListItemDto> _items;
   @override
   @JsonKey()
-  List<CommunityPostDto> get items {
+  List<CommunityPostListItemDto> get items {
     if (_items is EqualUnmodifiableListView) return _items;
     // ignore: implicit_dynamic_type
     return EqualUnmodifiableListView(_items);
   }
 
   @override
-  final String? nextCursor;
+  final int? nextCursor;
   @override
   @JsonKey()
-  final bool hasMore;
+  final bool hasNext;
 
   @override
   String toString() {
-    return 'CommunityPostListDto(items: $items, nextCursor: $nextCursor, hasMore: $hasMore)';
+    return 'CommunityPostListDto(items: $items, nextCursor: $nextCursor, hasNext: $hasNext)';
   }
 
   @override
@@ -157,13 +160,13 @@ class _$CommunityPostListDtoImpl implements _CommunityPostListDto {
             const DeepCollectionEquality().equals(other._items, _items) &&
             (identical(other.nextCursor, nextCursor) ||
                 other.nextCursor == nextCursor) &&
-            (identical(other.hasMore, hasMore) || other.hasMore == hasMore));
+            (identical(other.hasNext, hasNext) || other.hasNext == hasNext));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType,
-      const DeepCollectionEquality().hash(_items), nextCursor, hasMore);
+      const DeepCollectionEquality().hash(_items), nextCursor, hasNext);
 
   @JsonKey(ignore: true)
   @override
@@ -183,19 +186,19 @@ class _$CommunityPostListDtoImpl implements _CommunityPostListDto {
 
 abstract class _CommunityPostListDto implements CommunityPostListDto {
   const factory _CommunityPostListDto(
-      {final List<CommunityPostDto> items,
-      final String? nextCursor,
-      final bool hasMore}) = _$CommunityPostListDtoImpl;
+      {final List<CommunityPostListItemDto> items,
+      final int? nextCursor,
+      final bool hasNext}) = _$CommunityPostListDtoImpl;
 
   factory _CommunityPostListDto.fromJson(Map<String, dynamic> json) =
       _$CommunityPostListDtoImpl.fromJson;
 
   @override
-  List<CommunityPostDto> get items;
+  List<CommunityPostListItemDto> get items;
   @override
-  String? get nextCursor;
+  int? get nextCursor;
   @override
-  bool get hasMore;
+  bool get hasNext;
   @override
   @JsonKey(ignore: true)
   _$$CommunityPostListDtoImplCopyWith<_$CommunityPostListDtoImpl>

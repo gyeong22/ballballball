@@ -9,21 +9,25 @@ part of 'community_post_dto.dart';
 _$CommunityPostDtoImpl _$$CommunityPostDtoImplFromJson(
         Map<String, dynamic> json) =>
     _$CommunityPostDtoImpl(
-      id: (json['id'] as num?)?.toInt() ?? 0,
+      postId: (json['postId'] as num?)?.toInt() ?? 0,
+      author: json['author'] == null
+          ? const CommunityUserDto()
+          : CommunityUserDto.fromJson(json['author'] as Map<String, dynamic>),
+      category: json['category'] == null
+          ? const CommunityPostCategoryDto()
+          : CommunityPostCategoryDto.fromJson(
+              json['category'] as Map<String, dynamic>),
       title: json['title'] as String? ?? '',
       content: json['content'] as String? ?? '',
-      category: json['category'] as String? ?? '',
       images: (json['images'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toList() ??
           const [],
-      author: json['author'] == null
-          ? const CommunityUserDto()
-          : CommunityUserDto.fromJson(json['author'] as Map<String, dynamic>),
-      viewCount: (json['viewCount'] as num?)?.toInt() ?? 0,
-      commentCount: (json['commentCount'] as num?)?.toInt() ?? 0,
-      likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
-      dislikeCount: (json['dislikeCount'] as num?)?.toInt() ?? 0,
+      status: json['status'] as String? ?? 'ACTIVE',
+      stats: json['stats'] == null
+          ? const CommunityPostStatsDto()
+          : CommunityPostStatsDto.fromJson(
+              json['stats'] as Map<String, dynamic>),
       myReaction: json['myReaction'] as String?,
       createdAt: json['createdAt'] as String? ?? '',
       updatedAt: json['updatedAt'] as String? ?? '',
@@ -32,16 +36,14 @@ _$CommunityPostDtoImpl _$$CommunityPostDtoImplFromJson(
 Map<String, dynamic> _$$CommunityPostDtoImplToJson(
         _$CommunityPostDtoImpl instance) =>
     <String, dynamic>{
-      'id': instance.id,
+      'postId': instance.postId,
+      'author': instance.author,
+      'category': instance.category,
       'title': instance.title,
       'content': instance.content,
-      'category': instance.category,
       'images': instance.images,
-      'author': instance.author,
-      'viewCount': instance.viewCount,
-      'commentCount': instance.commentCount,
-      'likeCount': instance.likeCount,
-      'dislikeCount': instance.dislikeCount,
+      'status': instance.status,
+      'stats': instance.stats,
       'myReaction': instance.myReaction,
       'createdAt': instance.createdAt,
       'updatedAt': instance.updatedAt,

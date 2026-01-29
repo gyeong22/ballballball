@@ -6,9 +6,9 @@ part 'community_post_update_request_dto.g.dart';
 @freezed
 class CommunityPostUpdateRequestDto with _$CommunityPostUpdateRequestDto {
   const factory CommunityPostUpdateRequestDto({
+    int? categoryId,
     String? title,
     String? content,
-    String? category,
     List<String>? images,
   }) = _CommunityPostUpdateRequestDto;
 
