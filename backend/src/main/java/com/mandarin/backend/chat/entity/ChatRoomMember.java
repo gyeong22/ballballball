@@ -57,6 +57,18 @@ public class ChatRoomMember extends BaseEntity {
         return member;
     }
 
+    public static ChatRoomMember guest(Long roomId, Long userId) {
+        if (roomId == null || userId == null) {
+            throw new IllegalArgumentException("roomId, userId must not be null");
+        }
+        ChatRoomMember member = new ChatRoomMember();
+        member.roomId = roomId;
+        member.userId = userId;
+        member.role = ChatRole.GUEST;
+        member.status = ChatRoomMemberStatus.APPROVED;
+        return member;
+    }
+
     // 유저 참여
     // - 데이터 생성 (가입 요청) 시 PENDING으로 대기
     public static ChatRoomMember join(Long roomId, Long userId, ChatRole role) {
@@ -76,6 +88,11 @@ public class ChatRoomMember extends BaseEntity {
     public void leave(OffsetDateTime leftAt) {
         this.status = ChatRoomMemberStatus.LEFT;
         this.leftAt = (leftAt != null) ? leftAt : OffsetDateTime.now();
+    }
+
+    public void approve() {
+        this.status = ChatRoomMemberStatus.APPROVED;
+        this.leftAt = null;
     }
 
 }
