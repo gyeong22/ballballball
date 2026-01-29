@@ -99,7 +99,7 @@ public class CompanionServiceImpl implements CompanionService {
 
         return buildCompanionViewResponses(
                 List.of(baseView),
-                null
+                1L
         ).get(0);
     }
 
