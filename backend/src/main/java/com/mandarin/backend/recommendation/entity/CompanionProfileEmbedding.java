@@ -10,8 +10,8 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.OffsetDateTime;
 
-@Entity
-@Table(name="companion_profile_embedding")
+//@Entity
+//@Table(name="companion_profile_embedding")
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter

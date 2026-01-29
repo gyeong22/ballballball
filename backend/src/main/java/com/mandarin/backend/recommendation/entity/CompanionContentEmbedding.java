@@ -13,8 +13,8 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.OffsetDateTime;
 
-@Entity
-@Table(name="companion_content_embedding")
+//@Entity
+//@Table(name="companion_content_embedding")
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
@@ -30,13 +30,13 @@ public class CompanionContentEmbedding { // extends BaseEntity하면 편함
 
     private String embeddingModel;
 
-    @CreationTimestamp
-    @Column(name = "created_at", updatable = false)
-    private OffsetDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(name = "updated_at")
-    private OffsetDateTime updatedAt;
+//    @CreationTimestamp
+//    @Column(name = "created_at", updatable = false)
+//    private OffsetDateTime createdAt;
+//
+//    @UpdateTimestamp
+//    @Column(name = "updated_at")
+//    private OffsetDateTime updatedAt;
 
     private String userHash;
 
