@@ -8,9 +8,9 @@ import org.springframework.data.jpa.repository.Query;
 public interface CompanionContentEmbeddingRepository
         extends JpaRepository<CompanionContentEmbedding, Long> {
 
-    @Query("select c.embedding from CompanionContentEmbedding c where c.companionId = :companionId")
+//    @Query("select c.embedding from CompanionContentEmbedding c where c.companionId = :companionId")
     float[] findEmbeddingByCompanionId(@Param("companionId") Long companionId);
-
-    @Query("select c.embeddingModel from CompanionContentEmbedding c where c.companionId = :companionId")
+//
+//    @Query("select c.embeddingModel from CompanionContentEmbedding c where c.companionId = :companionId")
     String findEmbeddingModelByCompanionId(@Param("companionId") Long companionId);
 }
