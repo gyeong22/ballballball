@@ -61,6 +61,14 @@ public class RecommendationServiceImpl implements RecommendationService {
 
         // 특성들 받아오기(top K만)
         List<FeatureRow> rows = recommendationJdbcRepository.findTopKFeatures(userVec, 30);
+
+        log.info("[RECO][CANDIDATES] rows.size={}", rows.size());
+        rows.stream().limit(3).forEach(r ->
+                log.info("[RECO][ROW] id={} simP={} simC={}",
+                        r.getCompanionId(), r.getSimUserMeetingProfile(), r.getSimUserMeetingContent())
+        );
+
+
         if (rows.isEmpty()) {
             return CompanionRecommendationResponse.builder()
                     .requestId(requestId)
