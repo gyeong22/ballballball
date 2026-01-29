@@ -91,7 +91,7 @@ public class CompanionViewResponse {
         this.tags = List.of();
 
         this.user = UserSummaryResponse.builder()
-                .userId(1L)
+                .userId(userId)
                 .profileImg(null)
                 .username("야구광인")
                 .ageGroup("20대")

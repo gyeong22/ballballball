@@ -5,17 +5,16 @@ import com.mandarin.backend.common.response.ApiResponse;
 import com.mandarin.backend.companion.dto.ApplicationCreateRequest;
 import com.mandarin.backend.companion.dto.CompanionCreateRequest;
 import com.mandarin.backend.companion.dto.CompanionUpdateRequest;
-import com.mandarin.backend.companion.embedding.entity.CompanionContentEmbedding;
 import com.mandarin.backend.companion.embedding.service.CompanionEmbService;
 import com.mandarin.backend.companion.service.CompanionService;
-import com.mandarin.backend.recommendation.service.UserEmbeddingService;
+import com.mandarin.backend.security.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -26,7 +25,6 @@ public class CompanionController {
 
     private final CompanionService companionService;
     private final CompanionEmbService companionEmbService;
-    private final UserEmbeddingService userEmbeddingService;
 
     @PostMapping
     public ResponseEntity<?> createCompanion(@RequestBody CompanionCreateRequest request){
@@ -79,15 +77,20 @@ public class CompanionController {
         return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionListByType(2L,type))));
     }
 
+
     @GetMapping("/{companionId}")
-    public ResponseEntity<?> getCompanionDetail(@PathVariable Long companionId){
-        return ResponseEntity.ok(ApiResponse.success(Map.of("companion", companionService.getCompanion(companionId))));
+    public ResponseEntity<?> getCompanionDetail(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal){
+        Long userId = principal != null ? principal.getUserId() : 1L;
+
+        return ResponseEntity.ok(ApiResponse.success(Map.of("companion", companionService.getCompanion(companionId, userId))));
     }
+
 
     //동행신청
     @PostMapping("/{companionId}/applications")
     public ResponseEntity<?> applyCompanion(@PathVariable Long companionId, @RequestBody ApplicationCreateRequest req){
         companionService.applyCompanion(companionId, 2L, req);
+
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 

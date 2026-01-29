@@ -22,11 +22,6 @@ public class UserEmbedding { // extends BaseEntity하면 편함
     @Id
     private Long userId;
 
-    @JdbcTypeCode(SqlTypes.VECTOR)
-    @Array(length = 1536)
-    @Column(name = "embedding", columnDefinition = "vector(1536)", nullable = false) // 지금 쓰는 모델의 임베딩 차원...
-    private float[] embedding;
-
     private String embeddingModel;
 
     @CreationTimestamp
@@ -39,8 +34,7 @@ public class UserEmbedding { // extends BaseEntity하면 편함
 
     private String userHash;
 
-    public void updateEmbedding(float[] embedding, String model) {
-        this.embedding = embedding;
+    public void updateEmbedding(String model) {
         this.embeddingModel = model;
     }
 }
