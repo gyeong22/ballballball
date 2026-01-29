@@ -17,7 +17,12 @@ public class CompanionTag {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long companionTagId;
 
-    private Long companionId;
+    @Column(name = "tag_order")
+    private int order;
 
     private String tagName;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "companion_id", nullable = false)
+    private Companion companion;
 }
