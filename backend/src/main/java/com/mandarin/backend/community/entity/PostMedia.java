@@ -20,13 +20,14 @@ public class PostMedia extends BaseEntity {
 
     // ERD: media_type VARCHAR(20) NOT NULL
     @Column(name = "media_type", nullable = false, length = 20)
-    private String mediaType; // 예: "IMAGE"
+    @Enumerated(EnumType.STRING)
+    private PostMediaType mediaType; // 예: "IMAGE"
 
     // ERD: media_key VARCHAR NOT NULL
     @Column(name = "media_key", nullable = false)
     private String mediaKey;  // S3 object_key
 
-    public static PostMedia of(Long postId, String mediaType, String mediaKey) {
+    public static PostMedia of(Long postId, PostMediaType mediaType, String mediaKey) {
         PostMedia m = new PostMedia();
         m.postId = postId;
         m.mediaType = mediaType;
