@@ -1,7 +1,6 @@
 // lib/features/companion/domain/companion_list/companion_entity.dart
 
 import 'companion_status.dart';
-import 'tag_entity.dart';
 
 /// 동행 엔티티 (비즈니스 로직 포함)
 class CompanionEntity {
@@ -15,7 +14,7 @@ class CompanionEntity {
   final String content;
 
   /// 태그 목록
-  final List<TagEntity> tags;
+  final List<String> tagNames;
 
   /// 현재 참여 인원
   final int currentParticipants;
@@ -45,7 +44,7 @@ class CompanionEntity {
     required this.id,
     required this.title,
     required this.content,
-    required this.tags,
+    required this.tagNames,
     required this.currentParticipants,
     required this.maxParticipants,
     required this.profileImg,
@@ -93,7 +92,7 @@ class CompanionEntity {
     int? id,
     String? title,
     String? content,
-    List<TagEntity>? tags,
+    List<String>? tagNames,
     int? currentParticipants,
     int? maxParticipants,
     String? profileImg,
@@ -107,7 +106,7 @@ class CompanionEntity {
       id: id ?? this.id,
       title: title ?? this.title,
       content: content ?? this.content,
-      tags: tags ?? this.tags,
+      tagNames: tagNames ?? this.tagNames,
       currentParticipants: currentParticipants ?? this.currentParticipants,
       maxParticipants: maxParticipants ?? this.maxParticipants,
       profileImg: profileImg ?? this.profileImg,

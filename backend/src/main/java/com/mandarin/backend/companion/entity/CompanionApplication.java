@@ -20,7 +20,7 @@ public class CompanionApplication {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long companionApplicationId;
 
-    private Long applicationId; // 신청자 id
+    private Long applicantId; // 신청자 id
 
     private Long companionId; // 동행 id
 
@@ -38,7 +38,7 @@ public class CompanionApplication {
     public static CompanionApplication create(ApplicationCreateRequest request, Long companionId, Long userId){
         return CompanionApplication.builder()
                 .companionId(companionId)
-                .applicationId(userId)
+                .applicantId(userId)
                 .message(request.getMessage())
                 .createdAt(OffsetDateTime.now())
                 .status(ApplicationStatus.REQUESTED)

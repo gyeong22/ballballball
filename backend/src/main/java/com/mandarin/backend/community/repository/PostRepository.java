@@ -4,6 +4,7 @@ import com.mandarin.backend.community.entity.Post;
 import com.mandarin.backend.community.entity.PostStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,7 +20,8 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         order by p.id desc
         limit :size
     """, nativeQuery = true)
-    List<Post> findActiveWithLimit(PostStatus status, int size);
+    List<Post> findActiveWithLimit(@Param("status") String status,
+                                   @Param("size") int size);
 
     @Query(value = """
         select *
@@ -29,7 +31,9 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         order by p.id desc
         limit :size
     """, nativeQuery = true)
-    List<Post> findActiveWithCursor(PostStatus status, Long cursor, int size);
+    List<Post> findActiveWithCursor(@Param("status") String status,
+                                    @Param("cursor") Long cursor,
+                                    @Param("size") int size);
 
     @Query(value = """
         select *
@@ -39,7 +43,9 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         order by p.id desc
         limit :size
     """, nativeQuery = true)
-    List<Post> findActiveWithCategoryLimit(PostStatus status, Long categoryId, int size);
+    List<Post> findActiveWithCategoryLimit(@Param("status") String status,
+                                           @Param("categoryId") Long categoryId,
+                                           @Param("size") int size);
 
     @Query(value = """
         select *
@@ -50,5 +56,8 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         order by p.id desc
         limit :size
     """, nativeQuery = true)
-    List<Post> findActiveWithCategoryCursor(PostStatus status, Long categoryId, Long cursor, int size);
+    List<Post> findActiveWithCategoryCursor(@Param("status") String status,
+                                            @Param("categoryId") Long categoryId,
+                                            @Param("cursor") Long cursor,
+                                            @Param("size") int size);
 }

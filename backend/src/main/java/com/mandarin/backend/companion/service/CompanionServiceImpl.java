@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -33,6 +34,7 @@ public class CompanionServiceImpl implements CompanionService {
 
     @Override
     public Long save(CompanionCreateRequest req, Long userId) {
+        log.info("userId : {}", userId);
         Companion companion = Companion.create(req, userId);
 
         List<CompanionTagRequest> tags = req.getTags();
@@ -40,7 +42,6 @@ public class CompanionServiceImpl implements CompanionService {
             for (CompanionTagRequest tagReq : tags) {
                 CompanionTag tag = new CompanionTag(
                         null,
-                        tagReq.getTagId(),
                         tagReq.getTagName(),
                         companion
                 );
@@ -59,6 +60,45 @@ public class CompanionServiceImpl implements CompanionService {
         Companion companion = companionRepository.findById(companionId)
                 .orElseThrow(() -> new IllegalArgumentException("동행이 존재하지 않습니다."));
         companion.updateFrom(request);
+
+        List<CompanionTag> existingTags =
+                companionTagRepository.findByCompanion_CompanionId(companionId);
+
+        // 기존 태그 Map
+        Map<Long, CompanionTag> existingTagMap =
+                existingTags.stream()
+                        .collect(Collectors.toMap(
+                                CompanionTag::getTagId,
+                                Function.identity()
+                        ));
+
+        // 요청 tagId Set
+        Set<Long> requestTagIds = request.getTags().stream()
+                .map(CompanionTagRequest::getTagId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        // 삭제할 태그 처리
+        existingTags.stream()
+                .filter(tag -> !requestTagIds.contains(tag.getTagId()))
+                .forEach(companionTagRepository::delete);
+
+        // 수정 + 추가
+        for (CompanionTagRequest tagReq : request.getTags()) {
+            if (tagReq.getTagId() == null) {
+                // 신규
+                companionTagRepository.save(
+                        new CompanionTag(null, tagReq.getTagName(), companion)
+                );
+            } else {
+                // 수정
+                CompanionTag tag = existingTagMap.get(tagReq.getTagId());
+                if (tag == null) {
+                    throw new IllegalArgumentException("태그가 존재하지 않습니다.");
+                }
+                tag.updateName(tagReq.getTagName());
+            }
+        }
     }
 
     @Override
@@ -73,7 +113,7 @@ public class CompanionServiceImpl implements CompanionService {
     public List<CompanionViewResponse> getCompanionList(Long userId) {
         List<CompanionViewResponse> baseViews =
                 companionRepository.findCompanionBaseViews();
-        return buildCompanionViewResponses(baseViews, 1L);
+        return buildCompanionViewResponses(baseViews, userId);
     }
 
     @Override
@@ -97,10 +137,10 @@ public class CompanionServiceImpl implements CompanionService {
     }
 
     @Override
-    public List<CompanionViewResponse> getCompanionListByCategory(String category) {
+    public List<CompanionViewResponse> getCompanionListByCategory(String category, Long userId) {
         List<CompanionViewResponse> baseViews =
                 companionRepository.findCompanionViewByCategory(CompanionCategory.valueOf(category));
-        return buildCompanionViewResponses(baseViews, 1L);
+        return buildCompanionViewResponses(baseViews, userId);
     }
 
     @Override
@@ -119,20 +159,20 @@ public class CompanionServiceImpl implements CompanionService {
 
 
     @Override
-    public Long applyCompanion(Long companionId, Long applicationId, ApplicationCreateRequest req) {
+    public Long applyCompanion(Long companionId, Long applicantId, ApplicationCreateRequest req) {
         if (!companionRepository.existsById(companionId)) {
             throw new IllegalArgumentException("동행이 존재하지 않습니다.");
         }
 
-        // 이미 신청했다면?
+        // TODO(민경): 이미 신청했다면?
 
 
         CompanionApplication application =
-                CompanionApplication.create(req, companionId, applicationId);
+                CompanionApplication.create(req, companionId, applicantId);
 
         applicationRepository.save(application);
 
-        return application.getApplicationId();
+        return application.getCompanionApplicationId();
     }
 
 
@@ -144,7 +184,7 @@ public class CompanionServiceImpl implements CompanionService {
             throw new IllegalArgumentException("동행이 존재하지 않습니다.");
         }
 
-        // 현재 로그인한 유저가 동행을 신청한 유저가 맞는지 확인 로직 - 예정
+        // TODO: 현재 로그인한 유저가 동행을 신청한 유저가 맞는지 확인 로직 - 예정
 
         CompanionParticipant participant =
                 participantRepository.findByCompanionIdAndParticipantId(companionId, userId)
@@ -159,7 +199,7 @@ public class CompanionServiceImpl implements CompanionService {
 
     @Transactional
     @Override
-    public void approveApplication(Long applicationId) {
+    public CompanionApplication approveApplication(Long applicationId) {
         CompanionApplication application = applicationRepository.findById(applicationId)
                 .orElseThrow(() -> new IllegalArgumentException("동행 신청 내역이 존재하지 않습니다."));
 
@@ -168,9 +208,11 @@ public class CompanionServiceImpl implements CompanionService {
 
         // 동행 참여자 생성
         CompanionParticipant participant =
-                CompanionParticipant.create(application.getCompanionId(), application.getApplicationId(), "MEMBER");
+                CompanionParticipant.create(application.getCompanionId(), application.getApplicantId(), "MEMBER");
 
         participantRepository.save(participant);
+
+        return application;
     }
 
     @Transactional
@@ -241,7 +283,7 @@ public class CompanionServiceImpl implements CompanionService {
 //        SocialLogin socialLogin = socialLoginRepository.findByUser(user).orElse(null);
 
         return new ApplicationDetailResponse(
-                application.getApplicationId(),
+                application.getApplicantId(),
                 application.getCreatedAt(),
                 application.getMessage(),
 
@@ -249,7 +291,7 @@ public class CompanionServiceImpl implements CompanionService {
                 companion.getTitle(),
 
                 1L,
-                "오오타니 민경",
+                "오오타니 민경",  // 이부분 수정 필요
                 "20대",
                 "여자",
                 null
@@ -332,7 +374,8 @@ public class CompanionServiceImpl implements CompanionService {
 
     private ParticipantInfoResponse toInfoResponse(CompanionApplication application) {
         return ParticipantInfoResponse.builder()
-                .userId(application.getApplicationId())
+                .applicationId(application.getCompanionApplicationId())
+                .userId(application.getApplicantId())
                 .profileImageUrl(null)
                 .nickname("야구 광인")
                 .build();

@@ -24,24 +24,23 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
             CommentStatus status
     );
 
-    @Query(value = """
-        select *
-        from comment c
-        where c.post_id = :postId
-          and c.status = :status
-        order by c.id asc
-        limit :size
-    """, nativeQuery = true)
+    @Query("""
+    select c
+    from Comment c
+    where c.postId = :postId
+      and c.status = :status
+    order by c.id asc
+    """)
     List<Comment> findActiveWithLimit(Long postId, CommentStatus status, int size);
 
-    @Query(value = """
-        select *
-        from comment c
-        where c.post_id = :postId
-          and c.status = :status
-          and c.id > :cursor
-        order by c.id asc
-        limit :size
-    """, nativeQuery = true)
+    // JPQL로 변경 (nativeQuery 제거, 테이블명 대신 엔티티명 사용)
+    @Query("""
+    select c
+    from Comment c
+    where c.postId = :postId
+      and c.status = :status
+      and c.id > :cursor
+    order by c.id asc
+""")
     List<Comment> findActiveWithCursor(Long postId, CommentStatus status, Long cursor, int size);
 }

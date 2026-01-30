@@ -2,7 +2,9 @@
 
 import '../companion_list_dto.dart';
 import '../companion_response_dto.dart';
+import '../dto/companion_recommendation_dto.dart';
 import '../tag_dto.dart';
+import '../user_summary_dto.dart';
 import 'companion_data_source.dart';
 
 /// Mock DataSource (테스트/개발용)
@@ -45,12 +47,15 @@ class MockCompanionDataSource implements CompanionDataSource {
       ],
       currentParticipants: 2,
       maxParticipants: 4,
-      profileImg: 'https://picsum.photos/200',
-      userId: 'user123',
-      username: '야구러버',
-      ageGroup: '20대',
-      gender: '여자',
+      isParticipate: false,
       status: 'OPEN',
+      user: const UserSummaryDto(
+        userId: 123,
+        profileImg: 'https://picsum.photos/200',
+        username: '야구러버',
+        ageGroup: '20대',
+        gender: '여자',
+      ),
     ));
     _categoryMap[id] = 'MOVE';
 
@@ -65,12 +70,15 @@ class MockCompanionDataSource implements CompanionDataSource {
       ],
       currentParticipants: 6,
       maxParticipants: 8,
-      profileImg: 'https://picsum.photos/203',
-      userId: 'user999',
-      username: '버스매니아',
-      ageGroup: '40대',
-      gender: '여자',
+      isParticipate: false,
       status: 'OPEN',
+      user: const UserSummaryDto(
+        userId: 999,
+        profileImg: 'https://picsum.photos/203',
+        username: '버스매니아',
+        ageGroup: '40대',
+        gender: '여자',
+      ),
     ));
     _categoryMap[id] = 'MOVE';
 
@@ -86,12 +94,15 @@ class MockCompanionDataSource implements CompanionDataSource {
       ],
       currentParticipants: 1,
       maxParticipants: 3,
-      profileImg: 'https://picsum.photos/201',
-      userId: 'user456',
-      username: '직관왕',
-      ageGroup: '30대',
-      gender: '남자',
+      isParticipate: false,
       status: 'OPEN',
+      user: const UserSummaryDto(
+        userId: 456,
+        profileImg: 'https://picsum.photos/201',
+        username: '직관왕',
+        ageGroup: '30대',
+        gender: '남자',
+      ),
     ));
     _categoryMap[id] = 'WATCH';
 
@@ -106,12 +117,15 @@ class MockCompanionDataSource implements CompanionDataSource {
       ],
       currentParticipants: 3,
       maxParticipants: 5,
-      profileImg: 'https://picsum.photos/204',
-      userId: 'user111',
-      username: '치맥러버',
-      ageGroup: '20대',
-      gender: '남자',
+      isParticipate: false,
       status: 'OPEN',
+      user: const UserSummaryDto(
+        userId: 111,
+        profileImg: 'https://picsum.photos/204',
+        username: '치맥러버',
+        ageGroup: '20대',
+        gender: '남자',
+      ),
     ));
     _categoryMap[id] = 'WATCH';
 
@@ -127,12 +141,15 @@ class MockCompanionDataSource implements CompanionDataSource {
       ],
       currentParticipants: 2,
       maxParticipants: 2,
-      profileImg: 'https://picsum.photos/202',
-      userId: 'user789',
-      username: '쇼핑마스터',
-      ageGroup: '20대',
-      gender: '남자',
+      isParticipate: false,
       status: 'FULL',
+      user: const UserSummaryDto(
+        userId: 789,
+        profileImg: 'https://picsum.photos/202',
+        username: '쇼핑마스터',
+        ageGroup: '20대',
+        gender: '남자',
+      ),
     ));
     _categoryMap[id] = 'BUY';
 
@@ -147,12 +164,15 @@ class MockCompanionDataSource implements CompanionDataSource {
       ],
       currentParticipants: 3,
       maxParticipants: 5,
-      profileImg: 'https://picsum.photos/205',
-      userId: 'user222',
-      username: '공구마스터',
-      ageGroup: '30대',
-      gender: '여자',
+      isParticipate: false,
       status: 'OPEN',
+      user: const UserSummaryDto(
+        userId: 222,
+        profileImg: 'https://picsum.photos/205',
+        username: '공구마스터',
+        ageGroup: '30대',
+        gender: '여자',
+      ),
     ));
     _categoryMap[id] = 'BUY';
 
@@ -222,28 +242,33 @@ class MockCompanionDataSource implements CompanionDataSource {
   }
 
   @override
-  Future<CompanionDto> postCompanion(Map<String, dynamic> data) async {
+  Future<int> postCompanion(Map<String, dynamic> data) async {
     await _initializeIfNeeded();
     await Future.delayed(const Duration(milliseconds: 800));
 
+    final newId = _nextId++;
     final newCompanion = CompanionDto(
-      companionId: _nextId++,
+      companionId: newId,
       title: data['title'] as String,
       content: data['content'] as String,
       tags: [],
       currentParticipants: 1,
       maxParticipants: data['maxParticipants'] as int? ?? 4,
-      profileImg: data['profileImg'] as String? ?? 'https://picsum.photos/200',
-      userId: data['userId'] as String? ?? 'currentUser',
-      username: data['username'] as String? ?? '새로운유저',
-      ageGroup: data['ageGroup'] as String? ?? '20대',
-      gender: data['gender'] as String? ?? '남자',
+      isParticipate: false,
       status: 'OPEN',
+      user: UserSummaryDto(
+        userId: data['hostUserId'] as int? ?? 1,
+        profileImg: 'https://picsum.photos/200',
+        username: '새로운유저',
+        ageGroup: '20대',
+        gender: '남자',
+      ),
     );
 
     _companions.insert(0, newCompanion); // 최신 순
+    _categoryMap[newId] = data['category'] as String? ?? 'MOVE';
 
-    return newCompanion;
+    return newId;
   }
 
   @override
@@ -252,5 +277,56 @@ class MockCompanionDataSource implements CompanionDataSource {
     await Future.delayed(const Duration(milliseconds: 300));
 
     _companions.removeWhere((c) => c.companionId == id);
+  }
+
+  @override
+  Future<void> updateCompanion(int id, Map<String, dynamic> data) async {
+    await _initializeIfNeeded();
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    final index = _companions.indexWhere((c) => c.companionId == id);
+    if (index == -1) {
+      throw Exception('Companion not found: $id');
+    }
+
+    final existing = _companions[index];
+    final updated = CompanionDto(
+      companionId: id,
+      title: data['title'] as String? ?? existing.title,
+      content: data['content'] as String? ?? existing.content,
+      tags: existing.tags,
+      currentParticipants: existing.currentParticipants,
+      maxParticipants: data['maxParticipants'] as int? ?? existing.maxParticipants,
+      isParticipate: existing.isParticipate,
+      status: existing.status,
+      user: existing.user,
+    );
+
+    _companions[index] = updated;
+    if (data['category'] != null) {
+      _categoryMap[id] = data['category'] as String;
+    }
+  }
+
+  @override
+  Future<CompanionRecommendationDto> fetchRecommendations({
+    required String sessionId,
+    int size = 3,
+  }) async {
+    await _initializeIfNeeded();
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    // Mock: OPEN 상태인 동행 중 랜덤하게 반환
+    final openCompanions = _companions
+        .where((c) => c.status == 'OPEN')
+        .take(size)
+        .toList();
+
+    return CompanionRecommendationDto(
+      requestId: DateTime.now().millisecondsSinceEpoch.toString(),
+      sessionId: sessionId,
+      algo: 'mock_v1',
+      companions: openCompanions,
+    );
   }
 }

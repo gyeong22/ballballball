@@ -64,7 +64,7 @@ class CompanionCard extends StatelessWidget {
               ),
 
               // 태그 (본문 아래)
-              if (companion.tags.isNotEmpty) ...[
+              if (companion.tagNames.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 _buildTags(),
               ],
@@ -123,7 +123,7 @@ class CompanionCard extends StatelessWidget {
   /// 태그 텍스트
   Widget _buildTags() {
     return Text(
-      companion.tags.take(3).map((tag) => '#${tag.name}').join(' '),
+      companion.tagNames.take(3).map((tag) => '#$tag').join(' '),
       style: PretendardTextStyle.regular(
         fontSize: 13,
         color: AppColorStyles.gray2,

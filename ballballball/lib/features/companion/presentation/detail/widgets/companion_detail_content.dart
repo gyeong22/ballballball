@@ -65,10 +65,10 @@ class CompanionDetailContent extends StatelessWidget {
           ),
 
           /// 태그
-          if (companion.tags.isNotEmpty) ...[
+          if (companion.tagNames.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text(
-              companion.tags.map((e) => '#${e.name}').join(' '),
+              companion.tagNames.map((e) => '#$e').join(' '),
               style: TextStyle(fontSize: 14, color: Colors.grey[600]),
             ),
           ],

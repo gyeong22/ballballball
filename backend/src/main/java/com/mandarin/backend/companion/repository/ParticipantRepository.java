@@ -31,9 +31,10 @@ public interface ParticipantRepository extends JpaRepository<CompanionParticipan
 
     @Query("""
     select new com.mandarin.backend.companion.dto.ParticipantInfoResponse(
-        p.companionParticipantId,
-        u.profileImageUrl,
-        u.nickname
+       p.companionParticipantId,
+                      u.userId,
+                      u.profileImageUrl,
+                      u.nickname
     )
     from CompanionParticipant p
     join User u on p.participantId = u.userId

@@ -12,8 +12,8 @@ _$CompanionResponseDtoImpl _$$CompanionResponseDtoImplFromJson(
       companions: (json['companions'] as List<dynamic>)
           .map((e) => CompanionDto.fromJson(e as Map<String, dynamic>))
           .toList(),
-      page: (json['page'] as num).toInt(),
-      totalPages: (json['totalPages'] as num).toInt(),
+      page: (json['page'] as num?)?.toInt() ?? 0,
+      totalPages: (json['totalPages'] as num?)?.toInt() ?? 1,
     );
 
 Map<String, dynamic> _$$CompanionResponseDtoImplToJson(

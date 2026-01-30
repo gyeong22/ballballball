@@ -18,6 +18,9 @@ public record ChatRoomListItemResponse(
         Long unreadCount
 ) {
     public static ChatRoomListItemResponse from(ChatRoomListItemProjection p) {
+        OffsetDateTime lastMessageCreatedAt = p.getLastMessageCreatedAt() == null
+                ? null
+                : OffsetDateTime.ofInstant(p.getLastMessageCreatedAt(), ZoneOffset.UTC);
         return new ChatRoomListItemResponse(
                 p.getRoomId(),
                 p.getRoomType(),

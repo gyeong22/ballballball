@@ -8,9 +8,6 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.Type;
-
-import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,7 +67,6 @@ public class Companion {
         this.content = dto.getContent();
         this.category = dto.getCategory();
         this.maxParticipants = dto.getMaxParticipants();
-        this.status = dto.getStatus();
     }
 
     public void updateStatus(String status){

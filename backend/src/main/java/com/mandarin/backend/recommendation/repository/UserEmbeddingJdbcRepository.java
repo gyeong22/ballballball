@@ -4,6 +4,7 @@ import com.mandarin.backend.recommendation.entity.UserEmbedding;
 import com.pgvector.PGvector;
 import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
+import org.postgresql.PGConnection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -11,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Connection;
 import java.util.Optional;
 
 @Repository
@@ -52,19 +54,22 @@ public class UserEmbeddingJdbcRepository {
     }
 
     public float[] getEmbedding(Long userId) {
-        return jdbcTemplate.execute((java.sql.Connection conn) -> {
-            ((org.postgresql.PGConnection) conn).addDataType("vector", PGvector.class);
+        return jdbcTemplate.execute((Connection conn) -> {
+            PGConnection pgConn = conn.unwrap(PGConnection.class); // ✅ 캐스팅 X
+            pgConn.addDataType("vector", PGvector.class);
 
             try (var ps = conn.prepareStatement("""
-            SELECT embedding
-            FROM user_embedding
-            WHERE user_id = ?
-        """)) {
+                SELECT embedding
+                FROM user_embedding
+                WHERE user_id = ?
+            """)) {
                 ps.setLong(1, userId);
+
                 try (var rs = ps.executeQuery()) {
                     if (!rs.next()) return null;
-                    PGvector v = (PGvector) rs.getObject("embedding");
-                    return v.toArray();
+
+                    PGvector v = rs.getObject("embedding", PGvector.class); // ✅ 안전
+                    return v == null ? null : v.toArray();
                 }
             }
         });

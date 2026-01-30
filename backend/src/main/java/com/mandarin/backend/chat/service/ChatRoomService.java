@@ -29,8 +29,22 @@ public class ChatRoomService {
 
     @Transactional
     public Long createCompanionChatRoom(Long companionId, Long hostUserId) {
-        chatRoomRepository.findByCompanionId(companionId)
-                .ifPresent(r -> { throw new IllegalStateException("room already exists"); });
+        var existingRoom = chatRoomRepository.findByCompanionId(companionId);
+        if (existingRoom.isPresent()) {
+            Long roomId = existingRoom.get().getId();
+            var existingMember = chatRoomMemberRepository.findByRoomIdAndUserId(roomId, hostUserId);
+            if (existingMember.isEmpty()) {
+                ChatRoomMember member = ChatRoomMember.guest(roomId, hostUserId);
+                chatRoomMemberRepository.save(member);
+            } else {
+                ChatRoomMember member = existingMember.get();
+                if (member.getStatus() != com.mandarin.backend.chat.entity.ChatRoomMemberStatus.APPROVED) {
+                    member.approve();
+                    chatRoomMemberRepository.save(member);
+                }
+            }
+            return roomId;
+        }
 
         ChatRoom room = ChatRoom.createForCompanion(companionId);
         chatRoomRepository.save(room);
