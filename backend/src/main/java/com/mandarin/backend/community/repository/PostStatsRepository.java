@@ -7,27 +7,30 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface PostStatsRepository extends JpaRepository<PostStats, Long> {
 
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
         update PostStats s
-           set s.viewCount = s.viewCount + 1
+           set s.viewCount = s.viewCount + 1,
+               s.updatedAt = CURRENT_TIMESTAMP
          where s.postId = :postId
     """)
-    void increaseViewCount(Long postId);
+    int increaseViewCount(Long postId);
 
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
         update PostStats s
-           set s.likeCount = s.likeCount + :delta
+           set s.likeCount = s.likeCount + :delta,
+               s.updatedAt = CURRENT_TIMESTAMP
          where s.postId = :postId
     """)
-    void changeLikeCount(Long postId, int delta);
+    int changeLikeCount(Long postId, int delta);
 
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
         update PostStats s
-           set s.commentCount = s.commentCount + :delta
+           set s.commentCount = s.commentCount + :delta,
+               s.updatedAt = CURRENT_TIMESTAMP
          where s.postId = :postId
     """)
-    void changeCommentCount(Long postId, int delta);
+    int changeCommentCount(Long postId, int delta);
 }

@@ -4,6 +4,7 @@ import '../../domain/profile_setup/baseball_level_entity.dart';
 import 'dto/team_dto.dart';
 import 'dto/baseball_level_dto.dart';
 import 'dto/profile_setup_dto.dart';
+
 class ProfileSetupMapper {
   const ProfileSetupMapper._();
 
@@ -17,27 +18,27 @@ class ProfileSetupMapper {
     );
   }
 
-  static ProfileSetupDto toDto(ProfileSetupEntity entity) {
-    return ProfileSetupDto(
+  static ProfileSetupRequestDto toRequestDto(ProfileSetupEntity entity) {
+    return ProfileSetupRequestDto(
       nickname: entity.nickname,
-      favoriteTeamId: entity.favoriteTeamId,
-      baseballLevel: entity.baseballLevel,
-      userId: entity.userId,
-      signupCompleted: entity.signupCompleted,
+      teamId: entity.favoriteTeamId,
+      level: entity.baseballLevel,
     );
   }
 
   static TeamEntity toTeamEntity(TeamDto dto) {
     return TeamEntity(
-      id: dto.id,
+      teamId: dto.teamId,
       name: dto.name,
+      code: dto.code,
     );
   }
 
   static TeamDto toTeamDto(TeamEntity entity) {
     return TeamDto(
-      id: entity.id,
+      teamId: entity.teamId,
       name: entity.name,
+      code: entity.code,
     );
   }
 

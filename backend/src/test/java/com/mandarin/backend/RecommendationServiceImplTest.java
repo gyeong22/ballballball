@@ -53,7 +53,7 @@ class RecommendationServiceImplTest {
                 new FeatureRow(2L, 0.2, 0.3, 0, 120.0, 1),
                 new FeatureRow(3L, 0.5, 0.4, 1, 10.0, 4)
         );
-        when(recommendationJdbcRepository.findTopKFeatures(userVec, 30)).thenReturn(rows);
+        when(recommendationJdbcRepository.findTopKFeatures(userVec, 30, userId)).thenReturn(rows);
 
         // LGBM score: 3번이 1등, 1번이 2등, 2번이 꼴등
         ScoreResponse scoreResponse = ScoreResponse.builder()
@@ -91,7 +91,7 @@ class RecommendationServiceImplTest {
 
         // verify: 후보 조회/score 호출/뷰 조회가 실행됐는지
         verify(userEmbeddingJdbcRepository).getEmbedding(userId);
-        verify(recommendationJdbcRepository).findTopKFeatures(userVec, 30);
+        verify(recommendationJdbcRepository).findTopKFeatures(userVec, 30, userId);
         verify(mlScoringClient).score(any(ScoreRequest.class));
         verify(companionRepository).findCompanionViewsByIds(argThat(list -> list.size() == 2), eq(userId));
 

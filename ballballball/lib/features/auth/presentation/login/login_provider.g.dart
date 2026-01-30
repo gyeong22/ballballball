@@ -6,7 +6,7 @@ part of 'login_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$loginDataSourceHash() => r'f213a8539ae81ba95de416ab89a95b496b3675fc';
+String _$loginDataSourceHash() => r'399bf19bfa85db30cb6edeed416e0235ba928741';
 
 /// See also [loginDataSource].
 @ProviderFor(loginDataSource)

@@ -12,7 +12,7 @@ class ProfileSetupRepositoryImpl implements ProfileSetupRepository {
 
   @override
   Future<ProfileSetupEntity> saveProfile(ProfileSetupEntity profile) async {
-    final dto = ProfileSetupMapper.toDto(profile);
+    final dto = ProfileSetupMapper.toRequestDto(profile);
     final response = await _dataSource.postProfile(dto);
     return ProfileSetupMapper.toEntity(response.data);
   }
@@ -20,7 +20,7 @@ class ProfileSetupRepositoryImpl implements ProfileSetupRepository {
   @override
   Future<bool> checkNicknameAvailability(String nickname) async {
     final response = await _dataSource.fetchNicknameAvailability(nickname);
-    return response.data;
+    return response.data.available;
   }
 
   @override

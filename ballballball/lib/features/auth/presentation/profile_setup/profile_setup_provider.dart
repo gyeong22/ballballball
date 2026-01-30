@@ -1,7 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../data/profile_setup/data_source/mock_profile_setup_data_source.dart';
+import '../../../../core/providers/dio_provider.dart';
 import '../../data/profile_setup/data_source/profile_setup_data_source.dart';
+import '../../data/profile_setup/data_source/profile_setup_data_source_impl.dart';
 import '../../data/profile_setup/profile_setup_repository_impl.dart';
 import '../../domain/profile_setup/baseball_level_entity.dart';
 import '../../domain/profile_setup/profile_setup_entity.dart';
@@ -18,7 +19,7 @@ part 'profile_setup_provider.g.dart';
 // DataSource Provider
 @riverpod
 ProfileSetupDataSource profileSetupDataSource(ProfileSetupDataSourceRef ref) {
-  return MockProfileSetupDataSource();
+  return ProfileSetupDataSourceImpl(ref.watch(dioProvider));
 }
 
 // Repository Provider
@@ -102,33 +103,42 @@ class ProfileSetupNotifier extends _$ProfileSetupNotifier {
     );
   }
 
-  Future<void> saveProfile() async {
+  Future<bool> saveProfile() async {
     final nickname = state.nickname.trim();
     final team = state.favoriteTeam;
     final level = state.baseballLevel;
 
     if (nickname.isEmpty || team == null || level == null) {
       state = state.copyWith(
-        errorMessage: '필수 항목을 모두 선택해주세요.',
+        errorMessage: '??? ???????? ?????????.',
       );
-      return;
+      return false;
     }
 
     if (!state.isNicknameChecked) {
       state = state.copyWith(
-        errorMessage: '닉네임 중복 확인을 해주세요.',
+        errorMessage: '???????? ???????????.',
       );
-      return;
+      return false;
     }
 
     state = state.copyWith(isLoading: true, errorMessage: null);
-    await ref.read(saveProfileUseCaseProvider)(
-      ProfileSetupEntity(
-        nickname: nickname,
-        favoriteTeamId: team.id,
-        baseballLevel: level.code,
-      ),
-    );
-    state = state.copyWith(isLoading: false);
+    try {
+      await ref.read(saveProfileUseCaseProvider)(
+        ProfileSetupEntity(
+          nickname: nickname,
+          favoriteTeamId: team.teamId,
+          baseballLevel: level.code,
+        ),
+      );
+      state = state.copyWith(isLoading: false);
+      return true;
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Failed to save profile.',
+      );
+      return false;
+    }
   }
 }

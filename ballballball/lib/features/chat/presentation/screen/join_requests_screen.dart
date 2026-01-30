@@ -84,6 +84,10 @@ class JoinRequestsScreen extends ConsumerWidget {
       onTap: isProcessing
           ? null
           : () => _showApplicationDetail(context, ref, request),
+      // onTap: () {
+      //   debugPrint('👉 tapped: ${request.applicationId}');
+      //   _showApplicationDetail(context, ref, request);
+      // },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
@@ -187,6 +191,7 @@ class JoinRequestsScreen extends ConsumerWidget {
     ApplicationDetailEntity detail,
   ) {
     showDialog(
+      barrierColor: Colors.black54,
       context: context,
       builder: (context) => Dialog(
         backgroundColor: Colors.white,
