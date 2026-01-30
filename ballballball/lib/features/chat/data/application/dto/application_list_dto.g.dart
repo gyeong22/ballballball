@@ -43,30 +43,21 @@ Map<String, dynamic> _$$ApplicationListDataDtoImplToJson(
 _$ApplicationListItemDtoImpl _$$ApplicationListItemDtoImplFromJson(
         Map<String, dynamic> json) =>
     _$ApplicationListItemDtoImpl(
-      applicationId: (json['applicationId'] as num).toInt(),
-      applicantUser: ApplicantUserSimpleDto.fromJson(
-          json['applicantUser'] as Map<String, dynamic>),
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      userId: (json['userId'] as num).toInt(),
+      nickname: json['nickname'] as String,
+      profileImageUrl: json['profileImageUrl'] as String?,
+      applicationId: (json['applicationId'] as num?)?.toInt() ?? 0,
+      createdAt: json['createdAt'] == null
+          ? null
+          : DateTime.parse(json['createdAt'] as String),
     );
 
 Map<String, dynamic> _$$ApplicationListItemDtoImplToJson(
         _$ApplicationListItemDtoImpl instance) =>
     <String, dynamic>{
-      'applicationId': instance.applicationId,
-      'applicantUser': instance.applicantUser,
-      'createdAt': instance.createdAt.toIso8601String(),
-    };
-
-_$ApplicantUserSimpleDtoImpl _$$ApplicantUserSimpleDtoImplFromJson(
-        Map<String, dynamic> json) =>
-    _$ApplicantUserSimpleDtoImpl(
-      userId: (json['userId'] as num).toInt(),
-      nickname: json['nickname'] as String,
-    );
-
-Map<String, dynamic> _$$ApplicantUserSimpleDtoImplToJson(
-        _$ApplicantUserSimpleDtoImpl instance) =>
-    <String, dynamic>{
       'userId': instance.userId,
       'nickname': instance.nickname,
+      'profileImageUrl': instance.profileImageUrl,
+      'applicationId': instance.applicationId,
+      'createdAt': instance.createdAt?.toIso8601String(),
     };

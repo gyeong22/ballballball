@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
-import '../../../../temporary_user/current_user_provider.dart';
 import '../../domain/entity/chat_room_entity.dart';
 import '../provider/chat_room_provider.dart';
 import 'join_requests_screen.dart';
@@ -51,8 +51,8 @@ class CompanionSettingsScreen extends ConsumerWidget {
     ChatRoomEntity room,
   ) {
     // 현재 사용자가 방장인지 확인
-    final currentUser = ref.watch(currentUserProvider);
-    final currentUserId = currentUser?.id ?? '';
+    final authState = ref.watch(authNotifierProvider);
+    final currentUserId = authState.valueOrNull?.userId?.toString() ?? '';
     final isHost = room.participants
         .any((p) => p.id == currentUserId && p.isHost);
 

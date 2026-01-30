@@ -22,9 +22,7 @@ public class SecurityConfig {
     private final JwtAuthenticationEntryPoint authenticationEntryPoint;
     private final JwtAccessDeniedHandler accessDeniedHandler;
 
-    // ✅ [추가]
-    // application-dev.yml 에서 app.security.open=true 이면
-    // 개발 환경에서 인증/인가를 전부 우회하기 위한 플래그
+
     @Value("${app.security.open:false}")
     private boolean open;
 
@@ -54,18 +52,13 @@ public class SecurityConfig {
                 )
 
 
-                // ✅ [핵심 변경 지점]
-                // 개발(open=true) / 운영(open=false) 분기 처리
                 .authorizeHttpRequests(auth -> {
                     if (open) {
-                        // ✅ 개발 환경
-                        // 모든 요청을 인증 없이 허용
-                        // (Swagger, 프론트, Postman 전부 토큰 불필요)
                         auth.anyRequest().permitAll();
                     } else {
-                        // ✅ 운영/기본 환경
-                        // 기존에 허용하던 URL만 permitAll
                         auth.requestMatchers(
+                                "/ws",
+                                "/ws/**",
                                 "/api/v1/auth/**",
                                 "/api/v1/oauth/**",
                                 "/swagger-ui",

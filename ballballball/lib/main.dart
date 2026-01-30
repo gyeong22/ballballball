@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/auth/auth_provider.dart';
 import 'features/auth/presentation/login/login_screen.dart';
 import 'features/companion/presentation/companion_list/companion_list_screen.dart';
 import 'features/community/presentation/community_list/community_list_screen.dart';
@@ -29,15 +30,44 @@ class App extends StatelessWidget {
   }
 }
 
-class MyApp extends StatefulWidget {
+class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
 
   @override
-  State<MyApp> createState() => _MyAppState();
+  ConsumerState<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends ConsumerState<MyApp> {
   int _currentIndex = 0;
+  bool _initialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // initState에서는 ref를 바로 사용할 수 없으므로 다음 프레임에서 실행
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initTestToken();
+    });
+  }
+
+  Future<void> _initTestToken() async {
+    // 개발/테스트용: 앱 시작 시 테스트 토큰 자동 저장
+    // TODO: 프로덕션에서는 이 코드를 제거하세요
+    const String? testAccessToken = String.fromEnvironment('TEST_ACCESS_TOKEN');
+    const testRefreshToken = 'test_refresh_token_for_development';
+
+    await ref.read(authNotifierProvider.notifier).setTokens(
+      accessToken: testAccessToken,
+      refreshToken: testRefreshToken,
+    );
+
+    print('🔐 [DEV] Test token saved automatically');
+    if (mounted) {
+      setState(() {
+        _initialized = true;
+      });
+    }
+  }
 
   final List<Widget> _pages = [
     // TODO: Add actual screens for each navigation item

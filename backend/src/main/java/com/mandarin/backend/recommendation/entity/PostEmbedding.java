@@ -38,7 +38,7 @@ public class PostEmbedding { // extends BaseEntity하면 편함
     @Column(name = "updated_at")
     private OffsetDateTime updatedAt;
 
-    private String userHash;
+    private String contentHash;
 
     public void updateEmbedding(float[] embedding, String model) {
         this.embedding = embedding;

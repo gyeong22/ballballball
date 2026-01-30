@@ -15,12 +15,17 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
+  Future<ChatRoomEntity> getChatRoomById(int roomId) {
+    return _dataSource.getChatRoomById(roomId);
+  }
+
+  @override
   Future<List<ChatMessageEntity>> getMessages({
     required int roomId,
-    int page = 0,
+    int? cursor,
     int size = 50,
   }) {
-    return _dataSource.getMessages(roomId: roomId, page: page, size: size);
+    return _dataSource.getMessages(roomId: roomId, cursor: cursor, size: size);
   }
 
   @override
@@ -29,5 +34,10 @@ class ChatRepositoryImpl implements ChatRepository {
     required String content,
   }) {
     return _dataSource.sendMessage(roomId: roomId, content: content);
+  }
+
+  @override
+  Future<void> markAsRead(int roomId) {
+    return _dataSource.markAsRead(roomId);
   }
 }

@@ -7,9 +7,12 @@ import '../dto/application_list_dto.dart';
 JoinRequestEntity mapApplicationListItemToEntity(ApplicationListItemDto dto) {
   return JoinRequestEntity(
     applicationId: dto.applicationId,
-    userId: dto.applicantUser.userId,
-    userNickname: dto.applicantUser.nickname,
-    createdAt: dto.createdAt,
+    // dto.applicantUser.userId -> dto.userId 로 변경
+    userId: dto.userId,
+    // dto.applicantUser.nickname -> dto.nickname 로 변경
+    userNickname: dto.nickname,
+    // null-safety를 위해 기본값 처리 (만약 null이면 현재시간)
+    createdAt: dto.createdAt ?? DateTime.now(),
   );
 }
 
@@ -20,6 +23,7 @@ List<JoinRequestEntity> mapApplicationListToEntities(
 }
 
 /// 가입요청 상세 DTO -> Entity 변환
+/// (상세보기 DTO는 여전히 계층 구조이므로 기존 로직 유지하되 Null 체크 추가)
 ApplicationDetailEntity mapApplicationDetailToEntity(ApplicationDetailDto dto) {
   return ApplicationDetailEntity(
     applicationId: dto.applicationId,

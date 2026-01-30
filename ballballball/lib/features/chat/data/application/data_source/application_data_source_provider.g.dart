@@ -7,7 +7,7 @@ part of 'application_data_source_provider.dart';
 // **************************************************************************
 
 String _$applicationDataSourceHash() =>
-    r'37f183364b428ce2098a6297770a9c297f51dfdd';
+    r'e7fbe3d4da44ab341ee6177a6c8824964d31bd47';
 
 /// See also [applicationDataSource].
 @ProviderFor(applicationDataSource)

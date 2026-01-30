@@ -6,11 +6,12 @@ import '../auth/auth_provider.dart';
 
 part 'dio_provider.g.dart';
 
-@riverpod
+// @riverpod
+@Riverpod(keepAlive: true)
 Dio dio(DioRef ref) {
   final dio = Dio(
     BaseOptions(
-      baseUrl: 'http://10.0.2.2:8080',  // Android 에뮬레이터에서 localhost 접근
+      baseUrl:  'http://10.0.2.2:8080',
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 10),
       sendTimeout: const Duration(seconds: 10),
@@ -28,12 +29,20 @@ Dio dio(DioRef ref) {
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) async {
-        final tokens = await ref.read(authStorageProvider).readTokens();
-        final accessToken = tokens.accessToken;
-        if (accessToken != null &&
-            accessToken.isNotEmpty &&
-            !options.headers.containsKey('Authorization')) {
-          options.headers['Authorization'] = 'Bearer $accessToken';
+        try {
+          final tokens = await ref.read(authStorageProvider).readTokens();
+          final accessToken = tokens.accessToken;
+          print('🔑 [Auth Interceptor] accessToken: ${accessToken != null ? "${accessToken.substring(0, 20)}..." : "null"}');
+          if (accessToken != null &&
+              accessToken.isNotEmpty &&
+              !options.headers.containsKey('Authorization')) {
+            options.headers['Authorization'] = 'Bearer $accessToken';
+            print('🔑 [Auth Interceptor] Authorization header added');
+          } else {
+            print('🔑 [Auth Interceptor] Token not added - token empty or header exists');
+          }
+        } catch (e) {
+          print('🔑 [Auth Interceptor] Error reading token: $e');
         }
         handler.next(options);
       },

@@ -25,8 +25,13 @@ class DioErrorInterceptor extends Interceptor {
         err.requestOptions.extra['retryCount'] = retryCount + 1;
 
         try {
-          // 재시도
-          final response = await Dio().fetch(err.requestOptions);
+          // 재시도 - 기존 Dio 인스턴스의 설정(인터셉터 등)을 유지하기 위해
+          // requestOptions에 저장된 설정을 그대로 사용
+          final retryDio = Dio(BaseOptions(
+            baseUrl: err.requestOptions.baseUrl,
+            headers: err.requestOptions.headers,
+          ));
+          final response = await retryDio.fetch(err.requestOptions);
           return handler.resolve(response);
         } catch (e) {
           // 재시도 실패 시 다시 onError 호출
