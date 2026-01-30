@@ -294,26 +294,22 @@ public class CompanionServiceImpl implements CompanionService {
         Companion companion = companionRepository.findById(application.getCompanionId())
                 .orElseThrow(() -> new IllegalArgumentException("동행 정보가 존재하지 않습니다."));
 
+        User user = userRepository.findById(application.getApplicantId())
+                .orElseThrow(() -> new IllegalArgumentException("신청 유저가 존재하지 않습니다."));
 
-//        User user = userRepository.findById(application.getApplicationId())
-//                .orElseThrow(() -> new IllegalArgumentException("신청 유저가 존재하지 않습니다."));
-//
-//
-//        SocialLogin socialLogin = socialLoginRepository.findByUser(user).orElse(null);
+        SocialLogin socialLogin = socialLoginRepository.findByUser(user).orElse(null);
 
         return new ApplicationDetailResponse(
                 application.getCompanionApplicationId(),
                 application.getCreatedAt(),
                 application.getMessage(),
-
                 companion.getCompanionId(),
                 companion.getTitle(),
-
                 application.getApplicantId(),
-                "오오타니 민경",  // 이부분 수정 필요
-                "20대",
-                "여자",
-                null
+                user.getNickname(),
+                socialLogin != null ? socialLogin.getAgeRange() : null,
+                socialLogin != null ? socialLogin.getGender() : null,
+                user.getProfileImageUrl()
         );
 //        return new ApplicationDetailResponse(
 //                application.getApplicationId(),
