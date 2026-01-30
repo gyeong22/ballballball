@@ -23,7 +23,7 @@ final webSocketServiceProvider = Provider<WebSocketService>.internal(
 );
 
 typedef WebSocketServiceRef = ProviderRef<WebSocketService>;
-String _$webSocketManagerHash() => r'7c2a3b294a4524c38c3e50a72bac464b21453962';
+String _$webSocketManagerHash() => r'a676acaa3075714d5e02107f648490a7d5527a74';
 
 /// WebSocket 서비스를 토큰과 함께 초기화하는 Provider
 ///

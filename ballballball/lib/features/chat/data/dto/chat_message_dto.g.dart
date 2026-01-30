@@ -22,7 +22,7 @@ Map<String, dynamic> _$$ChatMessageListResponseDtoImplToJson(
 _$ChatMessageListDataDtoImpl _$$ChatMessageListDataDtoImplFromJson(
         Map<String, dynamic> json) =>
     _$ChatMessageListDataDtoImpl(
-      messages: (json['messages'] as List<dynamic>?)
+      items: (json['items'] as List<dynamic>?)
               ?.map(
                   (e) => ChatMessageItemDto.fromJson(e as Map<String, dynamic>))
               .toList() ??
@@ -34,7 +34,7 @@ _$ChatMessageListDataDtoImpl _$$ChatMessageListDataDtoImplFromJson(
 Map<String, dynamic> _$$ChatMessageListDataDtoImplToJson(
         _$ChatMessageListDataDtoImpl instance) =>
     <String, dynamic>{
-      'messages': instance.messages,
+      'items': instance.items,
       'nextCursor': instance.nextCursor,
       'hasNext': instance.hasNext,
     };

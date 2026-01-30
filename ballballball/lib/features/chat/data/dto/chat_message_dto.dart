@@ -17,7 +17,7 @@ class ChatMessageListResponseDto with _$ChatMessageListResponseDto {
 @freezed
 class ChatMessageListDataDto with _$ChatMessageListDataDto {
   const factory ChatMessageListDataDto({
-    @Default([]) List<ChatMessageItemDto> messages,
+    @Default([]) List<ChatMessageItemDto> items,
     int? nextCursor,
     @Default(false) bool hasNext,
   }) = _ChatMessageListDataDto;

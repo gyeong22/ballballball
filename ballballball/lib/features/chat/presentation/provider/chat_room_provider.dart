@@ -6,6 +6,7 @@ import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/websocket/websocket_provider.dart';
 import '../../data/dto/chat_room_dto.dart';
 import '../../data/mapper/chat_mapper.dart';
+import '../../data/data_source/chat_data_source_provider.dart';
 import '../../data/repository/chat_repository_provider.dart';
 import '../../domain/entity/chat_message_entity.dart';
 import '../../domain/entity/chat_room_entity.dart';
@@ -44,6 +45,11 @@ class ChatRoomNotifier extends _$ChatRoomNotifier {
       // 현재 사용자 ID 설정
       final authNotifier = ref.read(authNotifierProvider.notifier);
       ChatMapper.currentUserId = authNotifier.currentUserId;
+
+      // 멤버 정보 로드 (WebSocket 메시지에서 닉네임 표시용)
+      final dataSource = ref.read(chatDataSourceProvider);
+      final members = await dataSource.getChatRoomMembers(room.id);
+      _memberMap = ChatMapper.createMemberMap(members);
 
       state = ChatRoomState.loaded(
         room: room,
