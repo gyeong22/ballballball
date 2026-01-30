@@ -33,7 +33,7 @@ ApplicationDetailEntity mapApplicationDetailToEntity(ApplicationDetailDto dto) {
     companionTitle: dto.companion.title,
     userId: dto.applicantUser.userId,
     nickname: dto.applicantUser.nickname,
-    age: dto.applicantUser.age,
+    ageGroup: dto.applicantUser.age,
     gender: dto.applicantUser.gender,
     profileImage: dto.applicantUser.profileImage,
   );
