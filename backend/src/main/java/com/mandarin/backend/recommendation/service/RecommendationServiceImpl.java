@@ -60,7 +60,7 @@ public class RecommendationServiceImpl implements RecommendationService {
         // 2-2 cos 유사도 기준 top 30
 
         // 특성들 받아오기(top K만)
-        List<FeatureRow> rows = recommendationJdbcRepository.findTopKFeatures(userVec, 30);
+        List<FeatureRow> rows = recommendationJdbcRepository.findTopKFeatures(userVec, 30, userId);
 
         log.info("[RECO][CANDIDATES] rows.size={}", rows.size());
         rows.stream().limit(3).forEach(r ->

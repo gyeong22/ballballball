@@ -17,7 +17,7 @@ public class RecommendationJdbcRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
-    public List<FeatureRow> findTopKFeatures(float[] userVec, int topK) {
+    public List<FeatureRow> findTopKFeatures(float[] userVec, int topK, Long userId) {
         if (userVec == null || userVec.length == 0) return List.of();
         if (topK <= 0) topK = 30;
 
@@ -61,6 +61,7 @@ public class RecommendationJdbcRepository {
         
             WHERE c.status = 'OPEN'
               AND (c.max_participants - COALESCE(cp.current_participants, 0)) > 0
+              AND c.host_user_id <> ?
         
             ORDER BY GREATEST(
                 COALESCE(1 - (p.companion_avg_embedding <=> ?::vector), 0),
@@ -74,10 +75,12 @@ public class RecommendationJdbcRepository {
                 ps.setObject(1, u);
                 ps.setObject(2, u);
 
-                ps.setObject(3, u);
-                ps.setObject(4, u);
+                ps.setLong(3, userId);
 
-                ps.setInt(5, finalTopK);
+                ps.setObject(4, u);
+                ps.setObject(5, u);
+
+                ps.setInt(6, finalTopK);
 
                 try (var rs = ps.executeQuery()) {
                     List<FeatureRow> out = new ArrayList<>();
