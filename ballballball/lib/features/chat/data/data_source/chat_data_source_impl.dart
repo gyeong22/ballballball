@@ -85,7 +85,7 @@ class ChatDataSourceImpl implements ChatDataSource {
       'size': size,
     };
     if (cursor != null) {
-      queryParams['cursor'] = cursor;
+      queryParams['cursorId'] = cursor;
     }
 
     final response = await _dio.get(
@@ -102,7 +102,7 @@ class ChatDataSourceImpl implements ChatDataSource {
     ChatMapper.currentUserId = _getCurrentUserId();
 
     return ChatMapper.mapMessageListDtoToEntities(
-      data.data.messages,
+      data.data.items,
       memberMap: memberMap,
     );
   }

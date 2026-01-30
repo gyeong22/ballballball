@@ -6,7 +6,7 @@ part of 'chat_room_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$chatRoomNotifierHash() => r'3414ed10cc39946402fe5ceedb8ac5ad9a78aea3';
+String _$chatRoomNotifierHash() => r'dd048b876e8712c752a407187fc94f36e23a2205';
 
 /// Copied from Dart SDK
 class _SystemHash {

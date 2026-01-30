@@ -181,7 +181,7 @@ ChatMessageListDataDto _$ChatMessageListDataDtoFromJson(
 
 /// @nodoc
 mixin _$ChatMessageListDataDto {
-  List<ChatMessageItemDto> get messages => throw _privateConstructorUsedError;
+  List<ChatMessageItemDto> get items => throw _privateConstructorUsedError;
   int? get nextCursor => throw _privateConstructorUsedError;
   bool get hasNext => throw _privateConstructorUsedError;
 
@@ -197,7 +197,7 @@ abstract class $ChatMessageListDataDtoCopyWith<$Res> {
           $Res Function(ChatMessageListDataDto) then) =
       _$ChatMessageListDataDtoCopyWithImpl<$Res, ChatMessageListDataDto>;
   @useResult
-  $Res call({List<ChatMessageItemDto> messages, int? nextCursor, bool hasNext});
+  $Res call({List<ChatMessageItemDto> items, int? nextCursor, bool hasNext});
 }
 
 /// @nodoc
@@ -214,14 +214,14 @@ class _$ChatMessageListDataDtoCopyWithImpl<$Res,
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? messages = null,
+    Object? items = null,
     Object? nextCursor = freezed,
     Object? hasNext = null,
   }) {
     return _then(_value.copyWith(
-      messages: null == messages
-          ? _value.messages
-          : messages // ignore: cast_nullable_to_non_nullable
+      items: null == items
+          ? _value.items
+          : items // ignore: cast_nullable_to_non_nullable
               as List<ChatMessageItemDto>,
       nextCursor: freezed == nextCursor
           ? _value.nextCursor
@@ -244,7 +244,7 @@ abstract class _$$ChatMessageListDataDtoImplCopyWith<$Res>
       __$$ChatMessageListDataDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({List<ChatMessageItemDto> messages, int? nextCursor, bool hasNext});
+  $Res call({List<ChatMessageItemDto> items, int? nextCursor, bool hasNext});
 }
 
 /// @nodoc
@@ -260,14 +260,14 @@ class __$$ChatMessageListDataDtoImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? messages = null,
+    Object? items = null,
     Object? nextCursor = freezed,
     Object? hasNext = null,
   }) {
     return _then(_$ChatMessageListDataDtoImpl(
-      messages: null == messages
-          ? _value._messages
-          : messages // ignore: cast_nullable_to_non_nullable
+      items: null == items
+          ? _value._items
+          : items // ignore: cast_nullable_to_non_nullable
               as List<ChatMessageItemDto>,
       nextCursor: freezed == nextCursor
           ? _value.nextCursor
@@ -285,21 +285,21 @@ class __$$ChatMessageListDataDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$ChatMessageListDataDtoImpl implements _ChatMessageListDataDto {
   const _$ChatMessageListDataDtoImpl(
-      {final List<ChatMessageItemDto> messages = const [],
+      {final List<ChatMessageItemDto> items = const [],
       this.nextCursor,
       this.hasNext = false})
-      : _messages = messages;
+      : _items = items;
 
   factory _$ChatMessageListDataDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$ChatMessageListDataDtoImplFromJson(json);
 
-  final List<ChatMessageItemDto> _messages;
+  final List<ChatMessageItemDto> _items;
   @override
   @JsonKey()
-  List<ChatMessageItemDto> get messages {
-    if (_messages is EqualUnmodifiableListView) return _messages;
+  List<ChatMessageItemDto> get items {
+    if (_items is EqualUnmodifiableListView) return _items;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_messages);
+    return EqualUnmodifiableListView(_items);
   }
 
   @override
@@ -310,7 +310,7 @@ class _$ChatMessageListDataDtoImpl implements _ChatMessageListDataDto {
 
   @override
   String toString() {
-    return 'ChatMessageListDataDto(messages: $messages, nextCursor: $nextCursor, hasNext: $hasNext)';
+    return 'ChatMessageListDataDto(items: $items, nextCursor: $nextCursor, hasNext: $hasNext)';
   }
 
   @override
@@ -318,7 +318,7 @@ class _$ChatMessageListDataDtoImpl implements _ChatMessageListDataDto {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$ChatMessageListDataDtoImpl &&
-            const DeepCollectionEquality().equals(other._messages, _messages) &&
+            const DeepCollectionEquality().equals(other._items, _items) &&
             (identical(other.nextCursor, nextCursor) ||
                 other.nextCursor == nextCursor) &&
             (identical(other.hasNext, hasNext) || other.hasNext == hasNext));
@@ -327,7 +327,7 @@ class _$ChatMessageListDataDtoImpl implements _ChatMessageListDataDto {
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType,
-      const DeepCollectionEquality().hash(_messages), nextCursor, hasNext);
+      const DeepCollectionEquality().hash(_items), nextCursor, hasNext);
 
   @JsonKey(ignore: true)
   @override
@@ -346,7 +346,7 @@ class _$ChatMessageListDataDtoImpl implements _ChatMessageListDataDto {
 
 abstract class _ChatMessageListDataDto implements ChatMessageListDataDto {
   const factory _ChatMessageListDataDto(
-      {final List<ChatMessageItemDto> messages,
+      {final List<ChatMessageItemDto> items,
       final int? nextCursor,
       final bool hasNext}) = _$ChatMessageListDataDtoImpl;
 
@@ -354,7 +354,7 @@ abstract class _ChatMessageListDataDto implements ChatMessageListDataDto {
       _$ChatMessageListDataDtoImpl.fromJson;
 
   @override
-  List<ChatMessageItemDto> get messages;
+  List<ChatMessageItemDto> get items;
   @override
   int? get nextCursor;
   @override
