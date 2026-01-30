@@ -34,7 +34,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (open) return true;
 
         String uri = request.getRequestURI();
-        System.out.println("[JWT shouldNotFilter] uri=" + uri);
+        String method = request.getMethod();
+        System.out.println("[JWT shouldNotFilter] method=" + method + ", uri=" + uri);
+
+        // Community 읽기 요청은 JWT 필터 스킵 (인증 없이 조회 가능)
+        if ("GET".equalsIgnoreCase(method) && uri.startsWith("/api/v1/community/")) {
+            return true;
+        }
+
         return uri.startsWith("/api/v1/oauth/")
                 || uri.startsWith("/api/v1/auth/")
                 || uri.equals("/swagger-ui")

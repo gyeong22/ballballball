@@ -67,7 +67,11 @@ public class SecurityConfig {
                                 "/v3/api-docs",
                                 "/v3/api-docs/**",
                                 "/api/v1/users/teams",
-                                "/api/v1/users/baseball-level"
+                                "/api/v1/users/baseball-level",
+                                // Community 읽기 엔드포인트 허용
+                                "/api/v1/community/posts",
+                                "/api/v1/community/posts/{postId}",
+                                "/api/v1/community/posts/{postId}/comments"
                         ).permitAll();
 
                         // 나머지는 인증 필요
