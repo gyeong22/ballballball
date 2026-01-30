@@ -1,13 +1,15 @@
 class CommunityReactionEntity {
-  final bool reacted;
-  final String? reactionType;
+  final int postId;
+  final String? myReaction;
+  final int viewCount;
   final int likeCount;
-  final int dislikeCount;
+  final int commentCount;
 
   const CommunityReactionEntity({
-    required this.reacted,
-    required this.reactionType,
+    required this.postId,
+    required this.myReaction,
+    required this.viewCount,
     required this.likeCount,
-    required this.dislikeCount,
+    required this.commentCount,
   });
 }

@@ -20,7 +20,7 @@ mixin _$CommunityListState {
   bool get isLoadingMore => throw _privateConstructorUsedError;
   bool get isInitialized => throw _privateConstructorUsedError;
   List<CommunityPostEntity> get posts => throw _privateConstructorUsedError;
-  String? get nextCursor => throw _privateConstructorUsedError;
+  int? get nextCursor => throw _privateConstructorUsedError;
   bool get hasMore => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
   PostSort get sort => throw _privateConstructorUsedError;
@@ -41,7 +41,7 @@ abstract class $CommunityListStateCopyWith<$Res> {
       bool isLoadingMore,
       bool isInitialized,
       List<CommunityPostEntity> posts,
-      String? nextCursor,
+      int? nextCursor,
       bool hasMore,
       String? errorMessage,
       PostSort sort});
@@ -89,7 +89,7 @@ class _$CommunityListStateCopyWithImpl<$Res, $Val extends CommunityListState>
       nextCursor: freezed == nextCursor
           ? _value.nextCursor
           : nextCursor // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as int?,
       hasMore: null == hasMore
           ? _value.hasMore
           : hasMore // ignore: cast_nullable_to_non_nullable
@@ -119,7 +119,7 @@ abstract class _$$CommunityListStateImplCopyWith<$Res>
       bool isLoadingMore,
       bool isInitialized,
       List<CommunityPostEntity> posts,
-      String? nextCursor,
+      int? nextCursor,
       bool hasMore,
       String? errorMessage,
       PostSort sort});
@@ -165,7 +165,7 @@ class __$$CommunityListStateImplCopyWithImpl<$Res>
       nextCursor: freezed == nextCursor
           ? _value.nextCursor
           : nextCursor // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as int?,
       hasMore: null == hasMore
           ? _value.hasMore
           : hasMore // ignore: cast_nullable_to_non_nullable
@@ -215,7 +215,7 @@ class _$CommunityListStateImpl implements _CommunityListState {
   }
 
   @override
-  final String? nextCursor;
+  final int? nextCursor;
   @override
   @JsonKey()
   final bool hasMore;
@@ -276,7 +276,7 @@ abstract class _CommunityListState implements CommunityListState {
       final bool isLoadingMore,
       final bool isInitialized,
       final List<CommunityPostEntity> posts,
-      final String? nextCursor,
+      final int? nextCursor,
       final bool hasMore,
       final String? errorMessage,
       final PostSort sort}) = _$CommunityListStateImpl;
@@ -290,7 +290,7 @@ abstract class _CommunityListState implements CommunityListState {
   @override
   List<CommunityPostEntity> get posts;
   @override
-  String? get nextCursor;
+  int? get nextCursor;
   @override
   bool get hasMore;
   @override

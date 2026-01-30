@@ -11,14 +11,14 @@ class CommentItemBody extends StatelessWidget {
   final bool isEditing;
   final bool isOwner;
   final bool isEdited;
-  final String timeAgo;
+  final DateTime createdAt;
   final TextEditingController controller;
   final FocusNode focusNode;
-  final VoidCallback onLike;
   final VoidCallback onStartEdit;
   final VoidCallback onCancelEdit;
   final VoidCallback onSaveEdit;
   final VoidCallback onDelete;
+  final VoidCallback onLike;
 
   const CommentItemBody({
     super.key,
@@ -26,14 +26,14 @@ class CommentItemBody extends StatelessWidget {
     required this.isEditing,
     required this.isOwner,
     required this.isEdited,
-    required this.timeAgo,
+    required this.createdAt,
     required this.controller,
     required this.focusNode,
-    required this.onLike,
     required this.onStartEdit,
     required this.onCancelEdit,
     required this.onSaveEdit,
     required this.onDelete,
+    required this.onLike,
   });
 
   @override
@@ -75,17 +75,17 @@ class CommentItemBody extends StatelessWidget {
                       ),
                 const SizedBox(height: 10),
                 CommentItemActions(
-                  likeCount: comment.likeCount,
-                  isLiked: comment.isLiked,
-                  timeAgo: timeAgo,
+                  createdAt: createdAt,
                   isEdited: isEdited,
                   isOwner: isOwner,
                   isEditing: isEditing,
-                  onLike: onLike,
+                  likeCount: comment.likeCount,
+                  isLiked: comment.isLiked,
                   onStartEdit: onStartEdit,
                   onCancelEdit: onCancelEdit,
                   onSaveEdit: onSaveEdit,
                   onDelete: onDelete,
+                  onLike: onLike,
                 ),
               ],
             ),

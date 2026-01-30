@@ -1,13 +1,13 @@
 class CommunityPostCreateEntity {
+  final int categoryId;
   final String title;
   final String content;
-  final String category;
-  final List<String> images;
+  final List<String>? images;
 
   const CommunityPostCreateEntity({
+    required this.categoryId,
     required this.title,
     required this.content,
-    required this.category,
-    required this.images,
+    this.images,
   });
 }

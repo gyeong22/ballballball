@@ -12,7 +12,7 @@ class CommunityDetailState with _$CommunityDetailState {
     @Default(false) bool isLoadingCommentsMore,
     CommunityPostEntity? post,
     @Default([]) List<CommunityCommentEntity> comments,
-    String? commentsNextCursor,
+    int? commentsNextCursor,
     @Default(false) bool commentsHasMore,
     String? errorMessage,
   }) = _CommunityDetailState;

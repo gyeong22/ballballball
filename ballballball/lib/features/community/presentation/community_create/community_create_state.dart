@@ -18,7 +18,7 @@ class CommunityCreateState with _$CommunityCreateState {
     int? postId,
     @Default(false) bool isEditMode,
     @Default('') String title,
-    @Default('free') String category,
+    @Default(1) int categoryId,
     @Default([]) List<ContentBlock> blocks,
     @Default(0) int activeBlockIndex,
     @Default(false) bool isSubmitting,

@@ -21,7 +21,7 @@ mixin _$CommunityDetailState {
   CommunityPostEntity? get post => throw _privateConstructorUsedError;
   List<CommunityCommentEntity> get comments =>
       throw _privateConstructorUsedError;
-  String? get commentsNextCursor => throw _privateConstructorUsedError;
+  int? get commentsNextCursor => throw _privateConstructorUsedError;
   bool get commentsHasMore => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
 
@@ -41,7 +41,7 @@ abstract class $CommunityDetailStateCopyWith<$Res> {
       bool isLoadingCommentsMore,
       CommunityPostEntity? post,
       List<CommunityCommentEntity> comments,
-      String? commentsNextCursor,
+      int? commentsNextCursor,
       bool commentsHasMore,
       String? errorMessage});
 }
@@ -88,7 +88,7 @@ class _$CommunityDetailStateCopyWithImpl<$Res,
       commentsNextCursor: freezed == commentsNextCursor
           ? _value.commentsNextCursor
           : commentsNextCursor // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as int?,
       commentsHasMore: null == commentsHasMore
           ? _value.commentsHasMore
           : commentsHasMore // ignore: cast_nullable_to_non_nullable
@@ -114,7 +114,7 @@ abstract class _$$CommunityDetailStateImplCopyWith<$Res>
       bool isLoadingCommentsMore,
       CommunityPostEntity? post,
       List<CommunityCommentEntity> comments,
-      String? commentsNextCursor,
+      int? commentsNextCursor,
       bool commentsHasMore,
       String? errorMessage});
 }
@@ -158,7 +158,7 @@ class __$$CommunityDetailStateImplCopyWithImpl<$Res>
       commentsNextCursor: freezed == commentsNextCursor
           ? _value.commentsNextCursor
           : commentsNextCursor // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as int?,
       commentsHasMore: null == commentsHasMore
           ? _value.commentsHasMore
           : commentsHasMore // ignore: cast_nullable_to_non_nullable
@@ -202,7 +202,7 @@ class _$CommunityDetailStateImpl implements _CommunityDetailState {
   }
 
   @override
-  final String? commentsNextCursor;
+  final int? commentsNextCursor;
   @override
   @JsonKey()
   final bool commentsHasMore;
@@ -259,7 +259,7 @@ abstract class _CommunityDetailState implements CommunityDetailState {
       final bool isLoadingCommentsMore,
       final CommunityPostEntity? post,
       final List<CommunityCommentEntity> comments,
-      final String? commentsNextCursor,
+      final int? commentsNextCursor,
       final bool commentsHasMore,
       final String? errorMessage}) = _$CommunityDetailStateImpl;
 
@@ -272,7 +272,7 @@ abstract class _CommunityDetailState implements CommunityDetailState {
   @override
   List<CommunityCommentEntity> get comments;
   @override
-  String? get commentsNextCursor;
+  int? get commentsNextCursor;
   @override
   bool get commentsHasMore;
   @override

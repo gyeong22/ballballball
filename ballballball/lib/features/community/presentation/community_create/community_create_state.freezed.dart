@@ -345,7 +345,7 @@ mixin _$CommunityCreateState {
   int? get postId => throw _privateConstructorUsedError;
   bool get isEditMode => throw _privateConstructorUsedError;
   String get title => throw _privateConstructorUsedError;
-  String get category => throw _privateConstructorUsedError;
+  int get categoryId => throw _privateConstructorUsedError;
   List<ContentBlock> get blocks => throw _privateConstructorUsedError;
   int get activeBlockIndex => throw _privateConstructorUsedError;
   bool get isSubmitting => throw _privateConstructorUsedError;
@@ -366,7 +366,7 @@ abstract class $CommunityCreateStateCopyWith<$Res> {
       {int? postId,
       bool isEditMode,
       String title,
-      String category,
+      int categoryId,
       List<ContentBlock> blocks,
       int activeBlockIndex,
       bool isSubmitting,
@@ -390,7 +390,7 @@ class _$CommunityCreateStateCopyWithImpl<$Res,
     Object? postId = freezed,
     Object? isEditMode = null,
     Object? title = null,
-    Object? category = null,
+    Object? categoryId = null,
     Object? blocks = null,
     Object? activeBlockIndex = null,
     Object? isSubmitting = null,
@@ -409,10 +409,10 @@ class _$CommunityCreateStateCopyWithImpl<$Res,
           ? _value.title
           : title // ignore: cast_nullable_to_non_nullable
               as String,
-      category: null == category
-          ? _value.category
-          : category // ignore: cast_nullable_to_non_nullable
-              as String,
+      categoryId: null == categoryId
+          ? _value.categoryId
+          : categoryId // ignore: cast_nullable_to_non_nullable
+              as int,
       blocks: null == blocks
           ? _value.blocks
           : blocks // ignore: cast_nullable_to_non_nullable
@@ -445,7 +445,7 @@ abstract class _$$CommunityCreateStateImplCopyWith<$Res>
       {int? postId,
       bool isEditMode,
       String title,
-      String category,
+      int categoryId,
       List<ContentBlock> blocks,
       int activeBlockIndex,
       bool isSubmitting,
@@ -466,7 +466,7 @@ class __$$CommunityCreateStateImplCopyWithImpl<$Res>
     Object? postId = freezed,
     Object? isEditMode = null,
     Object? title = null,
-    Object? category = null,
+    Object? categoryId = null,
     Object? blocks = null,
     Object? activeBlockIndex = null,
     Object? isSubmitting = null,
@@ -485,10 +485,10 @@ class __$$CommunityCreateStateImplCopyWithImpl<$Res>
           ? _value.title
           : title // ignore: cast_nullable_to_non_nullable
               as String,
-      category: null == category
-          ? _value.category
-          : category // ignore: cast_nullable_to_non_nullable
-              as String,
+      categoryId: null == categoryId
+          ? _value.categoryId
+          : categoryId // ignore: cast_nullable_to_non_nullable
+              as int,
       blocks: null == blocks
           ? _value._blocks
           : blocks // ignore: cast_nullable_to_non_nullable
@@ -516,7 +516,7 @@ class _$CommunityCreateStateImpl extends _CommunityCreateState {
       {this.postId,
       this.isEditMode = false,
       this.title = '',
-      this.category = 'free',
+      this.categoryId = 1,
       final List<ContentBlock> blocks = const [],
       this.activeBlockIndex = 0,
       this.isSubmitting = false,
@@ -534,7 +534,7 @@ class _$CommunityCreateStateImpl extends _CommunityCreateState {
   final String title;
   @override
   @JsonKey()
-  final String category;
+  final int categoryId;
   final List<ContentBlock> _blocks;
   @override
   @JsonKey()
@@ -555,7 +555,7 @@ class _$CommunityCreateStateImpl extends _CommunityCreateState {
 
   @override
   String toString() {
-    return 'CommunityCreateState(postId: $postId, isEditMode: $isEditMode, title: $title, category: $category, blocks: $blocks, activeBlockIndex: $activeBlockIndex, isSubmitting: $isSubmitting, errorMessage: $errorMessage)';
+    return 'CommunityCreateState(postId: $postId, isEditMode: $isEditMode, title: $title, categoryId: $categoryId, blocks: $blocks, activeBlockIndex: $activeBlockIndex, isSubmitting: $isSubmitting, errorMessage: $errorMessage)';
   }
 
   @override
@@ -567,8 +567,8 @@ class _$CommunityCreateStateImpl extends _CommunityCreateState {
             (identical(other.isEditMode, isEditMode) ||
                 other.isEditMode == isEditMode) &&
             (identical(other.title, title) || other.title == title) &&
-            (identical(other.category, category) ||
-                other.category == category) &&
+            (identical(other.categoryId, categoryId) ||
+                other.categoryId == categoryId) &&
             const DeepCollectionEquality().equals(other._blocks, _blocks) &&
             (identical(other.activeBlockIndex, activeBlockIndex) ||
                 other.activeBlockIndex == activeBlockIndex) &&
@@ -584,7 +584,7 @@ class _$CommunityCreateStateImpl extends _CommunityCreateState {
       postId,
       isEditMode,
       title,
-      category,
+      categoryId,
       const DeepCollectionEquality().hash(_blocks),
       activeBlockIndex,
       isSubmitting,
@@ -604,7 +604,7 @@ abstract class _CommunityCreateState extends CommunityCreateState {
       {final int? postId,
       final bool isEditMode,
       final String title,
-      final String category,
+      final int categoryId,
       final List<ContentBlock> blocks,
       final int activeBlockIndex,
       final bool isSubmitting,
@@ -618,7 +618,7 @@ abstract class _CommunityCreateState extends CommunityCreateState {
   @override
   String get title;
   @override
-  String get category;
+  int get categoryId;
   @override
   List<ContentBlock> get blocks;
   @override
