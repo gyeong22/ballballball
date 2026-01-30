@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Slf4j
 @RestController
@@ -182,8 +183,14 @@ public class CompanionController {
     }
 
     private String[] tagToString(List<CompanionTagRequest> tags) {
+        if (tags == null || tags.isEmpty()) {
+            return new String[0];
+        }
+
         return tags.stream()
+                .filter(Objects::nonNull)
                 .map(CompanionTagRequest::getTagName)
+                .filter(Objects::nonNull)
                 .toArray(String[]::new);
     }
 
