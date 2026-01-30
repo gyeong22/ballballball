@@ -15,6 +15,7 @@ class CommentSection extends StatefulWidget {
   final void Function(int commentId, String content) onEditSave;
   final ValueChanged<int> onDelete;
   final ValueChanged<int> onLike;
+  final String currentUserId;
   final String currentUserNickname;
 
   const CommentSection({
@@ -26,6 +27,7 @@ class CommentSection extends StatefulWidget {
     required this.onEditSave,
     required this.onDelete,
     required this.onLike,
+    required this.currentUserId,
     required this.currentUserNickname,
   });
 
@@ -150,6 +152,7 @@ class _CommentSectionState extends State<CommentSection> {
             ...sortedComments.map(
               (comment) => CommentItem(
                 comment: comment,
+                currentUserId: widget.currentUserId,
                 currentUserNickname: widget.currentUserNickname,
                 onEditSave: (content) => widget.onEditSave(comment.id, content),
                 onDelete: () => widget.onDelete(comment.id),

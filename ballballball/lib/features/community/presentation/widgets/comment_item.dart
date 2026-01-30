@@ -5,6 +5,7 @@ import 'comment_item_body.dart';
 
 class CommentItem extends StatefulWidget {
   final CommunityCommentEntity comment;
+  final String currentUserId;
   final String currentUserNickname;
   final ValueChanged<String> onEditSave;
   final VoidCallback onDelete;
@@ -13,6 +14,7 @@ class CommentItem extends StatefulWidget {
   const CommentItem({
     super.key,
     required this.comment,
+    required this.currentUserId,
     required this.currentUserNickname,
     required this.onEditSave,
     required this.onDelete,
@@ -82,7 +84,7 @@ class _CommentItemState extends State<CommentItem> {
 
   @override
   Widget build(BuildContext context) {
-    final isOwner = widget.comment.author.nickname == widget.currentUserNickname;
+    final isOwner = widget.comment.author.id.toString() == widget.currentUserId;
     final isEdited = widget.comment.updatedAt.isAfter(
       widget.comment.createdAt.add(const Duration(seconds: 1)),
     );

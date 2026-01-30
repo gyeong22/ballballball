@@ -15,6 +15,7 @@ class DetailBody extends ConsumerWidget {
   final List<CommunityCommentEntity> comments;
   final bool isLoadingCommentsMore;
   final bool commentsHasMore;
+  final String currentUserId;
   final String currentUserNickname;
 
   const DetailBody({
@@ -23,12 +24,13 @@ class DetailBody extends ConsumerWidget {
     required this.comments,
     required this.isLoadingCommentsMore,
     required this.commentsHasMore,
+    required this.currentUserId,
     required this.currentUserNickname,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isOwner = post.author.nickname == currentUserNickname;
+    final isOwner = post.author.id.toString() == currentUserId;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(0, 11, 0, 0),
@@ -51,6 +53,7 @@ class DetailBody extends ConsumerWidget {
             comments: comments,
             isLoadingMore: isLoadingCommentsMore,
             hasMore: commentsHasMore,
+            currentUserId: currentUserId,
             currentUserNickname: currentUserNickname,
             onLoadMore: () => ref
                 .read(communityDetailNotifierProvider(post.id).notifier)
