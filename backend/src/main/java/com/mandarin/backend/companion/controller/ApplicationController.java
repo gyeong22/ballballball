@@ -38,6 +38,20 @@ public class ApplicationController {
 
         return ResponseEntity.ok(ApiResponse.success(null));
     }
+    // 참여 거절
+    @PatchMapping("/{applicationId}/reject")
+    public ResponseEntity<?> rejectApplication(@PathVariable Long applicationId) {
+
+        CompanionApplication application =
+                companionService.rejectApplication(applicationId);
+
+        Long companionId = application.getCompanionId();
+
+
+        return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+
 
     // 동행 신청 상세 조회
     @GetMapping("/{applicationId}")
