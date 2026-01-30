@@ -1,9 +1,11 @@
 class TeamEntity {
-  final int id;
+  final int teamId;
   final String name;
+  final String code;
 
   const TeamEntity({
-    required this.id,
+    required this.teamId,
     required this.name,
+    required this.code,
   });
 }

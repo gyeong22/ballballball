@@ -9,11 +9,11 @@ part of 'naver_authorize_url_dto.dart';
 _$NaverAuthorizeUrlDtoImpl _$$NaverAuthorizeUrlDtoImplFromJson(
         Map<String, dynamic> json) =>
     _$NaverAuthorizeUrlDtoImpl(
-      authorizeUrl: json['authorizeUrl'] as String? ?? '',
+      loginUrl: json['loginUrl'] as String? ?? '',
     );
 
 Map<String, dynamic> _$$NaverAuthorizeUrlDtoImplToJson(
         _$NaverAuthorizeUrlDtoImpl instance) =>
     <String, dynamic>{
-      'authorizeUrl': instance.authorizeUrl,
+      'loginUrl': instance.loginUrl,
     };

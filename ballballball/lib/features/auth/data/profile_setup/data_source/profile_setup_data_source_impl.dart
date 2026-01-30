@@ -1,35 +1,77 @@
+import 'package:dio/dio.dart';
+
 import '../dto/api_response_dto.dart';
 import '../dto/profile_setup_dto.dart';
 import '../dto/team_dto.dart';
 import '../dto/baseball_level_dto.dart';
+import '../dto/nickname_check_dto.dart';
 import 'profile_setup_data_source.dart';
 
 class ProfileSetupDataSourceImpl implements ProfileSetupDataSource {
-  const ProfileSetupDataSourceImpl();
+  final Dio _dio;
+
+  const ProfileSetupDataSourceImpl(this._dio);
 
   @override
   Future<ApiResponseDto<ProfileSetupDto>> postProfile(
-    ProfileSetupDto profile,
+    ProfileSetupRequestDto request,
   ) async {
-    // TODO: Implement profile setup API.
-    throw UnimplementedError('Profile setup API not wired yet.');
+    final response = await _dio.patch(
+      '/api/v1/users/me/profile',
+      data: request.toJson(),
+    );
+    final data = _extractRoot(response.data);
+    return ApiResponseDto.fromJson(
+      data,
+      (payload) => ProfileSetupDto.fromJson(
+        payload as Map<String, dynamic>? ?? {},
+      ),
+    );
   }
 
   @override
-  Future<ApiResponseDto<bool>> fetchNicknameAvailability(String nickname) async {
-    // TODO: Implement nickname duplication check API.
-    throw UnimplementedError('Nickname check API not wired yet.');
+  Future<ApiResponseDto<NicknameCheckDto>> fetchNicknameAvailability(String nickname) async {
+    final response = await _dio.get(
+      '/api/v1/users/check-nickname',
+      queryParameters: {'nickname': nickname},
+    );
+    final data = _extractRoot(response.data);
+    return ApiResponseDto.fromJson(
+      data,
+      (payload) => NicknameCheckDto.fromJson(
+        payload as Map<String, dynamic>? ?? {},
+      ),
+    );
   }
 
   @override
   Future<ApiResponseDto<List<TeamDto>>> fetchTeams() async {
-    // TODO: Implement teams API.
-    throw UnimplementedError('Teams API not wired yet.');
+    final response = await _dio.get('/api/v1/users/teams');
+    final data = _extractRoot(response.data);
+    return ApiResponseDto.fromJson(
+      data,
+      (payload) => (payload as List<dynamic>? ?? [])
+          .map((e) => TeamDto.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
   }
 
   @override
   Future<ApiResponseDto<List<BaseballLevelDto>>> fetchBaseballLevels() async {
-    // TODO: Implement baseball level API.
-    throw UnimplementedError('Baseball level API not wired yet.');
+    final response = await _dio.get('/api/v1/users/baseball-level');
+    final data = _extractRoot(response.data);
+    return ApiResponseDto.fromJson(
+      data,
+      (payload) => (payload as List<dynamic>? ?? [])
+          .map((e) => BaseballLevelDto.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+
+  Map<String, dynamic> _extractRoot(dynamic responseData) {
+    if (responseData is Map<String, dynamic>) {
+      return responseData;
+    }
+    throw StateError('Unexpected response format.');
   }
 }

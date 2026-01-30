@@ -6,7 +6,7 @@ part 'naver_authorize_url_dto.g.dart';
 @freezed
 class NaverAuthorizeUrlDto with _$NaverAuthorizeUrlDto {
   const factory NaverAuthorizeUrlDto({
-    @Default('') String authorizeUrl,
+    @Default('') String loginUrl,
   }) = _NaverAuthorizeUrlDto;
 
   factory NaverAuthorizeUrlDto.fromJson(Map<String, dynamic> json) =>

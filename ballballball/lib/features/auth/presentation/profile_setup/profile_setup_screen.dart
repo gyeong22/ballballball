@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
+import '../../../../main.dart';
 import '../../domain/profile_setup/baseball_level_entity.dart';
 import '../../domain/profile_setup/team_entity.dart';
 import 'profile_setup_provider.dart';
@@ -227,8 +228,15 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       height: 60,
                       child: PrimaryButton(
                         text: '다음',
-                        onPressed: () {
-                          viewModel.saveProfile();
+                        onPressed: () async {
+                          final saved = await viewModel.saveProfile();
+                          if (!mounted || !saved) {
+                            return;
+                          }
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(builder: (_) => const MyApp()),
+                            (route) => false,
+                          );
                         },
                         isFullWidth: false,
                         width: 328,
