@@ -3,11 +3,16 @@ package com.mandarin.backend.companion.controller;
 import com.mandarin.backend.common.response.ApiResponse;
 import com.mandarin.backend.companion.dto.ApplicationCreateRequest;
 import com.mandarin.backend.companion.dto.CompanionCreateRequest;
+import com.mandarin.backend.companion.dto.CompanionTagRequest;
 import com.mandarin.backend.companion.dto.CompanionUpdateRequest;
 import com.mandarin.backend.companion.embedding.service.CompanionEmbService;
 import com.mandarin.backend.companion.service.CompanionService;
+import com.mandarin.backend.dutchpay.dto.request.DutchpayCreateRequest;
+import com.mandarin.backend.dutchpay.dto.response.DutchpayCreateResponse;
+import com.mandarin.backend.dutchpay.service.DutchpayService;
 import com.mandarin.backend.recommendation.service.UserEmbeddingService;
 import com.mandarin.backend.security.principal.UserPrincipal;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -15,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -26,6 +32,7 @@ public class CompanionController {
     private final CompanionService companionService;
     private final CompanionEmbService companionEmbService;
     private final UserEmbeddingService userEmbeddingService;
+    private final DutchpayService dutchpayService;
 
     @PostMapping
     public ResponseEntity<?> createCompanion(@RequestBody CompanionCreateRequest request){
@@ -36,19 +43,34 @@ public class CompanionController {
         // TODO: userId 변경하기
         companionService.participate(companionId, request.getHostUserId());
 
+        String[] tags = tagToString(request.getTags());
+
         // 동행 컨텐츠 임베딩 저장
         companionEmbService.createContentEmb(companionId,
-                companionEmbService.contentTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}));
+                companionEmbService.contentTemplate(request.getTitle(), request.getContent(), tags));
 
         // 동행 프로필 임베딩 저장
         companionEmbService.createProfileEmb(
                 companionId,
-                companionEmbService.contentTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}),
+                companionEmbService.contentTemplate(request.getTitle(), request.getContent(), tags),
                 1,
                 "v1"
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(Map.of("companionId", companionId)));
+    }
+
+    private String[] tagToString(List<CompanionTagRequest> tags) {
+//        String[] tagList = new String[tags.size()];
+//
+//        for(int i = 0; i < tags.size(); i++) {
+//            tagList[i] = tags.get(i).getTagName();
+//        }
+//
+//        return tagList;
+        return tags.stream()
+                .map(CompanionTagRequest::getTagName)
+                .toArray(String[]::new);
     }
 
     @PatchMapping("/{companionId}")
@@ -57,9 +79,11 @@ public class CompanionController {
 
         log.info("embedding update companionId={}", companionId);
 
+        String[] tags = tagToString(request.getTags());
+
         // TODO: 동행 컨텐츠 임베딩 수정
         companionEmbService.updateContentEmb(companionId,
-                companionEmbService.contentTemplate(request.getTitle(), request.getContent(), new String[]{"여자만", "초보 환영"}));
+                companionEmbService.contentTemplate(request.getTitle(), request.getContent(), tags));
 
         return ResponseEntity.ok(ApiResponse.success(null));
     }
@@ -120,9 +144,14 @@ public class CompanionController {
     public ResponseEntity<?> exitCompanion(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal){  //userId 받아야 함
         Long userId = principal != null ? principal.getUserId() : 1L;
 
+        // 나가기 전 사람 수
+        int count = companionService.getParticipantCount(companionId);
+
         companionService.exitCompanion(companionId, userId);
 
         // TODO: 동행 프로필 임베딩 수정
+
+        companionEmbService.updateProfileEmbOnLeave(companionId, userId, count, "v1");
 
         return ResponseEntity.ok(ApiResponse.success(null));
     }
@@ -148,5 +177,15 @@ public class CompanionController {
         return ResponseEntity.ok(ApiResponse.success(Map.of("applications", companionService.getApplicants(companionId))));
     }
 
+    @PostMapping("/{companionId}/dutchpays")
+    public ResponseEntity<ApiResponse<DutchpayCreateResponse>> createDutchpay(
+            @PathVariable Long companionId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @Valid @RequestBody DutchpayCreateRequest request
+    ) {
+        Long userId = userPrincipal.getUserId();
 
+        DutchpayCreateResponse res = dutchpayService.create(companionId, userId, request);
+        return ResponseEntity.status(201).body(ApiResponse.success(res));
+    }
 }

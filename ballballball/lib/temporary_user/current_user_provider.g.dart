@@ -6,7 +6,7 @@ part of 'current_user_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$currentUserHash() => r'bfbcc94026fe4e3d3e6eb826cc3f5ceb444cd14e';
+String _$currentUserHash() => r'5da0aa3e7bf83d2cb1c26a8391bca67984886414';
 
 /// See also [currentUser].
 @ProviderFor(currentUser)

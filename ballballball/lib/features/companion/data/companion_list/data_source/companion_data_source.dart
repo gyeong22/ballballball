@@ -31,9 +31,9 @@ abstract interface class CompanionDataSource {
   ///
   /// [data] 생성할 동행 데이터
   ///
-  /// Returns: 생성된 동행 DTO
+  /// Returns: 생성된 동행 ID
   /// Throws: DioException 등
-  Future<CompanionDto> postCompanion(Map<String, dynamic> data);
+  Future<int> postCompanion(Map<String, dynamic> data);
 
   /// 동행 삭제
   ///
@@ -41,4 +41,12 @@ abstract interface class CompanionDataSource {
   ///
   /// Throws: DioException 등
   Future<void> deleteCompanion(int id);
+
+  /// 동행 수정
+  ///
+  /// [id] 수정할 동행 ID
+  /// [data] 수정할 동행 데이터
+  ///
+  /// Throws: DioException 등
+  Future<void> updateCompanion(int id, Map<String, dynamic> data);
 }

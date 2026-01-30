@@ -245,6 +245,7 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
         width: 72,
         height: 72,
         child: FloatingActionButton(
+          heroTag: 'community_fab',
           backgroundColor: AppColorStyles.primary20,
           elevation: 4,
           shape: const CircleBorder(),

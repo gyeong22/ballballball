@@ -1,5 +1,6 @@
 import '../../domain/entity/chat_room_entity.dart';
 import '../../domain/entity/chat_message_entity.dart';
+import '../dto/chat_room_dto.dart';
 import 'chat_data_source.dart';
 
 /// Mock 채팅 Data Source (테스트/개발용)
@@ -7,6 +8,7 @@ class MockChatDataSource implements ChatDataSource {
   // Mock 채팅방 데이터 저장소
   final Map<int, ChatRoomEntity> _chatRooms = {};
   final Map<int, List<ChatMessageEntity>> _messages = {};
+  final Map<int, List<ChatRoomMemberItemDto>> _members = {};
   int _messageIdCounter = 100;
 
   // 현재 사용자 ID (임시)
@@ -55,6 +57,7 @@ class MockChatDataSource implements ChatDataSource {
 
     _chatRooms[companionId] = room;
     _messages[roomId] = _generateMockMessages(roomId);
+    _members[roomId] = _generateMockMembers();
 
     return ChatRoomEntity(
       id: room.id,
@@ -69,9 +72,28 @@ class MockChatDataSource implements ChatDataSource {
   }
 
   @override
+  Future<ChatRoomEntity> getChatRoomById(int roomId) async {
+    await Future.delayed(const Duration(milliseconds: 200));
+
+    final room = _chatRooms[roomId];
+    if (room == null) {
+      throw Exception('채팅방을 찾을 수 없습니다');
+    }
+
+    return ChatRoomEntity(
+      id: room.id,
+      companionId: room.companionId,
+      companionTitle: room.companionTitle,
+      participants: room.participants,
+      messages: _messages[roomId] ?? [],
+      lastMessageAt: room.lastMessageAt,
+    );
+  }
+
+  @override
   Future<List<ChatMessageEntity>> getMessages({
     required int roomId,
-    int page = 0,
+    int? cursor,
     int size = 50,
   }) async {
     await Future.delayed(const Duration(milliseconds: 200));
@@ -101,6 +123,42 @@ class MockChatDataSource implements ChatDataSource {
     return message;
   }
 
+  @override
+  Future<List<ChatRoomMemberItemDto>> getChatRoomMembers(int roomId) async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    return _members[roomId] ?? _generateMockMembers();
+  }
+
+  @override
+  Future<void> markAsRead(int roomId) async {
+    await Future.delayed(const Duration(milliseconds: 50));
+    // Mock에서는 아무것도 하지 않음
+  }
+
+  @override
+  Future<List<ChatRoomListItemDto>> getMyChatRooms({
+    int? cursor,
+    int size = 20,
+  }) async {
+    await Future.delayed(const Duration(milliseconds: 200));
+
+    return _chatRooms.values.map((room) {
+      final lastMessage = _messages[room.id]?.lastOrNull;
+      return ChatRoomListItemDto(
+        roomId: room.id,
+        roomType: 'GROUP',
+        title: room.companionTitle,
+        roomStatus: 'ACTIVE',
+        lastMessageId: lastMessage?.id,
+        lastMessageUserId: lastMessage != null ? int.tryParse(lastMessage.senderId) : null,
+        lastMessageType: 'TEXT',
+        lastMessageContent: lastMessage?.content,
+        lastMessageCreatedAt: lastMessage?.createdAt.toIso8601String(),
+        unreadCount: 0,
+      );
+    }).toList();
+  }
+
   /// Mock 메시지 생성
   List<ChatMessageEntity> _generateMockMessages(int roomId) {
     final now = DateTime.now();
@@ -110,7 +168,7 @@ class MockChatDataSource implements ChatDataSource {
         senderId: '1',
         senderName: '야구팬123',
         senderProfileImg: '',
-        content: '안녕하세요! 동행 신청해주셔서 감사합니다 😊',
+        content: '안녕하세요! 동행 신청해주셔서 감사합니다',
         createdAt: now.subtract(const Duration(hours: 2)),
         isMe: false,
       ),
@@ -140,6 +198,26 @@ class MockChatDataSource implements ChatDataSource {
         content: '혹시 유니폼 입고 오시나요?',
         createdAt: now.subtract(const Duration(minutes: 30)),
         isMe: false,
+      ),
+    ];
+  }
+
+  /// Mock 멤버 생성
+  List<ChatRoomMemberItemDto> _generateMockMembers() {
+    return [
+      ChatRoomMemberItemDto(
+        userId: int.parse(_currentUserId),
+        role: 'HOST',
+        status: 'APPROVED',
+        nickname: '야구러버',
+        profileImage: '',
+      ),
+      const ChatRoomMemberItemDto(
+        userId: 1,
+        role: 'GUEST',
+        status: 'APPROVED',
+        nickname: '야구팬123',
+        profileImage: '',
       ),
     ];
   }

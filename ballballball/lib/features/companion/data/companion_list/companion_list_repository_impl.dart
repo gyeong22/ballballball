@@ -48,25 +48,23 @@ class CompanionRepositoryImpl implements CompanionRepository {
   }
 
   @override
-  Future<CompanionEntity> createCompanion(CompanionEntity companion) async {
+  Future<int> createCompanion(
+    CompanionEntity companion, {
+    required CompanionCategory category,
+  }) async {
     try {
-      // Entity → Map 변환
       final data = {
+        'hostUserId': int.tryParse(companion.userId) ?? 0,
+        'category': category.toApiString(),
         'title': companion.title,
         'content': companion.content,
         'maxParticipants': companion.maxParticipants,
-        'userId': companion.userId,
-        'username': companion.username,
-        'profileImg': companion.profileImg,
-        'ageGroup': companion.ageGroup,
-        'gender': companion.gender,
+        'tagNames': companion.tagNames,
+        'status': 'OPEN',
       };
 
-      // DataSource 호출
-      final createdDto = await _dataSource.postCompanion(data);
-
-      // DTO → Entity 변환
-      return CompanionMapper.toEntity(createdDto);
+      // DataSource 호출 - 생성된 동행 ID 반환
+      return await _dataSource.postCompanion(data);
     } catch (e) {
       rethrow;
     }
@@ -76,6 +74,27 @@ class CompanionRepositoryImpl implements CompanionRepository {
   Future<void> deleteCompanion(int id) async {
     try {
       await _dataSource.deleteCompanion(id);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> updateCompanion(
+    int id,
+    CompanionEntity companion, {
+    required CompanionCategory category,
+  }) async {
+    try {
+      final data = {
+        'category': category.toApiString(),
+        'title': companion.title,
+        'content': companion.content,
+        'maxParticipants': companion.maxParticipants,
+        'tagNames': companion.tagNames,
+      };
+
+      await _dataSource.updateCompanion(id, data);
     } catch (e) {
       rethrow;
     }

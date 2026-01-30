@@ -15,7 +15,7 @@ import java.util.Optional;
 
 public interface ApplicationRepository extends JpaRepository<CompanionApplication, Long> {
 
-    Optional<CompanionApplication> findByCompanionIdAndApplicationId(
+    Optional<CompanionApplication> findByCompanionIdAndApplicantId(
             Long companionId,
             Long participantId
     );
@@ -27,7 +27,7 @@ public interface ApplicationRepository extends JpaRepository<CompanionApplicatio
 
     @Query("""
 select new com.mandarin.backend.companion.dto.ApplicationDetailResponse(
-    a.applicationId,
+    a.applicantId,
     a.createdAt,
     a.message,
 
@@ -42,9 +42,9 @@ select new com.mandarin.backend.companion.dto.ApplicationDetailResponse(
 )
 from CompanionApplication a
 join Companion c on c.companionId = a.companionId
-join User u on u.userId = a.applicationId
+join User u on u.userId = a.applicantId
 left join SocialLogin s on s.user = u
-where a.applicationId = :applicationId
+where a.companionApplicationId = :applicationId
 """)
     Optional<ApplicationDetailResponse> findApplicationDetail(
             @Param("applicationId") Long applicationId
