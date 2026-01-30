@@ -10,10 +10,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class UserSummaryResponse {
-
     private Long userId;
-    private String profileImg;
     private String username;
     private String ageGroup;
     private String gender;
+    private String profileImg;
 }

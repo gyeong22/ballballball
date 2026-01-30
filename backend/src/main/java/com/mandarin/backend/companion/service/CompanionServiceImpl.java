@@ -215,6 +215,25 @@ public class CompanionServiceImpl implements CompanionService {
         return application;
     }
 
+
+    @Transactional
+    @Override
+    public CompanionApplication rejectApplication(Long applicationId) {
+
+        CompanionApplication application = applicationRepository.findById(applicationId)
+                .orElseThrow(() -> new IllegalArgumentException("신청이 존재하지 않습니다."));
+
+        // 상태 전이 검증
+        if (application.getStatus() != ApplicationStatus.REQUESTED) {
+            throw new IllegalStateException("대기 상태의 신청만 거절할 수 있습니다.");
+        }
+
+        application.reject(); // status = REJECTED
+
+        return application;
+    }
+
+
     @Transactional
     @Override
     public void endCompanion(Long hostUserId, Long companionId) {

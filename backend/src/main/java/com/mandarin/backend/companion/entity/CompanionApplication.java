@@ -51,4 +51,8 @@ public class CompanionApplication {
         this.status = status;
     }
 
+    public void reject() {
+        this.status = ApplicationStatus.REJECTED;
+    }
+
 }

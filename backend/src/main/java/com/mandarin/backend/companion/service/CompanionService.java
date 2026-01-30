@@ -47,6 +47,8 @@ public interface CompanionService {
     // 동행 참여 처리
     CompanionApplication approveApplication(Long applicationId);
 
+    CompanionApplication rejectApplication(Long applicationId);
+
     // 동행 참여자 수 조회 (APPROVED)
     int getParticipantCount(Long companionId);
 

@@ -78,6 +78,11 @@ public class CompanionController {
     @GetMapping
     public ResponseEntity<?> getCompanions(@RequestParam(required = false) String category,@RequestParam(required = false) String search, @AuthenticationPrincipal UserPrincipal principal){
         Long userId = principal != null ? principal.getUserId() : 1L;
+
+        if(search != null){
+            return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionList(userId))));
+        }
+
         if(category == null){
             return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionList(userId))));
         }else{
