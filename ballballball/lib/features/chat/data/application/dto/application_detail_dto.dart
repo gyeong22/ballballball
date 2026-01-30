@@ -49,10 +49,10 @@ class CompanionSimpleDto with _$CompanionSimpleDto {
 class ApplicantUserDetailDto with _$ApplicantUserDetailDto {
   const factory ApplicantUserDetailDto({
     required int userId,
-    required String nickname,
-    required int age,
-    required String gender,
-    String? profileImage,
+    @JsonKey(name: 'username') required String nickname,
+    @JsonKey(name: 'ageGroup') required String age,
+    String? gender,
+    @JsonKey(name: 'profileImg') String? profileImage,
   }) = _ApplicantUserDetailDto;
 
   factory ApplicantUserDetailDto.fromJson(Map<String, dynamic> json) =>

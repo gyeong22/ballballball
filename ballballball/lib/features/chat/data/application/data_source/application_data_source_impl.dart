@@ -26,8 +26,8 @@ class ApplicationDataSourceImpl implements ApplicationDataSource {
 
   @override
   Future<void> approveApplication(int applicationId) async {
-    // 수정: /api/v1/ 추가
-    await _dio.post('/api/v1/applications/$applicationId/approve');
+    // 수정: /api/v1/ 추가, POST -> PATCH
+    await _dio.patch('/api/v1/applications/$applicationId/approve');
   }
 
   @override
