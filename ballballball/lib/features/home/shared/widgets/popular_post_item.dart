@@ -42,7 +42,7 @@ class PopularPostItem extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 3.5),
         child: Row(
           children: [
             // 게시글 제목
@@ -61,20 +61,24 @@ class PopularPostItem extends StatelessWidget {
             // 좋아요 + 댓글 수
             Row(
               mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 // 좋아요 아이콘
                 const Icon(
                   Icons.favorite,
-                  size: 14,
+                  size: 17,
                   color: Color(0xFFFF5656),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 7),
                 // 좋아요 수 (댓글 수)
-                Text(
-                  '$likeCount ($commentCount)',
-                  style: KBODiaGothicTextStyle.medium(
-                    fontSize: 14,
-                    color: const Color(0xFF1E1C1C),
+                SizedBox(
+                  width: 42,
+                  child: Text(
+                    '$likeCount ($commentCount)',
+                    style: KBODiaGothicTextStyle.medium(
+                      fontSize: 14,
+                      color: const Color(0xFF1E1C1C),
+                    ),
                   ),
                 ),
               ],
@@ -111,15 +115,11 @@ class PopularPostsSection extends StatelessWidget {
   /// 게시글 탭 콜백
   final Function(int index)? onPostTap;
 
-  /// 마스코트 이미지 위젯 (선택)
-  final Widget? mascotImage;
-
   const PopularPostsSection({
     super.key,
     required this.posts,
     this.onViewAllTap,
     this.onPostTap,
-    this.mascotImage,
   });
 
   @override
@@ -141,7 +141,7 @@ class PopularPostsSection extends StatelessWidget {
                   title: '인기 게시글',
                   onViewAllTap: onViewAllTap,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 7),
 
                 // 게시글 목록
                 ...posts.asMap().entries.map((entry) {
@@ -158,13 +158,6 @@ class PopularPostsSection extends StatelessWidget {
             ),
           ),
 
-          // 마스코트 이미지 (우측 하단)
-          if (mascotImage != null)
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: mascotImage!,
-            ),
         ],
       ),
     );

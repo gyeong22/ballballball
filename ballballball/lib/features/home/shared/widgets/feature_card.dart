@@ -333,24 +333,29 @@ class _TicketScanIconPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     final double cornerLength = 10;
+    final double r = 4; // 코너 라운드 반지름
     final double w = size.width;
     final double h = size.height;
 
     // 좌상단 코너
-    canvas.drawLine(const Offset(0, 10), const Offset(0, 0), paint);
-    canvas.drawLine(const Offset(0, 0), Offset(cornerLength, 0), paint);
+    canvas.drawLine(Offset(0, cornerLength), Offset(0, r), paint);
+    canvas.drawArc(Rect.fromLTWH(0, 0, r * 2, r * 2), 3.14159, 1.5708, false, paint);
+    canvas.drawLine(Offset(r, 0), Offset(cornerLength, 0), paint);
 
     // 우상단 코너
-    canvas.drawLine(Offset(w - cornerLength, 0), Offset(w, 0), paint);
-    canvas.drawLine(Offset(w, 0), Offset(w, 10), paint);
+    canvas.drawLine(Offset(w - cornerLength, 0), Offset(w - r, 0), paint);
+    canvas.drawArc(Rect.fromLTWH(w - r * 2, 0, r * 2, r * 2), -1.5708, 1.5708, false, paint);
+    canvas.drawLine(Offset(w, r), Offset(w, cornerLength), paint);
 
     // 좌하단 코너
-    canvas.drawLine(Offset(0, h - 10), Offset(0, h), paint);
-    canvas.drawLine(Offset(0, h), Offset(cornerLength, h), paint);
+    canvas.drawLine(Offset(0, h - cornerLength), Offset(0, h - r), paint);
+    canvas.drawArc(Rect.fromLTWH(0, h - r * 2, r * 2, r * 2), 3.14159, -1.5708, false, paint);
+    canvas.drawLine(Offset(r, h), Offset(cornerLength, h), paint);
 
     // 우하단 코너
-    canvas.drawLine(Offset(w - cornerLength, h), Offset(w, h), paint);
-    canvas.drawLine(Offset(w, h - 10), Offset(w, h), paint);
+    canvas.drawLine(Offset(w - cornerLength, h), Offset(w - r, h), paint);
+    canvas.drawArc(Rect.fromLTWH(w - r * 2, h - r * 2, r * 2, r * 2), 1.5708, -1.5708, false, paint);
+    canvas.drawLine(Offset(w, h - r), Offset(w, h - cornerLength), paint);
 
     // 중앙 가로선
     canvas.drawLine(Offset(8, h / 2), Offset(w - 8, h / 2), paint);

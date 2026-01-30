@@ -95,7 +95,7 @@ class BalanceGameCard extends StatelessWidget {
               title: '오늘의 밸런스 게임',
               onViewAllTap: onViewAllTap,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 11),
 
             // 질문
             Text(
@@ -113,6 +113,7 @@ class BalanceGameCard extends StatelessWidget {
                 Expanded(
                   child: _buildOptionButton(
                     option: optionA,
+                    defaultColor: AppColorStyles.white,
                     onTap: onOptionATap,
                   ),
                 ),
@@ -120,6 +121,7 @@ class BalanceGameCard extends StatelessWidget {
                 Expanded(
                   child: _buildOptionButton(
                     option: optionB,
+                    defaultColor: const Color(0xFFF4F4F4),
                     onTap: onOptionBTap,
                   ),
                 ),
@@ -137,6 +139,7 @@ class BalanceGameCard extends StatelessWidget {
 
   Widget _buildOptionButton({
     required BalanceOption option,
+    required Color defaultColor,
     VoidCallback? onTap,
   }) {
     final bool isSelected = option.isSelected;
@@ -146,7 +149,7 @@ class BalanceGameCard extends StatelessWidget {
       child: Container(
         height: 72,
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFF4F4F4) : AppColorStyles.white,
+          color: isSelected ? const Color(0xFFF4F4F4) : defaultColor,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: const Color(0xFFF4F4F4),
