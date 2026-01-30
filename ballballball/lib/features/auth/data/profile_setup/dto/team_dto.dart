@@ -1,23 +1,27 @@
 class TeamDto {
-  final int id;
+  final int teamId;
   final String name;
+  final String code;
 
   const TeamDto({
-    required this.id,
+    required this.teamId,
     required this.name,
+    required this.code,
   });
 
   factory TeamDto.fromJson(Map<String, dynamic> json) {
     return TeamDto(
-      id: (json['id'] as num?)?.toInt() ?? 0,
+      teamId: (json['teamId'] as num?)?.toInt() ?? 0,
       name: json['name'] as String? ?? '',
+      code: json['code'] as String? ?? '',
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
+      'teamId': teamId,
       'name': name,
+      'code': code,
     };
   }
 }

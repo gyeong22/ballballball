@@ -7,8 +7,8 @@ class ApplicationDetailEntity {
   final String companionTitle;
   final int userId;
   final String nickname;
-  final int age;
-  final String gender;
+  final String ageGroup;
+  final String? gender;
   final String? profileImage;
 
   ApplicationDetailEntity({
@@ -19,26 +19,21 @@ class ApplicationDetailEntity {
     required this.companionTitle,
     required this.userId,
     required this.nickname,
-    required this.age,
-    required this.gender,
+    required this.ageGroup,
+    this.gender,
     this.profileImage,
   });
 
-  /// 나이대 표시 (예: 20대)
-  String get ageGroup {
-    final decade = (age ~/ 10) * 10;
-    return '${decade}대';
-  }
-
   /// 성별 표시
   String get genderDisplay {
-    switch (gender.toUpperCase()) {
+    if (gender == null) return '미공개';
+    switch (gender!.toUpperCase()) {
       case 'MALE':
         return '남성';
       case 'FEMALE':
         return '여성';
       default:
-        return gender;
+        return gender!;
     }
   }
 

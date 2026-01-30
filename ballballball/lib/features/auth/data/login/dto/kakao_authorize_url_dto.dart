@@ -6,7 +6,7 @@ part 'kakao_authorize_url_dto.g.dart';
 @freezed
 class KakaoAuthorizeUrlDto with _$KakaoAuthorizeUrlDto {
   const factory KakaoAuthorizeUrlDto({
-    @Default('') String authorizeUrl,
+    @Default('') String loginUrl,
   }) = _KakaoAuthorizeUrlDto;
 
   factory KakaoAuthorizeUrlDto.fromJson(Map<String, dynamic> json) =>

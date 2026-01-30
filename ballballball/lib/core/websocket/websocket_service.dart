@@ -57,11 +57,11 @@ class WebSocketService {
         .replaceFirst('https://', 'wss://');
 
     // 쿼리 파라미터로 토큰 전달 (SockJS 호환)
-    final wsUrlWithToken = '$wsUrl$_wsEndpoint?token=$token';
+    // final wsUrlWithToken = '$wsUrl$_wsEndpoint?token=$token';
 
     _stompClient = StompClient(
-      config: StompConfig.sockJS(
-        url: wsUrlWithToken,
+      config: StompConfig(
+        url: wsUrl,
         stompConnectHeaders: {
           'Authorization': 'Bearer $token',
         },

@@ -1,8 +1,9 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/auth/auth_provider.dart';
+import '../../../../core/providers/dio_provider.dart';
 import '../../data/login/data_source/login_data_source.dart';
-import '../../data/login/data_source/mock_login_data_source.dart';
+import '../../data/login/data_source/login_data_source_impl.dart';
 import '../../data/login/login_repository_impl.dart';
 import '../../domain/login/login_entity.dart';
 import '../../domain/login/login_repository.dart';
@@ -17,7 +18,7 @@ part 'login_provider.g.dart';
 // DataSource Provider
 @riverpod
 LoginDataSource loginDataSource(LoginDataSourceRef ref) {
-  return MockLoginDataSource();
+  return LoginDataSourceImpl(ref.watch(dioProvider));
 }
 
 // Repository Provider

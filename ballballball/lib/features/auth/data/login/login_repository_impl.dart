@@ -11,7 +11,7 @@ class LoginRepositoryImpl implements LoginRepository {
   @override
   Future<String> fetchNaverAuthorizeUrl() async {
     final response = await _dataSource.fetchNaverAuthorizeUrl();
-    return response.data.authorizeUrl;
+    return response.data.loginUrl;
   }
 
   @override
@@ -27,7 +27,7 @@ class LoginRepositoryImpl implements LoginRepository {
   @override
   Future<String> fetchKakaoAuthorizeUrl() async {
     final response = await _dataSource.fetchKakaoAuthorizeUrl();
-    return response.data.authorizeUrl;
+    return response.data.loginUrl;
   }
 
   @override
