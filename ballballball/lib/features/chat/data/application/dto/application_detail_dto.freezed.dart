@@ -651,9 +651,12 @@ ApplicantUserDetailDto _$ApplicantUserDetailDtoFromJson(
 /// @nodoc
 mixin _$ApplicantUserDetailDto {
   int get userId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'username')
   String get nickname => throw _privateConstructorUsedError;
-  int get age => throw _privateConstructorUsedError;
-  String get gender => throw _privateConstructorUsedError;
+  @JsonKey(name: 'ageGroup')
+  String get age => throw _privateConstructorUsedError;
+  String? get gender => throw _privateConstructorUsedError;
+  @JsonKey(name: 'profileImg')
   String? get profileImage => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -670,10 +673,10 @@ abstract class $ApplicantUserDetailDtoCopyWith<$Res> {
   @useResult
   $Res call(
       {int userId,
-      String nickname,
-      int age,
-      String gender,
-      String? profileImage});
+      @JsonKey(name: 'username') String nickname,
+      @JsonKey(name: 'ageGroup') String age,
+      String? gender,
+      @JsonKey(name: 'profileImg') String? profileImage});
 }
 
 /// @nodoc
@@ -693,7 +696,7 @@ class _$ApplicantUserDetailDtoCopyWithImpl<$Res,
     Object? userId = null,
     Object? nickname = null,
     Object? age = null,
-    Object? gender = null,
+    Object? gender = freezed,
     Object? profileImage = freezed,
   }) {
     return _then(_value.copyWith(
@@ -708,11 +711,11 @@ class _$ApplicantUserDetailDtoCopyWithImpl<$Res,
       age: null == age
           ? _value.age
           : age // ignore: cast_nullable_to_non_nullable
-              as int,
-      gender: null == gender
+              as String,
+      gender: freezed == gender
           ? _value.gender
           : gender // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       profileImage: freezed == profileImage
           ? _value.profileImage
           : profileImage // ignore: cast_nullable_to_non_nullable
@@ -732,10 +735,10 @@ abstract class _$$ApplicantUserDetailDtoImplCopyWith<$Res>
   @useResult
   $Res call(
       {int userId,
-      String nickname,
-      int age,
-      String gender,
-      String? profileImage});
+      @JsonKey(name: 'username') String nickname,
+      @JsonKey(name: 'ageGroup') String age,
+      String? gender,
+      @JsonKey(name: 'profileImg') String? profileImage});
 }
 
 /// @nodoc
@@ -754,7 +757,7 @@ class __$$ApplicantUserDetailDtoImplCopyWithImpl<$Res>
     Object? userId = null,
     Object? nickname = null,
     Object? age = null,
-    Object? gender = null,
+    Object? gender = freezed,
     Object? profileImage = freezed,
   }) {
     return _then(_$ApplicantUserDetailDtoImpl(
@@ -769,11 +772,11 @@ class __$$ApplicantUserDetailDtoImplCopyWithImpl<$Res>
       age: null == age
           ? _value.age
           : age // ignore: cast_nullable_to_non_nullable
-              as int,
-      gender: null == gender
+              as String,
+      gender: freezed == gender
           ? _value.gender
           : gender // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       profileImage: freezed == profileImage
           ? _value.profileImage
           : profileImage // ignore: cast_nullable_to_non_nullable
@@ -787,10 +790,10 @@ class __$$ApplicantUserDetailDtoImplCopyWithImpl<$Res>
 class _$ApplicantUserDetailDtoImpl implements _ApplicantUserDetailDto {
   const _$ApplicantUserDetailDtoImpl(
       {required this.userId,
-      required this.nickname,
-      required this.age,
-      required this.gender,
-      this.profileImage});
+      @JsonKey(name: 'username') required this.nickname,
+      @JsonKey(name: 'ageGroup') required this.age,
+      this.gender,
+      @JsonKey(name: 'profileImg') this.profileImage});
 
   factory _$ApplicantUserDetailDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$ApplicantUserDetailDtoImplFromJson(json);
@@ -798,12 +801,15 @@ class _$ApplicantUserDetailDtoImpl implements _ApplicantUserDetailDto {
   @override
   final int userId;
   @override
+  @JsonKey(name: 'username')
   final String nickname;
   @override
-  final int age;
+  @JsonKey(name: 'ageGroup')
+  final String age;
   @override
-  final String gender;
+  final String? gender;
   @override
+  @JsonKey(name: 'profileImg')
   final String? profileImage;
 
   @override
@@ -847,11 +853,12 @@ class _$ApplicantUserDetailDtoImpl implements _ApplicantUserDetailDto {
 
 abstract class _ApplicantUserDetailDto implements ApplicantUserDetailDto {
   const factory _ApplicantUserDetailDto(
-      {required final int userId,
-      required final String nickname,
-      required final int age,
-      required final String gender,
-      final String? profileImage}) = _$ApplicantUserDetailDtoImpl;
+          {required final int userId,
+          @JsonKey(name: 'username') required final String nickname,
+          @JsonKey(name: 'ageGroup') required final String age,
+          final String? gender,
+          @JsonKey(name: 'profileImg') final String? profileImage}) =
+      _$ApplicantUserDetailDtoImpl;
 
   factory _ApplicantUserDetailDto.fromJson(Map<String, dynamic> json) =
       _$ApplicantUserDetailDtoImpl.fromJson;
@@ -859,12 +866,15 @@ abstract class _ApplicantUserDetailDto implements ApplicantUserDetailDto {
   @override
   int get userId;
   @override
+  @JsonKey(name: 'username')
   String get nickname;
   @override
-  int get age;
+  @JsonKey(name: 'ageGroup')
+  String get age;
   @override
-  String get gender;
+  String? get gender;
   @override
+  @JsonKey(name: 'profileImg')
   String? get profileImage;
   @override
   @JsonKey(ignore: true)
