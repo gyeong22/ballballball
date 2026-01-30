@@ -30,7 +30,9 @@ public record ChatRoomListItemResponse(
                 p.getLastMessageUserId(),
                 p.getLastMessageType(),
                 p.getLastMessageContent(),
-                lastMessageCreatedAt,
+                p.getLastMessageCreatedAt() == null
+                        ? null
+                        : OffsetDateTime.ofInstant(p.getLastMessageCreatedAt(), ZoneOffset.UTC),
                 p.getUnreadCount()
         );
     }
