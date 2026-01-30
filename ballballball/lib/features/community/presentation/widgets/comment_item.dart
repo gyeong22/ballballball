@@ -1,23 +1,24 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/entity/community_comment_entity.dart';
-import '../utils/time_formatter.dart';
 import 'comment_item_body.dart';
 
 class CommentItem extends StatefulWidget {
   final CommunityCommentEntity comment;
+  final String currentUserId;
   final String currentUserNickname;
-  final VoidCallback onLike;
   final ValueChanged<String> onEditSave;
   final VoidCallback onDelete;
+  final VoidCallback onLike;
 
   const CommentItem({
     super.key,
     required this.comment,
+    required this.currentUserId,
     required this.currentUserNickname,
-    required this.onLike,
     required this.onEditSave,
     required this.onDelete,
+    required this.onLike,
   });
 
   @override
@@ -83,25 +84,24 @@ class _CommentItemState extends State<CommentItem> {
 
   @override
   Widget build(BuildContext context) {
-    final isOwner = widget.comment.author.nickname == widget.currentUserNickname;
+    final isOwner = widget.comment.author.id.toString() == widget.currentUserId;
     final isEdited = widget.comment.updatedAt.isAfter(
       widget.comment.createdAt.add(const Duration(seconds: 1)),
     );
-    final timeAgo = formatTimeAgo(widget.comment.createdAt);
 
     return CommentItemBody(
       comment: widget.comment,
       isEditing: _isEditing,
       isOwner: isOwner,
       isEdited: isEdited,
-      timeAgo: timeAgo,
+      createdAt: widget.comment.createdAt,
       controller: _controller,
       focusNode: _focusNode,
-      onLike: widget.onLike,
       onStartEdit: _startEdit,
       onCancelEdit: _cancelEdit,
       onSaveEdit: _saveEdit,
       onDelete: widget.onDelete,
+      onLike: widget.onLike,
     );
   }
 }

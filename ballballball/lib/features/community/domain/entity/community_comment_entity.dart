@@ -5,9 +5,9 @@ class CommunityCommentEntity {
   final int postId;
   final CommunityUserEntity author;
   final String content;
+  final String status;
   final int likeCount;
   final bool isLiked;
-  final int? parentCommentId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -16,9 +16,9 @@ class CommunityCommentEntity {
     required this.postId,
     required this.author,
     required this.content,
+    required this.status,
     required this.likeCount,
     required this.isLiked,
-    required this.parentCommentId,
     required this.createdAt,
     required this.updatedAt,
   });

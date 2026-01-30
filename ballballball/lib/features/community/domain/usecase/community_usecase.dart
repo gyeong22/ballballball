@@ -15,13 +15,13 @@ class CommunityUseCase {
   const CommunityUseCase(this._repository);
 
   Future<CommunityPostListEntity> fetchPosts({
-    String? category,
-    String sort = 'new',
-    String? cursor,
-    int size = 20,
+    int? categoryId,
+    String sort = 'LATEST',
+    int? cursor,
+    int size = 30,
   }) {
     return _repository.fetchPosts(
-      category: category,
+      categoryId: categoryId,
       sort: sort,
       cursor: cursor,
       size: size,
@@ -56,8 +56,8 @@ class CommunityUseCase {
 
   Future<CommunityCommentListEntity> fetchComments(
       int postId, {
-        String? cursor,
-        int size = 20,
+        int? cursor,
+        int size = 50,
       }) {
     return _repository.fetchComments(
       postId,
@@ -82,5 +82,9 @@ class CommunityUseCase {
 
   Future<void> deleteComment(int commentId) {
     return _repository.deleteComment(commentId);
+  }
+
+  Future<CommunityCommentEntity> toggleCommentLike(int commentId) {
+    return _repository.toggleCommentLike(commentId);
   }
 }

@@ -15,6 +15,7 @@ class DetailBody extends ConsumerWidget {
   final List<CommunityCommentEntity> comments;
   final bool isLoadingCommentsMore;
   final bool commentsHasMore;
+  final String currentUserId;
   final String currentUserNickname;
 
   const DetailBody({
@@ -23,12 +24,13 @@ class DetailBody extends ConsumerWidget {
     required this.comments,
     required this.isLoadingCommentsMore,
     required this.commentsHasMore,
+    required this.currentUserId,
     required this.currentUserNickname,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isOwner = post.author.nickname == currentUserNickname;
+    final isOwner = post.author.id.toString() == currentUserId;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(0, 11, 0, 0),
@@ -42,19 +44,17 @@ class DetailBody extends ConsumerWidget {
             onLike: () => ref
                 .read(communityDetailNotifierProvider(post.id).notifier)
                 .toggleReaction('LIKE'),
-            onDislike: () => ref
+            onNotInterested: () => ref
                 .read(communityDetailNotifierProvider(post.id).notifier)
-                .toggleReaction('DISLIKE'),
+                .toggleReaction('NOT_INTERESTED'),
           ),
           const SizedBox(height: 23),
           CommentSection(
             comments: comments,
             isLoadingMore: isLoadingCommentsMore,
             hasMore: commentsHasMore,
+            currentUserId: currentUserId,
             currentUserNickname: currentUserNickname,
-            onLike: (commentId) => ref
-                .read(communityDetailNotifierProvider(post.id).notifier)
-                .toggleCommentLike(commentId),
             onLoadMore: () => ref
                 .read(communityDetailNotifierProvider(post.id).notifier)
                 .loadMoreComments(),
@@ -67,6 +67,9 @@ class DetailBody extends ConsumerWidget {
               post.id,
               commentId,
             ),
+            onLike: (commentId) => ref
+                .read(communityDetailNotifierProvider(post.id).notifier)
+                .toggleCommentLike(commentId),
           ),
         ],
       ),

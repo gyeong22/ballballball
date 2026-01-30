@@ -32,7 +32,7 @@ class CommunityCreateNotifier extends Notifier<CommunityCreateState> {
       postId: post.id,
       isEditMode: true,
       title: post.title,
-      category: post.category,
+      categoryId: post.categoryId,
       blocks: blocks.isNotEmpty ? blocks : [TextBlock('')],
       activeBlockIndex: 0,
       errorMessage: null,
@@ -133,8 +133,8 @@ class CommunityCreateNotifier extends Notifier<CommunityCreateState> {
     }
   }
 
-  void updateCategory(String value) {
-    state = state.copyWith(category: value);
+  void updateCategory(int categoryId) {
+    state = state.copyWith(categoryId: categoryId);
   }
 
   void reset() {
@@ -165,9 +165,9 @@ class CommunityCreateNotifier extends Notifier<CommunityCreateState> {
     try {
       if (state.isEditMode && state.postId != null) {
         final payload = CommunityPostUpdateEntity(
+          categoryId: state.categoryId,
           title: title,
           content: content,
-          category: state.category,
           images: state.images,
         );
         await ref
@@ -175,9 +175,9 @@ class CommunityCreateNotifier extends Notifier<CommunityCreateState> {
             .updatePost(state.postId!, payload);
       } else {
         final payload = CommunityPostCreateEntity(
+          categoryId: state.categoryId,
           title: title,
           content: content,
-          category: state.category,
           images: state.images,
         );
         await ref.read(communityUseCaseProvider).createPost(payload);

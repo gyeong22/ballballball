@@ -54,18 +54,18 @@ class ContentBlocksEditor extends StatelessWidget {
       minLines: index == 0 ? 6 : 1,
       textAlignVertical: TextAlignVertical.top,
       style: KBODiaGothicTextStyle.light(
-        fontSize: 15,
+        fontSize: 14,
         color: AppColorStyles.black,
-        height: 1.4,
+        height: 1.6,
       ),
       decoration: InputDecoration(
         isDense: true,
         contentPadding: EdgeInsets.zero,
         hintText: index == 0 ? '게시글을 작성해주세요' : '',
         hintStyle: KBODiaGothicTextStyle.light(
-          fontSize: 15,
+          fontSize: 14,
           color: AppColorStyles.gray3,
-          height: 1.4,
+          height: 1.6,
         ),
         border: InputBorder.none,
       ),

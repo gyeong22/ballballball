@@ -1,15 +1,15 @@
 import 'package:dio/dio.dart';
 
-import '../dto/comment/community_comment_create_request_dto.dart';
-import '../dto/comment/community_comment_dto.dart';
-import '../dto/comment/community_comment_list_dto.dart';
-import '../dto/comment/community_comment_update_request_dto.dart';
-import '../dto/post/community_post_create_request_dto.dart';
-import '../dto/post/community_post_dto.dart';
-import '../dto/post/community_post_list_dto.dart';
-import '../dto/post/community_post_update_request_dto.dart';
-import '../dto/reaction/community_reaction_dto.dart';
-import '../dto/reaction/community_reaction_request_dto.dart';
+import '../dto/comment/request/community_comment_create_request_dto.dart';
+import '../dto/comment/request/community_comment_update_request_dto.dart';
+import '../dto/comment/response/community_comment_dto.dart';
+import '../dto/comment/response/community_comment_list_dto.dart';
+import '../dto/post/request/community_post_create_request_dto.dart';
+import '../dto/post/request/community_post_update_request_dto.dart';
+import '../dto/post/response/community_post_dto.dart';
+import '../dto/post/response/community_post_list_dto.dart';
+import '../dto/reaction/request/community_reaction_request_dto.dart';
+import '../dto/reaction/response/community_reaction_dto.dart';
 import 'community_data_source.dart';
 
 class CommunityDataSourceImpl implements CommunityDataSource {
@@ -19,15 +19,15 @@ class CommunityDataSourceImpl implements CommunityDataSource {
 
   @override
   Future<CommunityPostListDto> fetchPosts({
-    String? category,
-    String sort = 'new',
-    String? cursor,
-    int size = 20,
+    int? categoryId,
+    String sort = 'LATEST',
+    int? cursor,
+    int size = 30,
   }) async {
     final query = <String, dynamic>{
-      if (category != null && category.isNotEmpty) 'category': category,
+      if (categoryId != null) 'categoryId': categoryId,
       'sort': sort,
-      if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+      if (cursor != null) 'cursor': cursor,
       'size': size,
     };
     final response = await _dio.get(
@@ -42,7 +42,7 @@ class CommunityDataSourceImpl implements CommunityDataSource {
   Future<CommunityPostDto> fetchPostDetail(int postId) async {
     final response = await _dio.get('/api/v1/community/posts/$postId');
     final data = _extractData(response.data);
-    return CommunityPostDto.fromJson(data);
+    return CommunityPostDto.fromJson(_normalizePostResponse(data));
   }
 
   @override
@@ -54,7 +54,7 @@ class CommunityDataSourceImpl implements CommunityDataSource {
       data: post.toJson(),
     );
     final data = _extractData(response.data);
-    return CommunityPostDto.fromJson(data);
+    return CommunityPostDto.fromJson(_normalizePostResponse(data));
   }
 
   @override
@@ -68,7 +68,7 @@ class CommunityDataSourceImpl implements CommunityDataSource {
       data: json,
     );
     final data = _extractData(response.data);
-    return CommunityPostDto.fromJson(data);
+    return CommunityPostDto.fromJson(_normalizePostResponse(data));
   }
 
   @override
@@ -92,11 +92,11 @@ class CommunityDataSourceImpl implements CommunityDataSource {
   @override
   Future<CommunityCommentListDto> fetchComments(
       int postId, {
-        String? cursor,
-        int size = 20,
+        int? cursor,
+        int size = 50,
       }) async {
     final query = <String, dynamic>{
-      if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+      if (cursor != null) 'cursor': cursor,
       'size': size,
     };
     final response = await _dio.get(
@@ -138,6 +138,15 @@ class CommunityDataSourceImpl implements CommunityDataSource {
     await _dio.delete('/api/v1/community/comments/$commentId');
   }
 
+  @override
+  Future<CommunityCommentDto> toggleCommentLike(int commentId) async {
+    final response = await _dio.post(
+      '/api/v1/community/comments/$commentId/like',
+    );
+    final data = _extractData(response.data);
+    return CommunityCommentDto.fromJson(data);
+  }
+
   Map<String, dynamic> _extractData(dynamic responseData) {
     if (responseData is Map<String, dynamic>) {
       final data = responseData['data'];
@@ -147,5 +156,33 @@ class CommunityDataSourceImpl implements CommunityDataSource {
       return responseData;
     }
     throw StateError('Unexpected response format.');
+  }
+
+  Map<String, dynamic> _normalizePostResponse(Map<String, dynamic> data) {
+    final normalized = Map<String, dynamic>.from(data);
+
+    if (!normalized.containsKey('author') &&
+        normalized['authorId'] is num) {
+      final authorId = (normalized['authorId'] as num).toInt();
+      normalized['author'] = {
+        'userId': authorId,
+        'nickname': '',
+        'profileImageUrl': null,
+      };
+    }
+
+    if (!normalized.containsKey('media') && normalized['images'] is List) {
+      final images = normalized['images'] as List;
+      normalized['media'] = images
+          .where((url) => url is String && url.isNotEmpty)
+          .map((url) => {
+                'mediaId': 0,
+                'type': 'IMAGE',
+                'url': url,
+              })
+          .toList();
+    }
+
+    return normalized;
   }
 }

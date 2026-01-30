@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_color_styles.dart';
 import '../../../../../core/theme/app_fonts.dart';
-import '../utils/time_formatter.dart';
 import '../../domain/entity/community_post_entity.dart';
 import 'community_reaction_row.dart';
 import 'post_header_row.dart';
@@ -14,7 +13,7 @@ class PostContentCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onLike;
-  final VoidCallback onDislike;
+  final VoidCallback onNotInterested;
 
   const PostContentCard({
     super.key,
@@ -23,12 +22,11 @@ class PostContentCard extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onLike,
-    required this.onDislike,
+    required this.onNotInterested,
   });
 
   @override
   Widget build(BuildContext context) {
-    final timeAgo = formatTimeAgo(post.createdAt);
     final isEdited = post.updatedAt.isAfter(
       post.createdAt.add(const Duration(seconds: 1)),
     );
@@ -45,7 +43,7 @@ class PostContentCard extends StatelessWidget {
           PostHeaderRow(
             nickname: post.author.nickname,
             profileImageUrl: post.author.profileImageUrl,
-            timeAgo: timeAgo,
+            createdAt: post.createdAt,
             isEdited: isEdited,
             avatarRadius: 18,
             nicknameFontSize: 14,
@@ -105,9 +103,9 @@ class PostContentCard extends StatelessWidget {
             commentCount: post.commentCount,
             likeCount: post.likeCount,
             isLiked: post.myReaction == 'LIKE',
-            isDisliked: post.myReaction == 'DISLIKE',
+            isNotInterested: post.myReaction == 'NOT_INTERESTED',
             onLike: onLike,
-            onDislike: onDislike,
+            onNotInterested: onNotInterested,
             trailing: isOwner
                 ? PostOwnerActions(onEdit: onEdit, onDelete: onDelete)
                 : null,

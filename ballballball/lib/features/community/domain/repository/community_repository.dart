@@ -10,10 +10,10 @@ import '../entity/community_reaction_entity.dart';
 
 abstract interface class CommunityRepository {
   Future<CommunityPostListEntity> fetchPosts({
-    String? category,
-    String sort = 'new',
-    String? cursor,
-    int size = 20,
+    int? categoryId,
+    String sort = 'LATEST',
+    int? cursor,
+    int size = 30,
   });
 
   Future<CommunityPostEntity> fetchPostDetail(int postId);
@@ -34,8 +34,8 @@ abstract interface class CommunityRepository {
 
   Future<CommunityCommentListEntity> fetchComments(
       int postId, {
-        String? cursor,
-        int size = 20,
+        int? cursor,
+        int size = 50,
       });
 
   Future<CommunityCommentEntity> createComment(
@@ -49,4 +49,6 @@ abstract interface class CommunityRepository {
       );
 
   Future<void> deleteComment(int commentId);
+
+  Future<CommunityCommentEntity> toggleCommentLike(int commentId);
 }

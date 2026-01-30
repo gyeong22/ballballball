@@ -25,6 +25,7 @@ class CommunityDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(communityDetailNotifierProvider(postId));
     final currentUser = ref.watch(currentUserProvider);
+    final currentUserId = currentUser?.id ?? '';
     final currentUserNickname = currentUser?.nickname ?? '';
     final post = state.post ?? initialPost;
 
@@ -40,6 +41,7 @@ class CommunityDetailScreen extends ConsumerWidget {
               child: _buildBody(
                 state: state,
                 post: post,
+                currentUserId: currentUserId,
                 currentUserNickname: currentUserNickname,
               ),
             ),
@@ -57,6 +59,7 @@ class CommunityDetailScreen extends ConsumerWidget {
   Widget _buildBody({
     required CommunityDetailState state,
     required CommunityPostEntity? post,
+    required String currentUserId,
     required String currentUserNickname,
   }) {
     if (state.isLoading && post == null) {
@@ -72,6 +75,7 @@ class CommunityDetailScreen extends ConsumerWidget {
       comments: state.comments,
       isLoadingCommentsMore: state.isLoadingCommentsMore,
       commentsHasMore: state.commentsHasMore,
+      currentUserId: currentUserId,
       currentUserNickname: currentUserNickname,
     );
   }

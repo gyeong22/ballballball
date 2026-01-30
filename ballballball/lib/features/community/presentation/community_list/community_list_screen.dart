@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
@@ -174,9 +174,9 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
               onLike: () => ref
                   .read(communityListNotifierProvider.notifier)
                   .toggleReaction(postId: post.id, type: 'LIKE'),
-              onDislike: () => ref
+              onNotInterested: () => ref
                   .read(communityListNotifierProvider.notifier)
-                  .toggleReaction(postId: post.id, type: 'DISLIKE'),
+                  .toggleReaction(postId: post.id, type: 'NOT_INTERESTED'),
             ),
           );
         },
@@ -227,7 +227,7 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            '아직 작성된 게시글이 없습니다.',
+            '등록된 게시글이 없습니다.',
             style: KBODiaGothicTextStyle.medium(
               fontSize: 14,
               color: AppColorStyles.gray1,

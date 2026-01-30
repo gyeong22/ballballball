@@ -1,7 +1,6 @@
 import 'package:riverpod/riverpod.dart';
 
 import '../../domain/entity/community_comment_create_entity.dart';
-import '../../domain/entity/community_comment_entity.dart';
 import '../../domain/entity/community_comment_update_entity.dart';
 import '../../domain/entity/community_post_entity.dart';
 import '../../domain/entity/community_reaction_entity.dart';
@@ -32,10 +31,10 @@ class CommunityDetailNotifier
   }
 
   void _bindExternalSources() {
-    ref.listen(communityListNotifierProvider, (_, __) {
+    ref.listen(communityListNotifierProvider, (prev, next) {
       _syncPostFromExternal();
     });
-    ref.listen(communityReactionOverridesProvider, (_, __) {
+    ref.listen(communityReactionOverridesProvider, (prev, next) {
       _syncPostFromExternal();
     });
   }
@@ -89,10 +88,7 @@ class CommunityDetailNotifier
     try {
       final created = await ref.read(communityUseCaseProvider).createComment(
         _postId,
-        CommunityCommentCreateEntity(
-          content: trimmed,
-          parentCommentId: null,
-        ),
+        CommunityCommentCreateEntity(content: trimmed),
       );
       state = state.copyWith(
         comments: [created, ...state.comments],
@@ -144,31 +140,18 @@ class CommunityDetailNotifier
     }
   }
 
-  void toggleCommentLike(int commentId) {
-    final updated = state.comments.map((comment) {
-      if (comment.id != commentId) {
-        return comment;
-      }
-
-      final nextLiked = !comment.isLiked;
-      final nextCount = nextLiked
-          ? comment.likeCount + 1
-          : (comment.likeCount - 1).clamp(0, comment.likeCount);
-
-      return CommunityCommentEntity(
-        id: comment.id,
-        postId: comment.postId,
-        author: comment.author,
-        content: comment.content,
-        likeCount: nextCount,
-        isLiked: nextLiked,
-        parentCommentId: comment.parentCommentId,
-        createdAt: comment.createdAt,
-        updatedAt: comment.updatedAt,
-      );
-    }).toList();
-
-    state = state.copyWith(comments: updated);
+  Future<void> toggleCommentLike(int commentId) async {
+    try {
+      final updated = await ref
+          .read(communityUseCaseProvider)
+          .toggleCommentLike(commentId);
+      final nextComments = state.comments
+          .map((comment) => comment.id == commentId ? updated : comment)
+          .toList();
+      state = state.copyWith(comments: nextComments, errorMessage: null);
+    } catch (e) {
+      state = state.copyWith(errorMessage: e.toString());
+    }
   }
 
   Future<void> toggleReaction(String type, {bool sendRequest = true}) async {
@@ -183,7 +166,6 @@ class CommunityDetailNotifier
     ref.read(communityListNotifierProvider.notifier).applyReactionSnapshot(
       postId: optimistic.id,
       likeCount: optimistic.likeCount,
-      dislikeCount: optimistic.dislikeCount,
       myReaction: optimistic.myReaction,
     );
 
@@ -199,13 +181,14 @@ class CommunityDetailNotifier
             title: latest.title,
             content: latest.content,
             category: latest.category,
+            categoryId: latest.categoryId,
             images: latest.images,
             author: latest.author,
-            viewCount: latest.viewCount,
-            commentCount: latest.commentCount,
+            viewCount: reaction.viewCount,
+            commentCount: reaction.commentCount,
             likeCount: reaction.likeCount,
-            dislikeCount: reaction.dislikeCount,
-            myReaction: reaction.reactionType,
+            myReaction: reaction.myReaction,
+            status: latest.status,
             createdAt: latest.createdAt,
             updatedAt: latest.updatedAt,
           );
@@ -213,7 +196,6 @@ class CommunityDetailNotifier
           ref.read(communityListNotifierProvider.notifier).applyReactionSnapshot(
             postId: synced.id,
             likeCount: synced.likeCount,
-            dislikeCount: synced.dislikeCount,
             myReaction: synced.myReaction,
           );
         }
@@ -225,7 +207,6 @@ class CommunityDetailNotifier
         ref.read(communityListNotifierProvider.notifier).applyReactionSnapshot(
           postId: previous.id,
           likeCount: previous.likeCount,
-          dislikeCount: previous.dislikeCount,
           myReaction: previous.myReaction,
         );
       }
@@ -235,27 +216,22 @@ class CommunityDetailNotifier
   CommunityPostEntity _applyLocalToggle(CommunityPostEntity post, String type) {
     final current = post.myReaction;
     var likeCount = post.likeCount;
-    var dislikeCount = post.dislikeCount;
     String? nextReaction;
 
     if (current == type) {
+      // Toggle off
       nextReaction = null;
       if (current == 'LIKE') {
         likeCount = _decrement(likeCount);
-      } else if (current == 'DISLIKE') {
-        dislikeCount = _decrement(dislikeCount);
       }
     } else {
+      // Toggle on or switch
       if (current == 'LIKE') {
         likeCount = _decrement(likeCount);
-      } else if (current == 'DISLIKE') {
-        dislikeCount = _decrement(dislikeCount);
       }
       nextReaction = type;
       if (nextReaction == 'LIKE') {
         likeCount += 1;
-      } else if (nextReaction == 'DISLIKE') {
-        dislikeCount += 1;
       }
     }
 
@@ -264,13 +240,14 @@ class CommunityDetailNotifier
       title: post.title,
       content: post.content,
       category: post.category,
+      categoryId: post.categoryId,
       images: post.images,
       author: post.author,
       viewCount: post.viewCount,
       commentCount: post.commentCount,
       likeCount: likeCount,
-      dislikeCount: dislikeCount,
       myReaction: nextReaction,
+      status: post.status,
       createdAt: post.createdAt,
       updatedAt: post.updatedAt,
     );
@@ -329,13 +306,14 @@ class CommunityDetailNotifier
         title: post.title,
         content: post.content,
         category: post.category,
+        categoryId: post.categoryId,
         images: post.images,
         author: post.author,
         viewCount: post.viewCount,
         commentCount: updatedCount,
         likeCount: post.likeCount,
-        dislikeCount: post.dislikeCount,
         myReaction: post.myReaction,
+        status: post.status,
         createdAt: post.createdAt,
         updatedAt: post.updatedAt,
       ),
@@ -369,13 +347,14 @@ class CommunityDetailNotifier
       title: post.title,
       content: post.content,
       category: post.category,
+      categoryId: post.categoryId,
       images: post.images,
       author: post.author,
       viewCount: post.viewCount,
       commentCount: listPost.commentCount,
       likeCount: listPost.likeCount,
-      dislikeCount: listPost.dislikeCount,
       myReaction: listPost.myReaction,
+      status: post.status,
       createdAt: post.createdAt,
       updatedAt: post.updatedAt,
     );
@@ -392,13 +371,14 @@ class CommunityDetailNotifier
       title: post.title,
       content: post.content,
       category: post.category,
+      categoryId: post.categoryId,
       images: post.images,
       author: post.author,
       viewCount: post.viewCount,
       commentCount: post.commentCount,
       likeCount: override.likeCount,
-      dislikeCount: override.dislikeCount,
-      myReaction: override.reactionType,
+      myReaction: override.myReaction,
+      status: post.status,
       createdAt: post.createdAt,
       updatedAt: post.updatedAt,
     );

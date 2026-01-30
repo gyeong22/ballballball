@@ -6,7 +6,7 @@ part 'community_user_dto.g.dart';
 @freezed
 class CommunityUserDto with _$CommunityUserDto {
   const factory CommunityUserDto({
-    @Default(0) int id,
+    @Default(0) int userId,
     @Default('') String nickname,
     String? profileImageUrl,
   }) = _CommunityUserDto;

@@ -7,9 +7,9 @@ class CommunityReactionRow extends StatelessWidget {
   final int commentCount;
   final int likeCount;
   final bool isLiked;
-  final bool isDisliked;
+  final bool isNotInterested;
   final VoidCallback onLike;
-  final VoidCallback onDislike;
+  final VoidCallback onNotInterested;
   final Widget? trailing;
   final double iconSize;
   final double likeCountGap;
@@ -22,9 +22,9 @@ class CommunityReactionRow extends StatelessWidget {
     required this.commentCount,
     required this.likeCount,
     required this.isLiked,
-    required this.isDisliked,
+    required this.isNotInterested,
     required this.onLike,
-    required this.onDislike,
+    required this.onNotInterested,
     this.trailing,
     this.iconSize = 18,
     this.likeCountGap = 4,
@@ -71,7 +71,7 @@ class CommunityReactionRow extends StatelessWidget {
         ),
         if (afterCommentGap > 0) SizedBox(width: afterCommentGap),
         GestureDetector(
-          onTap: onDislike,
+          onTap: onNotInterested,
           child: SizedBox(
             width: iconSize,
             height: iconSize,
@@ -79,7 +79,7 @@ class CommunityReactionRow extends StatelessWidget {
               Icons.sentiment_dissatisfied,
               size: iconSize,
               color:
-              isDisliked ? AppColorStyles.primary100 : AppColorStyles.black,
+              isNotInterested ? AppColorStyles.primary100 : AppColorStyles.black,
             ),
           ),
         ),

@@ -5,28 +5,30 @@ import '../../../../../core/theme/app_fonts.dart';
 import '../../domain/entity/community_comment_entity.dart';
 import 'comment_item.dart';
 
+enum CommentSortType { latest, popular }
+
 class CommentSection extends StatefulWidget {
   final List<CommunityCommentEntity> comments;
   final bool isLoadingMore;
   final bool hasMore;
-  final ValueChanged<int> onLike;
   final VoidCallback onLoadMore;
   final void Function(int commentId, String content) onEditSave;
   final ValueChanged<int> onDelete;
+  final ValueChanged<int> onLike;
+  final String currentUserId;
   final String currentUserNickname;
-  final CommentSort initialSort;
 
   const CommentSection({
     super.key,
     required this.comments,
     required this.isLoadingMore,
     required this.hasMore,
-    required this.onLike,
     required this.onLoadMore,
     required this.onEditSave,
     required this.onDelete,
+    required this.onLike,
+    required this.currentUserId,
     required this.currentUserNickname,
-    this.initialSort = CommentSort.latest,
   });
 
   @override
@@ -34,17 +36,67 @@ class CommentSection extends StatefulWidget {
 }
 
 class _CommentSectionState extends State<CommentSection> {
-  late CommentSort _sort;
+  CommentSortType _sortType = CommentSortType.latest;
 
-  @override
-  void initState() {
-    super.initState();
-    _sort = widget.initialSort;
+  List<CommunityCommentEntity> get _sortedComments {
+    final sorted = List<CommunityCommentEntity>.from(widget.comments);
+    if (_sortType == CommentSortType.latest) {
+      sorted.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    } else if (_sortType == CommentSortType.popular) {
+      sorted.sort((a, b) => b.likeCount.compareTo(a.likeCount));
+    }
+    return sorted;
+  }
+
+  void _showSortMenu(BuildContext context, Offset position) async {
+    final result = await showMenu<CommentSortType>(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        position.dx - 89,
+        position.dy,
+        position.dx,
+        position.dy + 58,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(3),
+      ),
+      color: AppColorStyles.white,
+      elevation: 4,
+      items: [
+        PopupMenuItem<CommentSortType>(
+          value: CommentSortType.latest,
+          height: 29,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            '최신순',
+            style: KBODiaGothicTextStyle.medium(
+              fontSize: 14,
+              color: AppColorStyles.black,
+            ),
+          ),
+        ),
+        PopupMenuItem<CommentSortType>(
+          value: CommentSortType.popular,
+          height: 29,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            '추천순',
+            style: KBODiaGothicTextStyle.medium(
+              fontSize: 14,
+              color: AppColorStyles.black,
+            ),
+          ),
+        ),
+      ],
+    );
+    if (result != null) {
+      setState(() => _sortType = result);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final sortedComments = _sortComments(widget.comments, _sort);
+    final sortedComments = _sortedComments;
 
     return Container(
       width: double.infinity,
@@ -56,44 +108,31 @@ class _CommentSectionState extends State<CommentSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(
-                _sort == CommentSort.latest ? '최신순' : '추천순',
-                style: KBODiaGothicTextStyle.medium(
-                  fontSize: 14,
-                  color: AppColorStyles.black,
-                ),
-              ),
-              const SizedBox(width: 6),
-              PopupMenuButton<CommentSort>(
-                padding: EdgeInsets.zero,
-                icon: const Icon(
-                  Icons.tune,
-                  size: 18,
-                  color: AppColorStyles.gray2,
-                ),
-                color: AppColorStyles.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(3),
-                ),
-                onSelected: (sort) {
-                  setState(() {
-                    _sort = sort;
-                  });
-                },
-                itemBuilder: (context) => const [
-                  PopupMenuItem(
-                    value: CommentSort.latest,
-                    child: Text('최신순'),
+          Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: GestureDetector(
+              onTapDown: (details) {
+                _showSortMenu(context, details.globalPosition);
+              },
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _sortType == CommentSortType.latest ? '최신순' : '추천순',
+                    style: KBODiaGothicTextStyle.medium(
+                      fontSize: 14,
+                      color: AppColorStyles.black,
+                    ),
                   ),
-                  PopupMenuItem(
-                    value: CommentSort.recommended,
-                    child: Text('추천순'),
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.tune,
+                    size: 24,
+                    color: AppColorStyles.gray2,
                   ),
                 ],
               ),
-            ],
+            ),
           ),
           const SizedBox(height: 16),
           if (sortedComments.isEmpty)
@@ -113,11 +152,11 @@ class _CommentSectionState extends State<CommentSection> {
             ...sortedComments.map(
               (comment) => CommentItem(
                 comment: comment,
+                currentUserId: widget.currentUserId,
                 currentUserNickname: widget.currentUserNickname,
-                onLike: () => widget.onLike(comment.id),
-                onEditSave: (content) =>
-                    widget.onEditSave(comment.id, content),
+                onEditSave: (content) => widget.onEditSave(comment.id, content),
                 onDelete: () => widget.onDelete(comment.id),
+                onLike: () => widget.onLike(comment.id),
               ),
             ),
           if (widget.hasMore || widget.isLoadingMore) ...[
@@ -139,20 +178,4 @@ class _CommentSectionState extends State<CommentSection> {
       ),
     );
   }
-}
-
-enum CommentSort {
-  latest,
-  recommended,
-}
-
-List<CommunityCommentEntity> _sortComments(
-  List<CommunityCommentEntity> comments,
-  CommentSort sort,
-) {
-  final sorted = List<CommunityCommentEntity>.from(comments);
-  if (sort == CommentSort.recommended) {
-    sorted.sort((a, b) => b.likeCount.compareTo(a.likeCount));
-  }
-  return sorted;
 }
