@@ -309,7 +309,7 @@ public class CompanionServiceImpl implements CompanionService {
                 companion.getCompanionId(),
                 companion.getTitle(),
 
-                1L,
+                application.getApplicantId(),
                 "오오타니 민경",  // 이부분 수정 필요
                 "20대",
                 "여자",
