@@ -61,6 +61,9 @@ class FeatureCard extends StatelessWidget {
   /// 카드 높이 (기본: 130)
   final double height;
 
+  /// subtitle bold 여부 (기본: true)
+  final bool subtitleBold;
+
   const FeatureCard({
     super.key,
     required this.type,
@@ -71,6 +74,7 @@ class FeatureCard extends StatelessWidget {
     this.backgroundColor,
     this.width = 170,
     this.height = 130,
+    this.subtitleBold = true,
   });
 
   @override
@@ -109,10 +113,15 @@ class FeatureCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       subtitle!,
-                      style: KBODiaGothicTextStyle.medium(
-                        fontSize: 16,
-                        color: AppColorStyles.black,
-                      ),
+                      style: subtitleBold
+                          ? KBODiaGothicTextStyle.bold(
+                              fontSize: 16,
+                              color: AppColorStyles.black,
+                            )
+                          : KBODiaGothicTextStyle.medium(
+                              fontSize: 16,
+                              color: AppColorStyles.black,
+                            ),
                     ),
                   ],
                 ],
@@ -177,6 +186,7 @@ class BaseballTipsCard extends StatelessWidget {
       type: FeatureCardType.baseballTips,
       title: '알쓸야잡',
       subtitle: subtitle,
+      subtitleBold: false,
       onTap: onTap,
     );
   }
@@ -209,7 +219,7 @@ class BeginnerChatCard extends StatelessWidget {
       width: 78,
       height: 79,
       child: Image.asset(
-        'assets/images/ballball_chat.png',
+        'assets/images/ball.png',
         fit: BoxFit.contain,
         errorBuilder: (context, error, stackTrace) {
           return const SizedBox.shrink();
@@ -236,6 +246,7 @@ class RankingCard extends StatelessWidget {
       type: FeatureCardType.ranking,
       title: '순위',
       subtitle: '오늘의 $teamName\n순위는?',
+      subtitleBold: false,
       onTap: onTap,
     );
   }
