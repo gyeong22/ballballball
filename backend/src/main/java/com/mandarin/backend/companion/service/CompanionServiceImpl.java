@@ -283,7 +283,7 @@ public class CompanionServiceImpl implements CompanionService {
 //        SocialLogin socialLogin = socialLoginRepository.findByUser(user).orElse(null);
 
         return new ApplicationDetailResponse(
-                application.getApplicantId(),
+                application.getCompanionApplicationId(),
                 application.getCreatedAt(),
                 application.getMessage(),
 

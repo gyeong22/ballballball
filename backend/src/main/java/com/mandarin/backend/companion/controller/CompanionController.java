@@ -60,19 +60,6 @@ public class CompanionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(Map.of("companionId", companionId)));
     }
 
-    private String[] tagToString(List<CompanionTagRequest> tags) {
-//        String[] tagList = new String[tags.size()];
-//
-//        for(int i = 0; i < tags.size(); i++) {
-//            tagList[i] = tags.get(i).getTagName();
-//        }
-//
-//        return tagList;
-        return tags.stream()
-                .map(CompanionTagRequest::getTagName)
-                .toArray(String[]::new);
-    }
-
     @PatchMapping("/{companionId}")
     public ResponseEntity<?> updateCompanion(@PathVariable Long companionId, @RequestBody CompanionUpdateRequest request){
         companionService.updateCompanion(companionId, request);
@@ -89,7 +76,7 @@ public class CompanionController {
     }
 
     @GetMapping
-    public ResponseEntity<?> getCompanions(@RequestParam(required = false) String category, @AuthenticationPrincipal UserPrincipal principal){
+    public ResponseEntity<?> getCompanions(@RequestParam(required = false) String category,@RequestParam(required = false) String search, @AuthenticationPrincipal UserPrincipal principal){
         Long userId = principal != null ? principal.getUserId() : 1L;
         if(category == null){
             return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionList(userId))));
@@ -188,4 +175,11 @@ public class CompanionController {
         DutchpayCreateResponse res = dutchpayService.create(companionId, userId, request);
         return ResponseEntity.status(201).body(ApiResponse.success(res));
     }
+
+    private String[] tagToString(List<CompanionTagRequest> tags) {
+        return tags.stream()
+                .map(CompanionTagRequest::getTagName)
+                .toArray(String[]::new);
+    }
+
 }
