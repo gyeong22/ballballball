@@ -10,6 +10,7 @@ class CompanionRecommendationState with _$CompanionRecommendationState {
   const factory CompanionRecommendationState.loading() = _Loading;
   const factory CompanionRecommendationState.loaded({
     required List<CompanionEntity> recommendations,
+    required String requestId,
   }) = _Loaded;
   const factory CompanionRecommendationState.error({
     required String message,
