@@ -54,7 +54,7 @@ class WebSocketManager extends _$WebSocketManager {
       getAccessToken: () => accessToken,
     );
 
-    _service!.connect();
+    await _service!.connect();
     state = _service;
   }
 
