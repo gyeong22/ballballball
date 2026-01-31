@@ -68,10 +68,23 @@ abstract interface class CompanionRepository {
   /// [sessionId] 세션 ID
   /// [size] 추천 개수 (기본값: 3)
   ///
-  /// Returns: 추천 동행 목록
+  /// Returns: (추천 동행 목록, requestId)
   /// Throws: NetworkException, ServerException 등
-  Future<List<CompanionEntity>> getRecommendations({
+  Future<({List<CompanionEntity> companions, String requestId})> getRecommendations({
     required String sessionId,
     int size = 3,
+  });
+
+  /// 추천 동행 클릭 기록
+  ///
+  /// [requestId] 추천 요청 ID
+  /// [sessionId] 세션 ID
+  /// [companionId] 클릭한 동행 ID
+  ///
+  /// Throws: NetworkException, ServerException 등
+  Future<void> recordRecommendationClick({
+    required String requestId,
+    required String sessionId,
+    required int companionId,
   });
 }

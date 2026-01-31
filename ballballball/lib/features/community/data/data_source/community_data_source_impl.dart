@@ -104,7 +104,13 @@ class CommunityDataSourceImpl implements CommunityDataSource {
       queryParameters: query,
     );
     final data = _extractData(response.data);
-    return CommunityCommentListDto.fromJson(data);
+    print('[DEBUG] fetchComments response: $data'); // 디버그 로그
+    // 서버에서 'comments' 필드를 사용하는 경우 'items'로 변환
+    final normalized = Map<String, dynamic>.from(data);
+    if (!normalized.containsKey('items') && normalized.containsKey('comments')) {
+      normalized['items'] = normalized['comments'];
+    }
+    return CommunityCommentListDto.fromJson(normalized);
   }
 
   @override

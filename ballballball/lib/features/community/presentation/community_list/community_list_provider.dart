@@ -53,13 +53,15 @@ class CommunityListNotifier extends _$CommunityListNotifier {
   }
 
   Future<void> loadPosts({bool refresh = false}) async {
-    if (state.isLoading || state.isLoadingMore) {
+    // refresh: true일 때는 로딩 중이어도 강제로 새로고침
+    if (!refresh && (state.isLoading || state.isLoadingMore)) {
       return;
     }
 
     if (refresh) {
       state = state.copyWith(
         isLoading: true,
+        isLoadingMore: false,
         errorMessage: null,
         nextCursor: null,
         hasMore: true,

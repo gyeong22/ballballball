@@ -101,7 +101,7 @@ class CompanionRepositoryImpl implements CompanionRepository {
   }
 
   @override
-  Future<List<CompanionEntity>> getRecommendations({
+  Future<({List<CompanionEntity> companions, String requestId})> getRecommendations({
     required String sessionId,
     int size = 3,
   }) async {
@@ -111,7 +111,27 @@ class CompanionRepositoryImpl implements CompanionRepository {
         size: size,
       );
 
-      return CompanionMapper.toEntityList(response.companions);
+      return (
+        companions: CompanionMapper.toEntityList(response.companions),
+        requestId: response.requestId,
+      );
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> recordRecommendationClick({
+    required String requestId,
+    required String sessionId,
+    required int companionId,
+  }) async {
+    try {
+      await _dataSource.postRecommendationClick(
+        requestId: requestId,
+        sessionId: sessionId,
+        companionId: companionId,
+      );
     } catch (e) {
       rethrow;
     }

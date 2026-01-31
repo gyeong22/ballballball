@@ -68,6 +68,7 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/api/v1/users/teams",
                                 "/api/v1/users/baseball-level"
+
                         ).permitAll();
 
                         // 나머지는 인증 필요
