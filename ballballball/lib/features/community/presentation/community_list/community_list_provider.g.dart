@@ -74,7 +74,7 @@ final communityReactionOverridesProvider = AutoDisposeNotifierProvider<
 typedef _$CommunityReactionOverrides
     = AutoDisposeNotifier<Map<int, CommunityReactionEntity>>;
 String _$communityListNotifierHash() =>
-    r'981f709b67550098853575f24f9a200965c168eb';
+    r'c0d5b252896249d6cdf4fce1b2138b8da3c52339';
 
 /// See also [CommunityListNotifier].
 @ProviderFor(CommunityListNotifier)

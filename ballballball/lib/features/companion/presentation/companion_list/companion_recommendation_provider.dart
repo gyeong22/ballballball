@@ -12,6 +12,8 @@ const _uuid = Uuid();
 class CompanionRecommendationNotifier extends _$CompanionRecommendationNotifier {
   // 세션 ID (앱 실행 중 유지, UUID 형식)
   String? _sessionId;
+  // 현재 추천 요청 ID
+  String? _requestId;
 
   String _getSessionId() {
     _sessionId ??= _uuid.v4();
@@ -31,20 +33,39 @@ class CompanionRecommendationNotifier extends _$CompanionRecommendationNotifier 
     try {
       final repository = ref.read(companionRepositoryProvider);
 
-      final recommendations = await repository.getRecommendations(
+      final result = await repository.getRecommendations(
         sessionId: _getSessionId(),
         size: 3,
       );
 
-      if (recommendations.isEmpty) {
+      _requestId = result.requestId;
+
+      if (result.companions.isEmpty) {
         state = const CompanionRecommendationState.empty();
       } else {
         state = CompanionRecommendationState.loaded(
-          recommendations: recommendations,
+          recommendations: result.companions,
+          requestId: result.requestId,
         );
       }
     } catch (e) {
       state = CompanionRecommendationState.error(message: e.toString());
+    }
+  }
+
+  /// 추천 동행 클릭 기록
+  Future<void> recordClick(int companionId) async {
+    if (_requestId == null || _sessionId == null) return;
+
+    try {
+      final repository = ref.read(companionRepositoryProvider);
+      await repository.recordRecommendationClick(
+        requestId: _requestId!,
+        sessionId: _sessionId!,
+        companionId: companionId,
+      );
+    } catch (e) {
+      // 클릭 기록 실패는 무시 (UX에 영향 없음)
     }
   }
 

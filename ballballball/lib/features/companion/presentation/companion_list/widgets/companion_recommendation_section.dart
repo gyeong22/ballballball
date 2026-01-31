@@ -17,7 +17,8 @@ class CompanionRecommendationSection extends ConsumerWidget {
     return state.when(
       initial: () => const SizedBox.shrink(),
       loading: () => _buildLoadingSection(),
-      loaded: (recommendations) => _buildSection(context, recommendations),
+      loaded: (recommendations, requestId) =>
+          _buildSection(context, ref, recommendations),
       error: (message) => _buildErrorSection(message),
       empty: () => const SizedBox.shrink(),
     );
@@ -55,7 +56,11 @@ class CompanionRecommendationSection extends ConsumerWidget {
     );
   }
 
-  Widget _buildSection(BuildContext context, List<CompanionEntity> recommendations) {
+  Widget _buildSection(
+    BuildContext context,
+    WidgetRef ref,
+    List<CompanionEntity> recommendations,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -82,6 +87,20 @@ class CompanionRecommendationSection extends ConsumerWidget {
                 return _RecommendationCard(
                   companion: companion,
                   isLast: index == recommendations.length - 1,
+                  onTap: () {
+                    // 클릭 기록 API 호출
+                    ref
+                        .read(companionRecommendationNotifierProvider.notifier)
+                        .recordClick(companion.id);
+                    // 상세 화면으로 이동
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => CompanionDetailScreen(
+                          companionId: companion.id,
+                        ),
+                      ),
+                    );
+                  },
                 );
               },
             ),
@@ -145,24 +164,18 @@ class CompanionRecommendationSection extends ConsumerWidget {
 class _RecommendationCard extends StatelessWidget {
   final CompanionEntity companion;
   final bool isLast;
+  final VoidCallback onTap;
 
   const _RecommendationCard({
     required this.companion,
     required this.isLast,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => CompanionDetailScreen(
-              companionId: companion.id,
-            ),
-          ),
-        );
-      },
+      onTap: onTap,
       child: Container(
         width: 280,
         margin: EdgeInsets.only(right: isLast ? 0 : 12),

@@ -329,4 +329,14 @@ class MockCompanionDataSource implements CompanionDataSource {
       companions: openCompanions,
     );
   }
+
+  @override
+  Future<void> postRecommendationClick({
+    required String requestId,
+    required String sessionId,
+    required int companionId,
+  }) async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    // Mock: 클릭 로그 기록 (실제로는 아무 동작 안 함)
+  }
 }

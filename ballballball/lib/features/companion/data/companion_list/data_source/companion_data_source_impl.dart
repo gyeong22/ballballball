@@ -96,4 +96,20 @@ class CompanionDataSourceImpl implements CompanionDataSource {
     final data = response.data['data'] as Map<String, dynamic>;
     return CompanionRecommendationDto.fromJson(data);
   }
+
+  @override
+  Future<void> postRecommendationClick({
+    required String requestId,
+    required String sessionId,
+    required int companionId,
+  }) async {
+    await _dio.post(
+      '/api/v1/companions/recommendations/click',
+      data: {
+        'request_id': requestId,
+        'session_id': sessionId,
+        'companion_id': companionId,
+      },
+    );
+  }
 }

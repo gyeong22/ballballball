@@ -62,4 +62,17 @@ abstract interface class CompanionDataSource {
     required String sessionId,
     int size = 3,
   });
+
+  /// 추천 동행 클릭 기록
+  ///
+  /// [requestId] 추천 요청 ID
+  /// [sessionId] 세션 ID
+  /// [companionId] 클릭한 동행 ID
+  ///
+  /// Throws: DioException 등
+  Future<void> postRecommendationClick({
+    required String requestId,
+    required String sessionId,
+    required int companionId,
+  });
 }
