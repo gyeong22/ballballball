@@ -7,7 +7,7 @@ part of 'companion_recommendation_provider.dart';
 // **************************************************************************
 
 String _$companionRecommendationNotifierHash() =>
-    r'bd3fb1e1152973717ca5e6364ade2dcb2e5f4708';
+    r'3e700dd99b1d31dad6b1ddadc59c8ddbb34aad7d';
 
 /// 추천 동행 Notifier
 ///
