@@ -1,4 +1,8 @@
-import '../entity/dutchpay_entity.dart';
+import '../entity/dutchpay_cancel_entity.dart';
+import '../entity/dutchpay_create_entity.dart';
+import '../entity/dutchpay_detail_entity.dart';
+import '../entity/dutchpay_payment_entity.dart';
+import '../entity/dutchpay_summary_entity.dart';
 
 /// 더치페이 Repository 인터페이스
 abstract interface class DutchpayRepository {
