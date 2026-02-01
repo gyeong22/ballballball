@@ -106,7 +106,7 @@ EOF
                 }
             }
         }
-
+}
 
     post {
         success {
