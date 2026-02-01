@@ -1,0 +1,19 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'kakao_authorize_url_dto.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+_$KakaoAuthorizeUrlDtoImpl _$$KakaoAuthorizeUrlDtoImplFromJson(
+        Map<String, dynamic> json) =>
+    _$KakaoAuthorizeUrlDtoImpl(
+      loginUrl: json['loginUrl'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$$KakaoAuthorizeUrlDtoImplToJson(
+        _$KakaoAuthorizeUrlDtoImpl instance) =>
+    <String, dynamic>{
+      'loginUrl': instance.loginUrl,
+    };

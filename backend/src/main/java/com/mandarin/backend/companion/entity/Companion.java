@@ -8,9 +8,9 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.Type;
-
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "companions")
@@ -25,7 +25,8 @@ public class Companion {
 
     private Long hostUserId;
 
-    private String category;
+    @Enumerated(EnumType.STRING)
+    private CompanionCategory category;
 
     private String title;
 
@@ -36,11 +37,14 @@ public class Companion {
     @Enumerated(EnumType.STRING)
     private CompanionStatus status;
 
-    private LocalDateTime createdAt;
+    private OffsetDateTime createdAt;
 
-    @Type(FloatArrayType.class)
-    @Column(columnDefinition = "vector(1536)")
-    private float[] companionAvgEmbedding;
+    @OneToMany(
+            mappedBy = "companion",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<CompanionTag> tags = new ArrayList<>();
 
 
     public static Companion create(CompanionCreateRequest request, Long hostUserId){
@@ -52,18 +56,24 @@ public class Companion {
                 request.getContent(),
                 request.getMaxParticipants(),
                 CompanionStatus.valueOf(request.getStatus()),
-                LocalDateTime.now(),
-                null
+                OffsetDateTime.now(),
+                new ArrayList<>()
         );
     }
+
 
     public void updateFrom(CompanionUpdateRequest dto){
         this.title = dto.getTitle();
         this.content = dto.getContent();
         this.category = dto.getCategory();
         this.maxParticipants = dto.getMaxParticipants();
-        this.status = dto.getStatus();
     }
 
+    public void updateStatus(String status){
+        this.status = CompanionStatus.valueOf(status);
+    }
 
+    public void addTag(CompanionTag tag) {
+        this.tags.add(tag);
+    }
 }

@@ -1,4 +1,4 @@
-package com.mandarin.backend.user.domain;
+package com.mandarin.backend.user.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -37,16 +37,30 @@ public class SocialLogin {
     @Column(name = "name")
     private String name;
 
-    @Column(name = "phone_number")
-    private String phoneNumber;
+    @Column(name = "mobile")
+    private String mobile;
 
-    public static SocialLogin of(User user, String provider, String providerUserId, String email, String name) {
+    @Column(name = "gender")
+    private String gender;
+
+    @Column(name = "age_range")
+    private String ageRange;
+
+    @Column(name = "birth_year")
+    private String birthYear;
+
+    public static SocialLogin of(User user, String provider, String providerUserId, String name,
+                                 String email, String gender, String age, String birthYear, String mobile) {
         SocialLogin sl = new SocialLogin();
         sl.user = user;
         sl.provider = provider;
         sl.providerUserId = providerUserId;
-        sl.socialEmail = email;
         sl.name = name;
+        sl.socialEmail = email;
+        sl.gender = gender;
+        sl.ageRange = age; // 연령대
+        sl.birthYear = birthYear;
+        sl.mobile = mobile;
         return sl;
     }
 }
