@@ -97,14 +97,16 @@ EOF
 
         stage('Deploy (App only)') {
             steps {
-                sh """
-                  docker-compose -f ${COMPOSE_PROD} \
-                    --env-file ${ENV_FILE} \
-                    up -d --no-deps app
-                """
+                dir('backend') {
+                    sh """
+                      docker-compose -f docker-compose-prod.yml \
+                        --env-file ../${ENV_FILE} \
+                        up -d --no-deps app
+                    """
+                }
             }
         }
-    }
+
 
     post {
         success {
