@@ -8,6 +8,7 @@ import com.mandarin.backend.recommendation.entity.RecommendationActionLog;
 import com.mandarin.backend.recommendation.repository.RecommendationActionLogRepository;
 import com.mandarin.backend.recommendation.repository.RecommendationJdbcRepository;
 import com.mandarin.backend.recommendation.repository.UserEmbeddingJdbcRepository;
+import com.mandarin.backend.recommendation.util.DisplayScoreUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -134,6 +135,7 @@ public class RecommendationServiceImpl implements RecommendationService {
 
         // 4. score 기준 TopN 선정
         List<CompanionViewResponse> views = companionRepository.findCompanionViewsByIds(topIds, userId);
+        List<CompanionRecommendationResponse.RecommendationScoreView> scores = new ArrayList<>();
 
         if (views == null || views.isEmpty()) {
             return CompanionRecommendationResponse.builder()
@@ -148,10 +150,33 @@ public class RecommendationServiceImpl implements RecommendationService {
                 .collect(Collectors.toMap(CompanionViewResponse::getCompanionId, v -> v));
 
         // 5. return할 TopN의 자세한 정보 조회해서 return
+        Map<Long, FeatureRow> rowMap = rows.stream()
+                .collect(Collectors.toMap(
+                        FeatureRow::getCompanionId,
+                        r -> r,
+                        (a, b) -> a
+                ));
         List<CompanionViewResponse> ordered = new ArrayList<>();
         for (Long id : topIds) {
             CompanionViewResponse v = viewMap.get(id);
-            if (v != null) ordered.add(v);
+            if (v == null) continue;
+
+            ordered.add(v);
+
+            // 점수 추가
+            FeatureRow fr = rowMap.get(id);
+            double score = scoreMap.getOrDefault(id, 0.0); // 없으면 0점
+
+            double profilePct = (fr == null) ? 0 : DisplayScoreUtil.toPct(fr.getSimUserMeetingProfile());
+            double companionPct = (fr == null) ? 0 : DisplayScoreUtil.toPct(fr.getSimUserMeetingContent());
+            double fitPct = DisplayScoreUtil.toPct(score);
+
+            scores.add(CompanionRecommendationResponse.RecommendationScoreView.builder()
+                    .companionId(id)
+                    .profileMatchPct(profilePct)
+                    .companionMatchPct(companionPct)
+                    .fitScorePct(fitPct)
+                    .build());
         }
 
         return CompanionRecommendationResponse.builder()
@@ -159,6 +184,7 @@ public class RecommendationServiceImpl implements RecommendationService {
                 .sessionId(sessionId)
                 .algo(algo) // scoreResponse modelVersion
                 .companions(ordered)
+                .scores(scores)
                 .build();
 
     }
