@@ -30,6 +30,8 @@ pipeline {
             }
         }
 
+
+
         stage('Check Backend Changes') {
             steps {
                 script {
@@ -46,13 +48,22 @@ pipeline {
             }
         }
 
+        stage('Fix mvnw permission') {
+            steps {
+                dir('backend') {
+                    sh 'chmod +x mvnw'
+                }
+            }
+        }
+
+
         stage('Build Backend (Maven)') {
-	   steps {
-              dir('backend') {
-                sh './mvnw clean package -DskipTests'
-              }
-    	   }
-	}
+           steps {
+                  dir('backend') {
+                    sh './mvnw clean package -DskipTests'
+                  }
+               }
+        }
 
 
         stage('Docker Build (Jar 포함)') {
