@@ -38,6 +38,7 @@ class DutchpayMemberTile extends StatelessWidget {
                 style: PretendardTextStyle.medium(
                   fontSize: 16,
                   color: AppColorStyles.black,
+                  height: 21 / 16,
                 ),
               ),
             ),

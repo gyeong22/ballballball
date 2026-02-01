@@ -6,6 +6,7 @@ import '../../../../core/theme/app_fonts.dart';
 import '../../domain/entity/dutchpay_summary_entity.dart';
 import '../../widgets/dutchpay_empty_state.dart';
 import '../../widgets/dutchpay_settlement_card.dart';
+import '../dutchpay_create/member_select_screen.dart';
 import 'dutchpay_list_provider.dart';
 import 'dutchpay_list_state.dart';
 
@@ -137,7 +138,9 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
   }
 
   void _onCreateDutchpay() {
-    // TODO: 더치페이 생성 화면으로 이동
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const MemberSelectScreen()),
+    );
   }
 
   void _onDutchpayTap(int dutchpayId) {
