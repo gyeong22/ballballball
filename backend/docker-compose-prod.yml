@@ -5,8 +5,8 @@ services:
     image: ball3-app:latest
     container_name: ball3-app
     restart: always
-    ports:
-      - "8080:8080"
+    expose:
+      - 8080
     environment:
       SPRING_PROFILES_ACTIVE: prod
 
