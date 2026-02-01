@@ -45,6 +45,9 @@ public class RecommendationController {
 
         CompanionRecommendationResponse res = recommendationService.getRecommendations(req, userId);
 
+
+
+
         return ResponseEntity.ok(ApiResponse.success(res));
     }
 

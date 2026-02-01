@@ -5,6 +5,7 @@ import com.mandarin.backend.companion.dto.CompanionViewResponse;
 import lombok.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Getter
@@ -21,11 +22,28 @@ public class CompanionRecommendationResponse {
     @JsonProperty("session_id")
     private UUID sessionId;
 
-    /**
-     * 실제 적용된 추천 모델명
-     * 예: "lgbm_v1"
-     */
     private String algo;
 
     private List<CompanionViewResponse> companions;
+
+    private List<RecommendationScoreView> scores;
+
+    @Getter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class RecommendationScoreView {
+
+        @JsonProperty("companion_id")
+        private Long companionId;
+
+        @JsonProperty("profile_match_pct")
+        private Double profileMatchPct;
+
+        @JsonProperty("companion_match_pct")
+        private Double companionMatchPct;
+
+        @JsonProperty("fit_score_pct")
+        private Double fitScorePct;
+    }
 }
