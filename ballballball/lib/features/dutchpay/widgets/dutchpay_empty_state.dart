@@ -17,22 +17,21 @@ class DutchpayEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            message,
-            style: KBODiaGothicTextStyle.medium(
-              fontSize: 20,
-              color: AppColorStyles.black,
-            ),
-            textAlign: TextAlign.center,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          message,
+          style: KBODiaGothicTextStyle.medium(
+            fontSize: 20,
+            color: AppColorStyles.black,
           ),
-          const SizedBox(height: 24),
-          DutchpayAddButton(onPressed: onAddPressed),
-        ],
-      ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 24),
+        DutchpayAddButton(onPressed: onAddPressed),
+      ],
     );
   }
 }

@@ -27,9 +27,6 @@ class DutchpaySettlementCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: const BoxDecoration(
           color: AppColorStyles.white,
-          border: Border(
-            bottom: BorderSide(color: Color(0xFFD8D8D8), width: 1),
-          ),
         ),
         child: Row(
           children: [
