@@ -83,10 +83,14 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     final levels = levelsAsync.valueOrNull ?? const <BaseballLevelEntity>[];
     final canOpenTeams = teamsAsync.hasValue;
     final canOpenLevels = levelsAsync.hasValue;
-    final nicknameError = (state.errorMessage ==
-                '이미 사용중인 닉네임입니다.' ||
-            state.errorMessage ==
-                '닉네임 중복 확인을 해주세요.')
+    const nicknameErrors = {
+      '이미 사용중인 닉네임입니다.',
+      '닉네임 중복 확인을 해주세요.',
+      '닉네임을 입력해주세요.',
+      '닉네임은 2~12자로 입력해주세요.',
+      '닉네임 확인에 실패했습니다.',
+    };
+    final nicknameError = nicknameErrors.contains(state.errorMessage)
         ? state.errorMessage
         : null;
     final nicknameSuccess = (state.isNicknameChecked && state.errorMessage == null && state.nickname.trim().isNotEmpty)
