@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/theme/app_color_styles.dart';
+import '../../../../core/theme/app_fonts.dart';
+import '../../widgets/dutchpay_amount_input.dart';
+import '../../widgets/dutchpay_bottom_button.dart';
+import '../../widgets/dutchpay_member_tile.dart';
+import 'amount_input_provider.dart';
+import 'member_select_state.dart';
+
+class AmountInputScreen extends ConsumerStatefulWidget {
+  final List<DutchpayMember> members;
+
+  const AmountInputScreen({super.key, required this.members});
+
+  @override
+  ConsumerState<AmountInputScreen> createState() => _AmountInputScreenState();
+}
+
+class _AmountInputScreenState extends ConsumerState<AmountInputScreen> {
+  final Map<int, TextEditingController> _controllers = {};
+
+  @override
+  void initState() {
+    super.initState();
+    for (final member in widget.members) {
+      _controllers[member.userId] = TextEditingController();
+    }
+    Future.microtask(() {
+      ref
+          .read(amountInputNotifierProvider.notifier)
+          .setMembers(widget.members);
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final c in _controllers.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(amountInputNotifierProvider);
+
+    return Scaffold(
+      backgroundColor: AppColorStyles.white,
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.chevron_left, color: AppColorStyles.black),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(
+          '금액입력',
+          style: KBODiaGothicTextStyle.medium(
+            fontSize: 15,
+            color: AppColorStyles.black,
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: AppColorStyles.white,
+        elevation: 0,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(
+            color: const Color(0xFFD8D8D8),
+            height: 1,
+          ),
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ...state.members.map((member) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: DutchpayMemberTile(
+                    nickname: member.nickname,
+                    profileImageUrl: member.profileImageUrl,
+                    trailing: DutchpayAmountInput(
+                      controller: _controllers[member.userId],
+                      onChanged: (value) {
+                        final amount = int.tryParse(value) ?? 0;
+                        ref
+                            .read(amountInputNotifierProvider.notifier)
+                            .updateAmount(member.userId, amount);
+                      },
+                    ),
+                  ),
+                )),
+            const SizedBox(height: 130),
+            DutchpayBottomButton(
+              text: '정산하기',
+              enabled: state.isAllFilled,
+              onPressed: () {
+                // TODO: createDutchpay 호출
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
