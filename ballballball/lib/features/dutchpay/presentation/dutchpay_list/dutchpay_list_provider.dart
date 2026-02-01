@@ -8,7 +8,7 @@ import 'dutchpay_list_state.dart';
 
 part 'dutchpay_list_provider.g.dart';
 
-/// Mock DataSource Provider (나중에 실제 DataSource로 교체)
+/// Mock DataSource Provider (결제 흐름 테스트용)
 @Riverpod(keepAlive: true)
 DutchpayDataSource dutchpayDataSource(DutchpayDataSourceRef ref) {
   return MockDutchpayDataSource();

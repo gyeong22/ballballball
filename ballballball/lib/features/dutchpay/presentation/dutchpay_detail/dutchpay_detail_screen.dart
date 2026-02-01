@@ -9,6 +9,7 @@ import '../../widgets/dutchpay_payment_tile.dart';
 import '../../widgets/dutchpay_status_tab.dart';
 import '../dutchpay_list/dutchpay_list_provider.dart';
 import 'dutchpay_detail_provider.dart';
+import 'toss_payment_screen.dart';
 
 class DutchpayDetailScreen extends ConsumerStatefulWidget {
   final List<({int userId, String nickname, String? profileImageUrl, int amount})>? membersFromInput;
@@ -34,7 +35,7 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
       if (widget.membersFromInput != null) {
         notifier.initFromAmountInput(members: widget.membersFromInput!);
       } else if (widget.dutchpayId != null) {
-        notifier.loadMockDetail(widget.dutchpayId!);
+        notifier.loadDetail(widget.dutchpayId!);
       }
     });
   }
@@ -139,7 +140,7 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
                       : null,
                   trailing: payment.paymentStatus.isUnsettled
                       ? (payment.userId == detail.me.userId
-                          ? _buildTransferButton()
+                          ? _buildTransferButton(detail, split.amount)
                           : _buildNotifyButton())
                       : null,
                 );
@@ -203,12 +204,25 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
     );
   }
 
-  Widget _buildTransferButton() {
+  Widget _buildTransferButton(DutchpayDetailEntity detail, int amount) {
     return SizedBox(
       height: 32,
       child: ElevatedButton(
-        onPressed: () {
-          // TODO: 송금 처리
+        onPressed: () async {
+          final success = await Navigator.of(context).push<bool>(
+            MaterialPageRoute(
+              builder: (_) => TossPaymentScreen(
+                dutchpayId: detail.dutchpayId,
+                amount: amount,
+              ),
+            ),
+          );
+          // 결제 성공 시 로컬 상태 업데이트 (미정산→정산완료)
+          if (success == true && mounted) {
+            ref
+                .read(dutchpayDetailNotifierProvider.notifier)
+                .markMyPaymentDone();
+          }
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColorStyles.primary100,

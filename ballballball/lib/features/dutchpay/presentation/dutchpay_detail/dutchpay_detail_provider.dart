@@ -1,6 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../data/dto/request/create/dutchpay_create_request_dto.dart';
 import '../../domain/entity/dutchpay_detail_entity.dart';
 import '../dutchpay_list/dutchpay_list_provider.dart';
 import 'dutchpay_detail_state.dart';
@@ -14,30 +13,16 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
     return const DutchpayDetailState();
   }
 
-  /// 금액입력 화면에서 넘어올 때: mock createDutchpay 호출 + 모든 멤버를 미정산으로 설정
-  Future<void> initFromAmountInput({
+  /// 금액입력 화면에서 넘어올 때 (mock)
+  void initFromAmountInput({
     required List<({int userId, String nickname, String? profileImageUrl, int amount})> members,
-  }) async {
+  }) {
     final totalAmount = members.fold<int>(0, (sum, m) => sum + m.amount);
     final now = DateTime.now();
-
-    // mock DataSource에 항목 추가
-    final dataSource = ref.read(dutchpayDataSourceProvider);
-    final createResult = await dataSource.createDutchpay(
-      companionId: 0,
-      request: DutchpayCreateRequestDto(
-        title: '더치페이',
-        payments: members
-            .map((m) => DutchpayPaymentRequestDto(
-                  userId: m.userId,
-                  amount: m.amount,
-                ))
-            .toList(),
-      ),
-    );
-
+    // 첫 번째 멤버를 "나"로 설정
+    final myMember = members.first;
     final detail = DutchpayDetailEntity(
-      dutchpayId: createResult.dutchpayId,
+      dutchpayId: 101,
       companionId: 0,
       createdBy: 0,
       title: '더치페이',
@@ -55,40 +40,78 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
       payments: members
           .map((m) => DutchpayPaymentEntity(userId: m.userId, status: 'READY'))
           .toList(),
-      me: const DutchpayMeEntity(userId: 9, amount: 0, status: 'READY'),
+      me: DutchpayMeEntity(
+        userId: myMember.userId,
+        amount: myMember.amount,
+        status: 'READY',
+      ),
     );
     state = state.copyWith(detail: detail);
   }
 
-  /// 목록에서 상세 조회할 때 (목 데이터, 추후 API 교체)
-  void loadMockDetail(int dutchpayId) {
-    final detail = DutchpayDetailEntity(
-      dutchpayId: dutchpayId,
-      companionId: 1,
-      createdBy: 1,
-      title: '치킨 더치페이',
-      totalAmount: 58000,
-      status: 'PROCEEDING',
-      expiresAt: '2026-02-01T14:00:00+09:00',
-      createdAt: '2026-01-27T14:33:00+09:00',
-      progress: const DutchpayProgressEntity(
-        paidCount: 2,
-        totalCount: 3,
-        paidAmount: 48000,
+  /// 목록에서 상세 조회 (mock)
+  Future<void> loadDetail(int dutchpayId) async {
+    try {
+      final detail = await ref
+          .read(dutchpayRepositoryProvider)
+          .fetchDutchpayDetail(dutchpayId: dutchpayId);
+      state = state.copyWith(detail: detail);
+    } catch (e) {
+      state = state.copyWith(errorMessage: e.toString());
+    }
+  }
+
+  /// 결제 완료 후 로컬 상태 업데이트 (mock - 미정산→정산완료)
+  void markMyPaymentDone() {
+    final detail = state.detail;
+    if (detail == null) return;
+
+    final now = DateTime.now().toIso8601String();
+    final updatedPayments = detail.payments.map((p) {
+      if (p.userId == detail.me.userId) {
+        return DutchpayPaymentEntity(
+          userId: p.userId,
+          status: 'DONE',
+          paidAt: now,
+        );
+      }
+      return p;
+    }).toList();
+
+    final paidCount = updatedPayments.where((p) => p.status == 'DONE').length;
+    final paidAmount = updatedPayments
+        .where((p) => p.status == 'DONE')
+        .fold<int>(0, (sum, p) {
+      final split = detail.splits.firstWhere(
+        (s) => s.userId == p.userId,
+        orElse: () => const DutchpaySplitEntity(userId: 0, amount: 0),
+      );
+      return sum + split.amount;
+    });
+
+    final updatedDetail = DutchpayDetailEntity(
+      dutchpayId: detail.dutchpayId,
+      companionId: detail.companionId,
+      createdBy: detail.createdBy,
+      title: detail.title,
+      totalAmount: detail.totalAmount,
+      status: paidCount == detail.payments.length ? 'PAID' : detail.status,
+      expiresAt: detail.expiresAt,
+      createdAt: detail.createdAt,
+      progress: DutchpayProgressEntity(
+        paidCount: paidCount,
+        totalCount: detail.progress.totalCount,
+        paidAmount: paidAmount,
       ),
-      splits: const [
-        DutchpaySplitEntity(userId: 3, amount: 20000),
-        DutchpaySplitEntity(userId: 7, amount: 28000),
-        DutchpaySplitEntity(userId: 9, amount: 10000),
-      ],
-      payments: const [
-        DutchpayPaymentEntity(userId: 3, status: 'DONE', paidAt: '2026-01-31T13:03:00+09:00'),
-        DutchpayPaymentEntity(userId: 7, status: 'DONE', paidAt: '2026-01-31T14:20:00+09:00'),
-        DutchpayPaymentEntity(userId: 9, status: 'READY'),
-      ],
-      me: const DutchpayMeEntity(userId: 9, amount: 10000, status: 'READY'),
+      splits: detail.splits,
+      payments: updatedPayments,
+      me: DutchpayMeEntity(
+        userId: detail.me.userId,
+        amount: detail.me.amount,
+        status: 'DONE',
+      ),
     );
-    state = state.copyWith(detail: detail);
+    state = state.copyWith(detail: updatedDetail);
   }
 
   /// 탭 변경
