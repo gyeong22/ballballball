@@ -5,7 +5,7 @@ pipeline {
 
     environment {
         IMAGE_NAME   = "ball3-app"
-        COMPOSE_PROD = "docker/docker-compose-prod.yml"
+        COMPOSE_PROD = "docker-compose-prod.yml"
         ENV_FILE     = ".env.prod"
 
         DB_HOST = "ball3.ch4csu6s8zqj.ap-northeast-2.rds.amazonaws.com"
@@ -98,7 +98,7 @@ EOF
         stage('Deploy (App only)') {
             steps {
                 sh """
-                  docker compose -f ${COMPOSE_PROD} \
+                  docker-compose -f ${COMPOSE_PROD} \
                     --env-file ${ENV_FILE} \
                     up -d --no-deps app
                 """
