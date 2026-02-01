@@ -17,7 +17,7 @@ public class Post extends BaseEntity {
     private Long authorId;
 
     // categoryId == board_id
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "board_id", nullable = false)
     private Category category;
 
