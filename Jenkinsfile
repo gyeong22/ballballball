@@ -46,13 +46,14 @@ pipeline {
             }
         }
 
-        stage('Build Backend (Gradle)') {
-            steps {
-                dir('backend') {
-                    sh './gradlew clean build'
-                }
-            }
-        }
+        stage('Build Backend (Maven)') {
+	   steps {
+              dir('backend') {
+                sh './mvnw clean package -DskipTests'
+              }
+    	   }
+	}
+
 
         stage('Docker Build (Jar 포함)') {
             steps {
