@@ -77,10 +77,12 @@ class DutchpaySplitEntity {
 class DutchpayPaymentEntity {
   final int userId;
   final String status;
+  final String? paidAt;
 
   const DutchpayPaymentEntity({
     required this.userId,
     required this.status,
+    this.paidAt,
   });
 
   /// 결제 상태 enum
@@ -90,10 +92,12 @@ class DutchpayPaymentEntity {
 
 /// 로그인 유저 결제 정보 Entity
 class DutchpayMeEntity {
+  final int userId;
   final int amount;
   final String status;
 
   const DutchpayMeEntity({
+    required this.userId,
     required this.amount,
     required this.status,
   });

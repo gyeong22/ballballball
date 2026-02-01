@@ -79,6 +79,7 @@ class DutchpayMapper {
               ))
           .toList(),
       me: DutchpayMeEntity(
+        userId: 0,
         amount: dto.me.amount,
         status: dto.me.status,
       ),

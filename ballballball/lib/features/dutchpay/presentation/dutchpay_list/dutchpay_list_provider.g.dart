@@ -7,14 +7,13 @@ part of 'dutchpay_list_provider.dart';
 // **************************************************************************
 
 String _$dutchpayDataSourceHash() =>
-    r'1057e222a1f5de895fce69494775f995d5ec4aa3';
+    r'e0f41c374b3e64739420f5e4a538a8960e0d8773';
 
 /// Mock DataSource Provider (나중에 실제 DataSource로 교체)
 ///
 /// Copied from [dutchpayDataSource].
 @ProviderFor(dutchpayDataSource)
-final dutchpayDataSourceProvider =
-    AutoDisposeProvider<DutchpayDataSource>.internal(
+final dutchpayDataSourceProvider = Provider<DutchpayDataSource>.internal(
   dutchpayDataSource,
   name: r'dutchpayDataSourceProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -24,7 +23,7 @@ final dutchpayDataSourceProvider =
   allTransitiveDependencies: null,
 );
 
-typedef DutchpayDataSourceRef = AutoDisposeProviderRef<DutchpayDataSource>;
+typedef DutchpayDataSourceRef = ProviderRef<DutchpayDataSource>;
 String _$dutchpayRepositoryHash() =>
     r'0a63e1a55efd4ee4238156ccadaecf9face70b80';
 

@@ -5,7 +5,9 @@ import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../widgets/dutchpay_amount_input.dart';
 import '../../widgets/dutchpay_bottom_button.dart';
+import 'dutchpay_confirm_sheet.dart';
 import '../../widgets/dutchpay_member_tile.dart';
+import '../dutchpay_detail/dutchpay_detail_screen.dart';
 import 'amount_input_provider.dart';
 import 'member_select_state.dart';
 
@@ -96,7 +98,39 @@ class _AmountInputScreenState extends ConsumerState<AmountInputScreen> {
               text: '정산하기',
               enabled: state.isAllFilled,
               onPressed: () {
-                // TODO: createDutchpay 호출
+                final amounts = ref.read(amountInputNotifierProvider).amounts;
+                final confirmMembers = widget.members
+                    .map((m) => DutchpayConfirmMember(
+                          nickname: m.nickname,
+                          profileImageUrl: m.profileImageUrl,
+                          amount: amounts[m.userId] ?? 0,
+                        ))
+                    .toList();
+                final totalAmount =
+                    confirmMembers.fold<int>(0, (sum, m) => sum + m.amount);
+                DutchpayConfirmSheet.show(
+                  context: context,
+                  totalAmount: totalAmount,
+                  members: confirmMembers,
+                  onConfirm: () {
+                    final members = widget.members
+                        .map((m) => (
+                              userId: m.userId,
+                              nickname: m.nickname,
+                              profileImageUrl: m.profileImageUrl,
+                              amount: amounts[m.userId] ?? 0,
+                            ))
+                        .toList();
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(
+                        builder: (_) => DutchpayDetailScreen(
+                          membersFromInput: members,
+                        ),
+                      ),
+                      (route) => route.isFirst,
+                    );
+                  },
+                );
               },
             ),
           ],

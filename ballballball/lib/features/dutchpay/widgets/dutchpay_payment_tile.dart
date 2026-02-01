@@ -10,6 +10,7 @@ class DutchpayPaymentTile extends StatelessWidget {
   final String amount;
   final String? dateLabel;
   final String? profileImageUrl;
+  final Widget? trailing;
 
   const DutchpayPaymentTile({
     super.key,
@@ -17,6 +18,7 @@ class DutchpayPaymentTile extends StatelessWidget {
     required this.amount,
     this.dateLabel,
     this.profileImageUrl,
+    this.trailing,
   });
 
   @override
@@ -49,7 +51,9 @@ class DutchpayPaymentTile extends StatelessWidget {
               ],
             ),
           ),
-          if (dateLabel != null)
+          if (trailing != null)
+            trailing!
+          else if (dateLabel != null)
             Text(
               dateLabel!,
               style: KBODiaGothicTextStyle.medium(
