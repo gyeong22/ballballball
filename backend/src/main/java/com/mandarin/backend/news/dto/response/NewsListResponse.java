@@ -10,6 +10,5 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class NewsListResponse {
-    private String teamCode;
     private List<NewsItem> items;
 }

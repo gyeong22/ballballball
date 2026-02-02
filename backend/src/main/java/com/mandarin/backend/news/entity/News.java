@@ -18,10 +18,6 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.OffsetDateTime;
 
-@Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor
-@Builder
 @Entity
 @Table(
         name = "news",
@@ -29,19 +25,19 @@ import java.time.OffsetDateTime;
                 @UniqueConstraint(name = "uq_news_url", columnNames = "url")
         },
         indexes = {
-                @Index(name = "idx_news_team_published_at", columnList = "team_id, published_at, news_id"),
-                @Index(name = "idx_news_published_at", columnList = "published_at")
+                @Index(name = "idx_news_published_at", columnList = "published_at, news_id")
         }
 )
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
 public class News {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "news_id")
     private Long newsId;
-
-    @Column(name = "team_id", nullable = false)
-    private Long teamId;
 
     @Column(nullable = false, columnDefinition = "text")
     private String url;

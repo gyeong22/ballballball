@@ -51,7 +51,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 || uri.startsWith("/v3/api-docs/")
                 || uri.equals("/ws")
                 || uri.startsWith("/ws/")
-                || uri.equals("/error");
+                || uri.equals("/error")
+                || uri.equals(("/api/v1/news/crawling"))
+                ;
     }
 
     @Override
