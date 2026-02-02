@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mandarin.backend.common.ai.embedding.dto.EmbeddingResult;
 import com.mandarin.backend.common.util.ContentHashUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,7 @@ import java.util.List;
 public class EmbeddingServiceImpl implements EmbeddingService {
 
     private final ContentHashUtil hashUtil;
+    @Qualifier("gmsRestTemplate")
     private final RestTemplate gmsRestTemplate;
     private final ObjectMapper objectMapper;
 
@@ -28,7 +30,7 @@ public class EmbeddingServiceImpl implements EmbeddingService {
     @Value("${gms.base-url}")
     private String baseUrl;
 
-    public EmbeddingServiceImpl(ContentHashUtil hashUtil, RestTemplate gmsRestTemplate, ObjectMapper objectMapper) {
+    public EmbeddingServiceImpl(ContentHashUtil hashUtil, @Qualifier("gmsRestTemplate") RestTemplate gmsRestTemplate, ObjectMapper objectMapper) {
         this.hashUtil = hashUtil;
         this.gmsRestTemplate = gmsRestTemplate;
         this.objectMapper = objectMapper;
