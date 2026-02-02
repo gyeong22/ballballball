@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/error/exceptions.dart';
 import '../../../../core/providers/dio_provider.dart';
 import '../../data/profile_setup/data_source/profile_setup_data_source.dart';
 import '../../data/profile_setup/data_source/profile_setup_data_source_impl.dart';
@@ -69,10 +71,15 @@ class ProfileSetupNotifier extends _$ProfileSetupNotifier {
   }
 
   void setNickname(String value) {
+    final trimmed = value.trim();
+    String? error;
+    if (trimmed.isNotEmpty && (trimmed.length < 2 || trimmed.length > 12)) {
+      error = '닉네임은 2-12자로 입력해 주세요.';
+    }
     state = state.copyWith(
       nickname: value,
       isNicknameChecked: false,
-      errorMessage: null,
+      errorMessage: error,
     );
   }
 
@@ -94,13 +101,39 @@ class ProfileSetupNotifier extends _$ProfileSetupNotifier {
       return;
     }
 
+    if (nickname.length < 2 || nickname.length > 12) {
+      state = state.copyWith(
+        isNicknameChecked: false,
+        errorMessage: '닉네임은 2~12자로 입력해주세요.',
+      );
+      return;
+    }
+
     state = state.copyWith(isLoading: true, errorMessage: null);
-    final result = await ref.read(checkNicknameUseCaseProvider)(nickname);
-    state = state.copyWith(
-      isLoading: false,
-      isNicknameChecked: result,
-      errorMessage: result ? null : '이미 사용중인 닉네임입니다.',
-    );
+    try {
+      final result = await ref.read(checkNicknameUseCaseProvider)(nickname);
+      state = state.copyWith(
+        isLoading: false,
+        isNicknameChecked: result,
+        errorMessage: result ? null : '이미 사용중인 닉네임입니다.',
+      );
+    } on DioException catch (e) {
+      final error = e.error;
+      final message = (error is BusinessException || error is ValidationException)
+          ? '이미 사용중인 닉네임입니다.'
+          : '닉네임 확인에 실패했습니다.';
+      state = state.copyWith(
+        isLoading: false,
+        isNicknameChecked: false,
+        errorMessage: message,
+      );
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        isNicknameChecked: false,
+        errorMessage: '닉네임 확인에 실패했습니다.',
+      );
+    }
   }
 
   Future<bool> saveProfile() async {
@@ -110,14 +143,14 @@ class ProfileSetupNotifier extends _$ProfileSetupNotifier {
 
     if (nickname.isEmpty || team == null || level == null) {
       state = state.copyWith(
-        errorMessage: '??? ???????? ?????????.',
+        errorMessage: '필수 항목을 모두 선택해주세요.',
       );
       return false;
     }
 
     if (!state.isNicknameChecked) {
       state = state.copyWith(
-        errorMessage: '???????? ???????????.',
+        errorMessage: '닉네임 중복 확인을 해주세요.',
       );
       return false;
     }

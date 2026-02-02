@@ -38,9 +38,14 @@ class ProfileSetupDataSourceImpl implements ProfileSetupDataSource {
     final data = _extractRoot(response.data);
     return ApiResponseDto.fromJson(
       data,
-      (payload) => NicknameCheckDto.fromJson(
-        payload as Map<String, dynamic>? ?? {},
-      ),
+      (payload) {
+        if (payload is bool) {
+          return NicknameCheckDto(available: payload);
+        }
+        return NicknameCheckDto.fromJson(
+          payload as Map<String, dynamic>? ?? {},
+        );
+      },
     );
   }
 

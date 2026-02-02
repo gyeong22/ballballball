@@ -73,6 +73,7 @@ class ProfileSetupNicknameField extends StatelessWidget {
             hint: '뽈뽈뽈 닉네임',
             contentPadding: const EdgeInsets.symmetric(horizontal: 14),
             borderRadius: 10,
+            maxLength: 13,
           ),
         ),
         if (errorText != null) ...[
