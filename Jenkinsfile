@@ -6,18 +6,30 @@ pipeline {
         ENV_FILE     = ".env.prod"
         SHOULD_DEPLOY = "true"
 
-        DB_HOST = "ball3.ch4csu6s8zqj.ap-northeast-2.rds.amazonaws.com"
+        DB_HOST = credentials('DB_HOST')
         DB_PORT = "5432"
         DB_NAME = "ball3"
 
         DB_USERNAME         = credentials('DB_USERNAME')
         DB_PASSWORD         = credentials('DB_PASSWORD')
-        GMS_KEY             = credentials('GMS_KEY')
+
         NAVER_CLIENT_ID     = credentials('NAVER_CLIENT_ID')
         NAVER_CLIENT_SECRET = credentials('NAVER_CLIENT_SECRET')
         TOSS_SECRET_KEY     = credentials('TOSS_SECRET_KEY')
 
         MATTERMOST_WEBHOOK  = credentials('MATTERMOST_WEBHOOK')
+
+        JWT_SECRET = credentials('JWT_SECRET')
+
+        GMS_KEY             = credentials('GMS_KEY')
+        GMS_BASE_URL = credentials('GMS_BASE_URL')
+
+
+        REGION = credentials('REGION')
+        AWS_ACCESS_KEY_ID = credentials('AWS_ACCESS_KEY_ID')
+        AWS_SECRET_ACCESS_KEY = credentials('AWS_SECRET_ACCESS_KEY')
+        AWS_S3_BUCKET = credentials('AWS_S3_BUCKET')
+
     }
 
     stages {
@@ -83,23 +95,41 @@ pipeline {
             }
             steps {
                 sh """
-cat > ${ENV_FILE} << 'EOF'
-SPRING_PROFILES_ACTIVE=prod
+        cat > ${ENV_FILE} << 'EOF'
+        SPRING_PROFILES_ACTIVE=prod
 
-DB_HOST=${DB_HOST}
-DB_PORT=${DB_PORT}
-DB_NAME=${DB_NAME}
-DB_USERNAME=${DB_USERNAME}
-DB_PASSWORD=${DB_PASSWORD}
+        # DB
+        DB_HOST=${DB_HOST}
+        DB_PORT=${DB_PORT}
+        DB_NAME=${DB_NAME}
+        DB_USERNAME=${DB_USERNAME}
+        DB_PASSWORD=${DB_PASSWORD}
 
-GMS_KEY=${GMS_KEY}
-NAVER_CLIENT_ID=${NAVER_CLIENT_ID}
-NAVER_CLIENT_SECRET=${NAVER_CLIENT_SECRET}
-TOSS_SECRET_KEY=${TOSS_SECRET_KEY}
-EOF
-"""
+        # JWT
+        JWT_SECRET=${JWT_SECRET}
+
+        # OAuth / Payment
+        NAVER_CLIENT_ID=${NAVER_CLIENT_ID}
+        NAVER_CLIENT_SECRET=${NAVER_CLIENT_SECRET}
+        TOSS_SECRET_KEY=${TOSS_SECRET_KEY}
+
+        # GMS
+        GMS_KEY=${GMS_KEY}
+        GMS_BASE_URL=${GMS_BASE_URL}
+
+        # AWS
+        REGION=${REGION}
+        AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+        AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+        AWS_S3_BUCKET=${AWS_S3_BUCKET}
+
+        # ETC
+        MATTERMOST_WEBHOOK=${MATTERMOST_WEBHOOK}
+        EOF
+        """
             }
         }
+
 
         stage('Deploy (App only)') {
             when {
