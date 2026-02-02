@@ -140,8 +140,8 @@ ${MATTERMOST_WEBHOOK}
 """
         }
 
-        always {
-            sh "rm -f ${ENV_FILE} || true"
-        }
+//         always {
+//             sh "rm -f ${ENV_FILE} || true"
+//         }
     }
 }
