@@ -76,7 +76,7 @@ pipeline {
             when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
                 sh """
-cat > ${ENV_FILE} << 'EOF'
+cat > ${ENV_FILE} << EOF
 SPRING_PROFILES_ACTIVE=prod
 
 DB_HOST=${DB_HOST}
