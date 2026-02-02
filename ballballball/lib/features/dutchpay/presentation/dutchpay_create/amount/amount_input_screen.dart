@@ -100,7 +100,7 @@ class _AmountInputScreenState extends ConsumerState<AmountInputScreen> {
                 )),
             const SizedBox(height: 130),
             DutchpayBottomButton(
-              text: '정산하기',
+              text: '결제하기',
               enabled: state.isAllFilled,
               onPressed: () {
                 final amounts = ref.read(amountInputNotifierProvider).amounts;
@@ -129,7 +129,7 @@ class _AmountInputScreenState extends ConsumerState<AmountInputScreen> {
                       final errorMsg = ref.read(amountInputNotifierProvider).errorMessage;
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(errorMsg ?? '정산 요청에 실패했습니다'),
+                          content: Text(errorMsg ?? '결제 요청에 실패했습니다'),
                           behavior: SnackBarBehavior.floating,
                         ),
                       );

@@ -261,7 +261,7 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
           elevation: 0,
         ),
         child: Text(
-          '송금',
+          '결제',
           style: KBODiaGothicTextStyle.medium(
             fontSize: 13,
             color: AppColorStyles.white,
@@ -276,11 +276,11 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
-          '정산 취소',
+          '결제 취소',
           style: KBODiaGothicTextStyle.medium(fontSize: 18, color: AppColorStyles.black),
         ),
         content: Text(
-          '정산을 취소하시겠습니까?\n이미 결제한 인원에게는 환불이 진행됩니다.',
+          '더치페이를 취소하시겠습니까?\n이미 결제한 인원에게는 환불이 진행됩니다.',
           style: PretendardTextStyle.regular(fontSize: 14, color: AppColorStyles.black),
         ),
         actions: [
@@ -302,7 +302,7 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
 
               if (success) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('정산이 취소되었습니다.')),
+                  const SnackBar(content: Text('결제가 취소되었습니다.')),
                 );
               } else {
                 // 환불 실패 건이 있는 경우

@@ -44,7 +44,7 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          '정산목록',
+          '더치페이 목록',
           style: KBODiaGothicTextStyle.medium(
             fontSize: 15,
             color: AppColorStyles.black,
@@ -79,7 +79,7 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
               child: Padding(
                 padding: const EdgeInsets.only(top: 87),
                 child: DutchpayEmptyState(
-                  message: '아직 진행중인 정산이 없어요',
+                  message: '아직 진행중인 더치페이가 없어요',
                   onAddPressed: _onCreateDutchpay,
                 ),
               ),

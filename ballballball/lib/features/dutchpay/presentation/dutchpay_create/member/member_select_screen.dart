@@ -52,7 +52,7 @@ class MemberSelectScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(left: 20, top: 17, bottom: 20),
               child: Text(
-                '정산할 동료들을\n확인해주세요',
+                '결제할 동료들을\n확인해주세요',
                 style: KBODiaGothicTextStyle.medium(
                   fontSize: 20,
                   color: AppColorStyles.black,
@@ -70,7 +70,7 @@ class MemberSelectScreen extends ConsumerWidget {
                 )),
             const SizedBox(height: 130),
             DutchpayBottomButton(
-              text: '정산하기',
+              text: '결제하기',
               enabled: state.members.isNotEmpty,
               onPressed: () {
                 Navigator.of(context).push(

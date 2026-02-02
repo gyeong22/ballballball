@@ -48,7 +48,7 @@ class DutchpaySuccessScreen extends ConsumerWidget {
               ),
             ),
             Text(
-              '정산 요청을 보냈어요',
+              '결제 요청을 보냈어요',
               style: KBODiaGothicTextStyle.medium(
                 fontSize: 24,
                 color: AppColorStyles.black,
@@ -57,7 +57,7 @@ class DutchpaySuccessScreen extends ConsumerWidget {
             const Spacer(flex: 3),
             // 안내 텍스트
             Text(
-              '정산 요청이 잘 갔는지 바로 확인해 보세요!',
+              '결제 요청이 잘 갔는지 바로 확인해 보세요!',
               style: PretendardTextStyle.medium(
                 fontSize: 13,
                 color: AppColorStyles.black,
@@ -71,7 +71,7 @@ class DutchpaySuccessScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: OutlineButton(
-                      text: '정산 내역 보기',
+                      text: '결제 내역 보기',
                       onPressed: () {
                         Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(

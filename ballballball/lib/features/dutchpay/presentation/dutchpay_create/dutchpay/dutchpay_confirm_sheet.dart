@@ -29,7 +29,7 @@ class DutchpayConfirmSheet {
       backgroundColor: Colors.transparent,
       builder: (_) => DutchpayConfirmContent(
         title: '총 ${_fmt(totalAmount)}원을',
-        subtitle: '정산 요청할까요?',
+        subtitle: '더치페이를 요청할까요?',
         memberRows: members
             .map((m) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
