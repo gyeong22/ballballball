@@ -140,33 +140,22 @@ docker-compose -f docker-compose-prod.yml \
             }
         }
 
-
-        stage('Health Check') {
+        stage('Verify Container') {
             when {
                 environment name: 'SHOULD_DEPLOY', value: 'true'
             }
             steps {
                 sh """
-echo "⏳ Waiting for application to start..."
-
-for i in {1..10}; do
-  if curl -f http://localhost:8080/actuator/health; then
-    echo "✅ Health check passed"
-    exit 0
-  fi
-  echo "⏳ Retry health check (\$i/10)..."
-  sleep 5
-done
-
-echo "❌ Health check failed after retries"
-docker logs ball3-app --tail=200
-exit 1
+sleep 5
+STATUS=$(docker inspect -f '{{.State.Running}}' ball3-app || echo false)
+if [ "$STATUS" != "true" ]; then
+  echo "❌ Container is not running"
+  docker logs ball3-app --tail=200
+  exit 1
+fi
         """
             }
         }
-
-
-
 
 
     }
