@@ -5,27 +5,39 @@ services:
     image: ball3-app:latest
     container_name: ball3-app
     restart: always
-    expose:
-      - 8080
+
+    ports:
+      - "8080:8080"
+
     environment:
+      # Spring profile
       SPRING_PROFILES_ACTIVE: prod
 
-      # RDS 연결
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
       DB_NAME: ${DB_NAME}
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
 
-      # Redis는 infra 컨테이너 이름으로 연결 (우리는 redis로 함)
       REDIS_HOST: redis
       REDIS_PORT: 6379
 
-      # 외부 키들
-      GMS_KEY: ${GMS_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+
       NAVER_CLIENT_ID: ${NAVER_CLIENT_ID}
       NAVER_CLIENT_SECRET: ${NAVER_CLIENT_SECRET}
       TOSS_SECRET_KEY: ${TOSS_SECRET_KEY}
+
+      GMS_KEY: ${GMS_KEY}
+      GMS_BASE_URL: ${GMS_BASE_URL}
+
+
+      REGION: ${REGION}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET}
+
+      MATTERMOST_WEBHOOK: ${MATTERMOST_WEBHOOK}
 
     networks:
       - ball3-net
