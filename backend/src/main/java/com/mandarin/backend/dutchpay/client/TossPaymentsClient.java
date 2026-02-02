@@ -21,7 +21,7 @@ public class TossPaymentsClient {
     private final RestTemplate restTemplate;
     private final String baseUrl = "https://api.tosspayments.com/v1/payments";
 
-    @Value("${toss-secret-key}")
+    @Value("${toss.secret-key}")
     private String secretKey;
 
     public TossPaymentsClient(RestTemplate restTemplate) {
