@@ -4,6 +4,7 @@ import 'core/auth/auth_provider.dart';
 import 'features/auth/presentation/login/login_screen.dart';
 import 'features/companion/presentation/companion_list/companion_list_screen.dart';
 import 'features/community/presentation/community_list/community_list_screen.dart';
+import 'features/home/presentation/screen/home_screen.dart';
 import 'shared/widgets/navigation/main_scaffold.dart'; // Import MainScaffold
 
 void main() {
@@ -70,8 +71,7 @@ class _MyAppState extends ConsumerState<MyApp> {
   // }
 
   final List<Widget> pages = [
-    // TODO: Add actual screens for each navigation item
-    const Center(child: Text('Home Screen')), // Index 0
+    const HomeScreen(), // Index 0: Home Screen
     const CompanionListScreen(), // Index 1: Companion List Screen
     const Center(child: Text('Ticket Screen')), // Index 2
     const CommunityListScreen(), // Index 3: Community List Screen
