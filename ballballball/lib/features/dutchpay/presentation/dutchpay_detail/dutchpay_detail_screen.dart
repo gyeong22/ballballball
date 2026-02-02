@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../domain/entity/dutchpay_detail_entity.dart';
@@ -45,6 +46,8 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(dutchpayDetailNotifierProvider);
     final detail = state.detail;
+    final authState = ref.watch(authNotifierProvider);
+    final currentUserId = authState.valueOrNull?.userId;
 
     return Scaffold(
       backgroundColor: const Color(0xFFEDEDED),
@@ -70,7 +73,8 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
           // 진행중인 정산만 취소 가능 (생성자만)
           if (detail != null &&
               detail.dutchpayStatus == DutchpayStatus.proceeding &&
-              detail.createdBy == detail.me.userId)
+              currentUserId != null &&
+              detail.createdBy == currentUserId)
             TextButton(
               onPressed: () => _showCancelDialog(detail),
               child: Text(
@@ -92,11 +96,15 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
       ),
       body: detail == null
           ? const Center(child: CircularProgressIndicator())
-          : _buildBody(state, detail),
+          : _buildBody(state, detail, currentUserId),
     );
   }
 
-  Widget _buildBody(dynamic state, DutchpayDetailEntity detail) {
+  Widget _buildBody(
+    dynamic state,
+    DutchpayDetailEntity detail,
+    int? currentUserId,
+  ) {
     return Column(
       children: [
         DutchpayAmountHeader(
@@ -148,7 +156,7 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
                   orElse: () =>
                       const DutchpaySplitEntity(userId: 0, amount: 0),
                 );
-                final nickname = _findNickname(payment.userId);
+                final nickname = _findNickname(payment.userId, currentUserId);
                 return DutchpayPaymentTile(
                   nickname: nickname,
                   amount: '${_formatAmount(split.amount)}원',
@@ -156,7 +164,8 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
                       ? _formatShortDate(payment.paidAt!)
                       : null,
                   trailing: payment.paymentStatus.isUnsettled
-                      ? (payment.userId == detail.me.userId
+                      ? (currentUserId != null &&
+                              payment.userId == currentUserId
                           ? _buildTransferButton(detail, split.amount)
                           : _buildNotifyButton())
                       : null,
@@ -188,11 +197,12 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
     9: '만다린',
   };
 
-  String _findNickname(int userId) {
+  String _findNickname(int userId, int? currentUserId) {
     if (widget.membersFromInput != null) {
       final found = widget.membersFromInput!.where((m) => m.userId == userId);
       if (found.isNotEmpty) return found.first.nickname;
     }
+    if (currentUserId != null && userId == currentUserId) return '나';
     return _mockNicknames[userId] ?? '멤버 $userId';
   }
 
