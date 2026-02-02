@@ -12,7 +12,12 @@ import 'dutchpay_list_provider.dart';
 import 'dutchpay_list_state.dart';
 
 class DutchpayListScreen extends ConsumerStatefulWidget {
-  const DutchpayListScreen({super.key});
+  final int companionId;
+
+  const DutchpayListScreen({
+    super.key,
+    required this.companionId,
+  });
 
   @override
   ConsumerState<DutchpayListScreen> createState() => _DutchpayListScreenState();
@@ -145,7 +150,9 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
 
   void _onCreateDutchpay() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const MemberSelectScreen()),
+      MaterialPageRoute(
+        builder: (_) => MemberSelectScreen(companionId: widget.companionId),
+      ),
     );
   }
 

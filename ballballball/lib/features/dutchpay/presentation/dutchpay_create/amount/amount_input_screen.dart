@@ -13,8 +13,13 @@ import '../member/member_select_state.dart';
 
 class AmountInputScreen extends ConsumerStatefulWidget {
   final List<DutchpayMember> members;
+  final int companionId;
 
-  const AmountInputScreen({super.key, required this.members});
+  const AmountInputScreen({
+    super.key,
+    required this.members,
+    required this.companionId,
+  });
 
   @override
   ConsumerState<AmountInputScreen> createState() => _AmountInputScreenState();
@@ -116,10 +121,20 @@ class _AmountInputScreenState extends ConsumerState<AmountInputScreen> {
                     final dutchpayId = await ref
                         .read(amountInputNotifierProvider.notifier)
                         .createDutchpay(
-                          companionId: 55, // TODO: 실제 companionId 전달
+                          companionId: widget.companionId,
                           title: '더치페이',
                         );
-                    if (!context.mounted || dutchpayId == null) return;
+                    if (!context.mounted) return;
+                    if (dutchpayId == null) {
+                      final errorMsg = ref.read(amountInputNotifierProvider).errorMessage;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(errorMsg ?? '정산 요청에 실패했습니다'),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                      return;
+                    }
                     Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(
                         builder: (_) => DutchpaySuccessScreen(

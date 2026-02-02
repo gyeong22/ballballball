@@ -9,11 +9,16 @@ import '../amount/amount_input_screen.dart';
 import 'member_select_provider.dart';
 
 class MemberSelectScreen extends ConsumerWidget {
-  const MemberSelectScreen({super.key});
+  final int companionId;
+
+  const MemberSelectScreen({
+    super.key,
+    required this.companionId,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(memberSelectNotifierProvider);
+    final state = ref.watch(memberSelectNotifierProvider(companionId));
 
     return Scaffold(
       backgroundColor: AppColorStyles.white,
@@ -59,7 +64,7 @@ class MemberSelectScreen extends ConsumerWidget {
                   profileImageUrl: member.profileImageUrl,
                   trailing: MemberRemoveButton(
                     onPressed: () => ref
-                        .read(memberSelectNotifierProvider.notifier)
+                        .read(memberSelectNotifierProvider(companionId).notifier)
                         .removeMember(member.userId),
                   ),
                 )),
@@ -72,6 +77,7 @@ class MemberSelectScreen extends ConsumerWidget {
                   MaterialPageRoute(
                     builder: (_) => AmountInputScreen(
                       members: state.members,
+                      companionId: companionId,
                     ),
                   ),
                 );

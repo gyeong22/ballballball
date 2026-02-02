@@ -7,9 +7,9 @@ part of 'dutchpay_list_provider.dart';
 // **************************************************************************
 
 String _$dutchpayDataSourceHash() =>
-    r'e0f41c374b3e64739420f5e4a538a8960e0d8773';
+    r'5fa34782698ee0c48de21d84e0a00fc565dc077d';
 
-/// Mock DataSource Provider (결제 흐름 테스트용)
+/// DataSource Provider
 ///
 /// Copied from [dutchpayDataSource].
 @ProviderFor(dutchpayDataSource)

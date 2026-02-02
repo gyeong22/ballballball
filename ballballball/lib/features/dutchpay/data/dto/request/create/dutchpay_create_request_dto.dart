@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'dutchpay_create_request_dto.freezed.dart';
 part 'dutchpay_create_request_dto.g.dart';
 
-@freezed
+@Freezed(toJson: true)
 class DutchpayCreateRequestDto with _$DutchpayCreateRequestDto {
   const factory DutchpayCreateRequestDto({
     required String title,

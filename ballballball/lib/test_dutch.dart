@@ -24,7 +24,7 @@ class DutchTestApp extends ConsumerWidget {
         useMaterial3: true,
       ),
       home: isLoggedIn
-          ? const DutchpayListScreen()
+          ? const DutchpayListScreen(companionId: 1) // 테스트용 companionId
           : const _LoginWrapper(),
     );
   }

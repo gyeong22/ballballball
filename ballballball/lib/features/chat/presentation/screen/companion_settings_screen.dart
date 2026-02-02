@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
+import '../../../dutchpay/presentation/dutchpay_list/dutchpay_list_screen.dart';
 import '../../domain/entity/chat_room_entity.dart';
 import '../provider/chat_room_provider.dart';
 import 'join_requests_screen.dart';
@@ -70,6 +71,23 @@ class CompanionSettingsScreen extends ConsumerWidget {
 
           const SizedBox(height: 16),
 
+          // 더치페이 (모든 참가자 사용 가능)
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: AppColorStyles.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: _buildMenuItem(
+              context: context,
+              icon: Icons.payments_outlined,
+              title: '더치페이',
+              subtitle: '동행원들과 정산하기',
+              onTap: () => _handleSeparateSettlement(context),
+            ),
+          ),
+          const SizedBox(height: 16),
+
           // 방장 전용 메뉴
           if (isHost) ...[
             _buildSection(
@@ -102,20 +120,6 @@ class CompanionSettingsScreen extends ConsumerWidget {
                     onTap: () => _handleCloseCompanion(context, ref),
                   ),
                 ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: AppColorStyles.white,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: _buildMenuItem(
-                context: context,
-                icon: Icons.payments_outlined,
-                title: '더치페이',
-                onTap: () => _handleSeparateSettlement(context),
               ),
             ),
             const SizedBox(height: 16),
@@ -363,11 +367,9 @@ class CompanionSettingsScreen extends ConsumerWidget {
 
   /// 더치페이
   void _handleSeparateSettlement(BuildContext context) {
-    // TODO: 더치페이 화면으로 이동
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('더치페이 기능은 준비 중입니다'),
-        behavior: SnackBarBehavior.floating,
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => DutchpayListScreen(companionId: companionId),
       ),
     );
   }

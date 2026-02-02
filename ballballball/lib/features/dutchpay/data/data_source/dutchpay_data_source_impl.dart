@@ -21,9 +21,15 @@ class DutchpayDataSourceImpl implements DutchpayDataSource {
     required int companionId,
     required DutchpayCreateRequestDto request,
   }) async {
+    // payments 배열의 중첩 객체를 올바른 JSON으로 변환
+    final requestData = {
+      'title': request.title,
+      'expiresAt': request.expiresAt,
+      'payments': request.payments.map((p) => p.toJson()).toList(),
+    };
     final response = await _dio.post(
       '/api/v1/companions/$companionId/dutchpays',
-      data: request.toJson(),
+      data: requestData,
     );
     final data = _extractData(response.data);
     return DutchpayCreateResponseDto.fromJson(data);
