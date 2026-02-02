@@ -125,8 +125,8 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
               DutchpayStatusTab(
                 selectedIndex: state.selectedTabIndex,
                 tabs: [
-                  DutchpayTabItem(label: '미정산', count: state.unsettledCount),
-                  DutchpayTabItem(label: '정산완료', count: state.settledCount),
+                  DutchpayTabItem(label: '미결제', count: state.unsettledCount),
+                  DutchpayTabItem(label: '결제완료', count: state.settledCount),
                 ],
                 onTabChanged: (index) => ref
                     .read(dutchpayDetailNotifierProvider.notifier)
