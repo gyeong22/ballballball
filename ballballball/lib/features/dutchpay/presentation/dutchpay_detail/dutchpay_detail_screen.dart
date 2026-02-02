@@ -55,7 +55,10 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
         leading: IconButton(
           icon: const Icon(Icons.chevron_left, color: AppColorStyles.black),
           onPressed: () {
-            ref.read(dutchpayListNotifierProvider.notifier).loadDutchpays(refresh: true);
+            ref.read(dutchpayListNotifierProvider.notifier).loadDutchpays(
+                  refresh: true,
+                  companionId: detail?.companionId,
+                );
             Navigator.of(context).pop();
           },
         ),

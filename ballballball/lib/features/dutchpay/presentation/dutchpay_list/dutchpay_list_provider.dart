@@ -5,6 +5,7 @@ import '../../data/data_source/dutchpay_data_source.dart';
 import '../../data/data_source/dutchpay_data_source_impl.dart';
 import '../../data/data_source/mock_dutchpay_data_source.dart';
 import '../../data/dutchpay_repository_impl.dart';
+import '../../domain/entity/dutchpay_summary_entity.dart';
 import '../../domain/repository/dutchpay_repository.dart';
 import 'dutchpay_list_state.dart';
 
@@ -36,7 +37,10 @@ class DutchpayListNotifier extends _$DutchpayListNotifier {
     return const DutchpayListState();
   }
 
-  Future<void> loadDutchpays({bool refresh = false}) async {
+  Future<void> loadDutchpays({
+    bool refresh = false,
+    int? companionId,
+  }) async {
     if (!refresh && state.isLoading) return;
 
     state = state.copyWith(
@@ -49,10 +53,14 @@ class DutchpayListNotifier extends _$DutchpayListNotifier {
           .read(dutchpayRepositoryProvider)
           .fetchDutchpayList();
 
+      final filtered = companionId == null
+          ? result
+          : await _filterByCompanionId(result, companionId);
+
       state = state.copyWith(
         isLoading: false,
         isInitialized: true,
-        dutchpays: result,
+        dutchpays: filtered,
       );
     } catch (e) {
       state = state.copyWith(
@@ -61,5 +69,25 @@ class DutchpayListNotifier extends _$DutchpayListNotifier {
         errorMessage: e.toString(),
       );
     }
+  }
+
+  Future<List<DutchpaySummaryEntity>> _filterByCompanionId(
+    List<DutchpaySummaryEntity> list,
+    int companionId,
+  ) async {
+    if (list.isEmpty) return list;
+
+    final repo = ref.read(dutchpayRepositoryProvider);
+    final matches = await Future.wait(list.map((summary) async {
+      try {
+        final detail =
+            await repo.fetchDutchpayDetail(dutchpayId: summary.dutchpayId);
+        return detail.companionId == companionId ? summary : null;
+      } catch (_) {
+        return null;
+      }
+    }));
+
+    return matches.whereType<DutchpaySummaryEntity>().toList();
   }
 }

@@ -28,7 +28,9 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
   void initState() {
     super.initState();
     Future.microtask(() {
-      ref.read(dutchpayListNotifierProvider.notifier).loadDutchpays();
+      ref
+          .read(dutchpayListNotifierProvider.notifier)
+          .loadDutchpays(companionId: widget.companionId);
     });
   }
 
@@ -93,7 +95,7 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
     return RefreshIndicator(
       onRefresh: () => ref
           .read(dutchpayListNotifierProvider.notifier)
-          .loadDutchpays(refresh: true),
+          .loadDutchpays(refresh: true, companionId: widget.companionId),
       child: ListView.builder(
         itemCount: dutchpays.length + 1,
         itemBuilder: (context, index) {
@@ -140,7 +142,7 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
           ElevatedButton(
             onPressed: () => ref
                 .read(dutchpayListNotifierProvider.notifier)
-                .loadDutchpays(refresh: true),
+                .loadDutchpays(refresh: true, companionId: widget.companionId),
             child: const Text('다시 시도'),
           ),
         ],
