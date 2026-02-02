@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 
 @Configuration
 public class GmsConfig {
-    @Bean
+    @Bean(name="gmsRestTemplate")
     public RestTemplate gmsRestTemplate(@Value("${gms.api-key}") String apiKey) {
         RestTemplate rt = new RestTemplate();
 
