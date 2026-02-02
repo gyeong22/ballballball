@@ -105,6 +105,20 @@ class CompanionSettingsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 16),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: AppColorStyles.white,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: _buildMenuItem(
+                context: context,
+                icon: Icons.payments_outlined,
+                title: '더치페이',
+                onTap: () => _handleSeparateSettlement(context),
+              ),
+            ),
+            const SizedBox(height: 16),
           ],
 
           // 일반 메뉴 (참가자용)
@@ -342,6 +356,17 @@ class CompanionSettingsScreen extends ConsumerWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('동행 글 수정 기능은 준비 중입니다'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  /// 더치페이
+  void _handleSeparateSettlement(BuildContext context) {
+    // TODO: 더치페이 화면으로 이동
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('더치페이 기능은 준비 중입니다'),
         behavior: SnackBarBehavior.floating,
       ),
     );
