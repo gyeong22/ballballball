@@ -18,6 +18,8 @@ final _privateConstructorUsedError = UnsupportedError(
 mixin _$AmountInputState {
   List<DutchpayMember> get members => throw _privateConstructorUsedError;
   Map<int, int> get amounts => throw _privateConstructorUsedError;
+  bool get isLoading => throw _privateConstructorUsedError;
+  String? get errorMessage => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $AmountInputStateCopyWith<AmountInputState> get copyWith =>
@@ -30,7 +32,11 @@ abstract class $AmountInputStateCopyWith<$Res> {
           AmountInputState value, $Res Function(AmountInputState) then) =
       _$AmountInputStateCopyWithImpl<$Res, AmountInputState>;
   @useResult
-  $Res call({List<DutchpayMember> members, Map<int, int> amounts});
+  $Res call(
+      {List<DutchpayMember> members,
+      Map<int, int> amounts,
+      bool isLoading,
+      String? errorMessage});
 }
 
 /// @nodoc
@@ -48,6 +54,8 @@ class _$AmountInputStateCopyWithImpl<$Res, $Val extends AmountInputState>
   $Res call({
     Object? members = null,
     Object? amounts = null,
+    Object? isLoading = null,
+    Object? errorMessage = freezed,
   }) {
     return _then(_value.copyWith(
       members: null == members
@@ -58,6 +66,14 @@ class _$AmountInputStateCopyWithImpl<$Res, $Val extends AmountInputState>
           ? _value.amounts
           : amounts // ignore: cast_nullable_to_non_nullable
               as Map<int, int>,
+      isLoading: null == isLoading
+          ? _value.isLoading
+          : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      errorMessage: freezed == errorMessage
+          ? _value.errorMessage
+          : errorMessage // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -70,7 +86,11 @@ abstract class _$$AmountInputStateImplCopyWith<$Res>
       __$$AmountInputStateImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({List<DutchpayMember> members, Map<int, int> amounts});
+  $Res call(
+      {List<DutchpayMember> members,
+      Map<int, int> amounts,
+      bool isLoading,
+      String? errorMessage});
 }
 
 /// @nodoc
@@ -86,6 +106,8 @@ class __$$AmountInputStateImplCopyWithImpl<$Res>
   $Res call({
     Object? members = null,
     Object? amounts = null,
+    Object? isLoading = null,
+    Object? errorMessage = freezed,
   }) {
     return _then(_$AmountInputStateImpl(
       members: null == members
@@ -96,6 +118,14 @@ class __$$AmountInputStateImplCopyWithImpl<$Res>
           ? _value._amounts
           : amounts // ignore: cast_nullable_to_non_nullable
               as Map<int, int>,
+      isLoading: null == isLoading
+          ? _value.isLoading
+          : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      errorMessage: freezed == errorMessage
+          ? _value.errorMessage
+          : errorMessage // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -105,7 +135,9 @@ class __$$AmountInputStateImplCopyWithImpl<$Res>
 class _$AmountInputStateImpl extends _AmountInputState {
   const _$AmountInputStateImpl(
       {final List<DutchpayMember> members = const [],
-      final Map<int, int> amounts = const {}})
+      final Map<int, int> amounts = const {},
+      this.isLoading = false,
+      this.errorMessage})
       : _members = members,
         _amounts = amounts,
         super._();
@@ -129,8 +161,14 @@ class _$AmountInputStateImpl extends _AmountInputState {
   }
 
   @override
+  @JsonKey()
+  final bool isLoading;
+  @override
+  final String? errorMessage;
+
+  @override
   String toString() {
-    return 'AmountInputState(members: $members, amounts: $amounts)';
+    return 'AmountInputState(members: $members, amounts: $amounts, isLoading: $isLoading, errorMessage: $errorMessage)';
   }
 
   @override
@@ -139,14 +177,20 @@ class _$AmountInputStateImpl extends _AmountInputState {
         (other.runtimeType == runtimeType &&
             other is _$AmountInputStateImpl &&
             const DeepCollectionEquality().equals(other._members, _members) &&
-            const DeepCollectionEquality().equals(other._amounts, _amounts));
+            const DeepCollectionEquality().equals(other._amounts, _amounts) &&
+            (identical(other.isLoading, isLoading) ||
+                other.isLoading == isLoading) &&
+            (identical(other.errorMessage, errorMessage) ||
+                other.errorMessage == errorMessage));
   }
 
   @override
   int get hashCode => Object.hash(
       runtimeType,
       const DeepCollectionEquality().hash(_members),
-      const DeepCollectionEquality().hash(_amounts));
+      const DeepCollectionEquality().hash(_amounts),
+      isLoading,
+      errorMessage);
 
   @JsonKey(ignore: true)
   @override
@@ -159,13 +203,19 @@ class _$AmountInputStateImpl extends _AmountInputState {
 abstract class _AmountInputState extends AmountInputState {
   const factory _AmountInputState(
       {final List<DutchpayMember> members,
-      final Map<int, int> amounts}) = _$AmountInputStateImpl;
+      final Map<int, int> amounts,
+      final bool isLoading,
+      final String? errorMessage}) = _$AmountInputStateImpl;
   const _AmountInputState._() : super._();
 
   @override
   List<DutchpayMember> get members;
   @override
   Map<int, int> get amounts;
+  @override
+  bool get isLoading;
+  @override
+  String? get errorMessage;
   @override
   @JsonKey(ignore: true)
   _$$AmountInputStateImplCopyWith<_$AmountInputStateImpl> get copyWith =>

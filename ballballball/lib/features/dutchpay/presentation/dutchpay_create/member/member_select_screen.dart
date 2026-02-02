@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_color_styles.dart';
-import '../../../../core/theme/app_fonts.dart';
-import '../../widgets/dutchpay_bottom_button.dart';
-import '../../widgets/dutchpay_member_tile.dart';
-import 'amount_input_screen.dart';
+import '../../../../../core/theme/app_color_styles.dart';
+import '../../../../../core/theme/app_fonts.dart';
+import '../../../widgets/dutchpay_bottom_button.dart';
+import '../../../widgets/dutchpay_member_tile.dart';
+import '../amount/amount_input_screen.dart';
 import 'member_select_provider.dart';
 
 class MemberSelectScreen extends ConsumerWidget {

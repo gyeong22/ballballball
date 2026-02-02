@@ -61,6 +61,7 @@ class DutchpayPaymentDto with _$DutchpayPaymentDto {
 @freezed
 class DutchpayMeDto with _$DutchpayMeDto {
   const factory DutchpayMeDto({
+    required int userId,
     required int amount,
     required String status,
   }) = _DutchpayMeDto;

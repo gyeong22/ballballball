@@ -32,6 +32,9 @@ class MockDutchpayDataSource implements DutchpayDataSource {
     ),
   ];
 
+  // 상세 정보 저장소
+  final Map<int, DutchpayDetailResponseDto> _detailMap = {};
+
   @override
   Future<DutchpayCreateResponseDto> createDutchpay({
     required int companionId,
@@ -59,6 +62,35 @@ class MockDutchpayDataSource implements DutchpayDataSource {
       totalCount: request.payments.length,
     ));
 
+    // 상세 정보도 저장
+    final firstUserId = request.payments.first.userId;
+    _detailMap[id] = DutchpayDetailResponseDto(
+      dutchpayId: id,
+      companionId: companionId,
+      createdBy: firstUserId,
+      title: request.title,
+      totalAmount: totalAmount,
+      status: 'PROCEEDING',
+      expiresAt: request.expiresAt,
+      createdAt: now,
+      progress: DutchpayProgressDto(
+        paidCount: 0,
+        totalCount: request.payments.length,
+        paidAmount: 0,
+      ),
+      splits: request.payments
+          .map((p) => DutchpaySplitDto(userId: p.userId, amount: p.amount))
+          .toList(),
+      payments: request.payments
+          .map((p) => DutchpayPaymentDto(userId: p.userId, status: 'READY'))
+          .toList(),
+      me: DutchpayMeDto(
+        userId: firstUserId,
+        amount: request.payments.first.amount,
+        status: 'READY',
+      ),
+    );
+
     return DutchpayCreateResponseDto(
       dutchpayId: id,
       status: 'PROCEEDING',
@@ -80,8 +112,14 @@ class MockDutchpayDataSource implements DutchpayDataSource {
   }) async {
     await _simulateDelay();
 
-    return DutchpayDetailResponseDto(
-      dutchpayId: dutchpayId,
+    // 저장된 상세 정보가 있으면 반환
+    if (_detailMap.containsKey(dutchpayId)) {
+      return _detailMap[dutchpayId]!;
+    }
+
+    // 기본 더치페이(ID: 101)의 하드코딩 데이터
+    return const DutchpayDetailResponseDto(
+      dutchpayId: 101,
       companionId: 55,
       createdBy: 3,
       title: '치킨 더치페이',
@@ -89,22 +127,22 @@ class MockDutchpayDataSource implements DutchpayDataSource {
       status: 'PROCEEDING',
       expiresAt: '2026-02-01T14:00:00+09:00',
       createdAt: '2026-01-27T14:33:00+09:00',
-      progress: const DutchpayProgressDto(
+      progress: DutchpayProgressDto(
         paidCount: 2,
         totalCount: 3,
         paidAmount: 25000,
       ),
-      splits: const [
+      splits: [
         DutchpaySplitDto(userId: 3, amount: 10000),
         DutchpaySplitDto(userId: 7, amount: 15000),
         DutchpaySplitDto(userId: 9, amount: 33000),
       ],
-      payments: const [
+      payments: [
         DutchpayPaymentDto(userId: 3, status: 'READY'),
         DutchpayPaymentDto(userId: 7, status: 'DONE'),
         DutchpayPaymentDto(userId: 9, status: 'DONE'),
       ],
-      me: const DutchpayMeDto(amount: 10000, status: 'READY'),
+      me: DutchpayMeDto(userId: 3, amount: 10000, status: 'READY'),
     );
   }
 

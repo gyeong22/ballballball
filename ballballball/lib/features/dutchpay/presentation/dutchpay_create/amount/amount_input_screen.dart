@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_color_styles.dart';
-import '../../../../core/theme/app_fonts.dart';
-import '../../widgets/dutchpay_amount_input.dart';
-import '../../widgets/dutchpay_bottom_button.dart';
-import 'dutchpay_confirm_sheet.dart';
-import '../../widgets/dutchpay_member_tile.dart';
-import '../dutchpay_detail/dutchpay_detail_screen.dart';
+import '../../../../../core/theme/app_color_styles.dart';
+import '../../../../../core/theme/app_fonts.dart';
+import '../../../widgets/dutchpay_amount_input.dart';
+import '../../../widgets/dutchpay_bottom_button.dart';
+import '../dutchpay/dutchpay_confirm_sheet.dart';
+import '../../../widgets/dutchpay_member_tile.dart';
+import '../dutchpay/dutchpay_success_screen.dart';
 import 'amount_input_provider.dart';
-import 'member_select_state.dart';
+import '../member/member_select_state.dart';
 
 class AmountInputScreen extends ConsumerStatefulWidget {
   final List<DutchpayMember> members;
@@ -112,19 +112,18 @@ class _AmountInputScreenState extends ConsumerState<AmountInputScreen> {
                   context: context,
                   totalAmount: totalAmount,
                   members: confirmMembers,
-                  onConfirm: () {
-                    final members = widget.members
-                        .map((m) => (
-                              userId: m.userId,
-                              nickname: m.nickname,
-                              profileImageUrl: m.profileImageUrl,
-                              amount: amounts[m.userId] ?? 0,
-                            ))
-                        .toList();
+                  onConfirm: () async {
+                    final dutchpayId = await ref
+                        .read(amountInputNotifierProvider.notifier)
+                        .createDutchpay(
+                          companionId: 55, // TODO: 실제 companionId 전달
+                          title: '더치페이',
+                        );
+                    if (!context.mounted || dutchpayId == null) return;
                     Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(
-                        builder: (_) => DutchpayDetailScreen(
-                          membersFromInput: members,
+                        builder: (_) => DutchpaySuccessScreen(
+                          dutchpayId: dutchpayId,
                         ),
                       ),
                       (route) => route.isFirst,

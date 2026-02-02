@@ -933,6 +933,7 @@ DutchpayMeDto _$DutchpayMeDtoFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$DutchpayMeDto {
+  int get userId => throw _privateConstructorUsedError;
   int get amount => throw _privateConstructorUsedError;
   String get status => throw _privateConstructorUsedError;
 
@@ -948,7 +949,7 @@ abstract class $DutchpayMeDtoCopyWith<$Res> {
           DutchpayMeDto value, $Res Function(DutchpayMeDto) then) =
       _$DutchpayMeDtoCopyWithImpl<$Res, DutchpayMeDto>;
   @useResult
-  $Res call({int amount, String status});
+  $Res call({int userId, int amount, String status});
 }
 
 /// @nodoc
@@ -964,10 +965,15 @@ class _$DutchpayMeDtoCopyWithImpl<$Res, $Val extends DutchpayMeDto>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? userId = null,
     Object? amount = null,
     Object? status = null,
   }) {
     return _then(_value.copyWith(
+      userId: null == userId
+          ? _value.userId
+          : userId // ignore: cast_nullable_to_non_nullable
+              as int,
       amount: null == amount
           ? _value.amount
           : amount // ignore: cast_nullable_to_non_nullable
@@ -988,7 +994,7 @@ abstract class _$$DutchpayMeDtoImplCopyWith<$Res>
       __$$DutchpayMeDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({int amount, String status});
+  $Res call({int userId, int amount, String status});
 }
 
 /// @nodoc
@@ -1002,10 +1008,15 @@ class __$$DutchpayMeDtoImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? userId = null,
     Object? amount = null,
     Object? status = null,
   }) {
     return _then(_$DutchpayMeDtoImpl(
+      userId: null == userId
+          ? _value.userId
+          : userId // ignore: cast_nullable_to_non_nullable
+              as int,
       amount: null == amount
           ? _value.amount
           : amount // ignore: cast_nullable_to_non_nullable
@@ -1021,11 +1032,14 @@ class __$$DutchpayMeDtoImplCopyWithImpl<$Res>
 /// @nodoc
 @JsonSerializable()
 class _$DutchpayMeDtoImpl implements _DutchpayMeDto {
-  const _$DutchpayMeDtoImpl({required this.amount, required this.status});
+  const _$DutchpayMeDtoImpl(
+      {required this.userId, required this.amount, required this.status});
 
   factory _$DutchpayMeDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$DutchpayMeDtoImplFromJson(json);
 
+  @override
+  final int userId;
   @override
   final int amount;
   @override
@@ -1033,7 +1047,7 @@ class _$DutchpayMeDtoImpl implements _DutchpayMeDto {
 
   @override
   String toString() {
-    return 'DutchpayMeDto(amount: $amount, status: $status)';
+    return 'DutchpayMeDto(userId: $userId, amount: $amount, status: $status)';
   }
 
   @override
@@ -1041,13 +1055,14 @@ class _$DutchpayMeDtoImpl implements _DutchpayMeDto {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$DutchpayMeDtoImpl &&
+            (identical(other.userId, userId) || other.userId == userId) &&
             (identical(other.amount, amount) || other.amount == amount) &&
             (identical(other.status, status) || other.status == status));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, amount, status);
+  int get hashCode => Object.hash(runtimeType, userId, amount, status);
 
   @JsonKey(ignore: true)
   @override
@@ -1065,12 +1080,15 @@ class _$DutchpayMeDtoImpl implements _DutchpayMeDto {
 
 abstract class _DutchpayMeDto implements DutchpayMeDto {
   const factory _DutchpayMeDto(
-      {required final int amount,
+      {required final int userId,
+      required final int amount,
       required final String status}) = _$DutchpayMeDtoImpl;
 
   factory _DutchpayMeDto.fromJson(Map<String, dynamic> json) =
       _$DutchpayMeDtoImpl.fromJson;
 
+  @override
+  int get userId;
   @override
   int get amount;
   @override

@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'member_select_state.dart';
+import '../member/member_select_state.dart';
 
 part 'amount_input_state.freezed.dart';
 
@@ -11,6 +11,8 @@ class AmountInputState with _$AmountInputState {
   const factory AmountInputState({
     @Default([]) List<DutchpayMember> members,
     @Default({}) Map<int, int> amounts,
+    @Default(false) bool isLoading,
+    String? errorMessage,
   }) = _AmountInputState;
 
   /// 전체 금액 합계

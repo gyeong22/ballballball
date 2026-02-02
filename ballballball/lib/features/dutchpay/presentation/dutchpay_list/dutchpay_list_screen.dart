@@ -6,7 +6,7 @@ import '../../../../core/theme/app_fonts.dart';
 import '../../domain/entity/dutchpay_summary_entity.dart';
 import '../../widgets/dutchpay_empty_state.dart';
 import '../../widgets/dutchpay_settlement_card.dart';
-import '../dutchpay_create/member_select_screen.dart';
+import '../dutchpay_create/member/member_select_screen.dart';
 import '../dutchpay_detail/dutchpay_detail_screen.dart';
 import 'dutchpay_list_provider.dart';
 import 'dutchpay_list_state.dart';
