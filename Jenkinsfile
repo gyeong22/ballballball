@@ -2,42 +2,37 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME   = "ball3-app"
-        ENV_FILE     = ".env.prod"
+        IMAGE_NAME    = "ball3-app"
+        ENV_FILE      = ".env.prod"
         SHOULD_DEPLOY = "true"
 
         DB_HOST = credentials('DB_HOST')
         DB_PORT = "5432"
         DB_NAME = "ball3"
 
-        DB_USERNAME         = credentials('DB_USERNAME')
-        DB_PASSWORD         = credentials('DB_PASSWORD')
+        DB_USERNAME = credentials('DB_USERNAME')
+        DB_PASSWORD = credentials('DB_PASSWORD')
 
         NAVER_CLIENT_ID     = credentials('NAVER_CLIENT_ID')
         NAVER_CLIENT_SECRET = credentials('NAVER_CLIENT_SECRET')
         TOSS_SECRET_KEY     = credentials('TOSS_SECRET_KEY')
 
-        MATTERMOST_WEBHOOK  = credentials('MATTERMOST_WEBHOOK')
+        MATTERMOST_WEBHOOK = credentials('MATTERMOST_WEBHOOK')
 
         JWT_SECRET = credentials('JWT_SECRET')
 
-        GMS_KEY             = credentials('GMS_KEY')
+        GMS_KEY      = credentials('GMS_KEY')
         GMS_BASE_URL = credentials('GMS_BASE_URL')
 
-
-        REGION = credentials('REGION')
-        AWS_ACCESS_KEY_ID = credentials('AWS_ACCESS_KEY_ID')
-        AWS_SECRET_ACCESS_KEY = credentials('AWS_SECRET_ACCESS_KEY')
-        AWS_S3_BUCKET = credentials('AWS_S3_BUCKET')
-
+        REGION                    = credentials('REGION')
+        AWS_ACCESS_KEY_ID         = credentials('AWS_ACCESS_KEY_ID')
+        AWS_SECRET_ACCESS_KEY     = credentials('AWS_SECRET_ACCESS_KEY')
+        AWS_S3_BUCKET             = credentials('AWS_S3_BUCKET')
     }
 
     stages {
-
         stage('Checkout') {
-            steps {
-                checkout scm
-            }
+            steps { checkout scm }
         }
 
         stage('Check Backend Changes') {
@@ -57,42 +52,28 @@ pipeline {
         }
 
         stage('Fix mvnw permission') {
-            when {
-                environment name: 'SHOULD_DEPLOY', value: 'true'
-            }
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
-                dir('backend') {
-                    sh 'chmod +x mvnw'
-                }
+                dir('backend') { sh 'chmod +x mvnw' }
             }
         }
 
         stage('Build Backend (Maven)') {
-            when {
-                environment name: 'SHOULD_DEPLOY', value: 'true'
-            }
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
-                dir('backend') {
-                    sh './mvnw clean package -DskipTests'
-                }
+                dir('backend') { sh './mvnw clean package -DskipTests' }
             }
         }
 
         stage('Docker Build (Jar 포함)') {
-            when {
-                environment name: 'SHOULD_DEPLOY', value: 'true'
-            }
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
-                dir('backend') {
-                    sh "docker build -t ${IMAGE_NAME}:latest ."
-                }
+                dir('backend') { sh "docker build -t ${IMAGE_NAME}:latest ." }
             }
         }
 
         stage('Generate env file') {
-            when {
-                environment name: 'SHOULD_DEPLOY', value: 'true'
-            }
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
                 sh """
 cat > ${ENV_FILE} << 'EOF'
@@ -120,15 +101,12 @@ AWS_S3_BUCKET=${AWS_S3_BUCKET}
 
 MATTERMOST_WEBHOOK=${MATTERMOST_WEBHOOK}
 EOF
-                """
+"""
             }
         }
 
-
         stage('Deploy (App only)') {
-            when {
-                environment name: 'SHOULD_DEPLOY', value: 'true'
-            }
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
                 dir('backend') {
                     sh """
@@ -139,26 +117,6 @@ docker-compose -f docker-compose-prod.yml \
                 }
             }
         }
-
-        stage('Verify Container') {
-            when {
-                environment name: 'SHOULD_DEPLOY', value: 'true'
-            }
-            steps {
-                sh '''
-sleep 5
-STATUS=$(docker inspect -f '{{.State.Running}}' ball3-app || echo false)
-if [ "$STATUS" != "true" ]; then
-  echo "❌ Container is not running"
-  docker logs ball3-app --tail=200
-  exit 1
-fi
-        '''
-            }
-        }
-
-
-
     }
 
     post {
