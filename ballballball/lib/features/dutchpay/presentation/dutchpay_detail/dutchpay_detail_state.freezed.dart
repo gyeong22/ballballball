@@ -22,6 +22,8 @@ mixin _$DutchpayDetailState {
   String? get errorMessage => throw _privateConstructorUsedError;
   DutchpayRefundSummaryEntity? get refundSummary =>
       throw _privateConstructorUsedError;
+  int? get currentUserId => throw _privateConstructorUsedError;
+  Map<int, String> get nicknameCache => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $DutchpayDetailStateCopyWith<DutchpayDetailState> get copyWith =>
@@ -39,7 +41,9 @@ abstract class $DutchpayDetailStateCopyWith<$Res> {
       DutchpayDetailEntity? detail,
       int selectedTabIndex,
       String? errorMessage,
-      DutchpayRefundSummaryEntity? refundSummary});
+      DutchpayRefundSummaryEntity? refundSummary,
+      int? currentUserId,
+      Map<int, String> nicknameCache});
 }
 
 /// @nodoc
@@ -60,6 +64,8 @@ class _$DutchpayDetailStateCopyWithImpl<$Res, $Val extends DutchpayDetailState>
     Object? selectedTabIndex = null,
     Object? errorMessage = freezed,
     Object? refundSummary = freezed,
+    Object? currentUserId = freezed,
+    Object? nicknameCache = null,
   }) {
     return _then(_value.copyWith(
       isLoading: null == isLoading
@@ -82,6 +88,14 @@ class _$DutchpayDetailStateCopyWithImpl<$Res, $Val extends DutchpayDetailState>
           ? _value.refundSummary
           : refundSummary // ignore: cast_nullable_to_non_nullable
               as DutchpayRefundSummaryEntity?,
+      currentUserId: freezed == currentUserId
+          ? _value.currentUserId
+          : currentUserId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      nicknameCache: null == nicknameCache
+          ? _value.nicknameCache
+          : nicknameCache // ignore: cast_nullable_to_non_nullable
+              as Map<int, String>,
     ) as $Val);
   }
 }
@@ -99,7 +113,9 @@ abstract class _$$DutchpayDetailStateImplCopyWith<$Res>
       DutchpayDetailEntity? detail,
       int selectedTabIndex,
       String? errorMessage,
-      DutchpayRefundSummaryEntity? refundSummary});
+      DutchpayRefundSummaryEntity? refundSummary,
+      int? currentUserId,
+      Map<int, String> nicknameCache});
 }
 
 /// @nodoc
@@ -118,6 +134,8 @@ class __$$DutchpayDetailStateImplCopyWithImpl<$Res>
     Object? selectedTabIndex = null,
     Object? errorMessage = freezed,
     Object? refundSummary = freezed,
+    Object? currentUserId = freezed,
+    Object? nicknameCache = null,
   }) {
     return _then(_$DutchpayDetailStateImpl(
       isLoading: null == isLoading
@@ -140,6 +158,14 @@ class __$$DutchpayDetailStateImplCopyWithImpl<$Res>
           ? _value.refundSummary
           : refundSummary // ignore: cast_nullable_to_non_nullable
               as DutchpayRefundSummaryEntity?,
+      currentUserId: freezed == currentUserId
+          ? _value.currentUserId
+          : currentUserId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      nicknameCache: null == nicknameCache
+          ? _value._nicknameCache
+          : nicknameCache // ignore: cast_nullable_to_non_nullable
+              as Map<int, String>,
     ));
   }
 }
@@ -152,8 +178,11 @@ class _$DutchpayDetailStateImpl extends _DutchpayDetailState {
       this.detail,
       this.selectedTabIndex = 0,
       this.errorMessage,
-      this.refundSummary})
-      : super._();
+      this.refundSummary,
+      this.currentUserId,
+      final Map<int, String> nicknameCache = const {}})
+      : _nicknameCache = nicknameCache,
+        super._();
 
   @override
   @JsonKey()
@@ -167,10 +196,20 @@ class _$DutchpayDetailStateImpl extends _DutchpayDetailState {
   final String? errorMessage;
   @override
   final DutchpayRefundSummaryEntity? refundSummary;
+  @override
+  final int? currentUserId;
+  final Map<int, String> _nicknameCache;
+  @override
+  @JsonKey()
+  Map<int, String> get nicknameCache {
+    if (_nicknameCache is EqualUnmodifiableMapView) return _nicknameCache;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(_nicknameCache);
+  }
 
   @override
   String toString() {
-    return 'DutchpayDetailState(isLoading: $isLoading, detail: $detail, selectedTabIndex: $selectedTabIndex, errorMessage: $errorMessage, refundSummary: $refundSummary)';
+    return 'DutchpayDetailState(isLoading: $isLoading, detail: $detail, selectedTabIndex: $selectedTabIndex, errorMessage: $errorMessage, refundSummary: $refundSummary, currentUserId: $currentUserId, nicknameCache: $nicknameCache)';
   }
 
   @override
@@ -186,12 +225,23 @@ class _$DutchpayDetailStateImpl extends _DutchpayDetailState {
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
             (identical(other.refundSummary, refundSummary) ||
-                other.refundSummary == refundSummary));
+                other.refundSummary == refundSummary) &&
+            (identical(other.currentUserId, currentUserId) ||
+                other.currentUserId == currentUserId) &&
+            const DeepCollectionEquality()
+                .equals(other._nicknameCache, _nicknameCache));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, isLoading, detail,
-      selectedTabIndex, errorMessage, refundSummary);
+  int get hashCode => Object.hash(
+      runtimeType,
+      isLoading,
+      detail,
+      selectedTabIndex,
+      errorMessage,
+      refundSummary,
+      currentUserId,
+      const DeepCollectionEquality().hash(_nicknameCache));
 
   @JsonKey(ignore: true)
   @override
@@ -203,12 +253,13 @@ class _$DutchpayDetailStateImpl extends _DutchpayDetailState {
 
 abstract class _DutchpayDetailState extends DutchpayDetailState {
   const factory _DutchpayDetailState(
-          {final bool isLoading,
-          final DutchpayDetailEntity? detail,
-          final int selectedTabIndex,
-          final String? errorMessage,
-          final DutchpayRefundSummaryEntity? refundSummary}) =
-      _$DutchpayDetailStateImpl;
+      {final bool isLoading,
+      final DutchpayDetailEntity? detail,
+      final int selectedTabIndex,
+      final String? errorMessage,
+      final DutchpayRefundSummaryEntity? refundSummary,
+      final int? currentUserId,
+      final Map<int, String> nicknameCache}) = _$DutchpayDetailStateImpl;
   const _DutchpayDetailState._() : super._();
 
   @override
@@ -221,6 +272,10 @@ abstract class _DutchpayDetailState extends DutchpayDetailState {
   String? get errorMessage;
   @override
   DutchpayRefundSummaryEntity? get refundSummary;
+  @override
+  int? get currentUserId;
+  @override
+  Map<int, String> get nicknameCache;
   @override
   @JsonKey(ignore: true)
   _$$DutchpayDetailStateImplCopyWith<_$DutchpayDetailStateImpl> get copyWith =>

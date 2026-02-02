@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/auth/auth_provider.dart';
+import '../../../chat/presentation/provider/chat_room_provider.dart';
 import '../../domain/entity/dutchpay_detail_entity.dart';
 import '../dutchpay_list/dutchpay_list_provider.dart';
 import 'dutchpay_detail_state.dart';
@@ -11,21 +12,27 @@ part 'dutchpay_detail_provider.g.dart';
 class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
   @override
   DutchpayDetailState build() {
-    return const DutchpayDetailState();
+    final authState = ref.watch(authNotifierProvider).valueOrNull;
+    return DutchpayDetailState(currentUserId: authState?.userId);
   }
 
-  /// 금액입력 화면에서 넘어올 때 (mock)
+  /// 금액입력 화면에서 넘어올 때
   void initFromAmountInput({
     required List<({int userId, String nickname, String? profileImageUrl, int amount})> members,
   }) {
     final totalAmount = members.fold<int>(0, (sum, m) => sum + m.amount);
     final now = DateTime.now();
-    // 첫 번째 멤버를 "나"로 설정
     final myMember = members.first;
+
+    // 닉네임 캐시 생성
+    final nicknameCache = <int, String>{
+      for (final m in members) m.userId: m.nickname,
+    };
+
     final detail = DutchpayDetailEntity(
       dutchpayId: 101,
       companionId: 0,
-      createdBy: 0,
+      createdBy: state.currentUserId ?? 0,
       title: '더치페이',
       totalAmount: totalAmount,
       status: 'PROCEEDING',
@@ -47,19 +54,55 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
         status: 'READY',
       ),
     );
-    state = state.copyWith(detail: detail);
+
+    state = state.copyWith(detail: detail, nicknameCache: nicknameCache);
   }
 
-  /// 목록에서 상세 조회 (mock)
-  Future<void> loadDetail(int dutchpayId) async {
+  /// 상세 조회
+  Future<void> loadDetail(int dutchpayId, {int? companionId}) async {
     try {
       final detail = await ref
           .read(dutchpayRepositoryProvider)
           .fetchDutchpayDetail(dutchpayId: dutchpayId);
-      state = state.copyWith(detail: detail);
+
+      // companionId가 있으면 닉네임 캐시 업데이트
+      final effectiveCompanionId = companionId ?? detail.companionId;
+      final nicknameCache = await _buildNicknameCache(effectiveCompanionId, detail);
+
+      state = state.copyWith(detail: detail, nicknameCache: nicknameCache);
     } catch (e) {
       state = state.copyWith(errorMessage: e.toString());
     }
+  }
+
+  /// 채팅방 참가자에서 닉네임 캐시 생성
+  Future<Map<int, String>> _buildNicknameCache(int companionId, DutchpayDetailEntity detail) async {
+    final cache = Map<int, String>.from(state.nicknameCache);
+
+    try {
+      final chatRoomState = ref.read(chatRoomNotifierProvider(companionId));
+      chatRoomState.maybeWhen(
+        loaded: (room, messages, isLoading) {
+          for (final participant in room.participants) {
+            final participantId = int.tryParse(participant.id);
+            if (participantId != null) {
+              cache[participantId] = participant.nickname;
+            }
+          }
+        },
+        orElse: () {},
+      );
+    } catch (_) {
+      // 채팅방 로드 실패 시 무시
+    }
+
+    return cache;
+  }
+
+  /// 닉네임 캐시 업데이트 (외부에서 호출용)
+  void updateNicknameCache(Map<int, String> nicknames) {
+    final updatedCache = Map<int, String>.from(state.nicknameCache)..addAll(nicknames);
+    state = state.copyWith(nicknameCache: updatedCache);
   }
 
   /// 결제 완료 후 로컬 상태 업데이트 (mock - 미정산→정산완료)
@@ -67,10 +110,8 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
     final detail = state.detail;
     if (detail == null) return;
 
-    final authState = ref.read(authNotifierProvider).valueOrNull;
-    final currentUserId = authState?.userId;
-    final myUserId =
-        detail.me.userId != 0 ? detail.me.userId : (currentUserId ?? 0);
+    final currentUserId = state.currentUserId;
+    final myUserId = detail.me.userId != 0 ? detail.me.userId : (currentUserId ?? 0);
 
     final now = DateTime.now().toIso8601String();
     final updatedPayments = detail.payments.map((p) {
@@ -137,7 +178,6 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
             cancelReason: cancelReason,
           );
 
-      // 취소 성공 시 상태 업데이트
       final updatedDetail = DutchpayDetailEntity(
         dutchpayId: detail.dutchpayId,
         companionId: detail.companionId,

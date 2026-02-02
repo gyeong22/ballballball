@@ -7,7 +7,7 @@ part of 'dutchpay_detail_provider.dart';
 // **************************************************************************
 
 String _$dutchpayDetailNotifierHash() =>
-    r'1ab80033a4a9f47925f2f0138880ccc80ffef922';
+    r'5c249bccc1c83498c323dd851f8d97a637c03cff';
 
 /// See also [DutchpayDetailNotifier].
 @ProviderFor(DutchpayDetailNotifier)

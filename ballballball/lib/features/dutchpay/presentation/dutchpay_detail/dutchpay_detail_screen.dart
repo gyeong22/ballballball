@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../chat/presentation/provider/chat_room_provider.dart';
@@ -17,6 +16,7 @@ import '../../widgets/dutchpay_settled_banner.dart';
 import '../dutchpay_list/dutchpay_list_provider.dart';
 import '../payment/toss_payment_screen.dart';
 import 'dutchpay_detail_provider.dart';
+import 'dutchpay_detail_state.dart';
 
 class DutchpayDetailScreen extends ConsumerStatefulWidget {
   final List<({int userId, String nickname, String? profileImageUrl, int amount})>? membersFromInput;
@@ -48,7 +48,7 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
     if (widget.membersFromInput != null) {
       notifier.initFromAmountInput(members: widget.membersFromInput!);
     } else if (widget.dutchpayId != null) {
-      notifier.loadDetail(widget.dutchpayId!);
+      notifier.loadDetail(widget.dutchpayId!, companionId: widget.companionId);
       _startAutoRefresh();
     }
   }
@@ -60,7 +60,10 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
         final state = ref.read(dutchpayDetailNotifierProvider);
         final status = state.detail?.dutchpayStatus;
         if (status == null || status == DutchpayStatus.proceeding) {
-          ref.read(dutchpayDetailNotifierProvider.notifier).loadDetail(widget.dutchpayId!);
+          ref.read(dutchpayDetailNotifierProvider.notifier).loadDetail(
+                widget.dutchpayId!,
+                companionId: widget.companionId,
+              );
         }
       }
     });
@@ -76,24 +79,38 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(dutchpayDetailNotifierProvider);
     final detail = state.detail;
-    final authState = ref.watch(authNotifierProvider);
-    final currentUserId = authState.valueOrNull?.userId;
 
+    // 채팅방 로드 시 닉네임 캐시 업데이트
     final companionId = widget.companionId ?? detail?.companionId;
     if (companionId != null) {
-      ref.watch(chatRoomNotifierProvider(companionId));
+      final chatRoomState = ref.watch(chatRoomNotifierProvider(companionId));
+      chatRoomState.maybeWhen(
+        loaded: (room, messages, isLoading) {
+          final nicknames = <int, String>{};
+          for (final p in room.participants) {
+            final id = int.tryParse(p.id);
+            if (id != null) nicknames[id] = p.nickname;
+          }
+          if (nicknames.isNotEmpty) {
+            Future.microtask(() {
+              ref.read(dutchpayDetailNotifierProvider.notifier).updateNicknameCache(nicknames);
+            });
+          }
+        },
+        orElse: () {},
+      );
     }
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
-      appBar: _buildAppBar(detail, currentUserId),
+      appBar: _buildAppBar(state),
       body: detail == null
           ? const Center(child: CircularProgressIndicator())
-          : _buildBody(state, detail, currentUserId),
+          : _buildBody(state, detail),
     );
   }
 
-  PreferredSizeWidget _buildAppBar(DutchpayDetailEntity? detail, int? currentUserId) {
+  PreferredSizeWidget _buildAppBar(DutchpayDetailState state) {
     return AppBar(
       leading: IconButton(
         icon: const Icon(Icons.chevron_left, color: AppColorStyles.black),
@@ -102,9 +119,9 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
       backgroundColor: AppColorStyles.white,
       elevation: 0,
       actions: [
-        if (_canCancel(detail, currentUserId))
+        if (state.canCancel)
           TextButton(
-            onPressed: () => _handleCancel(detail!),
+            onPressed: _handleCancel,
             child: Text(
               '취소',
               style: PretendardTextStyle.medium(fontSize: 14, color: Colors.red),
@@ -112,13 +129,6 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
           ),
       ],
     );
-  }
-
-  bool _canCancel(DutchpayDetailEntity? detail, int? currentUserId) {
-    return detail != null &&
-        detail.dutchpayStatus == DutchpayStatus.proceeding &&
-        currentUserId != null &&
-        detail.createdBy == currentUserId;
   }
 
   void _handleBack() {
@@ -130,11 +140,11 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
     Navigator.of(context).pop();
   }
 
-  Widget _buildBody(dynamic state, DutchpayDetailEntity detail, int? currentUserId) {
+  Widget _buildBody(DutchpayDetailState state, DutchpayDetailEntity detail) {
     return Column(
       children: [
-        if (detail.dutchpayStatus == DutchpayStatus.paid)
-          DutchpaySettledBanner(dateLabel: _formatDate(_getSettledDate(detail))),
+        if (state.isSettled && state.settledDate != null)
+          DutchpaySettledBanner(dateLabel: _formatDate(state.settledDate!)),
         DutchpayAmountHeader(
           amount: '${_formatAmount(detail.totalAmount)}원',
           dateLabel: '요청일 ${_formatDate(detail.createdAt)}',
@@ -144,58 +154,57 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
           selectedTabIndex: state.selectedTabIndex,
           unsettledCount: state.unsettledCount,
           settledCount: state.settledCount,
-          totalAmount: _currentTabTotal(state, detail),
-          payments: state.currentPayments as List<DutchpayPaymentEntity>,
+          totalAmount: state.currentTabTotal,
+          payments: state.currentPayments,
           splits: detail.splits,
           onTabChanged: (index) =>
               ref.read(dutchpayDetailNotifierProvider.notifier).changeTab(index),
           onRefresh: _handleRefresh,
-          nicknameResolver: (userId) => _findNickname(userId, currentUserId),
-          trailingBuilder: (payment, amount) =>
-              _buildTrailingWidget(payment, detail, amount, currentUserId),
+          nicknameResolver: state.getNickname,
+          trailingBuilder: (payment, amount) => _buildTrailingWidget(state, payment, detail, amount),
         ),
       ],
     );
   }
 
-  String _getSettledDate(DutchpayDetailEntity detail) {
-    return detail.settledPayments.isNotEmpty
-        ? detail.settledPayments.last.paidAt ?? detail.createdAt
-        : detail.createdAt;
-  }
-
   Future<void> _handleRefresh() async {
     if (widget.dutchpayId != null) {
-      await ref.read(dutchpayDetailNotifierProvider.notifier).loadDetail(widget.dutchpayId!);
+      await ref.read(dutchpayDetailNotifierProvider.notifier).loadDetail(
+            widget.dutchpayId!,
+            companionId: widget.companionId,
+          );
     }
   }
 
   Widget? _buildTrailingWidget(
+    DutchpayDetailState state,
     DutchpayPaymentEntity payment,
     DutchpayDetailEntity detail,
     int amount,
-    int? currentUserId,
   ) {
     if (!payment.paymentStatus.isUnsettled) return null;
 
-    if (currentUserId != null && payment.userId == currentUserId) {
-      return DutchpayPayButton(onPressed: () => _handlePayment(detail, amount));
+    if (state.isCurrentUser(payment.userId)) {
+      return DutchpayPayButton(onPressed: () => _handlePayment(detail.dutchpayId, amount));
     }
     return DutchpayNotifyButton(onPressed: () {});
   }
 
-  Future<void> _handlePayment(DutchpayDetailEntity detail, int amount) async {
+  Future<void> _handlePayment(int dutchpayId, int amount) async {
     final success = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => TossPaymentScreen(dutchpayId: detail.dutchpayId, amount: amount),
+        builder: (_) => TossPaymentScreen(dutchpayId: dutchpayId, amount: amount),
       ),
     );
     if (success == true && mounted) {
-      await ref.read(dutchpayDetailNotifierProvider.notifier).loadDetail(detail.dutchpayId);
+      await ref.read(dutchpayDetailNotifierProvider.notifier).loadDetail(
+            dutchpayId,
+            companionId: widget.companionId,
+          );
     }
   }
 
-  Future<void> _handleCancel(DutchpayDetailEntity detail) async {
+  Future<void> _handleCancel() async {
     final confirmed = await DutchpayCancelDialog.show(context);
     if (confirmed != true || !mounted) return;
 
@@ -210,7 +219,10 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
         const SnackBar(content: Text('결제가 취소되었습니다.')),
       );
       if (widget.dutchpayId != null) {
-        await ref.read(dutchpayDetailNotifierProvider.notifier).loadDetail(widget.dutchpayId!);
+        await ref.read(dutchpayDetailNotifierProvider.notifier).loadDetail(
+              widget.dutchpayId!,
+              companionId: widget.companionId,
+            );
       }
     } else {
       _handleCancelFailure();
@@ -255,42 +267,6 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
       final newState = ref.read(dutchpayDetailNotifierProvider);
       if (newState.hasFailedRefunds) _handleRefundRetry();
     }
-  }
-
-  int _currentTabTotal(dynamic state, DutchpayDetailEntity detail) {
-    final payments = state.currentPayments as List<DutchpayPaymentEntity>;
-    return payments.fold(0, (sum, p) {
-      final split = detail.splits.firstWhere(
-        (s) => s.userId == p.userId,
-        orElse: () => const DutchpaySplitEntity(userId: 0, amount: 0),
-      );
-      return sum + split.amount;
-    });
-  }
-
-  String _findNickname(int userId, int? currentUserId) {
-    if (widget.membersFromInput != null) {
-      final found = widget.membersFromInput!.where((m) => m.userId == userId);
-      if (found.isNotEmpty) return found.first.nickname;
-    }
-
-    if (currentUserId != null && userId == currentUserId) return '나';
-
-    final companionId = widget.companionId ??
-        ref.read(dutchpayDetailNotifierProvider).detail?.companionId;
-    if (companionId != null) {
-      final chatRoomState = ref.read(chatRoomNotifierProvider(companionId));
-      final nickname = chatRoomState.maybeWhen(
-        loaded: (room, _, __) {
-          final participant = room.participants.where((p) => int.tryParse(p.id) == userId);
-          return participant.isNotEmpty ? participant.first.nickname : null;
-        },
-        orElse: () => null,
-      );
-      if (nickname != null) return nickname;
-    }
-
-    return '멤버 $userId';
   }
 
   String _formatAmount(int amount) {
