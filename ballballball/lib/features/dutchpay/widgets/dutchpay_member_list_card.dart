@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_color_styles.dart';
+import '../../../core/theme/app_fonts.dart';
+import '../domain/entity/dutchpay_detail_entity.dart';
+import 'dutchpay_payment_tile.dart';
+import 'dutchpay_status_tab.dart';
+
+/// 멤버 리스트 카드 위젯 (탭 + 총액 + 리스트)
+class DutchpayMemberListCard extends StatelessWidget {
+  final int selectedTabIndex;
+  final int unsettledCount;
+  final int settledCount;
+  final int totalAmount;
+  final List<DutchpayPaymentEntity> payments;
+  final List<DutchpaySplitEntity> splits;
+  final ValueChanged<int> onTabChanged;
+  final Future<void> Function() onRefresh;
+  final String Function(int userId) nicknameResolver;
+  final Widget? Function(DutchpayPaymentEntity payment, int amount) trailingBuilder;
+
+  const DutchpayMemberListCard({
+    super.key,
+    required this.selectedTabIndex,
+    required this.unsettledCount,
+    required this.settledCount,
+    required this.totalAmount,
+    required this.payments,
+    required this.splits,
+    required this.onTabChanged,
+    required this.onRefresh,
+    required this.nicknameResolver,
+    required this.trailingBuilder,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColorStyles.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: AppColorStyles.black.withValues(alpha: 0.06),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: DutchpayStatusTab(
+                selectedIndex: selectedTabIndex,
+                tabs: [
+                  DutchpayTabItem(label: '미결제', count: unsettledCount),
+                  DutchpayTabItem(label: '결제완료', count: settledCount),
+                ],
+                onTabChanged: onTabChanged,
+              ),
+            ),
+            _buildTotalAmountRow(),
+            const Divider(height: 1, color: Color(0xFFF0F0F0)),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: onRefresh,
+                child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  itemCount: payments.length,
+                  itemBuilder: (context, index) {
+                    final payment = payments[index];
+                    final split = splits.firstWhere(
+                      (s) => s.userId == payment.userId,
+                      orElse: () => const DutchpaySplitEntity(userId: 0, amount: 0),
+                    );
+                    final nickname = nicknameResolver(payment.userId);
+                    return DutchpayPaymentTile(
+                      nickname: nickname,
+                      amount: '${_formatAmount(split.amount)}원',
+                      dateLabel: payment.paymentStatus.isPaid && payment.paidAt != null
+                          ? _formatShortDate(payment.paidAt!)
+                          : null,
+                      trailing: trailingBuilder(payment, split.amount),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTotalAmountRow() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColorStyles.primary100.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              '총 ${_formatAmount(totalAmount)}원',
+              style: PretendardTextStyle.medium(
+                fontSize: 13,
+                color: AppColorStyles.primary100,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatAmount(int amount) {
+    final str = amount.toString();
+    final buffer = StringBuffer();
+    for (var i = 0; i < str.length; i++) {
+      if (i > 0 && (str.length - i) % 3 == 0) buffer.write(',');
+      buffer.write(str[i]);
+    }
+    return buffer.toString();
+  }
+
+  String _formatShortDate(String isoDate) {
+    try {
+      final dt = DateTime.parse(isoDate);
+      const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
+      final wd = weekdays[dt.weekday - 1];
+      return '${dt.year.toString().substring(2)}. ${dt.month.toString().padLeft(2, '0')}. ${dt.day.toString().padLeft(2, '0')}.($wd) ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    } catch (_) {
+      return isoDate;
+    }
+  }
+}
