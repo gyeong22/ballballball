@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/auth/auth_provider.dart';
 import '../../domain/entity/dutchpay_detail_entity.dart';
 import '../dutchpay_list/dutchpay_list_provider.dart';
 import 'dutchpay_detail_state.dart';
@@ -66,9 +67,14 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
     final detail = state.detail;
     if (detail == null) return;
 
+    final authState = ref.read(authNotifierProvider).valueOrNull;
+    final currentUserId = authState?.userId;
+    final myUserId =
+        detail.me.userId != 0 ? detail.me.userId : (currentUserId ?? 0);
+
     final now = DateTime.now().toIso8601String();
     final updatedPayments = detail.payments.map((p) {
-      if (p.userId == detail.me.userId) {
+      if (myUserId != 0 && p.userId == myUserId) {
         return DutchpayPaymentEntity(
           userId: p.userId,
           status: 'DONE',
@@ -106,7 +112,7 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
       splits: detail.splits,
       payments: updatedPayments,
       me: DutchpayMeEntity(
-        userId: detail.me.userId,
+        userId: myUserId != 0 ? myUserId : detail.me.userId,
         amount: detail.me.amount,
         status: 'DONE',
       ),
