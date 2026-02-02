@@ -2,42 +2,37 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME   = "ball3-app"
-        ENV_FILE     = ".env.prod"
+        IMAGE_NAME    = "ball3-app"
+        ENV_FILE      = ".env.prod"
         SHOULD_DEPLOY = "true"
 
         DB_HOST = credentials('DB_HOST')
         DB_PORT = "5432"
         DB_NAME = "ball3"
 
-        DB_USERNAME         = credentials('DB_USERNAME')
-        DB_PASSWORD         = credentials('DB_PASSWORD')
+        DB_USERNAME = credentials('DB_USERNAME')
+        DB_PASSWORD = credentials('DB_PASSWORD')
 
         NAVER_CLIENT_ID     = credentials('NAVER_CLIENT_ID')
         NAVER_CLIENT_SECRET = credentials('NAVER_CLIENT_SECRET')
         TOSS_SECRET_KEY     = credentials('TOSS_SECRET_KEY')
 
-        MATTERMOST_WEBHOOK  = credentials('MATTERMOST_WEBHOOK')
+        MATTERMOST_WEBHOOK = credentials('MATTERMOST_WEBHOOK')
 
         JWT_SECRET = credentials('JWT_SECRET')
 
-        GMS_KEY             = credentials('GMS_KEY')
+        GMS_KEY      = credentials('GMS_KEY')
         GMS_BASE_URL = credentials('GMS_BASE_URL')
 
-
-        REGION = credentials('REGION')
-        AWS_ACCESS_KEY_ID = credentials('AWS_ACCESS_KEY_ID')
-        AWS_SECRET_ACCESS_KEY = credentials('AWS_SECRET_ACCESS_KEY')
-        AWS_S3_BUCKET = credentials('AWS_S3_BUCKET')
-
+        REGION                    = credentials('REGION')
+        AWS_ACCESS_KEY_ID         = credentials('AWS_ACCESS_KEY_ID')
+        AWS_SECRET_ACCESS_KEY     = credentials('AWS_SECRET_ACCESS_KEY')
+        AWS_S3_BUCKET             = credentials('AWS_S3_BUCKET')
     }
 
     stages {
-
         stage('Checkout') {
-            steps {
-                checkout scm
-            }
+            steps { checkout scm }
         }
 
         stage('Check Backend Changes') {
@@ -57,84 +52,62 @@ pipeline {
         }
 
         stage('Fix mvnw permission') {
-            when {
-                environment name: 'SHOULD_DEPLOY', value: 'true'
-            }
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
-                dir('backend') {
-                    sh 'chmod +x mvnw'
-                }
+                dir('backend') { sh 'chmod +x mvnw' }
             }
         }
 
         stage('Build Backend (Maven)') {
-            when {
-                environment name: 'SHOULD_DEPLOY', value: 'true'
-            }
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
-                dir('backend') {
-                    sh './mvnw clean package -DskipTests'
-                }
+                dir('backend') { sh './mvnw clean package -DskipTests' }
             }
         }
 
         stage('Docker Build (Jar 포함)') {
-            when {
-                environment name: 'SHOULD_DEPLOY', value: 'true'
-            }
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
-                dir('backend') {
-                    sh "docker build -t ${IMAGE_NAME}:latest ."
-                }
+                dir('backend') { sh "docker build -t ${IMAGE_NAME}:latest ." }
             }
         }
 
         stage('Generate env file') {
-            when {
-                environment name: 'SHOULD_DEPLOY', value: 'true'
-            }
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
                 sh """
-        cat > ${ENV_FILE} << 'EOF'
-        SPRING_PROFILES_ACTIVE=prod
+cat > ${ENV_FILE} << EOF
+SPRING_PROFILES_ACTIVE=prod
 
-        # DB
-        DB_HOST=${DB_HOST}
-        DB_PORT=${DB_PORT}
-        DB_NAME=${DB_NAME}
-        DB_USERNAME=${DB_USERNAME}
-        DB_PASSWORD=${DB_PASSWORD}
+DB_HOST=${DB_HOST}
+DB_PORT=${DB_PORT}
+DB_NAME=${DB_NAME}
+DB_USERNAME=${DB_USERNAME}
+DB_PASSWORD=${DB_PASSWORD}
 
-        # JWT
-        JWT_SECRET=${JWT_SECRET}
+NAVER_CLIENT_ID=${NAVER_CLIENT_ID}
+NAVER_CLIENT_SECRET=${NAVER_CLIENT_SECRET}
+TOSS_SECRET_KEY=${TOSS_SECRET_KEY}
 
-        # OAuth / Payment
-        NAVER_CLIENT_ID=${NAVER_CLIENT_ID}
-        NAVER_CLIENT_SECRET=${NAVER_CLIENT_SECRET}
-        TOSS_SECRET_KEY=${TOSS_SECRET_KEY}
+GMS_KEY=${GMS_KEY}
+GMS_BASE_URL=${GMS_BASE_URL}
 
-        # GMS
-        GMS_KEY=${GMS_KEY}
-        GMS_BASE_URL=${GMS_BASE_URL}
+REGION=${REGION}
+AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+AWS_S3_BUCKET=${AWS_S3_BUCKET}
 
-        # AWS
-        REGION=${REGION}
-        AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
-        AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
-        AWS_S3_BUCKET=${AWS_S3_BUCKET}
+MATTERMOST_WEBHOOK=${MATTERMOST_WEBHOOK}
 
-        # ETC
-        MATTERMOST_WEBHOOK=${MATTERMOST_WEBHOOK}
-        EOF
-        """
+JWT_SECRET=${JWT_SECRET}
+EOF
+
+"""
             }
         }
 
-
         stage('Deploy (App only)') {
-            when {
-                environment name: 'SHOULD_DEPLOY', value: 'true'
-            }
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
                 dir('backend') {
                     sh """
@@ -145,7 +118,6 @@ docker-compose -f docker-compose-prod.yml \
                 }
             }
         }
-
     }
 
     post {
@@ -169,8 +141,8 @@ ${MATTERMOST_WEBHOOK}
 """
         }
 
-        always {
-            sh "rm -f ${ENV_FILE} || true"
-        }
+//         always {
+//             sh "rm -f ${ENV_FILE} || true"
+//         }
     }
 }
