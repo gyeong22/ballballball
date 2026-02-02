@@ -5,6 +5,7 @@ import com.mandarin.backend.companion.repository.CompanionRepository;
 import com.mandarin.backend.recommendation.client.MlScoringClient;
 import com.mandarin.backend.recommendation.dto.*;
 import com.mandarin.backend.recommendation.entity.RecommendationActionLog;
+import com.mandarin.backend.recommendation.repository.RecommendImpressionJdbcRepository;
 import com.mandarin.backend.recommendation.repository.RecommendationActionLogRepository;
 import com.mandarin.backend.recommendation.repository.RecommendationJdbcRepository;
 import com.mandarin.backend.recommendation.repository.UserEmbeddingJdbcRepository;
@@ -28,13 +29,21 @@ public class RecommendationServiceImpl implements RecommendationService {
     private final MlScoringClient mlScoringClient;
     private final CompanionRepository companionRepository;
     private final RecommendationActionLogRepository recommendationActionLogRepository;
+    private final RecommendImpressionJdbcRepository recommendImpressionJdbcRepository;
 
-    public RecommendationServiceImpl(UserEmbeddingJdbcRepository userEmbeddingJdbcRepository, RecommendationJdbcRepository recommendationJdbcRepository, MlScoringClient mlScoringClient, CompanionRepository companionRepository, RecommendationActionLogRepository recommendationActionLogRepository) {
+
+    public RecommendationServiceImpl(UserEmbeddingJdbcRepository userEmbeddingJdbcRepository,
+                                     RecommendationJdbcRepository recommendationJdbcRepository,
+                                     MlScoringClient mlScoringClient,
+                                     CompanionRepository companionRepository,
+                                     RecommendationActionLogRepository recommendationActionLogRepository,
+                                     RecommendImpressionJdbcRepository recommendImpressionJdbcRepository) {
         this.userEmbeddingJdbcRepository = userEmbeddingJdbcRepository;
         this.recommendationJdbcRepository = recommendationJdbcRepository;
         this.mlScoringClient = mlScoringClient;
         this.companionRepository = companionRepository;
         this.recommendationActionLogRepository = recommendationActionLogRepository;
+        this.recommendImpressionJdbcRepository = recommendImpressionJdbcRepository;
     }
 
     @Override
@@ -156,6 +165,22 @@ public class RecommendationServiceImpl implements RecommendationService {
                         r -> r,
                         (a, b) -> a
                 ));
+        // 모델 학습을 위한 스냅샷 저장
+        try {
+            recommendImpressionJdbcRepository.insertBatch(
+                    requestId,
+                    sessionId,
+                    userId,
+                    algo,
+                    topIds,
+                    rowMap,
+                    scoreMap
+            );
+        } catch (Exception e) {
+            log.warn("[RECO][IMPRESSION_SAVE_FAILED] requestId={} userId={}", requestId, userId, e);
+        }
+
+
         List<CompanionViewResponse> ordered = new ArrayList<>();
         for (Long id : topIds) {
             CompanionViewResponse v = viewMap.get(id);
