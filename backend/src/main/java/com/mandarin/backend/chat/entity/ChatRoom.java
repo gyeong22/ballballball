@@ -28,7 +28,7 @@ public class ChatRoom extends BaseEntity {
     private ChatRoomStatus status; // ACTIVE | CLOSED | DELETED
 
 
-    @Column(nullable = false, unique = true)
+    @Column(unique = true)
     private Long companionId;
 
 
@@ -40,6 +40,15 @@ public class ChatRoom extends BaseEntity {
 //        room.description = description;
         room.roomType = ChatRoomType.GROUP;
         room.status = ChatRoomStatus.ACTIVE;
+        return room;
+    }
+
+    // 챗봇용 채팅방 생성
+    public static ChatRoom createForChatbot() {
+        ChatRoom room = new ChatRoom();
+        room.companionId=null;
+        room.roomType=ChatRoomType.CHATBOT;
+        room.status=ChatRoomStatus.ACTIVE;
         return room;
     }
 }
