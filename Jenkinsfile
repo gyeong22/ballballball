@@ -145,7 +145,7 @@ docker-compose -f docker-compose-prod.yml \
                 environment name: 'SHOULD_DEPLOY', value: 'true'
             }
             steps {
-                sh """
+                sh '''
 sleep 5
 STATUS=$(docker inspect -f '{{.State.Running}}' ball3-app || echo false)
 if [ "$STATUS" != "true" ]; then
@@ -153,9 +153,10 @@ if [ "$STATUS" != "true" ]; then
   docker logs ball3-app --tail=200
   exit 1
 fi
-        """
+        '''
             }
         }
+
 
 
     }
