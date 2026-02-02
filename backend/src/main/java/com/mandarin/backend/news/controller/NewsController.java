@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import software.amazon.awssdk.services.s3.model.InvalidRequestException;
 
 import java.util.List;
 
@@ -35,7 +34,7 @@ public class NewsController {
             @RequestParam(defaultValue = "3") int size
     ) {
         if (size <= 0 || size > 50) {
-            throw new InvalidRequestStateException("size는 1~50 사이여야 합니다.");
+            throw new RuntimeException("size는 1~50 사이여야 합니다.");
         }
 
         return ResponseEntity.ok(ApiResponse.success(newsService.getNewsList(size)));
