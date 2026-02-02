@@ -9,17 +9,21 @@ import '../../../core/theme/app_fonts.dart';
 class DutchpaySettlementCard extends StatelessWidget {
   final String amount;
   final String dateLabel;
+  final String? statusLabel;
   final VoidCallback? onTap;
 
   const DutchpaySettlementCard({
     super.key,
     required this.amount,
     required this.dateLabel,
+    this.statusLabel,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isCanceled = statusLabel == '취소됨';
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -34,12 +38,42 @@ class DutchpaySettlementCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    amount,
-                    style: KBODiaGothicTextStyle.medium(
-                      fontSize: 20,
-                      color: const Color(0xFF151414),
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        amount,
+                        style: KBODiaGothicTextStyle.medium(
+                          fontSize: 20,
+                          color: isCanceled
+                              ? const Color(0xFF969696)
+                              : const Color(0xFF151414),
+                        ),
+                      ),
+                      if (statusLabel != null) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isCanceled
+                                ? const Color(0xFFE0E0E0)
+                                : AppColorStyles.primary100.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            statusLabel!,
+                            style: PretendardTextStyle.medium(
+                              fontSize: 11,
+                              color: isCanceled
+                                  ? const Color(0xFF7D7D7D)
+                                  : AppColorStyles.primary100,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 4),
                   Text(

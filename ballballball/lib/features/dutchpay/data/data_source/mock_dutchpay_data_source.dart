@@ -152,10 +152,23 @@ class MockDutchpayDataSource implements DutchpayDataSource {
   }) async {
     await _simulateDelay();
 
+    // 저장된 상세 정보에서 내 금액 조회
+    int amount;
+    if (_detailMap.containsKey(dutchpayId)) {
+      amount = _detailMap[dutchpayId]!.me.amount;
+    } else if (dutchpayId == 101) {
+      // 기본 더치페이(ID: 101)의 하드코딩 금액
+      amount = 10000;
+    } else {
+      // 알 수 없는 ID - 상세 조회해서 가져오기
+      final detail = await fetchDutchpayDetail(dutchpayId: dutchpayId);
+      amount = detail.me.amount;
+    }
+
     final orderId = 'DP-$dutchpayId-3-${_orderSeq++}';
     return DutchpayPrepareResponseDto(
       orderId: orderId,
-      amount: 10000,
+      amount: amount,
     );
   }
 
@@ -180,12 +193,52 @@ class MockDutchpayDataSource implements DutchpayDataSource {
   }) async {
     await _simulateDelay();
 
-    return const DutchpayCancelResponseDto(
-      dutchpayId: 101,
+    // 목록에서 해당 더치페이 상태 업데이트
+    final listIndex = _dutchpayList.indexWhere((d) => d.dutchpayId == dutchpayId);
+    int targetCount = 0;
+    if (listIndex != -1) {
+      final old = _dutchpayList[listIndex];
+      targetCount = old.paidCount; // 이미 결제한 인원 수
+      _dutchpayList[listIndex] = DutchpaySummaryResponseDto(
+        dutchpayId: old.dutchpayId,
+        title: old.title,
+        totalAmount: old.totalAmount,
+        status: 'CANCELED',
+        expiresAt: old.expiresAt,
+        createdAt: old.createdAt,
+        myAmount: old.myAmount,
+        myPaymentStatus: old.myPaymentStatus,
+        paidCount: old.paidCount,
+        totalCount: old.totalCount,
+      );
+    }
+
+    // 상세 정보도 업데이트
+    if (_detailMap.containsKey(dutchpayId)) {
+      final old = _detailMap[dutchpayId]!;
+      targetCount = old.payments.where((p) => p.status == 'DONE').length;
+      _detailMap[dutchpayId] = DutchpayDetailResponseDto(
+        dutchpayId: old.dutchpayId,
+        companionId: old.companionId,
+        createdBy: old.createdBy,
+        title: old.title,
+        totalAmount: old.totalAmount,
+        status: 'CANCELED',
+        expiresAt: old.expiresAt,
+        createdAt: old.createdAt,
+        progress: old.progress,
+        splits: old.splits,
+        payments: old.payments,
+        me: old.me,
+      );
+    }
+
+    return DutchpayCancelResponseDto(
+      dutchpayId: dutchpayId,
       status: 'CANCELED',
       refundSummary: DutchpayRefundSummaryDto(
-        targetCount: 2,
-        canceledCount: 2,
+        targetCount: targetCount,
+        canceledCount: targetCount,
         failedCount: 0,
       ),
     );

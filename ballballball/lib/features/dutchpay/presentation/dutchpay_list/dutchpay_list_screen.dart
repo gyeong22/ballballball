@@ -94,9 +94,14 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
         itemBuilder: (context, index) {
           if (index < dutchpays.length) {
             final item = dutchpays[index];
+            // 진행중이 아닌 경우에만 상태 표시
+            final statusLabel = item.dutchpayStatus.isProceeding
+                ? null
+                : item.dutchpayStatus.displayName;
             return DutchpaySettlementCard(
               amount: '${_formatAmount(item.totalAmount)}원',
               dateLabel: '요청일 ${_formatDate(item.createdAt)}',
+              statusLabel: statusLabel,
               onTap: () => _onDutchpayTap(item.dutchpayId),
             );
           }

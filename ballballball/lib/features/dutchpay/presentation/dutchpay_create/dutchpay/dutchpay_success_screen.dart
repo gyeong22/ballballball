@@ -71,7 +71,7 @@ class DutchpaySuccessScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: OutlineButton(
-                      text: '받을 돈 보기',
+                      text: '정산 내역 보기',
                       onPressed: () {
                         Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
