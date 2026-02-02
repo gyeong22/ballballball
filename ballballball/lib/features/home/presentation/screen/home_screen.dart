@@ -5,11 +5,15 @@ import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../companion/domain/companion_list/companion_list_entity.dart';
 import '../../../companion/presentation/companion_list/companion_recommendation_provider.dart';
+import '../../domain/entity/news_entity.dart';
+import '../provider/news_provider.dart';
 import '../widgets/floating_button.dart';
 import '../widgets/home_app_bar.dart';
 import '../widgets/home_button.dart';
 import '../widgets/news_card.dart';
 import '../widgets/recommendation_companion_card.dart';
+import 'news_detail_screen.dart';
+import 'news_list_screen.dart';
 
 /// 홈 화면
 class HomeScreen extends ConsumerStatefulWidget {
@@ -20,22 +24,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  // 임시 뉴스 데이터 (실제로는 백엔드에서 가져옴)
-  final List<NewsItem> _newsItems = [
-    const NewsItem(
-      imageUrl: 'https://www.news1.kr/_next/image?url=https%3A%2F%2Fi3n.news1.kr%2Fsystem%2Fphotos%2F2024%2F10%2F23%2F6945961%2Fhigh.jpg&w=1920&q=75',
-      title: "김도영은 상관 없다지만…갑론을박 펼쳐지는 '30-30 타자'의 배치",
-    ),
-    const NewsItem(
-      imageUrl: 'https://img1.daumcdn.net/thumb/R658x0.q70/?fname=https://t1.daumcdn.net/news/202602/01/mydaily/20260201210125373lvdl.jpg',
-      title: '오타니 이도류 안 하고, 프리먼·테오스카·로하스·사사키 안 나간다…다저스 WBC 데미지 최소화, 커쇼는 은퇴했잖아',
-    ),
-    const NewsItem(
-      imageUrl:'https://tbc.imgdl.xcache.kinxcdn.com/cdn001/20230526/1008774671_346578954_209235855208932_3103138268851315010_n.jpg' ,
-     title: '야구장 직관 문화, 이렇게 즐겨보세요',
-    ),
-  ];
-
   /// CompanionEntity를 RecommendedCompanionEntity로 변환
   RecommendedCompanionEntity _toRecommendedEntity(CompanionEntity entity) {
     return RecommendedCompanionEntity(
@@ -51,7 +39,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ageGroup: entity.ageGroup,
       gender: entity.gender,
       status: entity.status,
-      matchingRate: null, // TODO: API에서 매칭률 지원 시 연결
+      matchingRate: null,
     );
   }
 
@@ -62,8 +50,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       appBar: HomeAppBar(
         onNotificationTap: _onNotificationTap,
         onChatTap: _onChatTap,
-        notificationCount: 3, // 실제로는 알림 개수
-        chatCount: 1, // 실제로는 읽지 않은 채팅 개수
+        notificationCount: 3,
+        chatCount: 1,
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -74,10 +62,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // 뉴스 캐러셀
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: NewsCarousel(
-                newsItems: _newsItems,
-                onItemTap: _onNewsItemTap,
-              ),
+              child: _buildNewsSection(),
             ),
 
             const SizedBox(height: 32),
@@ -104,7 +89,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: 32),
             // 추천 동행 섹션
             _buildRecommendationSection(),
-            const SizedBox(height: 100), // 하단 여백 (플로팅 버튼과 네비게이션 바 고려)
+            const SizedBox(height: 100),
           ],
         ),
       ),
@@ -120,50 +105,69 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  void _onProfileTap() {
-    // TODO: 프로필 화면으로 이동
-    debugPrint('프로필 화면으로 이동');
+  /// 뉴스 섹션 빌드
+  Widget _buildNewsSection() {
+    final newsState = ref.watch(homeNewsNotifierProvider);
+
+    return newsState.when(
+      initial: () => const NewsCarouselLoading(),
+      loading: () => const NewsCarouselLoading(),
+      loaded: (newsList) => NewsCarousel(
+        newsList: newsList,
+        onItemTap: _onNewsItemTap,
+        onViewAllTap: _onViewAllNewsTap,
+      ),
+      error: (message) => NewsCarouselError(
+        onRetry: () {
+          ref.read(homeNewsNotifierProvider.notifier).refresh();
+        },
+      ),
+      empty: () => const SizedBox.shrink(),
+    );
   }
 
   void _onNotificationTap() {
-    // TODO: 알림 화면으로 이동
     debugPrint('알림 화면으로 이동');
   }
 
   void _onChatTap() {
-    // TODO: 채팅 목록 화면으로 이동
     debugPrint('채팅 목록 화면으로 이동');
   }
 
-  void _onNewsItemTap(int index, NewsItem item) {
-    // TODO: 뉴스 상세 화면으로 이동
-    debugPrint('뉴스 상세 화면으로 이동: ${item.title}');
+  void _onNewsItemTap(int index, NewsEntity news) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => NewsDetailScreen(news: news),
+      ),
+    );
+  }
+
+  void _onViewAllNewsTap() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const NewsListScreen(),
+      ),
+    );
   }
 
   void _onAiChatbotTap() {
-    // TODO: AI 챗봇 화면으로 이동
     debugPrint('AI 챗봇 화면으로 이동');
   }
 
   void _onBeginnerChatTap() {
-    // TODO: 초보자 채팅 화면으로 이동
     debugPrint('초보자 채팅 화면으로 이동');
   }
 
   void _onCompanionTap(RecommendedCompanionEntity companion) {
-    // 클릭 기록
     ref.read(companionRecommendationNotifierProvider.notifier).recordClick(companion.id);
-    // TODO: 동행 상세 화면으로 이동 (companion.matchingRate 사용 가능)
     debugPrint('동행 상세 화면으로 이동: ${companion.title}, 매칭률: ${companion.matchingRateDisplay}');
   }
 
   void _onViewAllCompanionsTap() {
-    // TODO: 동행 목록 화면으로 이동
     debugPrint('동행 목록 화면으로 이동');
   }
 
   void _onFloatingButtonTap() {
-    // TODO: 동행 모집 생성 화면으로 이동
     debugPrint('동행 모집 생성 화면으로 이동');
   }
 
@@ -172,7 +176,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final authState = ref.watch(authNotifierProvider);
     final surveyCompleted = authState.valueOrNull?.companionSurveyCompleted ?? false;
 
-    // 설문 미완료 시 온보딩 안내 표시
     if (!surveyCompleted) {
       return _buildOnboardingRequired();
     }
@@ -386,8 +389,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   /// 온보딩 화면으로 이동
   void _onOnboardingTap() {
-    // TODO: 온보딩/설문 화면으로 이동
     debugPrint('온보딩 화면으로 이동');
-    // Navigator.push(context, MaterialPageRoute(builder: (_) => OnboardingScreen()));
   }
 }
