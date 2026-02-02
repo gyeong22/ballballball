@@ -1,22 +1,25 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_color_styles.dart';
-import '../../../companion/domain/companion_list/companion_status.dart';
-import '../widgets/home_app_bar.dart';
-import '../widgets/news_card.dart';
-import '../widgets/home_button.dart';
-import '../widgets/floating_button.dart';
-import '../widgets/recommendation_companion_card.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/auth/auth_provider.dart';
+import '../../../../core/theme/app_color_styles.dart';
+import '../../../companion/domain/companion_list/companion_list_entity.dart';
+import '../../../companion/presentation/companion_list/companion_recommendation_provider.dart';
+import '../widgets/floating_button.dart';
+import '../widgets/home_app_bar.dart';
+import '../widgets/home_button.dart';
+import '../widgets/news_card.dart';
+import '../widgets/recommendation_companion_card.dart';
 
 /// 홈 화면
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   // 임시 뉴스 데이터 (실제로는 백엔드에서 가져옴)
   final List<NewsItem> _newsItems = [
     const NewsItem(
@@ -33,54 +36,24 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
-  // 임시 추천 동행 데이터
-  final List<RecommendedCompanionEntity> _companions = [
-    RecommendedCompanionEntity(
-      id: 1,
-      title: '잠실 LG 홈경기 같이 봐요',
-      content: '잠실에서 LG 홈경기 같이 보실 분 구합니다!',
-      tagNames: ['LG', '잠실', '직관'],
-      currentParticipants: 2,
-      maxParticipants: 4,
-      profileImg: '',
-      userId: '1',
-      username: '야구팬1',
-      ageGroup: '20대',
-      gender: '남성',
-      status: CompanionStatus.open,
-      matchingRate: 0.92,
-    ),
-    RecommendedCompanionEntity(
-      id: 2,
-      title: '사직 롯데 원정 갈 분',
-      content: '사직 원정 같이 가실 분 구해요',
-      tagNames: ['롯데', '사직', '원정'],
-      currentParticipants: 1,
-      maxParticipants: 3,
-      profileImg: '',
-      userId: '2',
-      username: '야구팬2',
-      ageGroup: '30대',
-      gender: '여성',
-      status: CompanionStatus.open,
-      matchingRate: 0.85,
-    ),
-    RecommendedCompanionEntity(
-      id: 3,
-      title: '고척돔 키움 경기 직관',
-      content: '고척돔에서 키움 경기 봐요',
-      tagNames: ['키움', '고척돔'],
-      currentParticipants: 3,
-      maxParticipants: 5,
-      profileImg: '',
-      userId: '3',
-      username: '야구팬3',
-      ageGroup: '20대',
-      gender: '남성',
-      status: CompanionStatus.open,
-      matchingRate: 0.78,
-    ),
-  ];
+  /// CompanionEntity를 RecommendedCompanionEntity로 변환
+  RecommendedCompanionEntity _toRecommendedEntity(CompanionEntity entity) {
+    return RecommendedCompanionEntity(
+      id: entity.id,
+      title: entity.title,
+      content: entity.content,
+      tagNames: entity.tagNames,
+      currentParticipants: entity.currentParticipants,
+      maxParticipants: entity.maxParticipants,
+      profileImg: entity.profileImg,
+      userId: entity.userId,
+      username: entity.username,
+      ageGroup: entity.ageGroup,
+      gender: entity.gender,
+      status: entity.status,
+      matchingRate: null, // TODO: API에서 매칭률 지원 시 연결
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -132,12 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 32),
             // 추천 동행 섹션
-            RecommendationCompanionList(
-              title: '추천 동행',
-              companions: _companions,
-              onItemTap: _onCompanionTap,
-              onViewAllTap: _onViewAllCompanionsTap,
-            ),
+            _buildRecommendationSection(),
             const SizedBox(height: 100), // 하단 여백 (플로팅 버튼과 네비게이션 바 고려)
           ],
         ),
@@ -185,6 +153,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onCompanionTap(RecommendedCompanionEntity companion) {
+    // 클릭 기록
+    ref.read(companionRecommendationNotifierProvider.notifier).recordClick(companion.id);
     // TODO: 동행 상세 화면으로 이동 (companion.matchingRate 사용 가능)
     debugPrint('동행 상세 화면으로 이동: ${companion.title}, 매칭률: ${companion.matchingRateDisplay}');
   }
@@ -197,5 +167,229 @@ class _HomeScreenState extends State<HomeScreen> {
   void _onFloatingButtonTap() {
     // TODO: 동행 모집 생성 화면으로 이동
     debugPrint('동행 모집 생성 화면으로 이동');
+  }
+
+  /// 추천 동행 섹션 빌드
+  Widget _buildRecommendationSection() {
+    final authState = ref.watch(authNotifierProvider);
+    final surveyCompleted = authState.valueOrNull?.companionSurveyCompleted ?? false;
+
+    // 설문 미완료 시 온보딩 안내 표시
+    if (!surveyCompleted) {
+      return _buildOnboardingRequired();
+    }
+
+    final state = ref.watch(companionRecommendationNotifierProvider);
+
+    return state.when(
+      initial: () => const SizedBox.shrink(),
+      loading: () => _buildRecommendationLoading(),
+      loaded: (recommendations, requestId) {
+        final companions = recommendations.map(_toRecommendedEntity).toList();
+        return RecommendationCompanionList(
+          title: '추천 동행',
+          companions: companions,
+          onItemTap: _onCompanionTap,
+          onViewAllTap: _onViewAllCompanionsTap,
+        );
+      },
+      error: (message) => _buildRecommendationError(message),
+      empty: () => _buildRecommendationEmpty(),
+    );
+  }
+
+  /// 추천 동행 로딩 위젯
+  Widget _buildRecommendationLoading() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Text(
+            '추천 동행',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppColorStyles.black,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        const SizedBox(
+          height: 130,
+          child: Center(
+            child: CircularProgressIndicator(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 추천 동행 에러 위젯
+  Widget _buildRecommendationError(String message) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Text(
+            '추천 동행',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppColorStyles.black,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 130,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  '추천 동행을 불러올 수 없습니다',
+                  style: TextStyle(color: AppColorStyles.gray2),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () {
+                    ref.read(companionRecommendationNotifierProvider.notifier).refresh();
+                  },
+                  child: const Text('다시 시도'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 추천 동행 빈 상태 위젯
+  Widget _buildRecommendationEmpty() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Text(
+            '추천 동행',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppColorStyles.black,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 130,
+          child: Center(
+            child: Text(
+              '추천할 동행이 없습니다',
+              style: TextStyle(color: AppColorStyles.gray2),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 온보딩(설문) 필요 안내 위젯
+  Widget _buildOnboardingRequired() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '추천 동행',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColorStyles.black,
+                ),
+              ),
+              GestureDetector(
+                onTap: _onViewAllCompanionsTap,
+                child: Text(
+                  '전체보기',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColorStyles.gray2,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: GestureDetector(
+            onTap: _onOnboardingTap,
+            child: Container(
+              width: double.infinity,
+              height: 130,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColorStyles.primary100.withValues(alpha: 0.1),
+                    AppColorStyles.primary100.withValues(alpha: 0.05),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: AppColorStyles.primary100.withValues(alpha: 0.3),
+                  width: 1,
+                ),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.assignment_outlined,
+                    size: 32,
+                    color: AppColorStyles.primary100,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '온보딩을 진행하셔야 합니다',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColorStyles.black,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '맞춤 동행 추천을 위해 간단한 설문을 완료해주세요',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColorStyles.gray2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 온보딩 화면으로 이동
+  void _onOnboardingTap() {
+    // TODO: 온보딩/설문 화면으로 이동
+    debugPrint('온보딩 화면으로 이동');
+    // Navigator.push(context, MaterialPageRoute(builder: (_) => OnboardingScreen()));
   }
 }

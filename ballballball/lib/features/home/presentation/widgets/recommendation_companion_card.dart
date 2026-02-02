@@ -53,6 +53,31 @@ class RecommendationCompanionCard extends StatelessWidget {
             ),
 
             const SizedBox(height: 12),
+            /// 태그
+            if (companion.tagNames.isNotEmpty)
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: companion.tagNames.take(3).map((tag) {
+                  return Container(
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColorStyles.primary100.withAlpha(77),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '#$tag',
+                      style: PretendardTextStyle.medium(
+                        fontSize: 11,
+                        color: Colors.black,
+
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            const SizedBox(height: 12),
 
             /// 인원 표시
             Container(
@@ -76,32 +101,9 @@ class RecommendationCompanionCard extends StatelessWidget {
               )
             ),
 
-            const SizedBox(height: 12),
 
-            /// 태그
-            if (companion.tagNames.isNotEmpty)
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: companion.tagNames.take(3).map((tag) {
-                  return Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColorStyles.primary100.withAlpha(77),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      '#$tag',
-                      style: PretendardTextStyle.medium(
-                        fontSize: 11,
-                        color: Colors.black,
-             
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
+
+
           ],
         ),
       ),
