@@ -22,6 +22,7 @@ import java.util.List;
 
 @Service
 public class UserServiceImpl implements UserService {
+    private static final String RESERVED_NICKNAME = "뽈뽈이";
     private final TeamRepository teamRepository;
     private final UserRepository userRepository;
     private final ImageStorage imageStorage;
@@ -79,6 +80,9 @@ public class UserServiceImpl implements UserService {
     private void validateNickname(String nickname) {
         if(nickname==null || nickname.isBlank()) {
             throw new IllegalArgumentException("닉네임을 입력해주세요.");
+        }
+        if (RESERVED_NICKNAME.equals(nickname)) {
+            throw new IllegalArgumentException("사용할 수 없는 닉네임입니다.");
         }
         if(nickname.length() < 2 || nickname.length() > 12) {
             throw new IllegalArgumentException("닉네임은 2~12자여야 합니다.");
