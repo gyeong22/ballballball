@@ -88,6 +88,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       '닉네임 중복 확인을 해주세요.',
       '닉네임을 입력해주세요.',
       '닉네임은 2~12자로 입력해주세요.',
+      '닉네임은 2-12자로 입력해 주세요.',
       '닉네임 확인에 실패했습니다.',
     };
     final nicknameError = nicknameErrors.contains(state.errorMessage)
@@ -216,7 +217,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         top: 520,
                         width: 328,
                         child: Text(
-                          formError!,
+                          formError,
                           textAlign: TextAlign.left,
                           style: KBODiaGothicTextStyle.light(
                             fontSize: 12,

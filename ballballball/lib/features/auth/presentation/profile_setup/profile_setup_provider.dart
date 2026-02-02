@@ -71,10 +71,15 @@ class ProfileSetupNotifier extends _$ProfileSetupNotifier {
   }
 
   void setNickname(String value) {
+    final trimmed = value.trim();
+    String? error;
+    if (trimmed.isNotEmpty && (trimmed.length < 2 || trimmed.length > 12)) {
+      error = '닉네임은 2-12자로 입력해 주세요.';
+    }
     state = state.copyWith(
       nickname: value,
       isNicknameChecked: false,
-      errorMessage: null,
+      errorMessage: error,
     );
   }
 
