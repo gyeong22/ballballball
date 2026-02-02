@@ -21,8 +21,26 @@ class DutchpayAmountHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: AppColorStyles.white,
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+      margin: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColorStyles.primary100,
+            AppColorStyles.primary100.withValues(alpha: 0.85),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppColorStyles.primary100.withValues(alpha: 0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
       child: Row(
         children: [
           Expanded(
@@ -30,18 +48,26 @@ class DutchpayAmountHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  amount,
-                  style: KBODiaGothicTextStyle.medium(
-                    fontSize: 20,
-                    color: const Color(0xFF151414),
+                  '총 결제금액',
+                  style: PretendardTextStyle.medium(
+                    fontSize: 13,
+                    color: AppColorStyles.white.withValues(alpha: 0.8),
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
+                Text(
+                  amount,
+                  style: KBODiaGothicTextStyle.bold(
+                    fontSize: 28,
+                    color: AppColorStyles.white,
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Text(
                   dateLabel,
-                  style: KBODiaGothicTextStyle.medium(
-                    fontSize: 13,
-                    color: const Color(0xFF969696),
+                  style: PretendardTextStyle.regular(
+                    fontSize: 12,
+                    color: AppColorStyles.white.withValues(alpha: 0.7),
                   ),
                 ),
               ],

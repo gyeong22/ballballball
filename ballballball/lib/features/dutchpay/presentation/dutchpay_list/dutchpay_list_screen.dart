@@ -39,29 +39,29 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
     final state = ref.watch(dutchpayListNotifierProvider);
 
     return Scaffold(
-      backgroundColor: AppColorStyles.white,
+      backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.chevron_left, color: AppColorStyles.black),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          '더치페이 목록',
-          style: KBODiaGothicTextStyle.medium(
-            fontSize: 15,
-            color: AppColorStyles.black,
+          '더치페이',
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColorStyles.textPrimary,
           ),
         ),
         centerTitle: true,
         backgroundColor: AppColorStyles.white,
         elevation: 0,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(
-            color: const Color(0xFFD8D8D8),
-            height: 1,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add, color: AppColorStyles.primary100),
+            onPressed: _onCreateDutchpay,
           ),
-        ),
+        ],
       ),
       body: _buildBody(state),
     );
@@ -97,26 +97,19 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
           .read(dutchpayListNotifierProvider.notifier)
           .loadDutchpays(refresh: true, companionId: widget.companionId),
       child: ListView.builder(
-        itemCount: dutchpays.length + 1,
+        padding: const EdgeInsets.only(top: 16, bottom: 32),
+        itemCount: dutchpays.length,
         itemBuilder: (context, index) {
-          if (index < dutchpays.length) {
-            final item = dutchpays[index];
-            // 진행중이 아닌 경우에만 상태 표시
-            final statusLabel = item.dutchpayStatus.isProceeding
-                ? null
-                : item.dutchpayStatus.displayName;
-            return DutchpaySettlementCard(
-              amount: '${_formatAmount(item.totalAmount)}원',
-              dateLabel: '요청일 ${_formatDate(item.createdAt)}',
-              statusLabel: statusLabel,
-              onTap: () => _onDutchpayTap(item.dutchpayId),
-            );
-          }
-          return Padding(
-            padding: const EdgeInsets.only(top: 48),
-            child: Center(
-              child: DutchpayAddButton(onPressed: _onCreateDutchpay),
-            ),
+          final item = dutchpays[index];
+          // 진행중이 아닌 경우에만 상태 표시
+          final statusLabel = item.dutchpayStatus.isProceeding
+              ? null
+              : item.dutchpayStatus.displayName;
+          return DutchpaySettlementCard(
+            amount: '${_formatAmount(item.totalAmount)}원',
+            dateLabel: '요청일 ${_formatDate(item.createdAt)}',
+            statusLabel: statusLabel,
+            onTap: () => _onDutchpayTap(item.dutchpayId),
           );
         },
       ),

@@ -53,7 +53,7 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
     final currentUserId = authState.valueOrNull?.userId;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFEDEDED),
+      backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.chevron_left, color: AppColorStyles.black),
@@ -66,10 +66,11 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
           },
         ),
         title: Text(
-          '상세내역',
-          style: KBODiaGothicTextStyle.medium(
-            fontSize: 15,
-            color: AppColorStyles.black,
+          '더치페이 상세',
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColorStyles.textPrimary,
           ),
         ),
         centerTitle: true,
@@ -85,20 +86,13 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
               onPressed: () => _showCancelDialog(detail),
               child: Text(
                 '취소',
-                style: KBODiaGothicTextStyle.medium(
+                style: PretendardTextStyle.medium(
                   fontSize: 14,
                   color: Colors.red,
                 ),
               ),
             ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(
-            color: const Color(0xFFD8D8D8),
-            height: 1,
-          ),
-        ),
       ),
       body: detail == null
           ? const Center(child: CircularProgressIndicator())
@@ -117,66 +111,88 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
           amount: '${_formatAmount(detail.totalAmount)}원',
           dateLabel: '요청일 ${_formatDate(detail.createdAt)}',
         ),
-        const SizedBox(height: 8),
-        Container(
-          color: AppColorStyles.white,
-          child: Column(
-            children: [
-              DutchpayStatusTab(
-                selectedIndex: state.selectedTabIndex,
-                tabs: [
-                  DutchpayTabItem(label: '미결제', count: state.unsettledCount),
-                  DutchpayTabItem(label: '결제완료', count: state.settledCount),
-                ],
-                onTabChanged: (index) => ref
-                    .read(dutchpayDetailNotifierProvider.notifier)
-                    .changeTab(index),
-              ),
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
-                child: Row(
-                  children: [
-                    Text(
-                      '총 ${_formatAmount(_currentTabTotal(state, detail))}원',
-                      style: KBODiaGothicTextStyle.medium(
-                        fontSize: 13,
-                        color: const Color(0xFF969696),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+        // 멤버 리스트 카드
         Expanded(
           child: Container(
-            color: AppColorStyles.white,
-            child: ListView.builder(
-              itemCount: state.currentPayments.length,
-              itemBuilder: (context, index) {
-                final payment = state.currentPayments[index] as DutchpayPaymentEntity;
-                final split = detail.splits.firstWhere(
-                  (s) => s.userId == payment.userId,
-                  orElse: () =>
-                      const DutchpaySplitEntity(userId: 0, amount: 0),
-                );
-                final nickname = _findNickname(payment.userId, currentUserId);
-                return DutchpayPaymentTile(
-                  nickname: nickname,
-                  amount: '${_formatAmount(split.amount)}원',
-                  dateLabel: payment.paymentStatus.isPaid && payment.paidAt != null
-                      ? _formatShortDate(payment.paidAt!)
-                      : null,
-                  trailing: payment.paymentStatus.isUnsettled
-                      ? (currentUserId != null &&
-                              payment.userId == currentUserId
-                          ? _buildTransferButton(detail, split.amount)
-                          : _buildNotifyButton())
-                      : null,
-                );
-              },
+            margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            decoration: BoxDecoration(
+              color: AppColorStyles.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColorStyles.black.withValues(alpha: 0.06),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: DutchpayStatusTab(
+                    selectedIndex: state.selectedTabIndex,
+                    tabs: [
+                      DutchpayTabItem(label: '미결제', count: state.unsettledCount),
+                      DutchpayTabItem(label: '결제완료', count: state.settledCount),
+                    ],
+                    onTabChanged: (index) => ref
+                        .read(dutchpayDetailNotifierProvider.notifier)
+                        .changeTab(index),
+                  ),
+                ),
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColorStyles.primary100.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          '총 ${_formatAmount(_currentTabTotal(state, detail))}원',
+                          style: PretendardTextStyle.medium(
+                            fontSize: 13,
+                            color: AppColorStyles.primary100,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1, color: Color(0xFFF0F0F0)),
+                Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    itemCount: state.currentPayments.length,
+                    itemBuilder: (context, index) {
+                      final payment = state.currentPayments[index] as DutchpayPaymentEntity;
+                      final split = detail.splits.firstWhere(
+                        (s) => s.userId == payment.userId,
+                        orElse: () =>
+                            const DutchpaySplitEntity(userId: 0, amount: 0),
+                      );
+                      final nickname = _findNickname(payment.userId, currentUserId);
+                      return DutchpayPaymentTile(
+                        nickname: nickname,
+                        amount: '${_formatAmount(split.amount)}원',
+                        dateLabel: payment.paymentStatus.isPaid && payment.paidAt != null
+                            ? _formatShortDate(payment.paidAt!)
+                            : null,
+                        trailing: payment.paymentStatus.isUnsettled
+                            ? (currentUserId != null &&
+                                    payment.userId == currentUserId
+                                ? _buildTransferButton(detail, split.amount)
+                                : _buildNotifyButton())
+                            : null,
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -230,23 +246,23 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
 
   Widget _buildNotifyButton() {
     return SizedBox(
-      height: 32,
+      height: 36,
       child: OutlinedButton(
         onPressed: () {
           // TODO: 알림 전송
         },
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFFD8D8D8)),
+          side: BorderSide(color: AppColorStyles.primary100.withValues(alpha: 0.5)),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(18),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
         ),
         child: Text(
           '알리기',
-          style: KBODiaGothicTextStyle.medium(
+          style: PretendardTextStyle.medium(
             fontSize: 13,
-            color: const Color(0xFF7D7D7D),
+            color: AppColorStyles.primary100,
           ),
         ),
       ),
@@ -255,7 +271,7 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
 
   Widget _buildTransferButton(DutchpayDetailEntity detail, int amount) {
     return SizedBox(
-      height: 32,
+      height: 36,
       child: ElevatedButton(
         onPressed: () async {
           final success = await Navigator.of(context).push<bool>(
@@ -277,14 +293,14 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
           backgroundColor: AppColorStyles.primary100,
           foregroundColor: AppColorStyles.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(18),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           elevation: 0,
         ),
         child: Text(
-          '결제',
-          style: KBODiaGothicTextStyle.medium(
+          '결제하기',
+          style: PretendardTextStyle.semiBold(
             fontSize: 13,
             color: AppColorStyles.white,
           ),
