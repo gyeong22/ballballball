@@ -30,3 +30,25 @@ CREATE TABLE IF NOT EXISTS companion_profile_embedding (
     updated_at TIMESTAMPTZ DEFAULT now()
     );
 
+INSERT INTO "user" (
+    nickname,
+    role,
+    signup_completed,
+    companion_survey_completed,
+    companion_temperature,
+    created_at,
+    updated_at
+)
+SELECT
+    '뽈뽈이',
+    'ADMIN',
+    true,
+    true,
+    100,
+    now(),
+    now()
+    WHERE NOT EXISTS (
+    SELECT 1
+    FROM "user"
+    WHERE nickname = '뽈뽈이'
+);

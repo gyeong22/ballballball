@@ -1,8 +1,11 @@
 package com.mandarin.backend.chat.controller;
 
+import com.mandarin.backend.chat.chatbot.service.ChatbotMessageService;
 import com.mandarin.backend.chat.dto.ChatMessageBroadcastResponse;
 import com.mandarin.backend.chat.dto.ChatSendRequest;
 import com.mandarin.backend.chat.entity.ChatMessage;
+import com.mandarin.backend.chat.entity.ChatRoomType;
+import com.mandarin.backend.chat.repository.ChatRoomRepository;
 import com.mandarin.backend.chat.service.ChatMessageService;
 import com.mandarin.backend.security.util.PrincipalUtils;
 import lombok.RequiredArgsConstructor;
@@ -14,12 +17,17 @@ import org.springframework.stereotype.Controller;
 
 import java.security.Principal;
 
+import static reactor.netty.http.HttpConnectionLiveness.log;
+
 @Controller
 @RequiredArgsConstructor
 public class ChatMessageWsController {
 
     private final SimpMessagingTemplate messagingTemplate;
     private final ChatMessageService chatMessageService;
+
+    private final ChatbotMessageService chatbotMessageService;
+    private final ChatRoomRepository chatRoomRepository;
 
     @MessageMapping("/chat/rooms/{roomId}/messages")
     public void send(
@@ -33,5 +41,22 @@ public class ChatMessageWsController {
                 chatMessageService.saveAndBuildBroadcast(roomId, userId, request.getContent());
 
         messagingTemplate.convertAndSend("/topic/chat/rooms/" + roomId, response);
+
+
+
+        // 챗봇방일 경우 AI 응답 생성
+        boolean isChatbotRoom = chatRoomRepository
+                .findById(roomId)
+                .map(room -> room.getRoomType() == ChatRoomType.CHATBOT)
+                .orElse(false);
+
+        if(!isChatbotRoom) {
+            return; // 일반 채팅방이면 xxxx
+        }
+        // 챗봇 답변 생성 + 저장
+        ChatMessageBroadcastResponse botResponse = chatbotMessageService.reply(roomId, request.getContent());
+        // 챗봇 메시지 브로드캐스트
+        messagingTemplate.convertAndSend( "/topic/chat/rooms/" + roomId, botResponse);
+
     }
 }
