@@ -95,38 +95,32 @@ pipeline {
             }
             steps {
                 sh """
-        cat > ${ENV_FILE} << 'EOF'
-        SPRING_PROFILES_ACTIVE=prod
+cat > ${ENV_FILE} << 'EOF'
+SPRING_PROFILES_ACTIVE=prod
 
-        # DB
-        DB_HOST=${DB_HOST}
-        DB_PORT=${DB_PORT}
-        DB_NAME=${DB_NAME}
-        DB_USERNAME=${DB_USERNAME}
-        DB_PASSWORD=${DB_PASSWORD}
+DB_HOST=${DB_HOST}
+DB_PORT=${DB_PORT}
+DB_NAME=${DB_NAME}
+DB_USERNAME=${DB_USERNAME}
+DB_PASSWORD=${DB_PASSWORD}
 
-        # JWT
-        JWT_SECRET=${JWT_SECRET}
+JWT_SECRET=${JWT_SECRET}
 
-        # OAuth / Payment
-        NAVER_CLIENT_ID=${NAVER_CLIENT_ID}
-        NAVER_CLIENT_SECRET=${NAVER_CLIENT_SECRET}
-        TOSS_SECRET_KEY=${TOSS_SECRET_KEY}
+NAVER_CLIENT_ID=${NAVER_CLIENT_ID}
+NAVER_CLIENT_SECRET=${NAVER_CLIENT_SECRET}
+TOSS_SECRET_KEY=${TOSS_SECRET_KEY}
 
-        # GMS
-        GMS_KEY=${GMS_KEY}
-        GMS_BASE_URL=${GMS_BASE_URL}
+GMS_KEY=${GMS_KEY}
+GMS_BASE_URL=${GMS_BASE_URL}
 
-        # AWS
-        REGION=${REGION}
-        AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
-        AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
-        AWS_S3_BUCKET=${AWS_S3_BUCKET}
+REGION=${REGION}
+AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+AWS_S3_BUCKET=${AWS_S3_BUCKET}
 
-        # ETC
-        MATTERMOST_WEBHOOK=${MATTERMOST_WEBHOOK}
-        EOF
-        """
+MATTERMOST_WEBHOOK=${MATTERMOST_WEBHOOK}
+EOF
+                """
             }
         }
 
@@ -145,6 +139,35 @@ docker-compose -f docker-compose-prod.yml \
                 }
             }
         }
+
+
+        stage('Health Check') {
+            when {
+                environment name: 'SHOULD_DEPLOY', value: 'true'
+            }
+            steps {
+                sh """
+echo "⏳ Waiting for application to start..."
+
+for i in {1..10}; do
+  if curl -f http://localhost:8080/actuator/health; then
+    echo "✅ Health check passed"
+    exit 0
+  fi
+  echo "⏳ Retry health check (\$i/10)..."
+  sleep 5
+done
+
+echo "❌ Health check failed after retries"
+docker logs ball3-app --tail=200
+exit 1
+        """
+            }
+        }
+
+
+
+
 
     }
 
