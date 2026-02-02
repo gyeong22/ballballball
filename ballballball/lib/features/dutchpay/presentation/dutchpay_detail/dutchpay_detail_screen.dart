@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../domain/entity/dutchpay_detail_entity.dart';
+import '../../domain/entity/dutchpay_status.dart';
 import '../../widgets/dutchpay_amount_header.dart';
 import '../../widgets/dutchpay_payment_tile.dart';
 import '../../widgets/dutchpay_status_tab.dart';
@@ -65,6 +66,22 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
         centerTitle: true,
         backgroundColor: AppColorStyles.white,
         elevation: 0,
+        actions: [
+          // 진행중인 정산만 취소 가능 (생성자만)
+          if (detail != null &&
+              detail.dutchpayStatus == DutchpayStatus.proceeding &&
+              detail.createdBy == detail.me.userId)
+            TextButton(
+              onPressed: () => _showCancelDialog(detail),
+              child: Text(
+                '취소',
+                style: KBODiaGothicTextStyle.medium(
+                  fontSize: 14,
+                  color: Colors.red,
+                ),
+              ),
+            ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(
@@ -240,6 +257,120 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
             color: AppColorStyles.white,
           ),
         ),
+      ),
+    );
+  }
+
+  void _showCancelDialog(DutchpayDetailEntity detail) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          '정산 취소',
+          style: KBODiaGothicTextStyle.medium(fontSize: 18, color: AppColorStyles.black),
+        ),
+        content: Text(
+          '정산을 취소하시겠습니까?\n이미 결제한 인원에게는 환불이 진행됩니다.',
+          style: PretendardTextStyle.regular(fontSize: 14, color: AppColorStyles.black),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              '아니오',
+              style: PretendardTextStyle.medium(fontSize: 14, color: AppColorStyles.gray2),
+            ),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              final success = await ref
+                  .read(dutchpayDetailNotifierProvider.notifier)
+                  .cancelDutchpay(cancelReason: '사용자 요청');
+
+              if (!mounted) return;
+
+              if (success) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('정산이 취소되었습니다.')),
+                );
+              } else {
+                // 환불 실패 건이 있는 경우
+                final state = ref.read(dutchpayDetailNotifierProvider);
+                if (state.hasFailedRefunds) {
+                  _showRefundRetryDialog();
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('취소 실패: ${state.errorMessage ?? "알 수 없는 오류"}')),
+                  );
+                }
+              }
+            },
+            child: Text(
+              '취소하기',
+              style: PretendardTextStyle.medium(fontSize: 14, color: Colors.red),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showRefundRetryDialog() {
+    final state = ref.read(dutchpayDetailNotifierProvider);
+    final refundSummary = state.refundSummary;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: Text(
+          '환불 실패',
+          style: KBODiaGothicTextStyle.medium(fontSize: 18, color: AppColorStyles.black),
+        ),
+        content: Text(
+          '${refundSummary?.failedCount ?? 0}건의 환불이 실패했습니다.\n재시도 하시겠습니까?',
+          style: PretendardTextStyle.regular(fontSize: 14, color: AppColorStyles.black),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              ref.read(dutchpayDetailNotifierProvider.notifier).clearRefundSummary();
+            },
+            child: Text(
+              '나중에',
+              style: PretendardTextStyle.medium(fontSize: 14, color: AppColorStyles.gray2),
+            ),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              final success = await ref
+                  .read(dutchpayDetailNotifierProvider.notifier)
+                  .retryRefund(cancelReason: '재시도');
+
+              if (!mounted) return;
+
+              if (success) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('환불이 완료되었습니다.')),
+                );
+                ref.read(dutchpayDetailNotifierProvider.notifier).clearRefundSummary();
+              } else {
+                // 여전히 실패 건이 있으면 다시 다이얼로그 표시
+                final newState = ref.read(dutchpayDetailNotifierProvider);
+                if (newState.hasFailedRefunds) {
+                  _showRefundRetryDialog();
+                }
+              }
+            },
+            child: Text(
+              '재시도',
+              style: PretendardTextStyle.medium(fontSize: 14, color: AppColorStyles.primary100),
+            ),
+          ),
+        ],
       ),
     );
   }

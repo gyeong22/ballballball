@@ -118,4 +118,74 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
   void changeTab(int index) {
     state = state.copyWith(selectedTabIndex: index);
   }
+
+  /// 정산 취소
+  Future<bool> cancelDutchpay({required String cancelReason}) async {
+    final detail = state.detail;
+    if (detail == null) return false;
+
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    try {
+      final result = await ref.read(dutchpayRepositoryProvider).cancelDutchpay(
+            dutchpayId: detail.dutchpayId,
+            cancelReason: cancelReason,
+          );
+
+      // 취소 성공 시 상태 업데이트
+      final updatedDetail = DutchpayDetailEntity(
+        dutchpayId: detail.dutchpayId,
+        companionId: detail.companionId,
+        createdBy: detail.createdBy,
+        title: detail.title,
+        totalAmount: detail.totalAmount,
+        status: result.status,
+        expiresAt: detail.expiresAt,
+        createdAt: detail.createdAt,
+        progress: detail.progress,
+        splits: detail.splits,
+        payments: detail.payments,
+        me: detail.me,
+      );
+
+      state = state.copyWith(
+        detail: updatedDetail,
+        isLoading: false,
+        refundSummary: result.refundSummary,
+      );
+
+      return !result.hasFailedRefunds;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      return false;
+    }
+  }
+
+  /// 환불 재시도
+  Future<bool> retryRefund({required String cancelReason}) async {
+    final detail = state.detail;
+    if (detail == null) return false;
+
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    try {
+      final result = await ref.read(dutchpayRepositoryProvider).retryRefund(
+            dutchpayId: detail.dutchpayId,
+            cancelReason: cancelReason,
+          );
+
+      state = state.copyWith(
+        isLoading: false,
+        refundSummary: result,
+      );
+
+      return result.isAllRefunded;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      return false;
+    }
+  }
+
+  /// 환불 요약 초기화
+  void clearRefundSummary() {
+    state = state.copyWith(refundSummary: null);
+  }
 }

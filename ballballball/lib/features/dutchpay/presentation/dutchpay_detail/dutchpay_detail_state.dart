@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../domain/entity/dutchpay_cancel_entity.dart';
 import '../../domain/entity/dutchpay_detail_entity.dart';
 
 part 'dutchpay_detail_state.freezed.dart';
@@ -13,7 +14,11 @@ class DutchpayDetailState with _$DutchpayDetailState {
     DutchpayDetailEntity? detail,
     @Default(0) int selectedTabIndex,
     String? errorMessage,
+    DutchpayRefundSummaryEntity? refundSummary,
   }) = _DutchpayDetailState;
+
+  /// 환불 실패 건 존재 여부
+  bool get hasFailedRefunds => refundSummary?.failedCount != null && refundSummary!.failedCount > 0;
 
   /// 현재 탭에 표시할 결제 목록
   List<DutchpayPaymentEntity> get currentPayments {

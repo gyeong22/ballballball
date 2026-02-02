@@ -20,6 +20,8 @@ mixin _$DutchpayDetailState {
   DutchpayDetailEntity? get detail => throw _privateConstructorUsedError;
   int get selectedTabIndex => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
+  DutchpayRefundSummaryEntity? get refundSummary =>
+      throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $DutchpayDetailStateCopyWith<DutchpayDetailState> get copyWith =>
@@ -36,7 +38,8 @@ abstract class $DutchpayDetailStateCopyWith<$Res> {
       {bool isLoading,
       DutchpayDetailEntity? detail,
       int selectedTabIndex,
-      String? errorMessage});
+      String? errorMessage,
+      DutchpayRefundSummaryEntity? refundSummary});
 }
 
 /// @nodoc
@@ -56,6 +59,7 @@ class _$DutchpayDetailStateCopyWithImpl<$Res, $Val extends DutchpayDetailState>
     Object? detail = freezed,
     Object? selectedTabIndex = null,
     Object? errorMessage = freezed,
+    Object? refundSummary = freezed,
   }) {
     return _then(_value.copyWith(
       isLoading: null == isLoading
@@ -74,6 +78,10 @@ class _$DutchpayDetailStateCopyWithImpl<$Res, $Val extends DutchpayDetailState>
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
               as String?,
+      refundSummary: freezed == refundSummary
+          ? _value.refundSummary
+          : refundSummary // ignore: cast_nullable_to_non_nullable
+              as DutchpayRefundSummaryEntity?,
     ) as $Val);
   }
 }
@@ -90,7 +98,8 @@ abstract class _$$DutchpayDetailStateImplCopyWith<$Res>
       {bool isLoading,
       DutchpayDetailEntity? detail,
       int selectedTabIndex,
-      String? errorMessage});
+      String? errorMessage,
+      DutchpayRefundSummaryEntity? refundSummary});
 }
 
 /// @nodoc
@@ -108,6 +117,7 @@ class __$$DutchpayDetailStateImplCopyWithImpl<$Res>
     Object? detail = freezed,
     Object? selectedTabIndex = null,
     Object? errorMessage = freezed,
+    Object? refundSummary = freezed,
   }) {
     return _then(_$DutchpayDetailStateImpl(
       isLoading: null == isLoading
@@ -126,6 +136,10 @@ class __$$DutchpayDetailStateImplCopyWithImpl<$Res>
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
               as String?,
+      refundSummary: freezed == refundSummary
+          ? _value.refundSummary
+          : refundSummary // ignore: cast_nullable_to_non_nullable
+              as DutchpayRefundSummaryEntity?,
     ));
   }
 }
@@ -137,7 +151,8 @@ class _$DutchpayDetailStateImpl extends _DutchpayDetailState {
       {this.isLoading = false,
       this.detail,
       this.selectedTabIndex = 0,
-      this.errorMessage})
+      this.errorMessage,
+      this.refundSummary})
       : super._();
 
   @override
@@ -150,10 +165,12 @@ class _$DutchpayDetailStateImpl extends _DutchpayDetailState {
   final int selectedTabIndex;
   @override
   final String? errorMessage;
+  @override
+  final DutchpayRefundSummaryEntity? refundSummary;
 
   @override
   String toString() {
-    return 'DutchpayDetailState(isLoading: $isLoading, detail: $detail, selectedTabIndex: $selectedTabIndex, errorMessage: $errorMessage)';
+    return 'DutchpayDetailState(isLoading: $isLoading, detail: $detail, selectedTabIndex: $selectedTabIndex, errorMessage: $errorMessage, refundSummary: $refundSummary)';
   }
 
   @override
@@ -167,12 +184,14 @@ class _$DutchpayDetailStateImpl extends _DutchpayDetailState {
             (identical(other.selectedTabIndex, selectedTabIndex) ||
                 other.selectedTabIndex == selectedTabIndex) &&
             (identical(other.errorMessage, errorMessage) ||
-                other.errorMessage == errorMessage));
+                other.errorMessage == errorMessage) &&
+            (identical(other.refundSummary, refundSummary) ||
+                other.refundSummary == refundSummary));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType, isLoading, detail, selectedTabIndex, errorMessage);
+  int get hashCode => Object.hash(runtimeType, isLoading, detail,
+      selectedTabIndex, errorMessage, refundSummary);
 
   @JsonKey(ignore: true)
   @override
@@ -184,10 +203,12 @@ class _$DutchpayDetailStateImpl extends _DutchpayDetailState {
 
 abstract class _DutchpayDetailState extends DutchpayDetailState {
   const factory _DutchpayDetailState(
-      {final bool isLoading,
-      final DutchpayDetailEntity? detail,
-      final int selectedTabIndex,
-      final String? errorMessage}) = _$DutchpayDetailStateImpl;
+          {final bool isLoading,
+          final DutchpayDetailEntity? detail,
+          final int selectedTabIndex,
+          final String? errorMessage,
+          final DutchpayRefundSummaryEntity? refundSummary}) =
+      _$DutchpayDetailStateImpl;
   const _DutchpayDetailState._() : super._();
 
   @override
@@ -198,6 +219,8 @@ abstract class _DutchpayDetailState extends DutchpayDetailState {
   int get selectedTabIndex;
   @override
   String? get errorMessage;
+  @override
+  DutchpayRefundSummaryEntity? get refundSummary;
   @override
   @JsonKey(ignore: true)
   _$$DutchpayDetailStateImplCopyWith<_$DutchpayDetailStateImpl> get copyWith =>
