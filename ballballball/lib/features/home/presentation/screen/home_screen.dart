@@ -60,8 +60,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       backgroundColor: AppColorStyles.white,
       appBar: HomeAppBar(
-        profileImageUrl: null, // 실제로는 사용자 프로필 이미지
-        onProfileTap: _onProfileTap,
         onNotificationTap: _onNotificationTap,
         onChatTap: _onChatTap,
         notificationCount: 3, // 실제로는 알림 개수
@@ -71,7 +69,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
 
             // 뉴스 캐러셀
             Padding(
