@@ -40,7 +40,10 @@ class AmountInputNotifier extends _$AmountInputNotifier {
       final result = await ref.read(dutchpayRepositoryProvider).createDutchpay(
             companionId: companionId,
             title: title,
-            expiresAt: DateTime.now().add(const Duration(days: 7)).toIso8601String(),
+            expiresAt: DateTime.now()
+                .add(const Duration(days: 7))
+                .toUtc()
+                .toIso8601String(),
             payments: payments,
           );
 
