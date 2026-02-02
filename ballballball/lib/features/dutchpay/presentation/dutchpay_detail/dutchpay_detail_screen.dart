@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
+import '../../../chat/presentation/provider/chat_room_provider.dart';
 import '../../domain/entity/dutchpay_detail_entity.dart';
 import '../../domain/entity/dutchpay_status.dart';
 import '../../widgets/dutchpay_amount_header.dart';
@@ -16,11 +17,13 @@ import 'toss_payment_screen.dart';
 class DutchpayDetailScreen extends ConsumerStatefulWidget {
   final List<({int userId, String nickname, String? profileImageUrl, int amount})>? membersFromInput;
   final int? dutchpayId;
+  final int? companionId;
 
   const DutchpayDetailScreen({
     super.key,
     this.membersFromInput,
     this.dutchpayId,
+    this.companionId,
   });
 
   @override
@@ -194,19 +197,35 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
     return total;
   }
 
-  static const _mockNicknames = {
-    3: '야구러버',
-    7: '집중력박살',
-    9: '만다린',
-  };
-
   String _findNickname(int userId, int? currentUserId) {
+    // 1. membersFromInput에서 찾기 (금액 입력 화면에서 넘어온 경우)
     if (widget.membersFromInput != null) {
       final found = widget.membersFromInput!.where((m) => m.userId == userId);
       if (found.isNotEmpty) return found.first.nickname;
     }
+
+    // 2. 현재 사용자인 경우 "나"로 표시
     if (currentUserId != null && userId == currentUserId) return '나';
-    return _mockNicknames[userId] ?? '멤버 $userId';
+
+    // 3. companionId로 채팅방 참가자에서 닉네임 찾기
+    final companionId = widget.companionId ??
+        ref.read(dutchpayDetailNotifierProvider).detail?.companionId;
+    if (companionId != null) {
+      final chatRoomState = ref.read(chatRoomNotifierProvider(companionId));
+      final nickname = chatRoomState.maybeWhen(
+        loaded: (room, _, __) {
+          final participant = room.participants.where(
+            (p) => int.tryParse(p.id) == userId,
+          );
+          if (participant.isNotEmpty) return participant.first.nickname;
+          return null;
+        },
+        orElse: () => null,
+      );
+      if (nickname != null) return nickname;
+    }
+
+    return '멤버 $userId';
   }
 
   Widget _buildNotifyButton() {
