@@ -9,6 +9,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../dutchpay_list/dutchpay_list_provider.dart';
+import 'payment_fail_screen.dart';
+import 'payment_success_screen.dart';
 
 const _tossClientKey = String.fromEnvironment('TOSS_CLIENT_KEY');
 const _successScheme = 'ballballball://payment/success';
@@ -160,17 +162,23 @@ class _TossPaymentScreenState extends ConsumerState<TossPaymentScreen> {
           );
       if (!mounted) return;
 
-      final msg = result.isPaymentDone ? '결제 완료!' : '결제 승인 실패';
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(msg)));
-
-      Navigator.of(context).pop(result.isPaymentDone);
+      if (result.isPaymentDone) {
+        // 결제 성공 화면으로 이동
+        final success = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(
+            builder: (_) => PaymentSuccessScreen(dutchpayId: widget.dutchpayId),
+          ),
+        );
+        if (mounted) {
+          Navigator.of(context).pop(success ?? true);
+        }
+      } else {
+        await _showFailScreen('결제 승인에 실패했습니다.');
+      }
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        _isConfirming = false;
-        _errorMessage = '결제 승인 API 실패: $e';
-      });
+      setState(() => _isConfirming = false);
+      await _showFailScreen('결제 승인 API 실패: $e');
     }
   }
 
@@ -205,10 +213,50 @@ class _TossPaymentScreenState extends ConsumerState<TossPaymentScreen> {
     return null;
   }
 
-  void _handleFail(Uri uri) {
+  Future<void> _handleFail(Uri uri) async {
     final code = uri.queryParameters['code'] ?? '';
     final message = uri.queryParameters['message'] ?? '결제 실패';
-    setState(() => _errorMessage = '결제 실패: $code\n$message');
+
+    final retry = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => PaymentFailScreen(
+          errorMessage: '$code\n$message',
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+
+    if (retry == true) {
+      // 다시 시도
+      setState(() {
+        _isPreparing = true;
+        _errorMessage = null;
+      });
+      _init();
+    } else {
+      Navigator.of(context).pop(false);
+    }
+  }
+
+  Future<void> _showFailScreen(String message) async {
+    final retry = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => PaymentFailScreen(errorMessage: message),
+      ),
+    );
+
+    if (!mounted) return;
+
+    if (retry == true) {
+      setState(() {
+        _isPreparing = true;
+        _errorMessage = null;
+      });
+      _init();
+    } else {
+      Navigator.of(context).pop(false);
+    }
   }
 
   @override

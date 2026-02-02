@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -32,6 +34,8 @@ class DutchpayDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
+  Timer? _refreshTimer;
+
   @override
   void initState() {
     super.initState();
@@ -41,8 +45,30 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
         notifier.initFromAmountInput(members: widget.membersFromInput!);
       } else if (widget.dutchpayId != null) {
         notifier.loadDetail(widget.dutchpayId!);
+        // 5초마다 자동 새로고침 (진행중인 경우만)
+        _startAutoRefresh();
       }
     });
+  }
+
+  void _startAutoRefresh() {
+    _refreshTimer?.cancel();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (widget.dutchpayId != null && mounted) {
+        final state = ref.read(dutchpayDetailNotifierProvider);
+        // 정산완료/취소가 아닌 경우만 새로고침
+        final status = state.detail?.dutchpayStatus;
+        if (status == null || status == DutchpayStatus.proceeding) {
+          ref.read(dutchpayDetailNotifierProvider.notifier).loadDetail(widget.dutchpayId!);
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -51,6 +77,12 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
     final detail = state.detail;
     final authState = ref.watch(authNotifierProvider);
     final currentUserId = authState.valueOrNull?.userId;
+
+    // 채팅방 데이터 로드 (닉네임 표시용)
+    final companionId = widget.companionId ?? detail?.companionId;
+    if (companionId != null) {
+      ref.watch(chatRoomNotifierProvider(companionId));
+    }
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
@@ -65,15 +97,6 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
             Navigator.of(context).pop();
           },
         ),
-        title: Text(
-          '더치페이 상세',
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: AppColorStyles.textPrimary,
-          ),
-        ),
-        centerTitle: true,
         backgroundColor: AppColorStyles.white,
         elevation: 0,
         actions: [
@@ -107,14 +130,34 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
   ) {
     return Column(
       children: [
+        // 정산완료 배너
+        if (detail.dutchpayStatus == DutchpayStatus.paid)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            color: const Color(0xFFE8E8E8),
+            child: Center(
+              child: Text(
+                '정산완료 ${_formatDate(detail.settledPayments.isNotEmpty ? detail.settledPayments.last.paidAt ?? detail.createdAt : detail.createdAt)}',
+                style: PretendardTextStyle.medium(
+                  fontSize: 13,
+                  color: const Color(0xFF7D7D7D),
+                ),
+              ),
+            ),
+          ),
         DutchpayAmountHeader(
           amount: '${_formatAmount(detail.totalAmount)}원',
           dateLabel: '요청일 ${_formatDate(detail.createdAt)}',
+          trailing: Image.asset(
+            'assets/images/ball_money.png',
+            width: 120,
+            height: 120,
+          ),
         ),
         // 멤버 리스트 카드
         Expanded(
           child: Container(
-            margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             decoration: BoxDecoration(
               color: AppColorStyles.white,
               borderRadius: BorderRadius.circular(20),
@@ -165,8 +208,17 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
                 ),
                 const Divider(height: 1, color: Color(0xFFF0F0F0)),
                 Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: RefreshIndicator(
+                    onRefresh: () async {
+                      if (widget.dutchpayId != null) {
+                        await ref
+                            .read(dutchpayDetailNotifierProvider.notifier)
+                            .loadDetail(widget.dutchpayId!);
+                      }
+                    },
+                    child: ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
                     itemCount: state.currentPayments.length,
                     itemBuilder: (context, index) {
                       final payment = state.currentPayments[index] as DutchpayPaymentEntity;
@@ -190,6 +242,7 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
                             : null,
                       );
                     },
+                    ),
                   ),
                 ),
               ],
@@ -282,11 +335,11 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
               ),
             ),
           );
-          // 결제 성공 시 로컬 상태 업데이트 (미정산→정산완료)
+          // 결제 성공 시 서버에서 최신 데이터 다시 로드
           if (success == true && mounted) {
-            ref
+            await ref
                 .read(dutchpayDetailNotifierProvider.notifier)
-                .markMyPaymentDone();
+                .loadDetail(detail.dutchpayId);
           }
         },
         style: ElevatedButton.styleFrom(
@@ -342,6 +395,12 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('결제가 취소되었습니다.')),
                 );
+                // 서버에서 최신 데이터 다시 로드
+                if (widget.dutchpayId != null) {
+                  await ref
+                      .read(dutchpayDetailNotifierProvider.notifier)
+                      .loadDetail(widget.dutchpayId!);
+                }
               } else {
                 // 환불 실패 건이 있는 경우
                 final state = ref.read(dutchpayDetailNotifierProvider);

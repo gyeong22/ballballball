@@ -41,29 +41,30 @@ class DutchpayEmptyState extends StatelessWidget {
 /// 둥근 사각형 회색 배경에 + 아이콘.
 class DutchpayAddButton extends StatelessWidget {
   final VoidCallback? onPressed;
-  final double size;
 
   const DutchpayAddButton({
     super.key,
     this.onPressed,
-    this.size = 78.75,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onPressed,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: const Color(0xFFEDEDED),
-          borderRadius: BorderRadius.circular(7),
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColorStyles.primary100,
+        foregroundColor: AppColorStyles.white,
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: const Icon(
-          Icons.add,
-          size: 40,
-          color: Color(0xFF757575),
+        elevation: 0,
+      ),
+      child: Text(
+        '더치페이하기',
+        style: PretendardTextStyle.medium(
+          fontSize: 14,
+          color: AppColorStyles.white,
         ),
       ),
     );

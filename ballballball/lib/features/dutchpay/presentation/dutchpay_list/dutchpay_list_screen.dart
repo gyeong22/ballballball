@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,6 +26,8 @@ class DutchpayListScreen extends ConsumerStatefulWidget {
 }
 
 class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
+  Timer? _refreshTimer;
+
   @override
   void initState() {
     super.initState();
@@ -31,7 +35,24 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
       ref
           .read(dutchpayListNotifierProvider.notifier)
           .loadDutchpays(companionId: widget.companionId);
+      // 5초마다 자동 새로고침
+      _startAutoRefresh();
     });
+  }
+
+  void _startAutoRefresh() {
+    _refreshTimer?.cancel();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      ref
+          .read(dutchpayListNotifierProvider.notifier)
+          .loadDutchpays(companionId: widget.companionId);
+    });
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -56,14 +77,28 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
         centerTitle: true,
         backgroundColor: AppColorStyles.white,
         elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add, color: AppColorStyles.primary100),
-            onPressed: _onCreateDutchpay,
-          ),
-        ],
       ),
       body: _buildBody(state),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 6, right: 6),
+        child: SizedBox(
+          width: 72,
+          height: 72,
+          child: FloatingActionButton(
+            heroTag: 'dutchpay_fab',
+            backgroundColor: AppColorStyles.primary20,
+            elevation: 4,
+            shape: const CircleBorder(),
+            onPressed: _onCreateDutchpay,
+            child: const Icon(
+              Icons.add,
+              color: AppColorStyles.primary100,
+              size: 40,
+            ),
+          ),
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 
@@ -97,7 +132,8 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
           .read(dutchpayListNotifierProvider.notifier)
           .loadDutchpays(refresh: true, companionId: widget.companionId),
       child: ListView.builder(
-        padding: const EdgeInsets.only(top: 16, bottom: 32),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(top: 16, bottom: 100),
         itemCount: dutchpays.length,
         itemBuilder: (context, index) {
           final item = dutchpays[index];

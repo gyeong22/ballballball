@@ -30,5 +30,6 @@ enum DutchpayPaymentStatus {
   bool get isPaid => this == DutchpayPaymentStatus.done;
   bool get isUnsettled =>
       this == DutchpayPaymentStatus.ready ||
-      this == DutchpayPaymentStatus.failed;
+      this == DutchpayPaymentStatus.failed ||
+      this == DutchpayPaymentStatus.refunded;
 }
