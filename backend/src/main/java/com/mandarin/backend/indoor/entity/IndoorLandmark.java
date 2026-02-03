@@ -45,6 +45,12 @@ public class IndoorLandmark {
     @Column(nullable = false)
     private Double y;
 
+    @Column(name = "image_key", columnDefinition = "text")
+    private String imageKey;
+
+    @Column(name = "yaw_deg")
+    private Double yawDeg;
+
     @Builder.Default
     @Column(nullable = false)
     private int priority = 0;
