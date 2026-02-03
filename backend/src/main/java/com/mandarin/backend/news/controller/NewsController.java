@@ -7,6 +7,7 @@ import com.mandarin.backend.news.dto.response.NewsListResponse;
 import com.mandarin.backend.news.service.NewsService;
 import com.mandarin.backend.news.service.NewsServiceImpl;
 import com.sun.jdi.request.InvalidRequestStateException;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -39,7 +40,7 @@ public class NewsController {
 
         return ResponseEntity.ok(ApiResponse.success(newsService.getNewsList(size)));
     }
-
+    @PostConstruct
     @GetMapping("/crawling")
     public ResponseEntity<ApiResponse<?>> crawling() {
         newsCrawlingService.crawlLatestKbaseball();
