@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_color_styles.dart';
-import '../../../core/theme/app_fonts.dart';
+import '../../../../../core/theme/app_color_styles.dart';
+import '../../../../../core/theme/app_fonts.dart';
 
 /// 알리기 버튼
 class DutchpayNotifyButton extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_color_styles.dart';
-import '../../../core/theme/app_fonts.dart';
+import '../../../../../core/theme/app_color_styles.dart';
+import '../../../../../core/theme/app_fonts.dart';
 
 /// 더치페이 취소 확인 다이얼로그
 class DutchpayCancelDialog extends StatelessWidget {

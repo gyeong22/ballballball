@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_color_styles.dart';
-import '../../../core/theme/app_fonts.dart';
-import '../domain/entity/dutchpay_detail_entity.dart';
+import '../../../../../core/theme/app_color_styles.dart';
+import '../../../../../core/theme/app_fonts.dart';
+import '../../../domain/entity/dutchpay_detail_entity.dart';
 import 'dutchpay_payment_tile.dart';
 import 'dutchpay_status_tab.dart';
 

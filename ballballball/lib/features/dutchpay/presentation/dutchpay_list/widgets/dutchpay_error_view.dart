@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_fonts.dart';
+import '../../../../../core/theme/app_fonts.dart';
 
 /// 더치페이 에러 상태 뷰
 class DutchpayErrorView extends StatelessWidget {

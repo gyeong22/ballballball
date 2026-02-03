@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_color_styles.dart';
-import '../../../core/theme/app_fonts.dart';
+import '../../../../../core/theme/app_color_styles.dart';
+import '../../../../../core/theme/app_fonts.dart';
 
 /// 더치페이 목록이 비어있을 때 표시되는 빈 상태 위젯
 ///

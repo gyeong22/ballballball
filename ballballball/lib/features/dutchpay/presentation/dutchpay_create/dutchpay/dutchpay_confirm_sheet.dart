@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_color_styles.dart';
 import '../../../../../core/theme/app_fonts.dart';
-import '../../../widgets/dutchpay_confirm_content.dart';
+import 'widgets/dutchpay_confirm_content.dart';
 
 class DutchpayConfirmMember {
   final String nickname;
