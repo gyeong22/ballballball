@@ -5,13 +5,19 @@ import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
 import '../../../../main.dart';
+import '../../../onboarding/presentation/screen/onboarding_intro_screen.dart';
 import '../../domain/profile_setup/baseball_level_entity.dart';
 import '../../domain/profile_setup/team_entity.dart';
 import 'profile_setup_provider.dart';
 import 'widgets/profile_setup_fields_widget.dart';
 
 class ProfileSetupScreen extends ConsumerStatefulWidget {
-  const ProfileSetupScreen({super.key});
+  final bool isNewUser;
+
+  const ProfileSetupScreen({
+    super.key,
+    this.isNewUser = true,
+  });
 
   @override
   ConsumerState<ProfileSetupScreen> createState() =>
@@ -238,10 +244,27 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                           if (!mounted || !saved) {
                             return;
                           }
-                          Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute(builder: (_) => const MyApp()),
-                            (route) => false,
-                          );
+                          // 신규 사용자인 경우 온보딩 인트로 화면으로 이동
+                          if (widget.isNewUser) {
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (_) => OnboardingIntroScreen(
+                                  onSkip: () {
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(builder: (_) => const MyApp()),
+                                      (route) => false,
+                                    );
+                                  },
+                                ),
+                              ),
+                              (route) => false,
+                            );
+                          } else {
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(builder: (_) => const MyApp()),
+                              (route) => false,
+                            );
+                          }
                         },
                         isFullWidth: false,
                         width: 328,
