@@ -1,5 +1,6 @@
 package com.mandarin.backend.user.service;
 
+import com.mandarin.backend.common.s3.S3UrlResolver;
 import com.mandarin.backend.user.dto.*;
 import com.mandarin.backend.user.entity.BaseballLevel;
 import com.mandarin.backend.user.entity.Team;
@@ -29,18 +30,21 @@ public class UserServiceImpl implements UserService {
     private final JwtTokenProvider jwtTokenProvider;
     private final RefreshTokenRedisRepository refreshTokenRedisRepository;
     private final JwtProperties jwtProperties;
+    private final S3UrlResolver s3UrlResolver;
     public UserServiceImpl(TeamRepository teamRepository,
                            UserRepository userRepository,
                            ImageStorage imageStorage,
                            JwtTokenProvider jwtTokenProvider,
                            RefreshTokenRedisRepository refreshTokenRedisRepository,
-                           JwtProperties jwtProperties) {
+                           JwtProperties jwtProperties,
+                           S3UrlResolver s3UrlResolver) {
         this.teamRepository = teamRepository;
         this.userRepository = userRepository;
         this.imageStorage = imageStorage;
         this.jwtTokenProvider = jwtTokenProvider;
         this.refreshTokenRedisRepository = refreshTokenRedisRepository;
         this.jwtProperties = jwtProperties;
+        this.s3UrlResolver = s3UrlResolver;
     }
 
     public List<TeamResponse> getTeams(){
@@ -168,7 +172,7 @@ public class UserServiceImpl implements UserService {
         }
 
         return new UserResponse(
-                user.getProfileImageUrl(),
+                user.getProfileImageKey(),
                 user.getNickname(),
                 user.getEmail(),
                 user.getComment(),
@@ -210,7 +214,7 @@ public class UserServiceImpl implements UserService {
             }
 
             String url = imageStorage.uploadProfileImage(userId, profileImage); // 나중에 S3로 교체
-            user.setProfileImageUrl(url);
+            user.setProfileImageKey(url);
         }
 
         ///  선택 ..
@@ -221,11 +225,16 @@ public class UserServiceImpl implements UserService {
         }
 
         return new ProfileUpdateResponse(
-                user.getProfileImageUrl(),
+                user.getProfileImageKey(),
                 user.getNickname(),
                 user.getComment()
         );
 
+    }
+
+    @Override
+    public ProfileImageUpdateResponse updateProfileImage(Long userId, ProfileImageUpdateRequest req) {
+        return null;
     }
 
     private TokenResponse issueTokens(User user) {
