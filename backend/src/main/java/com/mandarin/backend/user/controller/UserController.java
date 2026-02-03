@@ -61,5 +61,14 @@ public class UserController {
         return ApiResponse.success("프로필이 수정되었습니다.", res);
     }
 
+    // profile img
+    @PatchMapping("/me/profile-image")
+    public ApiResponse<ProfileImageUpdateResponse> updateProfileImage(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestBody @Valid ProfileImageUpdateRequest req
+    ) {
+        return ApiResponse.success(userService.updateProfileImage(principal.getUserId(), req));
+    }
+
 
 }

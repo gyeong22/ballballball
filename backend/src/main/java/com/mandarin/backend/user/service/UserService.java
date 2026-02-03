@@ -15,4 +15,6 @@ public interface UserService {
     UserResponse getMyProfile(Long userId);
 
     ProfileUpdateResponse updateMyProfile(Long userId, String nickname, String comment, MultipartFile profileImage);
+
+    ProfileImageUpdateResponse updateProfileImage(Long userId, @Valid ProfileImageUpdateRequest req);
 }
