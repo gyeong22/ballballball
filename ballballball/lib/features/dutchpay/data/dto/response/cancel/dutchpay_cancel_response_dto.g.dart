@@ -26,9 +26,9 @@ Map<String, dynamic> _$$DutchpayCancelResponseDtoImplToJson(
 _$DutchpayRefundSummaryDtoImpl _$$DutchpayRefundSummaryDtoImplFromJson(
         Map<String, dynamic> json) =>
     _$DutchpayRefundSummaryDtoImpl(
-      targetCount: (json['targetCount'] as num).toInt(),
-      canceledCount: (json['canceledCount'] as num).toInt(),
-      failedCount: (json['failedCount'] as num).toInt(),
+      targetCount: (json['targetCount'] as num?)?.toInt() ?? 0,
+      canceledCount: (json['canceledCount'] as num?)?.toInt() ?? 0,
+      failedCount: (json['failedCount'] as num?)?.toInt() ?? 0,
     );
 
 Map<String, dynamic> _$$DutchpayRefundSummaryDtoImplToJson(

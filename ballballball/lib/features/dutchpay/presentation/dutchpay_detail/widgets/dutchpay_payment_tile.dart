@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_color_styles.dart';
-import '../../../core/theme/app_fonts.dart';
+import '../../../../../core/theme/app_color_styles.dart';
+import '../../../../../core/theme/app_fonts.dart';
 
 /// 더치페이 상세내역에서 개별 결제 멤버 타일
 ///

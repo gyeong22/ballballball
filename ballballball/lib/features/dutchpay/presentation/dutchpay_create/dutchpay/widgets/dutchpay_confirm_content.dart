@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_color_styles.dart';
-import '../../../core/theme/app_fonts.dart';
+import '../../../../../../core/theme/app_color_styles.dart';
+import '../../../../../../core/theme/app_fonts.dart';
 /// 정산 요청 확인 바텀시트의 내부 컨텐츠 위젯
 class DutchpayConfirmContent extends StatelessWidget {
   final String title;

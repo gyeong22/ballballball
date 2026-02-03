@@ -52,6 +52,7 @@ class DutchpayPaymentDto with _$DutchpayPaymentDto {
   const factory DutchpayPaymentDto({
     required int userId,
     required String status,
+    @JsonKey(name: 'approvedAt') String? paidAt,
   }) = _DutchpayPaymentDto;
 
   factory DutchpayPaymentDto.fromJson(Map<String, dynamic> json) =>

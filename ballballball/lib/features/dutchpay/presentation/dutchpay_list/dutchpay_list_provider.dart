@@ -57,10 +57,13 @@ class DutchpayListNotifier extends _$DutchpayListNotifier {
           ? result
           : await _filterByCompanionId(result, companionId);
 
+      final sorted = [...filtered]
+        ..sort((a, b) => _parseCreatedAt(b.createdAt).compareTo(_parseCreatedAt(a.createdAt)));
+
       state = state.copyWith(
         isLoading: false,
         isInitialized: true,
-        dutchpays: filtered,
+        dutchpays: sorted,
       );
     } catch (e) {
       state = state.copyWith(
@@ -89,5 +92,9 @@ class DutchpayListNotifier extends _$DutchpayListNotifier {
     }));
 
     return matches.whereType<DutchpaySummaryEntity>().toList();
+  }
+
+  DateTime _parseCreatedAt(String value) {
+    return DateTime.tryParse(value) ?? DateTime.fromMillisecondsSinceEpoch(0);
   }
 }

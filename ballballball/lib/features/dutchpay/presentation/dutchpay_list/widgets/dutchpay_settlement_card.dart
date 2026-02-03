@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_color_styles.dart';
-import '../../../core/theme/app_fonts.dart';
+import '../../../../../core/theme/app_color_styles.dart';
+import '../../../../../core/theme/app_fonts.dart';
 
 /// 정산목록 화면에서 개별 정산 항목을 표시하는 카드
 ///
@@ -23,7 +23,7 @@ class DutchpaySettlementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCanceled = statusLabel == '취소됨';
-    final isPaid = statusLabel == '완료';
+    final isPaid = statusLabel == '정산완료';
 
     return GestureDetector(
       onTap: onTap,

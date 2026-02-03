@@ -23,7 +23,7 @@ class DutchpayBottomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 42, vertical: 16),
+      padding: const EdgeInsets.fromLTRB(42, 8, 42, 16),
       child: SizedBox(
         width: double.infinity,
         height: 54,

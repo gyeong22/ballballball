@@ -167,6 +167,7 @@ class DutchpayDataSourceImpl implements DutchpayDataSource {
         .map((e) => {
               'userId': _toInt(e['userId']),
               'status': e['status'] ?? 'READY',
+              'approvedAt': e['approvedAt'],
             })
         .toList();
     normalized['payments'] = payments;

@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
-import '../../../../core/theme/app_fonts.dart';
+import '../../../../shared/widgets/app_bar/custom_app_bar.dart';
 import '../../domain/entity/dutchpay_summary_entity.dart';
-import '../../widgets/dutchpay_empty_state.dart';
-import '../../widgets/dutchpay_settlement_card.dart';
+import '../../widgets/dutchpay_back_button.dart';
+import 'widgets/dutchpay_empty_state.dart';
+import 'widgets/dutchpay_error_view.dart';
+import 'widgets/dutchpay_fab.dart';
+import 'widgets/dutchpay_settlement_card.dart';
 import '../dutchpay_create/member/member_select_screen.dart';
 import '../dutchpay_detail/dutchpay_detail_screen.dart';
 import 'dutchpay_list_provider.dart';
@@ -24,14 +29,30 @@ class DutchpayListScreen extends ConsumerStatefulWidget {
 }
 
 class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
+  Timer? _refreshTimer;
+
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      ref
-          .read(dutchpayListNotifierProvider.notifier)
-          .loadDutchpays(companionId: widget.companionId);
+    Future.microtask(_initializeList);
+  }
+
+  void _initializeList() {
+    ref.read(dutchpayListNotifierProvider.notifier).loadDutchpays(companionId: widget.companionId);
+    _startAutoRefresh();
+  }
+
+  void _startAutoRefresh() {
+    _refreshTimer?.cancel();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      ref.read(dutchpayListNotifierProvider.notifier).loadDutchpays(companionId: widget.companionId);
     });
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -40,30 +61,24 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.chevron_left, color: AppColorStyles.black),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          '더치페이',
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: AppColorStyles.textPrimary,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: AppColorStyles.white,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add, color: AppColorStyles.primary100),
-            onPressed: _onCreateDutchpay,
-          ),
-        ],
-      ),
+      appBar: _buildAppBar(),
       body: _buildBody(state),
+      floatingActionButton: DutchpayFab(onPressed: _navigateToCreate),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar() {
+    return CustomAppBar(
+      leading: const DutchpayBackButton(),
+      titleWidget: const Text(
+        '더치페이',
+        style: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: AppColorStyles.textPrimary,
+        ),
+      ),
     );
   }
 
@@ -71,24 +86,31 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
     if (state.isLoading && state.dutchpays.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
+
     if (state.errorMessage != null) {
-      return _buildError(state.errorMessage!);
+      return DutchpayErrorView(message: state.errorMessage!, onRetry: _handleRefresh);
     }
+
     if (state.dutchpays.isEmpty) {
-      return state.isInitialized
-          ? Align(
-              alignment: Alignment.topCenter,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 87),
-                child: DutchpayEmptyState(
-                  message: '아직 진행중인 더치페이가 없어요',
-                  onAddPressed: _onCreateDutchpay,
-                ),
-              ),
-            )
-          : const SizedBox.shrink();
+      return _buildEmptyState(state.isInitialized);
     }
+
     return _buildList(state.dutchpays);
+  }
+
+  Widget _buildEmptyState(bool isInitialized) {
+    if (!isInitialized) return const SizedBox.shrink();
+
+    return Align(
+      alignment: Alignment.topCenter,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 87),
+        child: DutchpayEmptyState(
+          message: '아직 진행중인 더치페이가 없어요',
+          onAddPressed: _navigateToCreate,
+        ),
+      ),
+    );
   }
 
   Widget _buildList(List<DutchpaySummaryEntity> dutchpays) {
@@ -97,65 +119,41 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
           .read(dutchpayListNotifierProvider.notifier)
           .loadDutchpays(refresh: true, companionId: widget.companionId),
       child: ListView.builder(
-        padding: const EdgeInsets.only(top: 16, bottom: 32),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(top: 16, bottom: 100),
         itemCount: dutchpays.length,
-        itemBuilder: (context, index) {
-          final item = dutchpays[index];
-          // 진행중이 아닌 경우에만 상태 표시
-          final statusLabel = item.dutchpayStatus.isProceeding
-              ? null
-              : item.dutchpayStatus.displayName;
-          return DutchpaySettlementCard(
-            amount: '${_formatAmount(item.totalAmount)}원',
-            dateLabel: '요청일 ${_formatDate(item.createdAt)}',
-            statusLabel: statusLabel,
-            onTap: () => _onDutchpayTap(item.dutchpayId),
-          );
-        },
+        itemBuilder: (context, index) => _buildListItem(dutchpays[index]),
       ),
     );
   }
 
-  Widget _buildError(String message) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.error_outline, size: 48, color: Color(0xFF969696)),
-          const SizedBox(height: 16),
-          Text(
-            message,
-            style: KBODiaGothicTextStyle.medium(
-              fontSize: 14,
-              color: const Color(0xFF969696),
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: () => ref
-                .read(dutchpayListNotifierProvider.notifier)
-                .loadDutchpays(refresh: true, companionId: widget.companionId),
-            child: const Text('다시 시도'),
-          ),
-        ],
-      ),
+  Widget _buildListItem(DutchpaySummaryEntity item) {
+    final statusLabel = item.dutchpayStatus.isProceeding ? null : item.dutchpayStatus.displayName;
+
+    return DutchpaySettlementCard(
+      amount: '${_formatAmount(item.totalAmount)}원',
+      dateLabel: '요청일 ${_formatDate(item.createdAt)}',
+      statusLabel: statusLabel,
+      onTap: () => _navigateToDetail(item.dutchpayId),
     );
   }
 
-  void _onCreateDutchpay() {
+  void _handleRefresh() {
+    ref.read(dutchpayListNotifierProvider.notifier).loadDutchpays(
+          refresh: true,
+          companionId: widget.companionId,
+        );
+  }
+
+  void _navigateToCreate() {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => MemberSelectScreen(companionId: widget.companionId),
-      ),
+      MaterialPageRoute(builder: (_) => MemberSelectScreen(companionId: widget.companionId)),
     );
   }
 
-  void _onDutchpayTap(int dutchpayId) {
+  void _navigateToDetail(int dutchpayId) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => DutchpayDetailScreen(dutchpayId: dutchpayId),
-      ),
+      MaterialPageRoute(builder: (_) => DutchpayDetailScreen(dutchpayId: dutchpayId)),
     );
   }
 
@@ -171,7 +169,9 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
 
   String _formatDate(String isoDate) {
     try {
-      final dt = DateTime.parse(isoDate);
+      // 서버에서 UTC 시간을 타임존 정보 없이 보내므로 Z를 붙여서 UTC로 파싱
+      final utcString = isoDate.endsWith('Z') ? isoDate : '${isoDate}Z';
+      final dt = DateTime.parse(utcString).toLocal();
       const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
       final wd = weekdays[dt.weekday - 1];
       return '${dt.year}.${dt.month.toString().padLeft(2, '0')}.${dt.day.toString().padLeft(2, '0')}($wd) ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';

@@ -7,7 +7,7 @@ part of 'amount_input_provider.dart';
 // **************************************************************************
 
 String _$amountInputNotifierHash() =>
-    r'a9baca9ea94b2fde91f3cf21f4bfd8577c75ed6b';
+    r'f2ec66aa7dfc534ad6c21ad3cadd7b44c8cf4700';
 
 /// See also [AmountInputNotifier].
 @ProviderFor(AmountInputNotifier)

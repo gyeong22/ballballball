@@ -7,13 +7,16 @@ import '../../../../../shared/widgets/buttons/outline_button.dart';
 import '../../../../../shared/widgets/buttons/primary_button.dart';
 import '../../dutchpay_detail/dutchpay_detail_screen.dart';
 import '../../dutchpay_list/dutchpay_list_provider.dart';
+import '../../dutchpay_list/dutchpay_list_screen.dart';
 
 class DutchpaySuccessScreen extends ConsumerWidget {
   final int dutchpayId;
+  final int companionId;
 
   const DutchpaySuccessScreen({
     super.key,
     required this.dutchpayId,
+    required this.companionId,
   });
 
   @override
@@ -77,6 +80,7 @@ class DutchpaySuccessScreen extends ConsumerWidget {
                           MaterialPageRoute(
                             builder: (_) => DutchpayDetailScreen(
                               dutchpayId: dutchpayId,
+                              companionId: companionId,
                             ),
                           ),
                           (route) => route.isFirst,
@@ -89,8 +93,16 @@ class DutchpaySuccessScreen extends ConsumerWidget {
                     child: PrimaryButton(
                       text: '확인',
                       onPressed: () {
-                        ref.read(dutchpayListNotifierProvider.notifier).loadDutchpays(refresh: true);
-                        Navigator.of(context).popUntil((route) => route.isFirst);
+                        ref.read(dutchpayListNotifierProvider.notifier).loadDutchpays(
+                              refresh: true,
+                              companionId: companionId,
+                            );
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (_) => DutchpayListScreen(companionId: companionId),
+                          ),
+                          (route) => route.isFirst,
+                        );
                       },
                     ),
                   ),

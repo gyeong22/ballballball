@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_color_styles.dart';
-import '../../../core/theme/app_fonts.dart';
+import '../../../../../core/theme/app_color_styles.dart';
+import '../../../../../core/theme/app_fonts.dart';
 
 /// 더치페이 상세내역 상단의 총 금액 + 요청일 헤더
 ///
@@ -21,7 +21,7 @@ class DutchpayAmountHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -32,14 +32,6 @@ class DutchpayAmountHeader extends StatelessWidget {
             AppColorStyles.primary100.withValues(alpha: 0.85),
           ],
         ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColorStyles.primary100.withValues(alpha: 0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
       child: Row(
         children: [
@@ -73,7 +65,19 @@ class DutchpayAmountHeader extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing != null) trailing!,
+          if (trailing != null)
+            Transform.translate(
+              offset: const Offset(-20, 0),
+              child: SizedBox(
+                width: 120,
+                height: 120,
+                child: OverflowBox(
+                  maxWidth: 160,
+                  maxHeight: 160,
+                  child: trailing!,
+                ),
+              ),
+            ),
         ],
       ),
     );

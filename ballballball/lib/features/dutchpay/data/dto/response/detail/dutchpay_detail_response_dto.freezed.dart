@@ -780,6 +780,8 @@ DutchpayPaymentDto _$DutchpayPaymentDtoFromJson(Map<String, dynamic> json) {
 mixin _$DutchpayPaymentDto {
   int get userId => throw _privateConstructorUsedError;
   String get status => throw _privateConstructorUsedError;
+  @JsonKey(name: 'approvedAt')
+  String? get paidAt => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -793,7 +795,8 @@ abstract class $DutchpayPaymentDtoCopyWith<$Res> {
           DutchpayPaymentDto value, $Res Function(DutchpayPaymentDto) then) =
       _$DutchpayPaymentDtoCopyWithImpl<$Res, DutchpayPaymentDto>;
   @useResult
-  $Res call({int userId, String status});
+  $Res call(
+      {int userId, String status, @JsonKey(name: 'approvedAt') String? paidAt});
 }
 
 /// @nodoc
@@ -811,6 +814,7 @@ class _$DutchpayPaymentDtoCopyWithImpl<$Res, $Val extends DutchpayPaymentDto>
   $Res call({
     Object? userId = null,
     Object? status = null,
+    Object? paidAt = freezed,
   }) {
     return _then(_value.copyWith(
       userId: null == userId
@@ -821,6 +825,10 @@ class _$DutchpayPaymentDtoCopyWithImpl<$Res, $Val extends DutchpayPaymentDto>
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
               as String,
+      paidAt: freezed == paidAt
+          ? _value.paidAt
+          : paidAt // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -833,7 +841,8 @@ abstract class _$$DutchpayPaymentDtoImplCopyWith<$Res>
       __$$DutchpayPaymentDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({int userId, String status});
+  $Res call(
+      {int userId, String status, @JsonKey(name: 'approvedAt') String? paidAt});
 }
 
 /// @nodoc
@@ -849,6 +858,7 @@ class __$$DutchpayPaymentDtoImplCopyWithImpl<$Res>
   $Res call({
     Object? userId = null,
     Object? status = null,
+    Object? paidAt = freezed,
   }) {
     return _then(_$DutchpayPaymentDtoImpl(
       userId: null == userId
@@ -859,6 +869,10 @@ class __$$DutchpayPaymentDtoImplCopyWithImpl<$Res>
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
               as String,
+      paidAt: freezed == paidAt
+          ? _value.paidAt
+          : paidAt // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -866,7 +880,10 @@ class __$$DutchpayPaymentDtoImplCopyWithImpl<$Res>
 /// @nodoc
 @JsonSerializable()
 class _$DutchpayPaymentDtoImpl implements _DutchpayPaymentDto {
-  const _$DutchpayPaymentDtoImpl({required this.userId, required this.status});
+  const _$DutchpayPaymentDtoImpl(
+      {required this.userId,
+      required this.status,
+      @JsonKey(name: 'approvedAt') this.paidAt});
 
   factory _$DutchpayPaymentDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$DutchpayPaymentDtoImplFromJson(json);
@@ -875,10 +892,13 @@ class _$DutchpayPaymentDtoImpl implements _DutchpayPaymentDto {
   final int userId;
   @override
   final String status;
+  @override
+  @JsonKey(name: 'approvedAt')
+  final String? paidAt;
 
   @override
   String toString() {
-    return 'DutchpayPaymentDto(userId: $userId, status: $status)';
+    return 'DutchpayPaymentDto(userId: $userId, status: $status, paidAt: $paidAt)';
   }
 
   @override
@@ -887,12 +907,13 @@ class _$DutchpayPaymentDtoImpl implements _DutchpayPaymentDto {
         (other.runtimeType == runtimeType &&
             other is _$DutchpayPaymentDtoImpl &&
             (identical(other.userId, userId) || other.userId == userId) &&
-            (identical(other.status, status) || other.status == status));
+            (identical(other.status, status) || other.status == status) &&
+            (identical(other.paidAt, paidAt) || other.paidAt == paidAt));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, userId, status);
+  int get hashCode => Object.hash(runtimeType, userId, status, paidAt);
 
   @JsonKey(ignore: true)
   @override
@@ -911,8 +932,10 @@ class _$DutchpayPaymentDtoImpl implements _DutchpayPaymentDto {
 
 abstract class _DutchpayPaymentDto implements DutchpayPaymentDto {
   const factory _DutchpayPaymentDto(
-      {required final int userId,
-      required final String status}) = _$DutchpayPaymentDtoImpl;
+          {required final int userId,
+          required final String status,
+          @JsonKey(name: 'approvedAt') final String? paidAt}) =
+      _$DutchpayPaymentDtoImpl;
 
   factory _DutchpayPaymentDto.fromJson(Map<String, dynamic> json) =
       _$DutchpayPaymentDtoImpl.fromJson;
@@ -921,6 +944,9 @@ abstract class _DutchpayPaymentDto implements DutchpayPaymentDto {
   int get userId;
   @override
   String get status;
+  @override
+  @JsonKey(name: 'approvedAt')
+  String? get paidAt;
   @override
   @JsonKey(ignore: true)
   _$$DutchpayPaymentDtoImplCopyWith<_$DutchpayPaymentDtoImpl> get copyWith =>
