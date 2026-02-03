@@ -112,7 +112,7 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
   PreferredSizeWidget _buildAppBar(DutchpayDetailState state) {
     return AppBar(
       leading: IconButton(
-        icon: const Icon(Icons.chevron_left, color: AppColorStyles.black),
+        icon: const Icon(Icons.chevron_left, size: 28, color: AppColorStyles.black),
         onPressed: _handleBack,
       ),
       title: state.isSettled && state.settledDate != null

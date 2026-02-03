@@ -56,14 +56,15 @@ class _AmountInputScreenState extends ConsumerState<AmountInputScreen> {
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.chevron_left, color: AppColorStyles.black),
+          icon: const Icon(Icons.chevron_left, size: 28, color: AppColorStyles.black),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           '금액입력',
-          style: KBODiaGothicTextStyle.medium(
-            fontSize: 15,
-            color: AppColorStyles.black,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColorStyles.textPrimary,
           ),
         ),
         centerTitle: true,

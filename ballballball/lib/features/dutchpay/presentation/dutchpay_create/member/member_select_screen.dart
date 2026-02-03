@@ -24,14 +24,15 @@ class MemberSelectScreen extends ConsumerWidget {
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.chevron_left, color: AppColorStyles.black),
+          icon: const Icon(Icons.chevron_left, size: 28, color: AppColorStyles.black),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           '인원선택',
-          style: KBODiaGothicTextStyle.medium(
-            fontSize: 15,
-            color: AppColorStyles.black,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColorStyles.textPrimary,
           ),
         ),
         centerTitle: true,
