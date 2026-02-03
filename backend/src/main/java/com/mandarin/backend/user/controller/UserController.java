@@ -8,7 +8,6 @@ import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -37,7 +36,7 @@ public class UserController {
     }
 
     @PatchMapping("/me/profile")
-    public ApiResponse<OnboardingCompleteResponse> complete(@AuthenticationPrincipal UserPrincipal principal,
+    public ApiResponse<OnboardingCompleteResponse> completeOnboarding(@AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody OnboardingCompleteRequest req) {
         return ApiResponse.success("PROFILE_UPDATED", userService.completeOnboarding(principal.getUserId(), req));
     }
@@ -48,16 +47,14 @@ public class UserController {
         return ApiResponse.success(userService.getMyProfile(userId));
     }
 
-    @PatchMapping(value = "/me", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PatchMapping(value = "/me")
     public ApiResponse<ProfileUpdateResponse> updateMyProfile(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestParam(required = false) String nickname,
-            @RequestParam(required = false) String comment,
-            @RequestParam(required = false) MultipartFile profileImage
+            @RequestParam(required = false) String comment
     ) {
         ProfileUpdateResponse res = userService.updateMyProfile(
-                principal.getUserId(), nickname, comment, profileImage
-        );
+                principal.getUserId(), nickname, comment);
         return ApiResponse.success("프로필이 수정되었습니다.", res);
     }
 
