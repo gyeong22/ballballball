@@ -18,9 +18,9 @@ class DutchpayCancelResponseDto with _$DutchpayCancelResponseDto {
 @freezed
 class DutchpayRefundSummaryDto with _$DutchpayRefundSummaryDto {
   const factory DutchpayRefundSummaryDto({
-    required int targetCount,
-    required int canceledCount,
-    required int failedCount,
+    @Default(0) int targetCount,
+    @Default(0) int canceledCount,
+    @Default(0) int failedCount,
   }) = _DutchpayRefundSummaryDto;
 
   factory DutchpayRefundSummaryDto.fromJson(Map<String, dynamic> json) =>

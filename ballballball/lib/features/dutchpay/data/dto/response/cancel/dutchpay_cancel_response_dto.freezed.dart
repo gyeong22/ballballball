@@ -326,18 +326,19 @@ class __$$DutchpayRefundSummaryDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$DutchpayRefundSummaryDtoImpl implements _DutchpayRefundSummaryDto {
   const _$DutchpayRefundSummaryDtoImpl(
-      {required this.targetCount,
-      required this.canceledCount,
-      required this.failedCount});
+      {this.targetCount = 0, this.canceledCount = 0, this.failedCount = 0});
 
   factory _$DutchpayRefundSummaryDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$DutchpayRefundSummaryDtoImplFromJson(json);
 
   @override
+  @JsonKey()
   final int targetCount;
   @override
+  @JsonKey()
   final int canceledCount;
   @override
+  @JsonKey()
   final int failedCount;
 
   @override
@@ -380,9 +381,9 @@ class _$DutchpayRefundSummaryDtoImpl implements _DutchpayRefundSummaryDto {
 
 abstract class _DutchpayRefundSummaryDto implements DutchpayRefundSummaryDto {
   const factory _DutchpayRefundSummaryDto(
-      {required final int targetCount,
-      required final int canceledCount,
-      required final int failedCount}) = _$DutchpayRefundSummaryDtoImpl;
+      {final int targetCount,
+      final int canceledCount,
+      final int failedCount}) = _$DutchpayRefundSummaryDtoImpl;
 
   factory _DutchpayRefundSummaryDto.fromJson(Map<String, dynamic> json) =
       _$DutchpayRefundSummaryDtoImpl.fromJson;
