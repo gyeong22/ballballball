@@ -1,6 +1,15 @@
 version: "3.8"
 
 services:
+  redis:
+    image: redis:7
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - ball3-net
+
   app:
     image: ball3-app:latest
     container_name: ball3-app
@@ -37,6 +46,8 @@ services:
       AWS_S3_BUCKET: ${AWS_S3_BUCKET}
 
       MATTERMOST_WEBHOOK: ${MATTERMOST_WEBHOOK}
+
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
 
     networks:
       - ball3-net
