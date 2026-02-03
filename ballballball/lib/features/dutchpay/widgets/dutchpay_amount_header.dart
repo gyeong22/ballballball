@@ -65,7 +65,19 @@ class DutchpayAmountHeader extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing != null) trailing!,
+          if (trailing != null)
+            Transform.translate(
+              offset: const Offset(-20, 0),
+              child: SizedBox(
+                width: 120,
+                height: 120,
+                child: OverflowBox(
+                  maxWidth: 160,
+                  maxHeight: 160,
+                  child: trailing!,
+                ),
+              ),
+            ),
         ],
       ),
     );

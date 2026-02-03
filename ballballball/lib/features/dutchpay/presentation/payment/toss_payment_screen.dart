@@ -236,8 +236,14 @@ class _TossPaymentScreenState extends ConsumerState<TossPaymentScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColorStyles.white,
-      appBar: _buildAppBar(),
-      body: _buildBody(),
+      appBar: null,
+      body: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: _buildBody(),
+        ),
+      ),
     );
   }
 
@@ -254,23 +260,8 @@ class _TossPaymentScreenState extends ConsumerState<TossPaymentScreen> {
       centerTitle: true,
       backgroundColor: AppColorStyles.white,
       elevation: 0,
-      actions: [
-        TextButton(
-          onPressed: _handleTestComplete,
-          child: Text(
-            '테스트 완료',
-            style: KBODiaGothicTextStyle.medium(fontSize: 13, color: AppColorStyles.primary100),
-          ),
-        ),
-      ],
+      actions: const [],
     );
-  }
-
-  void _handleTestComplete() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('결제 완료! (테스트)')),
-    );
-    Navigator.of(context).pop(true);
   }
 
   Widget _buildBody() {

@@ -80,6 +80,7 @@ _$DutchpayPaymentDtoImpl _$$DutchpayPaymentDtoImplFromJson(
     _$DutchpayPaymentDtoImpl(
       userId: (json['userId'] as num).toInt(),
       status: json['status'] as String,
+      paidAt: json['paidAt'] as String?,
     );
 
 Map<String, dynamic> _$$DutchpayPaymentDtoImplToJson(
@@ -87,6 +88,7 @@ Map<String, dynamic> _$$DutchpayPaymentDtoImplToJson(
     <String, dynamic>{
       'userId': instance.userId,
       'status': instance.status,
+      'paidAt': instance.paidAt,
     };
 
 _$DutchpayMeDtoImpl _$$DutchpayMeDtoImplFromJson(Map<String, dynamic> json) =>

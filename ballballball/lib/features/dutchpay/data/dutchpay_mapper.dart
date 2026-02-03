@@ -76,6 +76,7 @@ class DutchpayMapper {
           .map((p) => DutchpayPaymentEntity(
                 userId: p.userId,
                 status: p.status,
+                paidAt: p.paidAt,
               ))
           .toList(),
       me: DutchpayMeEntity(

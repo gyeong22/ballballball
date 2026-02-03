@@ -164,7 +164,7 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
         DutchpayAmountHeader(
           amount: '${_formatAmount(detail.totalAmount)}원',
           dateLabel: '요청일 ${_formatDate(detail.createdAt)}',
-          trailing: Image.asset('assets/images/ball_money.png', width: 120, height: 120),
+          trailing: Image.asset('assets/images/ball_money.png', width: 160, height: 160),
         ),
         DutchpayMemberListCard(
           selectedTabIndex: state.selectedTabIndex,
