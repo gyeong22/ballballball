@@ -1,7 +1,9 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/providers/dio_provider.dart';
+import '../../../../core/services/fcm_service.dart';
 import '../../data/login/data_source/login_data_source.dart';
 import '../../data/login/data_source/login_data_source_impl.dart';
 import '../../data/login/login_repository_impl.dart';
@@ -113,10 +115,14 @@ class LoginNotifier extends _$LoginNotifier {
       final refreshToken = result.refreshToken;
 
       if (accessToken != null && accessToken.isNotEmpty) {
+        // 1. 토큰 저장
         await ref.read(authNotifierProvider.notifier).setTokens(
               accessToken: accessToken,
               refreshToken: refreshToken,
             );
+
+        // 2. FCM 토큰 등록
+        await _registerFcmToken();
       }
 
       state = LoginState.success(result: result);
@@ -124,6 +130,19 @@ class LoginNotifier extends _$LoginNotifier {
     } catch (e) {
       state = LoginState.error(message: e.toString());
       return null;
+    }
+  }
+
+  // FCM 토큰 등록
+  Future<void> _registerFcmToken() async {
+    try {
+      final fcmToken = await FirebaseMessaging.instance.getToken();
+      if (fcmToken != null) {
+        await ref.read(fcmServiceProvider).registerFcmToken(fcmToken);
+      }
+    } catch (e) {
+      // FCM 등록 실패해도 로그인은 성공 처리
+      print('FCM 토큰 등록 실패: $e');
     }
   }
 }

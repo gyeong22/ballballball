@@ -2,14 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+
 import 'firebase_options.dart';
 
 import 'core/auth/auth_provider.dart';
 import 'features/auth/presentation/login/login_screen.dart';
-import 'features/companion/presentation/companion_list/companion_list_screen.dart';
 import 'features/community/presentation/community_list/community_list_screen.dart';
+import 'features/companion/presentation/companion_list/companion_list_screen.dart';
 import 'features/home/presentation/screen/home_screen.dart';
 import 'shared/widgets/navigation/main_scaffold.dart';
+
+// ✅ 백그라운드 메시지 핸들러 (반드시 main() 밖 top-level)
+// - iOS/Android 모두를 위해 @pragma 권장
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  // 백그라운드 isolate에서 Firebase 초기화 필요
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // TODO: 백그라운드에서 처리할 로직(로그 등)
+  // message.data / message.notification 확인 가능
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +34,9 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  // ✅ 백그라운드 메시지 등록 (Firebase initialize 이후에)
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
   runApp(
     const ProviderScope(
       child: App(),
@@ -26,23 +44,42 @@ Future<void> main() async {
   );
 }
 
-/// ✅ MaterialApp은 앱 전체에서 1개만 두는 게 정석입니다.
-class App extends ConsumerWidget {
+/// ✅ MaterialApp은 앱 전체에서 1개만
+class App extends ConsumerStatefulWidget {
   const App({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // TODO: 아래 "로그인 여부 판단"은 프로젝트의 auth state 구조에 맞게 바꿔주세요.
-    // 예시 1) authNotifierProvider 상태에 isLoggedIn이 있다면:
-    // final authState = ref.watch(authNotifierProvider);
-    // final isLoggedIn = authState.isLoggedIn;
+  ConsumerState<App> createState() => _AppState();
+}
 
-    // 예시 2) 토큰 기반이면:
+class _AppState extends ConsumerState<App> {
+  @override
+  void initState() {
+    super.initState();
+
+    // ✅ 포그라운드 알림 수신
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      // TODO: 인앱 알림 UI (스낵바/다이얼로그 등)
+      // message.notification?.title / body, message.data 확인
+    });
+
+    // ✅ 알림 탭 처리 (백그라운드 상태 → 앱 열기)
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      // TODO: message.data 기반 네비게이션 처리
+      // 예: final type = message.data['type'];
+      //     final id = message.data['referenceId'];
+    });
+
+    // ✅ 토큰 갱신 대응 (재로그인/토큰 만료와 별개로 발생 가능)
+    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
+      // TODO: 백엔드에 재등록
+      // dio.post('/api/v1/notifications/fcm-token', data: {'token': newToken});
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final authState = ref.watch(authNotifierProvider);
-
-    // ⚠️ 여기 부분은 프로젝트 상태 모델에 따라 컴파일이 달라질 수 있습니다.
-    // 아래는 "액세스 토큰이 있으면 로그인"이라는 가장 흔한 패턴의 예시입니다.
-    // 만약 authState에 accessToken이 없다면, 해당 필드명에 맞게 수정하세요.
     final bool isLoggedIn = _isLoggedInFromAuthState(authState);
 
     return MaterialApp(
@@ -55,26 +92,22 @@ class App extends ConsumerWidget {
     );
   }
 
-  /// ✅ authState 구조가 확실치 않아서, 여기만 프로젝트에 맞게 수정하시면 됩니다.
   bool _isLoggedInFromAuthState(dynamic authState) {
-    // 1) authState.isLoggedIn 같은 bool이 있으면 그걸 쓰는 게 가장 좋습니다.
     try {
       final v = authState.isLoggedIn;
       if (v is bool) return v;
     } catch (_) {}
 
-    // 2) 토큰이 있으면 로그인으로 치는 방식 (필드명이 다르면 바꾸세요)
     try {
       final token = authState.accessToken;
       return token != null && token.toString().isNotEmpty;
     } catch (_) {}
 
-    // 3) 어떤 것도 없으면 기본 false
     return false;
   }
 }
 
-/// ✅ 하단 네비게이션 + pages는 여기서 관리 (pages는 그대로 사용 가능)
+/// ✅ 하단 네비게이션 + pages
 class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
 
@@ -85,13 +118,12 @@ class MyApp extends ConsumerStatefulWidget {
 class _MyAppState extends ConsumerState<MyApp> {
   int _currentIndex = 0;
 
-  // ✅ pages는 그대로 두시면 됩니다.
   final List<Widget> pages = const [
-    HomeScreen(), // 0
-    CompanionListScreen(), // 1
-    Center(child: Text('Ticket Screen')), // 2
-    CommunityListScreen(), // 3
-    Center(child: Text('My Page Screen')), // 4
+    HomeScreen(),
+    CompanionListScreen(),
+    Center(child: Text('Ticket Screen')),
+    CommunityListScreen(),
+    Center(child: Text('My Page Screen')),
   ];
 
   @override
