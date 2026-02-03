@@ -5,6 +5,7 @@ import com.mandarin.backend.oauth.config.NaverOAuthProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -17,6 +18,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 @RequiredArgsConstructor
 @Slf4j
 public class NaverNewsClient {
+
     private final RestTemplate restTemplate;
     private final NaverOAuthProperties naverOAuthProperties;
 

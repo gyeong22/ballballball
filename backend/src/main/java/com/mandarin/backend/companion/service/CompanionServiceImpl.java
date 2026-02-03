@@ -337,7 +337,7 @@ public class CompanionServiceImpl implements CompanionService {
                 user.getNickname(),
                 socialLogin != null ? socialLogin.getAgeRange() : null,
                 socialLogin != null ? socialLogin.getGender() : null,
-                user.getProfileImageUrl()
+                user.getProfileImageKey()
         );
 //        return new ApplicationDetailResponse(
 //                application.getApplicationId(),
@@ -351,7 +351,7 @@ public class CompanionServiceImpl implements CompanionService {
 //                user.getNickname(),
 //                socialLogin != null ? socialLogin.getAgeRange() : null,
 //                socialLogin != null ? socialLogin.getGender(): null,
-//                user.getProfileImageUrl()
+//                user.getProfileImageKey()
 //        );
     }
 
@@ -410,7 +410,7 @@ public class CompanionServiceImpl implements CompanionService {
     private ParticipantInfoResponse toInfoResponse(CompanionParticipant participant) {
         return ParticipantInfoResponse.builder()
                 .userId(participant.getParticipantId())
-                .profileImageUrl(null)
+                .profileImageKey(null)
                 .nickname("야구 광인")
                 .build();
     }
@@ -419,7 +419,7 @@ public class CompanionServiceImpl implements CompanionService {
         return ParticipantInfoResponse.builder()
                 .applicationId(application.getCompanionApplicationId())
                 .userId(application.getApplicantId())
-                .profileImageUrl(null)
+                .profileImageKey(null)
                 .nickname("야구 광인")
                 .build();
     }

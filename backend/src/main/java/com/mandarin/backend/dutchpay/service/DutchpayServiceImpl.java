@@ -86,6 +86,7 @@ public class DutchpayServiceImpl implements DutchpayService {
                 .map(p -> DutchpayDetailResponse.PaymentStatusItem.builder()
                         .userId(p.getUserId())
                         .status(p.getStatus())
+                        .approvedAt(p.getApprovedAt())
                         .build()
                 )
                 .toList();

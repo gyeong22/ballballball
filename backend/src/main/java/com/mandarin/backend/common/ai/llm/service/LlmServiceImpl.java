@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mandarin.backend.common.ai.llm.dto.ChatCompletionRequest;
 import com.mandarin.backend.common.ai.llm.dto.ChatMessageDto;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.ResponseEntity;
@@ -16,9 +17,11 @@ import java.util.List;
 @Service
 @Slf4j
 public class LlmServiceImpl implements LlmService{
+
+    @Qualifier("gmsRestTemplate")
     private final RestTemplate gmsRestTemplate;
     private final ObjectMapper objectMapper;
-    public LlmServiceImpl(RestTemplate gmsRestTemplate, ObjectMapper objectMapper) {
+    public LlmServiceImpl(@Qualifier("gmsRestTemplate") RestTemplate gmsRestTemplate, ObjectMapper objectMapper) {
         this.gmsRestTemplate = gmsRestTemplate;
         this.objectMapper = objectMapper;
     }

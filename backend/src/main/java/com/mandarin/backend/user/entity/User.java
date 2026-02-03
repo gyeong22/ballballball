@@ -52,8 +52,8 @@ public class User {
     @Column(name = "phone_verified_at")
     private OffsetDateTime phoneVerifiedAt;
 
-    @Column(name = "profile_image_url")
-    private String profileImageUrl;
+    @Column(name = "profile_image_key")
+    private String profileImageKey;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;

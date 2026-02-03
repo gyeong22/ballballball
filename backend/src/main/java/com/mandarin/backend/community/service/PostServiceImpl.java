@@ -135,7 +135,7 @@ public class PostServiceImpl implements PostService {
     @Override
     @Transactional
     public PostDetailResponse getPostDetail(Long postId, Long viewerId) {
-        Post post = postRepository.findByIdAndStatus(postId, PostStatus.ACTIVE)
+        Post post = postRepository.findByIdAndStatusWithCategory(postId, PostStatus.ACTIVE)
                 .orElseThrow(() -> new IllegalArgumentException("POST_NOT_FOUND"));
 
         postStatsRepository.increaseViewCount(postId);
@@ -296,7 +296,7 @@ public class PostServiceImpl implements PostService {
                 .orElseThrow(() -> new IllegalArgumentException("USER_NOT_FOUND"));
         UserSummaryResponse summary = UserSummaryResponse.builder()
                 .userId(user.getUserId())
-                .profileImg(user.getProfileImageUrl())
+                .profileImg(user.getProfileImageKey())
                 .username(user.getNickname())
                 .ageGroup(null)
                 .gender(null)
@@ -314,7 +314,7 @@ public class PostServiceImpl implements PostService {
         for (User user : users) {
             UserSummaryResponse summary = UserSummaryResponse.builder()
                     .userId(user.getUserId())
-                    .profileImg(user.getProfileImageUrl())
+                    .profileImg(user.getProfileImageKey())
                     .username(user.getNickname())
                     .ageGroup(null)
                     .gender(null)

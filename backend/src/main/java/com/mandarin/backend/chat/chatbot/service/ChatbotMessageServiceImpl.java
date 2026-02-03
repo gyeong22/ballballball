@@ -55,7 +55,11 @@ public class ChatbotMessageServiceImpl implements ChatbotMessageService{
         ChatMessage saved = chatMessageRepository.save(botMessage);
 
         // DTO로 변환
-        return ChatMessageBroadcastResponse.from(saved);
+        return ChatMessageBroadcastResponse.from(
+                saved,
+                bot.getNickname(),
+                bot.getProfileImageKey()
+        );
 
     }
 }
