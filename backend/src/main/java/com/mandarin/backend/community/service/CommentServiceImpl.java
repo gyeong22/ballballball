@@ -1,14 +1,8 @@
 package com.mandarin.backend.community.service;
 
-import com.mandarin.backend.community.dto.AuthorSummaryResponse;
-import com.mandarin.backend.community.dto.CommentCreateRequest;
-import com.mandarin.backend.community.dto.CommentListResponse;
-import com.mandarin.backend.community.dto.CommentResponse;
-import com.mandarin.backend.community.dto.CommentUpdateRequest;
-import com.mandarin.backend.community.entity.Comment;
-import com.mandarin.backend.community.entity.CommentStatus;
-import com.mandarin.backend.community.entity.Post;
-import com.mandarin.backend.community.entity.PostStatus;
+import com.mandarin.backend.community.dto.*;
+import com.mandarin.backend.community.entity.*;
+import com.mandarin.backend.community.repository.CommentLikeRepository;
 import com.mandarin.backend.community.repository.CommentRepository;
 import com.mandarin.backend.community.repository.PostRepository;
 import com.mandarin.backend.community.repository.PostStatsRepository;
@@ -27,17 +21,20 @@ public class CommentServiceImpl implements CommentService {
     private final PostRepository postRepository;
     private final PostStatsRepository postStatsRepository;
     private final UserRepository userRepository;
+    private final CommentLikeRepository commentLikeRepository;
 
     public CommentServiceImpl(
             CommentRepository commentRepository,
             PostRepository postRepository,
             PostStatsRepository postStatsRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            CommentLikeRepository commentLikeRepository
     ) {
         this.commentRepository = commentRepository;
         this.postRepository = postRepository;
         this.postStatsRepository = postStatsRepository;
         this.userRepository = userRepository;
+        this.commentLikeRepository = commentLikeRepository;
     }
 
     @Override
@@ -51,12 +48,12 @@ public class CommentServiceImpl implements CommentService {
         postStatsRepository.changeCommentCount(postId, 1);
 
         AuthorSummaryResponse author = loadAuthor(authorId);
-        return CommentResponse.of(saved, author);
+        return CommentResponse.of(saved, author, false);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public CommentListResponse listComments(Long postId, Long cursor, int size) {
+    public CommentListResponse listComments(Long postId, Long cursor, int size, Long viewerId) {
         int limit = size > 0 ? size : 50;
         List<Comment> comments = (cursor == null)
                 ? commentRepository.findActiveWithLimit(postId, CommentStatus.ACTIVE, limit)
@@ -67,11 +64,19 @@ public class CommentServiceImpl implements CommentService {
             authorIds.add(c.getAuthorId());
         }
         Map<Long, AuthorSummaryResponse> authors = loadAuthors(authorIds);
+        List<Long> commentIds = new ArrayList<>();
+        for (Comment comment : comments) {
+            commentIds.add(comment.getId());
+        }
+        Set<Long> likedCommentIds = (viewerId == null || commentIds.isEmpty())
+                ? Collections.emptySet()
+                : commentLikeRepository.findLikedCommentIds(viewerId, commentIds);
 
         List<CommentResponse> items = new ArrayList<>();
         for (Comment comment : comments) {
             AuthorSummaryResponse author = authors.get(comment.getAuthorId());
-            items.add(CommentResponse.of(comment, author));
+            boolean likedByMe = likedCommentIds.contains(comment.getId());
+            items.add(CommentResponse.of(comment, author, likedByMe));
         }
 
         Long nextCursor = comments.isEmpty() ? null : comments.get(comments.size() - 1).getId();
@@ -93,7 +98,8 @@ public class CommentServiceImpl implements CommentService {
         comment.updateContent(request.getContent());
 
         AuthorSummaryResponse author = loadAuthor(authorId);
-        return CommentResponse.of(comment, author);
+        boolean likedByMe = commentLikeRepository.existsByCommentIdAndUserId(commentId, authorId);
+        return CommentResponse.of(comment, author, likedByMe);
     }
 
     @Override
@@ -142,4 +148,27 @@ public class CommentServiceImpl implements CommentService {
         }
         return result;
     }
+    @Override
+    @Transactional
+    public CommentLikeToggleResponse toggleLike(Long userId, Long commentId) {
+        Comment comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new IllegalArgumentException("COMMENT_NOT_FOUND"));
+        if (comment.getStatus() == CommentStatus.DELETED) throw new IllegalArgumentException("COMMENT_DELETED");
+
+        boolean liked;
+        int delta;
+        var existing = commentLikeRepository.findByCommentIdAndUserId(commentId, userId);
+        if (existing.isPresent()) {
+            commentLikeRepository.delete(existing.get());
+            liked = false; delta = -1;
+        } else {
+            commentLikeRepository.save(CommentLike.of(commentId, userId));
+            liked = true; delta = +1;
+        }
+        comment.changeLikeCount(delta);
+
+        long likeCount = commentLikeRepository.countByCommentId(commentId); // 최신값 반환
+        return new CommentLikeToggleResponse(commentId, liked, likeCount);
+    }
+
 }
