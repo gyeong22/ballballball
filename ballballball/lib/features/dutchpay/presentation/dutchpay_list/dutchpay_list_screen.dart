@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
+import '../../../../shared/widgets/app_bar/custom_app_bar.dart';
 import '../../domain/entity/dutchpay_summary_entity.dart';
+import '../../widgets/dutchpay_back_button.dart';
 import '../../widgets/dutchpay_empty_state.dart';
 import '../../widgets/dutchpay_error_view.dart';
 import '../../widgets/dutchpay_fab.dart';
@@ -67,12 +69,9 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
   }
 
   PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      leading: IconButton(
-        icon: const Icon(Icons.chevron_left, size: 28, color: AppColorStyles.black),
-        onPressed: () => Navigator.of(context).pop(),
-      ),
-      title: const Text(
+    return CustomAppBar(
+      leading: const DutchpayBackButton(),
+      titleWidget: const Text(
         '더치페이',
         style: TextStyle(
           fontSize: 18,
@@ -80,9 +79,6 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
           color: AppColorStyles.textPrimary,
         ),
       ),
-      centerTitle: true,
-      backgroundColor: AppColorStyles.white,
-      elevation: 0,
     );
   }
 

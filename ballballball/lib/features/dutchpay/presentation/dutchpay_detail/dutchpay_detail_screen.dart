@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
+import '../../../../shared/widgets/app_bar/custom_app_bar.dart';
 import '../../../chat/presentation/provider/chat_room_provider.dart';
 import '../../domain/entity/dutchpay_detail_entity.dart';
 import '../../domain/entity/dutchpay_status.dart';
 import '../../widgets/dutchpay_action_buttons.dart';
 import '../../widgets/dutchpay_amount_header.dart';
+import '../../widgets/dutchpay_back_button.dart';
 import '../../widgets/dutchpay_cancel_dialog.dart';
 import '../../widgets/dutchpay_member_list_card.dart';
 import '../dutchpay_list/dutchpay_list_provider.dart';
@@ -110,23 +112,30 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
   }
 
   PreferredSizeWidget _buildAppBar(DutchpayDetailState state) {
-    return AppBar(
-      leading: IconButton(
-        icon: const Icon(Icons.chevron_left, size: 28, color: AppColorStyles.black),
-        onPressed: _handleBack,
-      ),
-      title: state.isSettled && state.settledDate != null
-          ? Text(
-              '정산완료 ${_formatDate(state.settledDate!)}',
-              style: PretendardTextStyle.medium(
-                fontSize: 13,
-                color: const Color(0xFF7D7D7D),
-              ),
-            )
-          : null,
-      centerTitle: true,
-      backgroundColor: AppColorStyles.white,
-      elevation: 0,
+    final detail = state.detail;
+    return CustomAppBar(
+      leading: DutchpayBackButton(onPressed: _handleBack),
+      titleWidget: () {
+        if (state.isSettled && state.settledDate != null) {
+          return Text(
+            '결제완료 ${_formatDate(state.settledDate!)}',
+            style: PretendardTextStyle.medium(
+              fontSize: 13,
+              color: const Color(0xFF7D7D7D),
+            ),
+          );
+        }
+        if (detail?.dutchpayStatus == DutchpayStatus.canceled && detail != null) {
+          return Text(
+            '환불완료 ${_formatDate(detail.createdAt)}',
+            style: PretendardTextStyle.medium(
+              fontSize: 13,
+              color: const Color(0xFF7D7D7D),
+            ),
+          );
+        }
+        return null;
+      }(),
       actions: [
         if (state.canCancel)
           TextButton(

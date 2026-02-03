@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/theme/app_color_styles.dart';
 import '../../../../../core/theme/app_fonts.dart';
+import '../../../../../shared/widgets/app_bar/custom_app_bar.dart';
+import '../../../widgets/dutchpay_back_button.dart';
 import '../../../widgets/dutchpay_bottom_button.dart';
 import '../../../widgets/dutchpay_member_tile.dart';
 import '../amount/amount_input_screen.dart';
@@ -22,12 +24,9 @@ class MemberSelectScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.chevron_left, size: 28, color: AppColorStyles.black),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
+      appBar: CustomAppBar(
+        leading: const DutchpayBackButton(),
+        titleWidget: Text(
           '인원선택',
           style: const TextStyle(
             fontSize: 18,
@@ -35,9 +34,6 @@ class MemberSelectScreen extends ConsumerWidget {
             color: AppColorStyles.textPrimary,
           ),
         ),
-        centerTitle: true,
-        backgroundColor: AppColorStyles.white,
-        elevation: 0,
       ),
       body: Column(
         children: [
