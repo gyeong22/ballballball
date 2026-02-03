@@ -58,6 +58,7 @@ public class DutchpayDetailResponse {
     public static class PaymentStatusItem {
         private Long userId;
         private DutchpayPaymentStatus status;
+        private OffsetDateTime approvedAt;
     }
 
     @Getter
