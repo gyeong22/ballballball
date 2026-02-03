@@ -1,10 +1,7 @@
 package com.mandarin.backend.community.controller;
 
 import com.mandarin.backend.common.response.ApiResponse;
-import com.mandarin.backend.community.dto.CommentCreateRequest;
-import com.mandarin.backend.community.dto.CommentListResponse;
-import com.mandarin.backend.community.dto.CommentResponse;
-import com.mandarin.backend.community.dto.CommentUpdateRequest;
+import com.mandarin.backend.community.dto.*;
 import com.mandarin.backend.community.service.CommentService;
 import com.mandarin.backend.security.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
@@ -34,9 +31,11 @@ public class CommentController {
     public ApiResponse<CommentListResponse> list(
             @PathVariable Long postId,
             @RequestParam(required = false) Long cursor,
-            @RequestParam(defaultValue = "50") int size
+            @RequestParam(defaultValue = "50") int size,
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
-        return ApiResponse.success(commentService.listComments(postId, cursor, size));
+        Long viewerId = principal == null ? null : principal.getUserId();
+        return ApiResponse.success(commentService.listComments(postId, cursor, size, viewerId));
     }
 
     @PatchMapping("/comments/{commentId}")
@@ -55,5 +54,13 @@ public class CommentController {
     ) {
         commentService.deleteComment(principal.getUserId(), commentId);
         return ApiResponse.success(null);
+    }
+
+    @PostMapping("/comments/{commentId}/likes")
+    public ApiResponse<CommentLikeToggleResponse> like(
+            @PathVariable Long commentId,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ApiResponse.success(commentService.toggleLike(principal.getUserId(), commentId));
     }
 }
