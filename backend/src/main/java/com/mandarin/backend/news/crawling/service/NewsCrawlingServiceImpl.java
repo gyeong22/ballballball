@@ -5,6 +5,7 @@ import com.mandarin.backend.news.crawling.dto.NaverNewsSearchResponse;
 import com.mandarin.backend.news.crawling.util.OgImageExtractor;
 import com.mandarin.backend.news.repository.NewsRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
@@ -64,7 +65,8 @@ public class NewsCrawlingServiceImpl implements NewsCrawlingService {
 
     private String stripHtml(String s) {
         if(s == null) return null;
-        return s.replaceAll("<[^>]*>", "");
+        String noTag = s.replaceAll("<[^>]*>", "");
+        return StringEscapeUtils.unescapeHtml4(noTag);
     }
 
     private boolean isKbaseball(String link) {
