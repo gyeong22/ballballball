@@ -38,7 +38,7 @@ select new com.mandarin.backend.companion.dto.ApplicationDetailResponse(
     u.nickname,
     s.ageRange,
     s.gender,
-    u.profileImageUrl
+    u.profileImageKey
 )
 from CompanionApplication a
 join Companion c on c.companionId = a.companionId

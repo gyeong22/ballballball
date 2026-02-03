@@ -1,7 +1,6 @@
 package com.mandarin.backend.common.s3;
 
 import com.mandarin.backend.common.response.ApiResponse;
-import com.mandarin.backend.common.s3.dto.PresignGetResponse;
 import com.mandarin.backend.common.s3.dto.PresignPutRequest;
 import com.mandarin.backend.common.s3.dto.PresignPutResponse;
 import com.mandarin.backend.security.principal.UserPrincipal;
@@ -29,9 +28,4 @@ public class FilePresignController {
         return ApiResponse.success(s3PresignService.presignPut(userId, req));
     }
 
-    // 조회 URL 발급
-    @GetMapping("/presign-get")
-    public ApiResponse<PresignGetResponse> presignGet(@RequestParam String key) {
-        return ApiResponse.success(s3PresignService.presignGet(key));
-    }
 }
