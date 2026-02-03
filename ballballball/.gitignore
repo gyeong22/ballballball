@@ -52,4 +52,5 @@ macos/Flutter/
 
 
 # Root level miscellaneous
-/nul
+nul
+**/nul

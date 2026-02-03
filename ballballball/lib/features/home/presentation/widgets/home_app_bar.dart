@@ -8,7 +8,7 @@ import '../../../../core/theme/app_color_styles.dart';
 /// 오른쪽: 알림 버튼, 채팅 버튼
 class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? profileImageUrl;
-  final VoidCallback? onProfileTap;
+
   final VoidCallback? onNotificationTap;
   final VoidCallback? onChatTap;
   final int notificationCount;
@@ -18,7 +18,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeAppBar({
     super.key,
     this.profileImageUrl,
-    this.onProfileTap,
+
     this.onNotificationTap,
     this.onChatTap,
     this.notificationCount = 0,
@@ -41,11 +41,18 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
         statusBarIconBrightness: Brightness.dark,
         statusBarBrightness: Brightness.light,
       ),
-      leadingWidth: 68,
+
+      leadingWidth: 211,
       leading: Padding(
-        padding: const EdgeInsets.only(left: 20),
-        child: _buildProfileButton(),
+        padding: const EdgeInsets.only(left: 16),
+        child: Image.asset(
+          'assets/images/app_logo.png',
+          width: 211,
+          height: 44,
+          fit: BoxFit.contain,
+        ),
       ),
+
       actions: [
         _buildIconButton(
           icon: Icons.notifications_outlined,
@@ -60,48 +67,6 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
         const SizedBox(width: 16),
       ],
-    );
-  }
-
-  Widget _buildProfileButton() {
-    return GestureDetector(
-      onTap: onProfileTap,
-      child: Center(
-        child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppColorStyles.gray5,
-            border: Border.all(
-              color: AppColorStyles.gray4,
-              width: 1,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: profileImageUrl != null
-              ? Image.network(
-                  profileImageUrl!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => _buildDefaultProfileIcon(),
-                  loadingBuilder: (context, child, loadingProgress) {
-                    if (loadingProgress == null) return child;
-                    return _buildDefaultProfileIcon();
-                  },
-                )
-              : _buildDefaultProfileIcon(),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDefaultProfileIcon() {
-    return const Center(
-      child: Icon(
-        Icons.person,
-        size: 22,
-        color: AppColorStyles.gray3,
-      ),
     );
   }
 

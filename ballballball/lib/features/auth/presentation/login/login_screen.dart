@@ -11,6 +11,7 @@ import '../../../../core/deeplink/deep_link_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../main.dart';
+import '../../../onboarding/presentation/screen/onboarding_intro_screen.dart';
 import '../profile_setup/profile_setup_screen.dart';
 import 'login_provider.dart';
 
@@ -37,13 +38,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     _naverDeepLinkSubscription = handler.naverAuthCallbackStream.listen(
       (callback) {
-        _handleAuthCallback(callback.accessToken, callback.refreshToken, callback.signupCompleted, 'naver');
+        _handleAuthCallback(
+          callback.accessToken,
+          callback.refreshToken,
+          callback.signupCompleted,
+          callback.isNewUser,
+          'naver',
+        );
       },
     );
 
     _kakaoDeepLinkSubscription = handler.kakaoAuthCallbackStream.listen(
       (callback) {
-        _handleAuthCallback(callback.accessToken, callback.refreshToken, callback.signupCompleted, 'kakao');
+        _handleAuthCallback(
+          callback.accessToken,
+          callback.refreshToken,
+          callback.signupCompleted,
+          callback.isNewUser,
+          'kakao',
+        );
       },
     );
   }
@@ -52,10 +65,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     String accessToken,
     String refreshToken,
     bool? signupCompleted,
+    bool? isNewUser,
     String provider,
   ) async {
     debugPrint('🔵 [$provider Callback] accessToken: $accessToken');
     debugPrint('🔵 [$provider Callback] signupCompleted: $signupCompleted');
+    debugPrint('🔵 [$provider Callback] isNewUser: $isNewUser');
 
     // 토큰 저장
     await ref.read(authNotifierProvider.notifier).setTokens(
@@ -67,6 +82,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     // 화면 전환
     bool shouldGoHome = false;
+    bool needsProfileSetup = false;
+
     try {
       final dio = ref.read(dioProvider);
       final response = await dio.get('/api/v1/users/me');
@@ -77,6 +94,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         final favoriteTeam = (data['favoriteTeam'] ?? '').toString().trim();
         if (nickname.isNotEmpty && favoriteTeam.isNotEmpty) {
           shouldGoHome = true;
+        } else {
+          needsProfileSetup = true;
         }
       }
     } catch (e) {
@@ -87,6 +106,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       shouldGoHome = true;
     }
 
+    // 프로필 설정이 필요한 경우
+    if (needsProfileSetup && !shouldGoHome) {
+      debugPrint('[$provider] go profile setup (isNewUser: $isNewUser)');
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => ProfileSetupScreen(isNewUser: isNewUser ?? true),
+        ),
+      );
+      return;
+    }
+
+    // 신규 사용자인 경우 온보딩 인트로 화면으로 이동
+    if (isNewUser == true) {
+      debugPrint('[$provider] go onboarding intro (new user)');
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => OnboardingIntroScreen(
+            onSkip: () {
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const MyApp()),
+                (route) => false,
+              );
+            },
+          ),
+        ),
+        (route) => false,
+      );
+      return;
+    }
+
+    // 기존 사용자인 경우 홈으로 이동
     if (shouldGoHome) {
       debugPrint('[$provider] go home');
       Navigator.of(context).pushAndRemoveUntil(
@@ -94,9 +144,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         (route) => false,
       );
     } else {
-      debugPrint('[$provider] go profile setup');
+      debugPrint('[$provider] go profile setup (isNewUser: $isNewUser)');
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const ProfileSetupScreen()),
+        MaterialPageRoute(
+          builder: (_) => ProfileSetupScreen(isNewUser: isNewUser ?? true),
+        ),
       );
     }
   }
