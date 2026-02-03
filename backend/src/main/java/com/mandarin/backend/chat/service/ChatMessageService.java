@@ -6,6 +6,8 @@ import com.mandarin.backend.chat.entity.ChatMessageType;
 import com.mandarin.backend.chat.entity.ChatRoomMemberStatus;
 import com.mandarin.backend.chat.repository.ChatMessageRepository;
 import com.mandarin.backend.chat.repository.ChatRoomMemberRepository;
+import com.mandarin.backend.user.entity.User;
+import com.mandarin.backend.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,7 @@ public class ChatMessageService {
     private final ChatRoomMemberRepository chatRoomMemberRepository;
 
     private final ChatMessageRepository chatMessageRepository;
+    private final UserRepository userRepository;
 
     // (WS) 메시지 저장만 담당
     @Transactional
@@ -38,7 +41,10 @@ public class ChatMessageService {
 
         ChatMessage saved = save(roomId, senderId, content);
 
-        return ChatMessageBroadcastResponse.from(saved);
+        User user = userRepository.findById(senderId).orElse(null);
+        String nickname = (user != null) ? user.getNickname() : null;
+        String profileImageUrl = (user != null) ? user.getProfileImageKey() : null;
+        return ChatMessageBroadcastResponse.from(saved, nickname, profileImageUrl);
     }
 
      private void validateApproved(Long roomId, Long userId) {
