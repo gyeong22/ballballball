@@ -15,7 +15,7 @@ public class ParticipantInfoResponse {
 
     private Long userId;
 
-    private String profileImageUrl;
+    private String profileImageKey;
 
     private String nickname;
 
@@ -23,12 +23,12 @@ public class ParticipantInfoResponse {
     public ParticipantInfoResponse(
             Long companionParticipantId,
             Long userId,
-            String profileImageUrl,
+            String profileImageKey,
             String nickname
     ) {
         this.applicationId = companionParticipantId;
         this.userId = userId;
-        this.profileImageUrl = profileImageUrl;
+        this.profileImageKey = profileImageKey;
         this.nickname = nickname;
     }
 
