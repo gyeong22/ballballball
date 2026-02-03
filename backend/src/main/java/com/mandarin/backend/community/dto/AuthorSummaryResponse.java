@@ -5,16 +5,16 @@ import com.mandarin.backend.companion.dto.UserSummaryResponse;
 public class AuthorSummaryResponse {
     private final Long userId;
     private final String nickname;
-    private final String profileImageUrl;
+    private final String profileImageKey;
 
-    private AuthorSummaryResponse(Long userId, String nickname, String profileImageUrl) {
+    private AuthorSummaryResponse(Long userId, String nickname, String profileImageKey) {
         this.userId = userId;
         this.nickname = nickname;
-        this.profileImageUrl = profileImageUrl;
+        this.profileImageKey = profileImageKey;
     }
 
-    public static AuthorSummaryResponse of(Long userId, String nickname, String profileImageUrl) {
-        return new AuthorSummaryResponse(userId, nickname, profileImageUrl);
+    public static AuthorSummaryResponse of(Long userId, String nickname, String profileImageKey) {
+        return new AuthorSummaryResponse(userId, nickname, profileImageKey);
     }
 
     public static AuthorSummaryResponse from(UserSummaryResponse userSummary) {
@@ -28,5 +28,5 @@ public class AuthorSummaryResponse {
 
     public Long getUserId() { return userId; }
     public String getNickname() { return nickname; }
-    public String getProfileImageUrl() { return profileImageUrl; }
+    public String getProfileImageKey() { return profileImageKey; }
 }

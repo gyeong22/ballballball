@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 @Getter
 @AllArgsConstructor
 public class UserResponse {
-    private String profileImageUrl;
+    private String profileImageKey;
     private String nickname;
     private String email;
     private String comment;
