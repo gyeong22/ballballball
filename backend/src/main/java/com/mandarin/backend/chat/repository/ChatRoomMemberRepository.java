@@ -51,6 +51,8 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
 
           lm.id AS lastMessageId,
           lm.user_id AS lastMessageUserId,
+          lu.nickname AS lastMessageUserNickname,
+          lu.profile_image_url AS lastMessageUserProfileImageUrl,
           lm.type AS lastMessageType,
           lm.content AS lastMessageContent,
           lm.created_at AS lastMessageCreatedAt,
@@ -66,6 +68,8 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
           ORDER BY m.id DESC
           LIMIT 1
       ) lm ON TRUE
+      LEFT JOIN "user" lu
+        ON lu.user_id = lm.user_id
       LEFT JOIN LATERAL (
           SELECT COUNT(*)::bigint AS unread_count
           FROM chat_message um
@@ -101,6 +105,8 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
 
           lm.id AS lastMessageId,
           lm.user_id AS lastMessageUserId,
+          lu.nickname AS lastMessageUserNickname,
+          lu.profile_image_url AS lastMessageUserProfileImageUrl,
           lm.type AS lastMessageType,
           lm.content AS lastMessageContent,
           lm.created_at AS lastMessageCreatedAt,
@@ -116,6 +122,8 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
           ORDER BY m.id DESC
           LIMIT 1
       ) lm ON TRUE
+      LEFT JOIN "user" lu
+        ON lu.user_id = lm.user_id
       LEFT JOIN LATERAL (
           SELECT COUNT(*)::bigint AS unread_count
           FROM chat_message um

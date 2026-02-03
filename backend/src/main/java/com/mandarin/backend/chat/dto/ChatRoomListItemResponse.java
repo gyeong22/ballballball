@@ -11,6 +11,8 @@ public record ChatRoomListItemResponse(
 
         Long lastMessageId,
         Long lastMessageUserId,
+        String lastMessageUserNickname,
+        String lastMessageUserProfileImageUrl,
         String lastMessageType,
         String lastMessageContent,
         OffsetDateTime lastMessageCreatedAt,
@@ -28,6 +30,8 @@ public record ChatRoomListItemResponse(
                 p.getRoomStatus(),
                 p.getLastMessageId(),
                 p.getLastMessageUserId(),
+                p.getLastMessageUserNickname(),
+                p.getLastMessageUserProfileImageUrl(),
                 p.getLastMessageType(),
                 p.getLastMessageContent(),
                 p.getLastMessageCreatedAt() == null

@@ -24,11 +24,12 @@ public class ChatRoomMemberQueryService {
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
-    public ChatRoomMemberListResponse getApprovedMembers(Long roomId)
-    {
+    public ChatRoomMemberListResponse getApprovedMembers(Long roomId) {
         List<ChatRoomMember> rows =
-                chatRoomMemberRepository.findAllByRoomIdAndStatus(roomId,
-                        ChatRoomMemberStatus.APPROVED);
+                chatRoomMemberRepository.findAllByRoomIdAndStatus(
+                        roomId,
+                        ChatRoomMemberStatus.APPROVED
+                );
 
         List<Long> userIds = rows.stream()
                 .map(ChatRoomMember::getUserId)
@@ -41,9 +42,11 @@ public class ChatRoomMemberQueryService {
                 .map(m -> {
                     User user = userMap.get(m.getUserId());
                     String nickname = (user != null) ? user.getNickname() : null;
+                    String profileImageUrl = (user != null) ? user.getProfileImageKey() : null;
                     return new ChatRoomMemberListItemResponse(
                             m.getUserId(),
                             nickname,
+                            profileImageUrl,
                             m.getRole().name(),
                             m.getStatus().name(),
                             m.getLastReadMessageId(),
