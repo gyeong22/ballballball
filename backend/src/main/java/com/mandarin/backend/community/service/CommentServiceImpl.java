@@ -115,7 +115,7 @@ public class CommentServiceImpl implements CommentService {
                 .orElseThrow(() -> new IllegalArgumentException("USER_NOT_FOUND"));
         UserSummaryResponse summary = UserSummaryResponse.builder()
                 .userId(user.getUserId())
-                .profileImg(user.getProfileImageUrl())
+                .profileImg(user.getProfileImageKey())
                 .username(user.getNickname())
                 .ageGroup(null)
                 .gender(null)
@@ -133,7 +133,7 @@ public class CommentServiceImpl implements CommentService {
         for (User user : users) {
             UserSummaryResponse summary = UserSummaryResponse.builder()
                     .userId(user.getUserId())
-                    .profileImg(user.getProfileImageUrl())
+                    .profileImg(user.getProfileImageKey())
                     .username(user.getNickname())
                     .ageGroup(null)
                     .gender(null)

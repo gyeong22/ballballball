@@ -33,7 +33,7 @@ public interface ParticipantRepository extends JpaRepository<CompanionParticipan
     select new com.mandarin.backend.companion.dto.ParticipantInfoResponse(
        p.companionParticipantId,
                       u.userId,
-                      u.profileImageUrl,
+                      u.profileImageKey,
                       u.nickname
     )
     from CompanionParticipant p
