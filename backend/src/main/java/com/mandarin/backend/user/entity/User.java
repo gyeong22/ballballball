@@ -72,6 +72,8 @@ public class User {
     )
     private BigDecimal companionTemperature = new BigDecimal("36.5");
 
+    @Column(name = "fcm_token")
+    private String fcmToken;
 
     @PrePersist
     public void prePersist() {
