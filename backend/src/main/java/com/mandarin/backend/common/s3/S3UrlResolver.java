@@ -1,0 +1,23 @@
+package com.mandarin.backend.common.s3;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component
+public class S3UrlResolver {
+
+    private final String publicBaseUrl;
+
+    public S3UrlResolver(
+            @Value("${cloud.aws.s3.public-base-url}") String publicBaseUrl
+    ) {
+        this.publicBaseUrl = publicBaseUrl;
+    }
+
+    public String toUrl(String key) {
+        if (key == null || key.isBlank()) {
+            return null;
+        }
+        return publicBaseUrl + "/" + key;
+    }
+}
