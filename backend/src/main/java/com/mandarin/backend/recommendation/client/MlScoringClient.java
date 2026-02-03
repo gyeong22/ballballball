@@ -15,7 +15,7 @@ import org.springframework.web.client.RestTemplate;
 public class MlScoringClient {
     private final RestTemplate restTemplate;
 
-    private String scoreUrl = "http://localhost:5000/score";
+    private String scoreUrl = "http:///172.26.11.65:5000/score";
 
     public ScoreResponse score(ScoreRequest request) {
         HttpHeaders headers = new HttpHeaders();
