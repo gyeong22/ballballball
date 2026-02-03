@@ -15,7 +15,6 @@ import com.mandarin.backend.auth.dto.TokenResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -26,21 +25,18 @@ public class UserServiceImpl implements UserService {
     private static final String RESERVED_NICKNAME = "뽈뽈이";
     private final TeamRepository teamRepository;
     private final UserRepository userRepository;
-    private final ImageStorage imageStorage;
     private final JwtTokenProvider jwtTokenProvider;
     private final RefreshTokenRedisRepository refreshTokenRedisRepository;
     private final JwtProperties jwtProperties;
     private final S3UrlResolver s3UrlResolver;
     public UserServiceImpl(TeamRepository teamRepository,
                            UserRepository userRepository,
-                           ImageStorage imageStorage,
                            JwtTokenProvider jwtTokenProvider,
                            RefreshTokenRedisRepository refreshTokenRedisRepository,
                            JwtProperties jwtProperties,
                            S3UrlResolver s3UrlResolver) {
         this.teamRepository = teamRepository;
         this.userRepository = userRepository;
-        this.imageStorage = imageStorage;
         this.jwtTokenProvider = jwtTokenProvider;
         this.refreshTokenRedisRepository = refreshTokenRedisRepository;
         this.jwtProperties = jwtProperties;
@@ -171,8 +167,10 @@ public class UserServiceImpl implements UserService {
                     .orElse(null);
         }
 
+        String profileImageUrl=s3UrlResolver.toUrl(user.getProfileImageKey());
+
         return new UserResponse(
-                user.getProfileImageKey(),
+                profileImageUrl,
                 user.getNickname(),
                 user.getEmail(),
                 user.getComment(),
@@ -183,7 +181,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Transactional
-    public ProfileUpdateResponse updateMyProfile(Long userId, String rawNickname,String comment, MultipartFile profileImage){
+    public ProfileUpdateResponse updateMyProfile(Long userId, String rawNickname,String comment){
         User user = userRepository.findById(userId)
                 .orElseThrow(()->new IllegalArgumentException("존재하지 않는 사용자입니다."));
 
@@ -206,26 +204,16 @@ public class UserServiceImpl implements UserService {
             user.setComment(comment);
         }
 
-        // 프로필 이미지
-        if (profileImage != null && !profileImage.isEmpty()) {
-            String contentType = profileImage.getContentType();
-            if (contentType == null || !contentType.startsWith("image/")) {
-                throw new IllegalArgumentException("이미지 파일만 업로드 가능합니다.");
-            }
-
-            String url = imageStorage.uploadProfileImage(userId, profileImage); // 나중에 S3로 교체
-            user.setProfileImageKey(url);
-        }
-
-        ///  선택 ..
+        // 선택 ..
         try {
             userRepository.flush();
         } catch (DataIntegrityViolationException e) {
             throw new IllegalArgumentException("이미 사용 중인 닉네임입니다.");
         }
 
+        String profileImageUrl = s3UrlResolver.toUrl(user.getProfileImageKey());
         return new ProfileUpdateResponse(
-                user.getProfileImageKey(),
+                profileImageUrl,
                 user.getNickname(),
                 user.getComment()
         );
@@ -233,8 +221,28 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public ProfileImageUpdateResponse updateProfileImage(Long userId, ProfileImageUpdateRequest req) {
-        return null;
+        User user = userRepository.findById(userId)
+                .orElseThrow( () -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
+
+        String key = req.key();
+        if (key==null || key.isBlank()) {
+            throw new IllegalArgumentException("key는 필수입니다.");
+        }
+
+        // key prefix 검증: 남의 key 박는 것 방지
+        String expectedPrefix = "ball3/profile/" + userId + "/";
+        if (!key.startsWith(expectedPrefix)) {
+            throw new IllegalArgumentException("유효하지 않은 프로필 이미지 key 입니다.");
+        }
+
+        // DB에는 key 저장
+        user.setProfileImageKey(key);
+        userRepository.flush();
+
+        // 응답은 url
+        return new ProfileImageUpdateResponse(key, s3UrlResolver.toUrl(key));
     }
 
     private TokenResponse issueTokens(User user) {
