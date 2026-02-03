@@ -12,6 +12,7 @@ import '../widgets/home_app_bar.dart';
 import '../widgets/home_button.dart';
 import '../widgets/news_card.dart';
 import '../widgets/recommendation_companion_card.dart';
+import '../../../onboarding/presentation/screen/onboarding_survey_screen.dart';
 import 'news_detail_screen.dart';
 import 'news_list_screen.dart';
 
@@ -388,7 +389,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// 온보딩 화면으로 이동
-  void _onOnboardingTap() {
-    debugPrint('온보딩 화면으로 이동');
+  void _onOnboardingTap() async {
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (context) => const OnboardingSurveyScreen(),
+      ),
+    );
+
+    // 설문 완료 시 상태 갱신
+    if (result == true) {
+      ref.invalidate(authNotifierProvider);
+    }
   }
 }
