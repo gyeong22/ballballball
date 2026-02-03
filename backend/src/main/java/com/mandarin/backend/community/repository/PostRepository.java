@@ -13,6 +13,16 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     Optional<Post> findByIdAndStatus(Long id, PostStatus status);
 
+    @Query("""
+        select p
+        from Post p
+        join fetch p.category
+        where p.id = :postId
+          and p.status = :status
+    """)
+    Optional<Post> findByIdAndStatusWithCategory(@Param("postId") Long postId,
+                                                 @Param("status") PostStatus status);
+
     @Query(value = """
         select *
         from post p

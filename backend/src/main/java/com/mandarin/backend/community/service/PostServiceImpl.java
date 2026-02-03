@@ -135,7 +135,7 @@ public class PostServiceImpl implements PostService {
     @Override
     @Transactional
     public PostDetailResponse getPostDetail(Long postId, Long viewerId) {
-        Post post = postRepository.findByIdAndStatus(postId, PostStatus.ACTIVE)
+        Post post = postRepository.findByIdAndStatusWithCategory(postId, PostStatus.ACTIVE)
                 .orElseThrow(() -> new IllegalArgumentException("POST_NOT_FOUND"));
 
         postStatsRepository.increaseViewCount(postId);

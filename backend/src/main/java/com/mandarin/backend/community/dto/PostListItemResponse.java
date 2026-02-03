@@ -13,6 +13,7 @@ public class PostListItemResponse {
     private final AuthorSummaryResponse author;
     private final PostStatsResponse stats;
     private final OffsetDateTime createdAt;
+    private final OffsetDateTime updatedAt;
 
     private PostListItemResponse(
             Long postId,
@@ -22,7 +23,8 @@ public class PostListItemResponse {
             String thumbnailUrl,
             AuthorSummaryResponse author,
             PostStatsResponse stats,
-            OffsetDateTime createdAt
+            OffsetDateTime createdAt,
+            OffsetDateTime updatedAt
     ) {
         this.postId = postId;
         this.category = category;
@@ -32,6 +34,7 @@ public class PostListItemResponse {
         this.author = author;
         this.stats = stats;
         this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
     }
 
     public static PostListItemResponse of(
@@ -49,7 +52,8 @@ public class PostListItemResponse {
                 thumbnailUrl,
                 author,
                 stats,
-                post.getCreatedAt()
+                post.getCreatedAt(),
+                post.getUpdatedAt()
         );
     }
 
@@ -61,4 +65,5 @@ public class PostListItemResponse {
     public AuthorSummaryResponse getAuthor() { return author; }
     public PostStatsResponse getStats() { return stats; }
     public OffsetDateTime getCreatedAt() { return createdAt; }
+    public OffsetDateTime getUpdatedAt() { return updatedAt; }
 }
