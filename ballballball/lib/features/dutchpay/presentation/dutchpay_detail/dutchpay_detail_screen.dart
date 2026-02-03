@@ -12,7 +12,6 @@ import '../../widgets/dutchpay_action_buttons.dart';
 import '../../widgets/dutchpay_amount_header.dart';
 import '../../widgets/dutchpay_cancel_dialog.dart';
 import '../../widgets/dutchpay_member_list_card.dart';
-import '../../widgets/dutchpay_settled_banner.dart';
 import '../dutchpay_list/dutchpay_list_provider.dart';
 import '../payment/toss_payment_screen.dart';
 import 'dutchpay_detail_provider.dart';
@@ -116,6 +115,16 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
         icon: const Icon(Icons.chevron_left, color: AppColorStyles.black),
         onPressed: _handleBack,
       ),
+      title: state.isSettled && state.settledDate != null
+          ? Text(
+              '정산완료 ${_formatDate(state.settledDate!)}',
+              style: PretendardTextStyle.medium(
+                fontSize: 13,
+                color: const Color(0xFF7D7D7D),
+              ),
+            )
+          : null,
+      centerTitle: true,
       backgroundColor: AppColorStyles.white,
       elevation: 0,
       actions: [
@@ -143,8 +152,6 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
   Widget _buildBody(DutchpayDetailState state, DutchpayDetailEntity detail) {
     return Column(
       children: [
-        if (state.isSettled && state.settledDate != null)
-          DutchpaySettledBanner(dateLabel: _formatDate(state.settledDate!)),
         DutchpayAmountHeader(
           amount: '${_formatAmount(detail.totalAmount)}원',
           dateLabel: '요청일 ${_formatDate(detail.createdAt)}',

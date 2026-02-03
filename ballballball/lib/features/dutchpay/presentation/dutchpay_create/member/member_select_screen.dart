@@ -21,7 +21,7 @@ class MemberSelectScreen extends ConsumerWidget {
     final state = ref.watch(memberSelectNotifierProvider(companionId));
 
     return Scaffold(
-      backgroundColor: AppColorStyles.white,
+      backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.chevron_left, color: AppColorStyles.black),
@@ -37,54 +37,102 @@ class MemberSelectScreen extends ConsumerWidget {
         centerTitle: true,
         backgroundColor: AppColorStyles.white,
         elevation: 0,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(
-            color: const Color(0xFFD8D8D8),
-            height: 1,
-          ),
-        ),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 20, top: 17, bottom: 20),
-              child: Text(
-                '결제할 동료들을\n확인해주세요',
-                style: KBODiaGothicTextStyle.medium(
-                  fontSize: 20,
-                  color: AppColorStyles.black,
-                ),
+      body: Column(
+        children: [
+          // 헤더 영역
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            color: const Color(0xFFF5F5F5),
+            child: Text(
+              '결제할 동료들을\n확인해주세요',
+              style: KBODiaGothicTextStyle.medium(
+                fontSize: 20,
+                color: AppColorStyles.black,
               ),
             ),
-            ...state.members.map((member) => DutchpayMemberTile(
-                  nickname: member.nickname,
-                  profileImageUrl: member.profileImageUrl,
-                  trailing: MemberRemoveButton(
-                    onPressed: () => ref
-                        .read(memberSelectNotifierProvider(companionId).notifier)
-                        .removeMember(member.userId),
+          ),
+          // 멤버 리스트 카드
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColorStyles.white,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColorStyles.black.withValues(alpha: 0.06),
+                    blurRadius: 10,
+                    offset: const Offset(0, -4),
                   ),
-                )),
-            const SizedBox(height: 130),
-            DutchpayBottomButton(
-              text: '결제하기',
-              enabled: state.members.isNotEmpty,
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => AmountInputScreen(
-                      members: state.members,
-                      companionId: companionId,
+                ],
+              ),
+              child: Column(
+                children: [
+                  // 선택된 인원 수 표시
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppColorStyles.primary100.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            '${state.members.length}명 선택',
+                            style: PretendardTextStyle.medium(
+                              fontSize: 13,
+                              color: AppColorStyles.primary100,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                );
-              },
+                  // 멤버 리스트
+                  Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      itemCount: state.members.length,
+                      itemBuilder: (context, index) {
+                        final member = state.members[index];
+                        return DutchpayMemberTile(
+                          nickname: member.nickname,
+                          profileImageUrl: member.profileImageUrl,
+                          trailing: MemberRemoveButton(
+                            onPressed: () => ref
+                                .read(memberSelectNotifierProvider(companionId).notifier)
+                                .removeMember(member.userId),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  // 하단 버튼
+                  SafeArea(
+                    top: false,
+                    child: DutchpayBottomButton(
+                      text: '금액 입력하기',
+                      enabled: state.members.isNotEmpty,
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => AmountInputScreen(
+                              members: state.members,
+                              companionId: companionId,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

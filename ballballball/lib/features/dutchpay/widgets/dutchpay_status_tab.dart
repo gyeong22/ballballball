@@ -19,43 +19,36 @@ class DutchpayStatusTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFE5E4E4), width: 1),
-        ),
-      ),
-      child: Row(
-        children: List.generate(tabs.length, (index) {
-          final isSelected = index == selectedIndex;
-          final tab = tabs[index];
-          return GestureDetector(
-            onTap: () => onTabChanged(index),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: isSelected
-                        ? AppColorStyles.black
-                        : Colors.transparent,
-                    width: 2,
-                  ),
-                ),
-              ),
-              child: Text(
-                '${tab.label} ${tab.count}',
-                style: KBODiaGothicTextStyle.medium(
-                  fontSize: 20,
+    return Row(
+      children: List.generate(tabs.length, (index) {
+        final isSelected = index == selectedIndex;
+        final tab = tabs[index];
+        return GestureDetector(
+          onTap: () => onTabChanged(index),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
                   color: isSelected
-                      ? const Color(0xFF151414)
-                      : const Color(0xFFE5E4E4),
+                      ? AppColorStyles.black
+                      : Colors.transparent,
+                  width: 2,
                 ),
               ),
             ),
-          );
-        }),
-      ),
+            child: Text(
+              '${tab.label} ${tab.count}',
+              style: KBODiaGothicTextStyle.medium(
+                fontSize: 20,
+                color: isSelected
+                    ? const Color(0xFF151414)
+                    : const Color(0xFFE5E4E4),
+              ),
+            ),
+          ),
+        );
+      }),
     );
   }
 }
