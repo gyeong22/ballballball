@@ -1,9 +1,9 @@
-import 'dart:convert';
-
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/providers/dio_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../data/data_source/mock_community_data_source.dart';
 import '../../domain/entity/community_post_entity.dart';
@@ -95,9 +95,46 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
     );
 
     if (image != null) {
-      final bytes = await image.readAsBytes();
-      final encoded = base64Encode(bytes);
-      _insertImage(encoded);
+      try {
+        final bytes = await image.readAsBytes();
+        final mimeType = image.mimeType ?? 'image/jpeg';
+
+        // 1. Presigned URL 발급
+        final dio = ref.read(dioProvider);
+        final presignResponse = await dio.post(
+          '/api/v1/files/presign-put',
+          data: {
+            'contentType': mimeType,
+            'folder': 'post',
+          },
+        );
+
+        final presignData = presignResponse.data['data'];
+        final String key = presignData['key'];
+        final String uploadUrl = presignData['uploadUrl'];
+
+        // 2. S3에 직접 업로드
+        final uploadDio = Dio();
+        await uploadDio.put(
+          uploadUrl,
+          data: Stream.fromIterable([bytes]),
+          options: Options(
+            headers: {
+              'Content-Type': mimeType,
+              'Content-Length': bytes.length,
+            },
+          ),
+        );
+
+        // 3. S3 key로 이미지 삽입
+        _insertImage(key);
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('이미지 업로드 실패: $e')),
+          );
+        }
+      }
     }
   }
 
