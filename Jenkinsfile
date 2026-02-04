@@ -66,7 +66,7 @@ pipeline {
                 dir('backend') {
                     sh '''
 mkdir -p src/main/resources/firebase
-cp "$FIREBASE_SA" src/main/resources/firebase/service-account.json
+printenv FIREBASE_SA > src/main/resources/firebase/service-account.json
 '''
                 }
             }
