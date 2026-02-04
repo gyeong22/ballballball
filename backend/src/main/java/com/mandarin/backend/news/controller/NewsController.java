@@ -40,7 +40,7 @@ public class NewsController {
 
         return ResponseEntity.ok(ApiResponse.success(newsService.getNewsList(size)));
     }
-    @PostConstruct
+//    @PostConstruct
     @GetMapping("/crawling")
     public ResponseEntity<ApiResponse<?>> crawling() {
         newsCrawlingService.crawlLatestKbaseball();

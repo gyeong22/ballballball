@@ -14,7 +14,7 @@ public class NewsCrawlingScheduler {
 
     private final NewsCrawlingService newsCrawlingService;
 
-    @PostConstruct
+//    @PostConstruct
     public void init() {
         log.info("서버 시작 - 뉴스 크롤링 실행");
         newsCrawlingService.crawlLatestKbaseball();

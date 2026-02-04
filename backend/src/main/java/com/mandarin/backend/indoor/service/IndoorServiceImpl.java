@@ -3,6 +3,10 @@ package com.mandarin.backend.indoor.service;
 import com.mandarin.backend.indoor.dto.common.IndoorDestination;
 import com.mandarin.backend.indoor.dto.common.IndoorLandmarkItem;
 import com.mandarin.backend.indoor.dto.common.IndoorLandmarkType;
+import com.mandarin.backend.indoor.dto.common.IndoorLocalizeBest;
+import com.mandarin.backend.indoor.dto.common.IndoorLocalizeCandidate;
+import com.mandarin.backend.indoor.dto.common.IndoorLocalizeReason;
+import com.mandarin.backend.indoor.dto.common.IndoorLocalizeStatus;
 import com.mandarin.backend.indoor.dto.common.IndoorPoint;
 import com.mandarin.backend.indoor.dto.common.IndoorRouteOptions;
 import com.mandarin.backend.indoor.dto.common.IndoorTurn;
@@ -30,9 +34,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.Set;
 
 @Slf4j
 @Service
@@ -147,10 +153,117 @@ public class IndoorServiceImpl implements IndoorService {
                 .build();
     }
 
+    @Transactional(readOnly = true)
     @Override
     public IndoorLocalizeResponse localize(IndoorLocalizeRequest request) {
+        // 1) map 존재 여부 확인
+        IndoorMap map = indoorMapRepository.findById(request.getMapId())
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 map입니다."));
 
-        return null;
+        // 2) OCR lines 추출 + confidence 필터
+        List<OcrLine> ocrLines = getOcrLines(request);
+        double confThreshold = 0.6;
+        List<OcrLine> filteredLines = ocrLines.stream()
+                .filter(l -> l.text != null && !l.text.isBlank())
+                .filter(l -> l.confidence == null || l.confidence >= confThreshold)
+                .toList();
+
+        if (filteredLines.isEmpty()) {
+            return IndoorLocalizeResponse.builder()
+                    .status(IndoorLocalizeStatus.FAIL)
+                    .reason(IndoorLocalizeReason.NO_MATCH)
+                    .build();
+        }
+
+        // 3) OCR 텍스트 정규화 (여러 변형 생성)
+        List<OcrToken> ocrTokens = buildOcrTokens(filteredLines);
+
+        // 4) OCR 랜드마크 조회 (OCR 전용)
+        List<IndoorLandmark> landmarks = indoorLandmarkRepository.findLandmarksNative(
+                request.getMapId(), false, true, null, 1000, 0
+        );
+
+        // 4-1) 힌트 필터
+        boolean usedHint = request.getHint() != null
+                && request.getHint().getX() != null
+                && request.getHint().getY() != null;
+        double hintRadius = usedHint
+                ? (request.getHint().getRadiusMeters() != null ? request.getHint().getRadiusMeters() : 25.0)
+                : 0.0;
+
+        int beforeHint = landmarks.size();
+        if (usedHint) {
+            double hx = request.getHint().getX();
+            double hy = request.getHint().getY();
+            double r = hintRadius;
+            landmarks = landmarks.stream()
+                    .filter(l -> dist(l.getX(), l.getY(), hx, hy) <= r)
+                    .toList();
+        }
+
+        if (usedHint && beforeHint > 0 && landmarks.isEmpty()) {
+            return IndoorLocalizeResponse.builder()
+                    .status(IndoorLocalizeStatus.FAIL)
+                    .reason(IndoorLocalizeReason.OUT_OF_HINT_RADIUS)
+                    .build();
+        }
+
+        // 5) 랜드마크별 점수 계산
+        List<CandidateScore> scored = new ArrayList<>();
+        for (IndoorLandmark lm : landmarks) {
+            double score = scoreLandmark(lm, ocrTokens);
+            if (score > 0.0) {
+                scored.add(new CandidateScore(lm, score));
+            }
+        }
+
+        // 6) 최고 점수 선택
+        scored.sort((a, b) -> Double.compare(b.score, a.score));
+
+        int maxCandidates = request.getMaxCandidates() != null ? request.getMaxCandidates() : 3;
+        List<CandidateScore> top = scored.stream().limit(maxCandidates).toList();
+
+        if (top.isEmpty()) {
+            return IndoorLocalizeResponse.builder()
+                    .status(IndoorLocalizeStatus.FAIL)
+                    .reason(IndoorLocalizeReason.NO_MATCH)
+                    .build();
+        }
+
+        // 7) threshold 적용 → matched / unmatched
+        double successThreshold = 0.75;
+        double ambiguousDelta = 0.05;
+
+        CandidateScore best = top.get(0);
+        if (best.score < successThreshold) {
+            return IndoorLocalizeResponse.builder()
+                    .status(IndoorLocalizeStatus.FAIL)
+                    .reason(IndoorLocalizeReason.LOW_CONFIDENCE)
+                    .build();
+        }
+
+        boolean ambiguous = top.size() > 1 && (best.score - top.get(1).score) <= ambiguousDelta;
+
+        List<IndoorLocalizeCandidate> candidates = top.stream()
+                .map(c -> toLocalizeCandidate(c, request.getImageKey()))
+                .toList();
+
+        if (ambiguous) {
+            return IndoorLocalizeResponse.builder()
+                    .status(IndoorLocalizeStatus.AMBIGUOUS)
+                    .candidates(candidates)
+                    .reason(IndoorLocalizeReason.IMAGE_KEY_DUPLICATE)
+                    .build();
+        }
+
+        IndoorLocalizeBest bestDto = toLocalizeBest(best, request.getImageKey());
+
+        // 8) response 반환
+        return IndoorLocalizeResponse.builder()
+                .status(IndoorLocalizeStatus.SUCCESS)
+                .best(bestDto)
+                .candidates(candidates)
+                .build();
     }
 
     @Transactional(readOnly = true)
@@ -184,7 +297,7 @@ public class IndoorServiceImpl implements IndoorService {
         }
 
         // 5) 노드 경로 -> polyline
-        List<IndoorPoint> polyline = buildPolyline(start, nodePath, destination);
+        List<IndoorPoint> polyline = buildPolyline(start, startNode, nodePath, destination);
 
         // 6) polyline -> waypoints
         IndoorRouteOptions options = request.getOptions() != null ? request.getOptions() : new IndoorRouteOptions();
@@ -192,7 +305,8 @@ public class IndoorServiceImpl implements IndoorService {
         double turnThreshold = options.getTurnAngleThresholdDeg() != null ? options.getTurnAngleThresholdDeg() : 35.0;
 
         List<IndoorWaypoint> waypoints = buildWaypoints(polyline, spacing);
-        List<IndoorTurn> turns = buildTurns(polyline, waypoints, turnThreshold);
+        List<IndoorPoint> turnPolyline = buildTurnPolyline(startNode, nodePath, destination);
+        List<IndoorTurn> turns = buildTurns(turnPolyline, waypoints, turnThreshold);
 
         double distanceMeters = calcPolylineDistance(polyline);
 
@@ -215,11 +329,19 @@ public class IndoorServiceImpl implements IndoorService {
                 .build();
     }
 
-    private List<IndoorPoint> buildPolyline(IndoorPoint start, List<IndoorNode> nodePath, IndoorPoi destination) {
+    private List<IndoorPoint> buildPolyline(IndoorPoint start, IndoorNode startNode, List<IndoorNode> nodePath, IndoorPoi destination) {
         List<IndoorPoint> polyline = new ArrayList<>();
         polyline.add(start);
 
-        for( IndoorNode n : nodePath ){
+        boolean skipFirst = startNode != null
+                && nodePath != null
+                && !nodePath.isEmpty()
+                && startNode.getNodeId() != null
+                && startNode.getNodeId().equals(nodePath.get(0).getNodeId());
+
+        int startIdx = skipFirst ? 1 : 0;
+        for (int i = startIdx; i < nodePath.size(); i++) {
+            IndoorNode n = nodePath.get(i);
             polyline.add(new IndoorPoint(n.getX(), n.getY()));
         }
 
@@ -265,11 +387,15 @@ public class IndoorServiceImpl implements IndoorService {
         while (!open.isEmpty()) {
             NodeDist cur = open.poll();
             Long curId = cur.nodeId;
+            double curG = gScore.getOrDefault(curId, Double.POSITIVE_INFINITY);
+            double curF = curG + heuristic(nodeMap.get(curId), nodeMap.get(nearestNodeId));
+            if (cur.dist > curF) {
+                continue;
+            }
             if (curId.equals(nearestNodeId)) {
                 break;
             }
 
-            double curG = gScore.getOrDefault(curId, Double.POSITIVE_INFINITY);
             for (EdgeRef ref : graph.getOrDefault(curId, List.of())) {
                 double tentativeG = curG + ref.weight;
                 if (tentativeG < gScore.getOrDefault(ref.toNodeId, Double.POSITIVE_INFINITY)) {
@@ -298,8 +424,7 @@ public class IndoorServiceImpl implements IndoorService {
     }
 
     private IndoorNode findNearestNode(Long mapId, IndoorPoint start) {
-        return indoorNodeRepository.findByMapId(mapId).stream()
-                .min(Comparator.comparingDouble(n -> dist(start.getX(), start.getY(), n.getX(), n.getY())))
+        return indoorNodeRepository.findNearestNode(mapId, start.getX(), start.getY())
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 노드입니다."));
     }
 
@@ -322,47 +447,166 @@ public class IndoorServiceImpl implements IndoorService {
         }
     }
 
-    private List<IndoorWaypoint> buildWaypoints(List<IndoorPoint> polyline, double spacingMeters) {
-        if (polyline == null || polyline.isEmpty()) {
-            return List.of();
+    private List<OcrLine> getOcrLines(IndoorLocalizeRequest request) {
+        // TODO: ocrService 연동 후 교체
+        return List.of();
+    }
+
+    private List<OcrToken> buildOcrTokens(List<OcrLine> lines) {
+        List<OcrToken> tokens = new ArrayList<>();
+        for (OcrLine line : lines) {
+            Set<String> variants = buildTextVariants(line.text);
+            tokens.add(new OcrToken(variants, line.confidence));
         }
+        return tokens;
+    }
+
+    private double scoreLandmark(IndoorLandmark lm, List<OcrToken> tokens) {
+        Set<String> lmVariants = new HashSet<>();
+        lmVariants.addAll(buildTextVariants(lm.getCanonicalText()));
+        for (String a : parseAliases(lm.getAliases())) {
+            lmVariants.addAll(buildTextVariants(a));
+        }
+
+        double best = 0.0;
+        Double bestConf = null;
+        for (OcrToken t : tokens) {
+            for (String o : t.variants) {
+                for (String l : lmVariants) {
+                    double s = matchScore(o, l);
+                    if (s > best) {
+                        best = s;
+                        bestConf = t.confidence;
+                    }
+                }
+            }
+        }
+
+        if (best <= 0.0) return 0.0;
+        double confWeight = bestConf == null ? 1.0 : (0.5 + 0.5 * bestConf);
+        return best * confWeight;
+    }
+
+    private double matchScore(String ocr, String lm) {
+        if (ocr == null || lm == null) return 0.0;
+        if (ocr.equals(lm)) return 1.0;
+        if (ocr.contains(lm) || lm.contains(ocr)) return 0.8;
+        return 0.0;
+    }
+
+    private Set<String> buildTextVariants(String text) {
+        Set<String> variants = new HashSet<>();
+        if (text == null) return variants;
+        String trimmed = text.trim();
+        if (trimmed.isEmpty()) return variants;
+
+        variants.add(trimmed);
+        String normalized = normalizeText(trimmed);
+        variants.add(normalized);
+
+        // 숫자+호 처리
+        if (normalized.endsWith("HO")) {
+            variants.add(normalized.replace("HO", ""));
+        }
+        if (normalized.matches("\\d+")) {
+            variants.add(normalized + "HO");
+        }
+        return variants;
+    }
+
+    /*
+    private String normalizeText(String text) {
+        String upper = text.toUpperCase();
+        upper = upper.replaceAll("\\s+", "");
+        upper = upper.replaceAll("[^0-9A-Z가-힣]", "");
+        upper = upper.replace("호", "HO");
+        return upper;
+    }
+
+    */
+
+    private String normalizeText(String text) {
+        String upper = text.toUpperCase();
+        upper = upper.replaceAll("\\s+", "");
+        upper = upper.replaceAll("[^0-9A-Z가-힣]", "");
+        upper = upper.replace("호", "HO");
+        return upper;
+    }
+
+    private IndoorLocalizeCandidate toLocalizeCandidate(CandidateScore c, String imageKey) {
+        IndoorLandmark lm = c.landmark;
+        return IndoorLocalizeCandidate.builder()
+                .landmarkId(lm.getLandmarkId())
+                .imageKey(lm.getImageKey())
+                .canonicalText(lm.getCanonicalText())
+                .x(lm.getX())
+                .y(lm.getY())
+                .yawDeg(lm.getYawDeg())
+                .score(c.score)
+                .build();
+    }
+
+    private IndoorLocalizeBest toLocalizeBest(CandidateScore c, String imageKey) {
+        IndoorLandmark lm = c.landmark;
+        return IndoorLocalizeBest.builder()
+                .landmarkId(lm.getLandmarkId())
+                .imageKey(lm.getImageKey())
+                .canonicalText(lm.getCanonicalText())
+                .x(lm.getX())
+                .y(lm.getY())
+                .yawDeg(lm.getYawDeg())
+                .score(c.score)
+                .build();
+    }
+
+    private List<IndoorWaypoint> buildWaypoints(List<IndoorPoint> polyline, double spacingMeters) {
+        if (polyline == null || polyline.isEmpty()) return List.of();
         double spacing = spacingMeters > 0 ? spacingMeters : 1.5;
 
-        List<IndoorWaypoint> waypoints = new ArrayList<>();
-        IndoorPoint first = polyline.get(0);
-        waypoints.add(new IndoorWaypoint(0, first.getX(), first.getY(), IndoorWaypointKind.START));
+        List<IndoorWaypoint> wps = new ArrayList<>();
+        int idx = 0;
 
-        int idx = 1;
+        IndoorPoint first = polyline.get(0);
+        wps.add(new IndoorWaypoint(idx++, first.getX(), first.getY(), IndoorWaypointKind.START));
+
         double carry = 0.0;
 
         for (int i = 0; i < polyline.size() - 1; i++) {
             IndoorPoint a = polyline.get(i);
             IndoorPoint b = polyline.get(i + 1);
+
             double segLen = dist(a.getX(), a.getY(), b.getX(), b.getY());
-            if (segLen <= 0.0) {
-                continue;
+            if (segLen <= 1e-9) continue;
+
+            double dx = b.getX() - a.getX();
+            double dy = b.getY() - a.getY();
+
+            double traveled = 0.0;
+            double next = spacing - carry;
+            while (next <= segLen) {
+                double t = next / segLen;
+                double x = a.getX() + t * dx;
+                double y = a.getY() + t * dy;
+                wps.add(new IndoorWaypoint(idx++, x, y, IndoorWaypointKind.PATH));
+                traveled = next;
+                next += spacing;
             }
-            double distFromA = spacing - carry;
-            while (distFromA < segLen) {
-                double t = distFromA / segLen;
-                double x = a.getX() + t * (b.getX() - a.getX());
-                double y = a.getY() + t * (b.getY() - a.getY());
-                waypoints.add(new IndoorWaypoint(idx++, x, y, IndoorWaypointKind.PATH));
-                distFromA += spacing;
-            }
-            carry = segLen - (distFromA - spacing);
+
+            double remaining = segLen - traveled;
+            carry = (remaining <= 1e-9) ? 0.0 : remaining;
+            if (carry >= spacing) carry = carry % spacing;
         }
 
         IndoorPoint last = polyline.get(polyline.size() - 1);
-        IndoorWaypoint tail = waypoints.get(waypoints.size() - 1);
+        IndoorWaypoint tail = wps.get(wps.size() - 1);
+
         if (samePoint(tail.getX(), tail.getY(), last.getX(), last.getY())) {
-            waypoints.set(waypoints.size() - 1,
-                    new IndoorWaypoint(tail.getIdx(), tail.getX(), tail.getY(), IndoorWaypointKind.DEST));
+            wps.set(wps.size() - 1, new IndoorWaypoint(tail.getIdx(), tail.getX(), tail.getY(), IndoorWaypointKind.DEST));
         } else {
-            waypoints.add(new IndoorWaypoint(idx, last.getX(), last.getY(), IndoorWaypointKind.DEST));
+            wps.add(new IndoorWaypoint(idx, last.getX(), last.getY(), IndoorWaypointKind.DEST));
         }
 
-        return waypoints;
+        return wps;
     }
 
     private List<IndoorTurn> buildTurns(List<IndoorPoint> polyline, List<IndoorWaypoint> waypoints, double thresholdDeg) {
@@ -453,12 +697,52 @@ public class IndoorServiceImpl implements IndoorService {
         return dist(a.getX(), a.getY(), b.getX(), b.getY());
     }
 
+    private List<IndoorPoint> buildTurnPolyline(IndoorNode startNode, List<IndoorNode> nodePath, IndoorPoi destination) {
+        List<IndoorPoint> turnPolyline = new ArrayList<>();
+        turnPolyline.add(new IndoorPoint(startNode.getX(), startNode.getY()));
+        for (IndoorNode n : nodePath) {
+            turnPolyline.add(new IndoorPoint(n.getX(), n.getY()));
+        }
+        turnPolyline.add(new IndoorPoint(destination.getX(), destination.getY()));
+        return turnPolyline;
+    }
+
     private void addEdge(Map<Long, List<EdgeRef>> graph, Long from, Long to, Double weightMeters, Map<Long, IndoorNode> nodeMap) {
         IndoorNode a = nodeMap.get(from);
         IndoorNode b = nodeMap.get(to);
         if (a == null || b == null) return;
         double w = weightMeters != null ? weightMeters : dist(a.getX(), a.getY(), b.getX(), b.getY());
         graph.computeIfAbsent(from, k -> new ArrayList<>()).add(new EdgeRef(to, w));
+    }
+
+    private static class OcrLine {
+        private final String text;
+        private final Double confidence;
+
+        private OcrLine(String text, Double confidence) {
+            this.text = text;
+            this.confidence = confidence;
+        }
+    }
+
+    private static class OcrToken {
+        private final Set<String> variants;
+        private final Double confidence;
+
+        private OcrToken(Set<String> variants, Double confidence) {
+            this.variants = variants;
+            this.confidence = confidence;
+        }
+    }
+
+    private static class CandidateScore {
+        private final IndoorLandmark landmark;
+        private final double score;
+
+        private CandidateScore(IndoorLandmark landmark, double score) {
+            this.landmark = landmark;
+            this.score = score;
+        }
     }
 
     private static class EdgeRef {
