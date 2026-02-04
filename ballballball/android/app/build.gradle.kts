@@ -27,7 +27,7 @@ android {
         applicationId = "com.example.ballballball"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -45,6 +45,12 @@ android {
 flutter {
     source = "../.."
 }
+configurations.all {
+    exclude(group = "com.google.firebase", module = "firebase-iid")
+}
 
 
+dependencies {
+    implementation("com.google.mlkit:text-recognition-korean:16.0.1")
+}
 

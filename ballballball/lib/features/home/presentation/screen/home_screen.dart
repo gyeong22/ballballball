@@ -14,6 +14,7 @@ import '../widgets/news_card.dart';
 import '../widgets/recommendation_companion_card.dart';
 import '../../../onboarding/presentation/screen/onboarding_survey_screen.dart';
 import '../../../chatbot/presentation/screen/ai_chatbot_screen.dart';
+import '../../../ocr/presentation/screen/ocr_screen.dart';
 import 'news_detail_screen.dart';
 import 'news_list_screen.dart';
 
@@ -174,7 +175,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _onFloatingButtonTap() {
-    debugPrint('동행 모집 생성 화면으로 이동');
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const OcrScreen(),
+      ),
+    );
   }
 
   /// 추천 동행 섹션 빌드
