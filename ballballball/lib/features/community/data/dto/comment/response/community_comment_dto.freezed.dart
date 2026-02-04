@@ -26,6 +26,7 @@ mixin _$CommunityCommentDto {
   String get content => throw _privateConstructorUsedError;
   String get status => throw _privateConstructorUsedError;
   int get likeCount => throw _privateConstructorUsedError;
+  @JsonKey(name: 'liked')
   bool get isLiked => throw _privateConstructorUsedError;
   String get createdAt => throw _privateConstructorUsedError;
   String get updatedAt => throw _privateConstructorUsedError;
@@ -49,7 +50,7 @@ abstract class $CommunityCommentDtoCopyWith<$Res> {
       String content,
       String status,
       int likeCount,
-      bool isLiked,
+      @JsonKey(name: 'liked') bool isLiked,
       String createdAt,
       String updatedAt});
 
@@ -143,7 +144,7 @@ abstract class _$$CommunityCommentDtoImplCopyWith<$Res>
       String content,
       String status,
       int likeCount,
-      bool isLiked,
+      @JsonKey(name: 'liked') bool isLiked,
       String createdAt,
       String updatedAt});
 
@@ -223,7 +224,7 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
       this.content = '',
       this.status = 'ACTIVE',
       this.likeCount = 0,
-      this.isLiked = false,
+      @JsonKey(name: 'liked') this.isLiked = false,
       this.createdAt = '',
       this.updatedAt = ''});
 
@@ -249,7 +250,7 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
   @JsonKey()
   final int likeCount;
   @override
-  @JsonKey()
+  @JsonKey(name: 'liked')
   final bool isLiked;
   @override
   @JsonKey()
@@ -311,7 +312,7 @@ abstract class _CommunityCommentDto implements CommunityCommentDto {
       final String content,
       final String status,
       final int likeCount,
-      final bool isLiked,
+      @JsonKey(name: 'liked') final bool isLiked,
       final String createdAt,
       final String updatedAt}) = _$CommunityCommentDtoImpl;
 
@@ -331,6 +332,7 @@ abstract class _CommunityCommentDto implements CommunityCommentDto {
   @override
   int get likeCount;
   @override
+  @JsonKey(name: 'liked')
   bool get isLiked;
   @override
   String get createdAt;
