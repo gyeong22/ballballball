@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
 import '../menu/menu_provider.dart';
+import '../../data/repository/user_repository_provider.dart';
 import 'widgets/companion_history_widget.dart';
 import 'widgets/companion_temperature_widget.dart';
 import 'widgets/profile_description_widget.dart';
 import 'widgets/profile_header_widget.dart';
 import 'widgets/profile_section_card.dart';
+import 'profile_edit_screen.dart';
 import 'widgets/profile_stats_widget.dart';
 
 /// 내가 보는 프로필 화면
@@ -70,7 +72,24 @@ class MyProfileScreen extends ConsumerWidget {
                       height: 50,
                       child: ElevatedButton(
                         onPressed: () {
-                          // TODO: 프로필 수정 화면으로 이동
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ProfileEditScreen(
+                                profileImageUrl: user.profileImageUrl,
+                                initialNickname: user.displayNickname,
+                                initialComment: user.comment,
+                                onSave: (nickname, comment) async {
+                                  final repository = ref.read(userRepositoryProvider);
+                                  await repository.editProfile(
+                                    nickname: nickname.isEmpty ? null : nickname,
+                                    comment: comment.isEmpty ? null : comment,
+                                  );
+                                  await ref.read(menuNotifierProvider.notifier).refresh();
+                                },
+                              ),
+                            ),
+                          );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFE6E6E6),

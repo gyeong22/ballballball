@@ -27,8 +27,8 @@ class UserDataSourceImpl implements UserDataSource {
     String? comment,
   }) async {
     final response = await _dio.patch(
-      '/api/v1/users/me-edit',
-      data: {
+      '/api/v1/users/me',
+      queryParameters: {
         if (nickname != null) 'nickname': nickname,
         if (comment != null) 'comment': comment,
       },
