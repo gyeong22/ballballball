@@ -1,6 +1,8 @@
 import '../dto/indoor_localize_response_dto.dart';
+import '../dto/indoor_pois_response_dto.dart';
 import '../dto/indoor_route_response_dto.dart';
 import '../../domain/entity/indoor_localize_entity.dart';
+import '../../domain/entity/indoor_poi_entity.dart';
 import '../../domain/entity/indoor_route_entity.dart';
 
 class IndoorArMapper {
@@ -44,6 +46,20 @@ class IndoorArMapper {
               ))
           .toList(),
     );
+  }
+
+  static List<IndoorPoiEntity> toPoiEntities(IndoorPoisResponseDto dto) {
+    return dto.pois
+        .map(
+          (p) => IndoorPoiEntity(
+            poiId: p.poiId,
+            name: p.name,
+            category: p.category,
+            x: p.x,
+            y: p.y,
+          ),
+        )
+        .toList();
   }
 
   static IndoorLocalizeItemEntity _toLocalizeBest(

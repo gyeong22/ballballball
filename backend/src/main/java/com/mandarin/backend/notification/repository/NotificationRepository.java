@@ -10,24 +10,7 @@ import java.util.List;
 
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
-    @Query(value = """
-            SELECT * FROM notification
-            WHERE receiver_id = :receiverId
-            ORDER BY id DESC
-            LIMIT :size
-            """, nativeQuery = true)
-    List<Notification> findByReceiverIdWithLimit(@Param("receiverId") Long receiverId,
-                                                 @Param("size") int size);
-
-    @Query(value = """
-            SELECT * FROM notification
-            WHERE receiver_id = :receiverId AND id < :cursor
-            ORDER BY id DESC
-            LIMIT :size
-            """, nativeQuery = true)
-    List<Notification> findByReceiverIdWithCursor(@Param("receiverId") Long receiverId,
-                                                  @Param("cursor") Long cursor,
-                                                  @Param("size") int size);
+    List<Notification> findByReceiverIdOrderByIdDesc(Long receiverId);
 
     long countByReceiverIdAndIsReadFalse(Long receiverId);
 

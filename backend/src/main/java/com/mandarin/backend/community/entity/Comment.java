@@ -6,6 +6,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.OffsetDateTime;
+
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
@@ -29,6 +31,9 @@ public class Comment extends BaseEntity {
     // 댓글 좋아요 추가
     @Column(name = "like_count", nullable = false)
     private int likeCount;
+
+    @Column(name = "edited_at")
+    private OffsetDateTime editedAt;
 
     public static Comment of(Long authorId, Long postId, String content, CommentStatus status) {
         Comment c = new Comment();
@@ -65,6 +70,12 @@ public class Comment extends BaseEntity {
             this.likeCount -= 1;
         }
     }
+
+    public void changeContent(String content) {
+        this.content = content;
+        this.editedAt = OffsetDateTime.now(); // 내용 수정 시각만 별도로 기록
+    }
+
 
     public void changeLikeCount(int delta){
         this.likeCount += delta;
