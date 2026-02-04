@@ -173,7 +173,7 @@ class CommunityDataSourceImpl implements CommunityDataSource {
       normalized['author'] = {
         'userId': authorId,
         'nickname': '',
-        'profileImageUrl': null,
+        'profileImageKey': null,
       };
     }
 

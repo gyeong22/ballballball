@@ -55,7 +55,7 @@ class CommunityCommentMapper {
     return CommunityUserEntity(
       id: dto.userId,
       nickname: dto.nickname,
-      profileImageUrl: dto.profileImageUrl,
+      profileImageKey: dto.profileImageKey,
     );
   }
 

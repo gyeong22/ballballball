@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
+import '../../../community/presentation/community_list/community_list_provider.dart';
 import '../../data/repository/user_repository_provider.dart';
 import '../menu/menu_provider.dart';
 
@@ -117,6 +118,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       );
 
       await ref.read(menuNotifierProvider.notifier).refresh();
+      ref.read(communityListNotifierProvider.notifier).loadPosts(refresh: true);
 
       if (mounted) {
         setState(() {

@@ -8,7 +8,7 @@ class CommunityUserDto with _$CommunityUserDto {
   const factory CommunityUserDto({
     @Default(0) int userId,
     @Default('') String nickname,
-    String? profileImageUrl,
+    String? profileImageKey,
   }) = _CommunityUserDto;
 
   factory CommunityUserDto.fromJson(Map<String, dynamic> json) =>

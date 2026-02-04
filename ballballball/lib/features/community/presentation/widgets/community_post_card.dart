@@ -43,7 +43,7 @@ class CommunityPostCard extends StatelessWidget {
         children: [
           PostHeaderRow(
             nickname: post.author.nickname,
-            profileImageUrl: post.author.profileImageUrl,
+            profileImageKey: post.author.profileImageKey,
             createdAt: post.createdAt,
             isEdited: isEdited,
             nicknameStyle: KBODiaGothicTextStyle.light(

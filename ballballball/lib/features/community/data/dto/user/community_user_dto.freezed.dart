@@ -22,7 +22,7 @@ CommunityUserDto _$CommunityUserDtoFromJson(Map<String, dynamic> json) {
 mixin _$CommunityUserDto {
   int get userId => throw _privateConstructorUsedError;
   String get nickname => throw _privateConstructorUsedError;
-  String? get profileImageUrl => throw _privateConstructorUsedError;
+  String? get profileImageKey => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -36,7 +36,7 @@ abstract class $CommunityUserDtoCopyWith<$Res> {
           CommunityUserDto value, $Res Function(CommunityUserDto) then) =
       _$CommunityUserDtoCopyWithImpl<$Res, CommunityUserDto>;
   @useResult
-  $Res call({int userId, String nickname, String? profileImageUrl});
+  $Res call({int userId, String nickname, String? profileImageKey});
 }
 
 /// @nodoc
@@ -54,7 +54,7 @@ class _$CommunityUserDtoCopyWithImpl<$Res, $Val extends CommunityUserDto>
   $Res call({
     Object? userId = null,
     Object? nickname = null,
-    Object? profileImageUrl = freezed,
+    Object? profileImageKey = freezed,
   }) {
     return _then(_value.copyWith(
       userId: null == userId
@@ -65,9 +65,9 @@ class _$CommunityUserDtoCopyWithImpl<$Res, $Val extends CommunityUserDto>
           ? _value.nickname
           : nickname // ignore: cast_nullable_to_non_nullable
               as String,
-      profileImageUrl: freezed == profileImageUrl
-          ? _value.profileImageUrl
-          : profileImageUrl // ignore: cast_nullable_to_non_nullable
+      profileImageKey: freezed == profileImageKey
+          ? _value.profileImageKey
+          : profileImageKey // ignore: cast_nullable_to_non_nullable
               as String?,
     ) as $Val);
   }
@@ -81,7 +81,7 @@ abstract class _$$CommunityUserDtoImplCopyWith<$Res>
       __$$CommunityUserDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({int userId, String nickname, String? profileImageUrl});
+  $Res call({int userId, String nickname, String? profileImageKey});
 }
 
 /// @nodoc
@@ -97,7 +97,7 @@ class __$$CommunityUserDtoImplCopyWithImpl<$Res>
   $Res call({
     Object? userId = null,
     Object? nickname = null,
-    Object? profileImageUrl = freezed,
+    Object? profileImageKey = freezed,
   }) {
     return _then(_$CommunityUserDtoImpl(
       userId: null == userId
@@ -108,9 +108,9 @@ class __$$CommunityUserDtoImplCopyWithImpl<$Res>
           ? _value.nickname
           : nickname // ignore: cast_nullable_to_non_nullable
               as String,
-      profileImageUrl: freezed == profileImageUrl
-          ? _value.profileImageUrl
-          : profileImageUrl // ignore: cast_nullable_to_non_nullable
+      profileImageKey: freezed == profileImageKey
+          ? _value.profileImageKey
+          : profileImageKey // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
@@ -120,7 +120,7 @@ class __$$CommunityUserDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$CommunityUserDtoImpl implements _CommunityUserDto {
   const _$CommunityUserDtoImpl(
-      {this.userId = 0, this.nickname = '', this.profileImageUrl});
+      {this.userId = 0, this.nickname = '', this.profileImageKey});
 
   factory _$CommunityUserDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$CommunityUserDtoImplFromJson(json);
@@ -132,11 +132,11 @@ class _$CommunityUserDtoImpl implements _CommunityUserDto {
   @JsonKey()
   final String nickname;
   @override
-  final String? profileImageUrl;
+  final String? profileImageKey;
 
   @override
   String toString() {
-    return 'CommunityUserDto(userId: $userId, nickname: $nickname, profileImageUrl: $profileImageUrl)';
+    return 'CommunityUserDto(userId: $userId, nickname: $nickname, profileImageKey: $profileImageKey)';
   }
 
   @override
@@ -147,14 +147,14 @@ class _$CommunityUserDtoImpl implements _CommunityUserDto {
             (identical(other.userId, userId) || other.userId == userId) &&
             (identical(other.nickname, nickname) ||
                 other.nickname == nickname) &&
-            (identical(other.profileImageUrl, profileImageUrl) ||
-                other.profileImageUrl == profileImageUrl));
+            (identical(other.profileImageKey, profileImageKey) ||
+                other.profileImageKey == profileImageKey));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode =>
-      Object.hash(runtimeType, userId, nickname, profileImageUrl);
+      Object.hash(runtimeType, userId, nickname, profileImageKey);
 
   @JsonKey(ignore: true)
   @override
@@ -175,7 +175,7 @@ abstract class _CommunityUserDto implements CommunityUserDto {
   const factory _CommunityUserDto(
       {final int userId,
       final String nickname,
-      final String? profileImageUrl}) = _$CommunityUserDtoImpl;
+      final String? profileImageKey}) = _$CommunityUserDtoImpl;
 
   factory _CommunityUserDto.fromJson(Map<String, dynamic> json) =
       _$CommunityUserDtoImpl.fromJson;
@@ -185,7 +185,7 @@ abstract class _CommunityUserDto implements CommunityUserDto {
   @override
   String get nickname;
   @override
-  String? get profileImageUrl;
+  String? get profileImageKey;
   @override
   @JsonKey(ignore: true)
   _$$CommunityUserDtoImplCopyWith<_$CommunityUserDtoImpl> get copyWith =>
