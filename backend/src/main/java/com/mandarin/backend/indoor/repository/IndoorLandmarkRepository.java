@@ -40,6 +40,36 @@ public interface IndoorLandmarkRepository extends JpaRepository<IndoorLandmark, 
             @Param("offset") int offset
     );
 
+    @Query(value = """
+    select
+        l.landmark_id as landmarkId,
+        l.map_id as mapId,
+        l.canonical_text as canonicalText,
+        l.aliases as aliases,
+        l.x as x,
+        l.y as y,
+        l.priority as priority,
+        l.image_key as imageKey,
+        l.yaw_deg as yawDeg,
+        greatest(
+            similarity(l.canonical_text, :q),
+            coalesce((
+                select max(similarity(a, :q))
+                from jsonb_array_elements_text(l.aliases) a
+            ), 0)
+        ) as similarity
+    from indoor_landmark l
+    where l.map_id = :mapId
+      and l.image_key is null
+    order by similarity desc, l.priority desc, l.landmark_id asc
+    limit :limit
+    """, nativeQuery = true)
+    List<IndoorLandmarkSimilarityRepository> findLandmarksBySimilarity(
+            @Param("mapId") Long mapId,
+            @Param("q") String q,
+            @Param("limit") int limit
+    );
+
 
 
 }

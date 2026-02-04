@@ -408,19 +408,23 @@ public class CompanionServiceImpl implements CompanionService {
 
 
     private ParticipantInfoResponse toInfoResponse(CompanionParticipant participant) {
+        User user = userRepository.findById(participant.getParticipantId())
+                .orElseThrow(() -> new IllegalArgumentException("유저가 존재하지 않습니다."));
         return ParticipantInfoResponse.builder()
                 .userId(participant.getParticipantId())
-                .profileImageKey(null)
-                .nickname("야구 광인")
+                .profileImageKey(user.getProfileImageKey())
+                .nickname(user.getNickname())
                 .build();
     }
 
     private ParticipantInfoResponse toInfoResponse(CompanionApplication application) {
+        User user = userRepository.findById(application.getApplicantId())
+                .orElseThrow(() -> new IllegalArgumentException("유저가 존재하지 않습니다."));
         return ParticipantInfoResponse.builder()
                 .applicationId(application.getCompanionApplicationId())
                 .userId(application.getApplicantId())
-                .profileImageKey(null)
-                .nickname("야구 광인")
+                .profileImageKey(user.getProfileImageKey())
+                .nickname(user.getNickname())
                 .build();
     }
 }
