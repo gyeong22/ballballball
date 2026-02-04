@@ -2,7 +2,10 @@ package com.mandarin.backend.notification.controller;
 
 import com.mandarin.backend.common.response.ApiResponse;
 import com.mandarin.backend.notification.dto.FcmTokenRequest;
+import com.mandarin.backend.notification.dto.NotificationEvent;
 import com.mandarin.backend.notification.dto.NotificationResponse;
+import com.mandarin.backend.notification.entity.NotificationType;
+import com.mandarin.backend.notification.producer.NotificationProducer;
 import com.mandarin.backend.notification.service.NotificationService;
 import com.mandarin.backend.security.principal.UserPrincipal;
 import com.mandarin.backend.user.entity.User;
@@ -21,6 +24,7 @@ public class NotificationController {
 
     private final NotificationService notificationService;
     private final UserRepository userRepository;
+    private final NotificationProducer notificationProducer;
 
     @GetMapping
     public ApiResponse<List<NotificationResponse>> getNotifications(
@@ -80,5 +84,27 @@ public class NotificationController {
         user.setFcmToken(null);
         userRepository.save(user);
         return ApiResponse.success(null);
+    }
+
+    /**
+     * 테스트용 알림 전송 API (개발용)
+     * 본인에게 테스트 알림을 직접 DB에 저장합니다. (Kafka 우회)
+     */
+    @PostMapping("/test")
+    public ApiResponse<NotificationResponse> sendTestNotification(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam(defaultValue = "테스트 알림입니다!") String message
+    ) {
+        NotificationEvent event = new NotificationEvent(
+                principal.getUserId(),  // receiverId
+                principal.getUserId(),  // senderId
+                NotificationType.COMMUNITY_COMMENT,
+                1L,                      // referenceId
+                message
+        );
+
+        // Kafka 대신 직접 DB에 저장
+        NotificationResponse saved = notificationService.save(event);
+        return ApiResponse.success(saved);
     }
 }

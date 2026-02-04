@@ -5,6 +5,8 @@ import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../companion/domain/companion_list/companion_list_entity.dart';
 import '../../../companion/presentation/companion_list/companion_recommendation_provider.dart';
+import '../../../notification/presentation/provider/notification_list_provider.dart';
+import '../../../notification/presentation/screen/notification_list_screen.dart';
 import '../../domain/entity/news_entity.dart';
 import '../provider/news_provider.dart';
 import '../widgets/floating_button.dart';
@@ -49,12 +51,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // 읽지 않은 알림 수 조회
+    final unreadCountAsync = ref.watch(unreadNotificationCountProvider);
+    final notificationCount = unreadCountAsync.valueOrNull ?? 0;
+
     return Scaffold(
       backgroundColor: AppColorStyles.white,
       appBar: HomeAppBar(
         onNotificationTap: _onNotificationTap,
         onChatTap: _onChatTap,
-        notificationCount: 3,
+        notificationCount: notificationCount,
         chatCount: 1,
       ),
       body: SingleChildScrollView(
@@ -142,7 +148,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _onNotificationTap() {
-    debugPrint('알림 화면으로 이동');
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const NotificationListScreen(),
+      ),
+    ).then((_) {
+      // 알림 화면에서 돌아오면 읽지 않은 알림 수 갱신
+      ref.invalidate(unreadNotificationCountProvider);
+    });
   }
 
   void _onChatTap() {
