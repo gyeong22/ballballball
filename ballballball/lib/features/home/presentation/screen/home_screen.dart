@@ -13,6 +13,7 @@ import '../widgets/home_button.dart';
 import '../widgets/news_card.dart';
 import '../widgets/recommendation_companion_card.dart';
 import '../../../onboarding/presentation/screen/onboarding_survey_screen.dart';
+import '../../../chatbot/presentation/screen/ai_chatbot_screen.dart';
 import 'news_detail_screen.dart';
 import 'news_list_screen.dart';
 
@@ -152,7 +153,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _onAiChatbotTap() {
-    debugPrint('AI 챗봇 화면으로 이동');
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const AiChatbotScreen(),
+      ),
+    );
   }
 
   void _onBeginnerChatTap() {
