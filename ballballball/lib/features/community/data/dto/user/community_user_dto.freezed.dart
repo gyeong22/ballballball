@@ -22,6 +22,7 @@ CommunityUserDto _$CommunityUserDtoFromJson(Map<String, dynamic> json) {
 mixin _$CommunityUserDto {
   int get userId => throw _privateConstructorUsedError;
   String get nickname => throw _privateConstructorUsedError;
+  @JsonKey(name: 'profileImg', readValue: _readProfileImageKey)
   String? get profileImageKey => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -36,7 +37,11 @@ abstract class $CommunityUserDtoCopyWith<$Res> {
           CommunityUserDto value, $Res Function(CommunityUserDto) then) =
       _$CommunityUserDtoCopyWithImpl<$Res, CommunityUserDto>;
   @useResult
-  $Res call({int userId, String nickname, String? profileImageKey});
+  $Res call(
+      {int userId,
+      String nickname,
+      @JsonKey(name: 'profileImg', readValue: _readProfileImageKey)
+      String? profileImageKey});
 }
 
 /// @nodoc
@@ -81,7 +86,11 @@ abstract class _$$CommunityUserDtoImplCopyWith<$Res>
       __$$CommunityUserDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({int userId, String nickname, String? profileImageKey});
+  $Res call(
+      {int userId,
+      String nickname,
+      @JsonKey(name: 'profileImg', readValue: _readProfileImageKey)
+      String? profileImageKey});
 }
 
 /// @nodoc
@@ -120,7 +129,10 @@ class __$$CommunityUserDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$CommunityUserDtoImpl implements _CommunityUserDto {
   const _$CommunityUserDtoImpl(
-      {this.userId = 0, this.nickname = '', this.profileImageKey});
+      {this.userId = 0,
+      this.nickname = '',
+      @JsonKey(name: 'profileImg', readValue: _readProfileImageKey)
+      this.profileImageKey});
 
   factory _$CommunityUserDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$CommunityUserDtoImplFromJson(json);
@@ -132,6 +144,7 @@ class _$CommunityUserDtoImpl implements _CommunityUserDto {
   @JsonKey()
   final String nickname;
   @override
+  @JsonKey(name: 'profileImg', readValue: _readProfileImageKey)
   final String? profileImageKey;
 
   @override
@@ -175,6 +188,7 @@ abstract class _CommunityUserDto implements CommunityUserDto {
   const factory _CommunityUserDto(
       {final int userId,
       final String nickname,
+      @JsonKey(name: 'profileImg', readValue: _readProfileImageKey)
       final String? profileImageKey}) = _$CommunityUserDtoImpl;
 
   factory _CommunityUserDto.fromJson(Map<String, dynamic> json) =
@@ -185,6 +199,7 @@ abstract class _CommunityUserDto implements CommunityUserDto {
   @override
   String get nickname;
   @override
+  @JsonKey(name: 'profileImg', readValue: _readProfileImageKey)
   String? get profileImageKey;
   @override
   @JsonKey(ignore: true)

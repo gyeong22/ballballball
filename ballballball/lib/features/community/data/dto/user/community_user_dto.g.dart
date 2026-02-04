@@ -11,7 +11,7 @@ _$CommunityUserDtoImpl _$$CommunityUserDtoImplFromJson(
     _$CommunityUserDtoImpl(
       userId: (json['userId'] as num?)?.toInt() ?? 0,
       nickname: json['nickname'] as String? ?? '',
-      profileImageKey: json['profileImageKey'] as String?,
+      profileImageKey: _readProfileImageKey(json, 'profileImg') as String?,
     );
 
 Map<String, dynamic> _$$CommunityUserDtoImplToJson(
@@ -19,5 +19,5 @@ Map<String, dynamic> _$$CommunityUserDtoImplToJson(
     <String, dynamic>{
       'userId': instance.userId,
       'nickname': instance.nickname,
-      'profileImageKey': instance.profileImageKey,
+      'profileImg': instance.profileImageKey,
     };
