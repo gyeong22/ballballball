@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_color_styles.dart';
 
-/// 본인설명 위젯
+/// 자기소개 위젯
 class ProfileDescriptionWidget extends StatelessWidget {
   final String? description;
 
@@ -17,7 +17,7 @@ class ProfileDescriptionWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          '본인설명',
+          '자기소개',
           style: TextStyle(
             fontFamily: 'KBO Dia Gothic',
             fontWeight: FontWeight.w500,
@@ -27,7 +27,9 @@ class ProfileDescriptionWidget extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          description ?? '자기소개가 없습니다.',
+          (description == null || description!.trim().isEmpty)
+              ? '자기소개가 없습니다.'
+              : description!,
           style: const TextStyle(
             fontFamily: 'KBO Dia Gothic',
             fontWeight: FontWeight.w300,
