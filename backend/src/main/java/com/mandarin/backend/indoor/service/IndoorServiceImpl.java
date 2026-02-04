@@ -23,6 +23,8 @@ import com.mandarin.backend.indoor.entity.IndoorMap;
 import com.mandarin.backend.indoor.entity.IndoorNode;
 import com.mandarin.backend.indoor.entity.IndoorPoi;
 import com.mandarin.backend.indoor.repository.*;
+import com.mandarin.backend.ticket.dto.OcrLineDto;
+import com.mandarin.backend.ticket.dto.OcrResultDto;
 import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -245,7 +247,7 @@ public class IndoorServiceImpl implements IndoorService {
         boolean ambiguous = top.size() > 1 && (best.score - top.get(1).score) <= ambiguousDelta;
 
         List<IndoorLocalizeCandidate> candidates = top.stream()
-                .map(c -> toLocalizeCandidate(c, request.getImageKey()))
+                .map(c -> toLocalizeCandidate(c))
                 .toList();
 
         if (ambiguous) {
@@ -256,7 +258,7 @@ public class IndoorServiceImpl implements IndoorService {
                     .build();
         }
 
-        IndoorLocalizeBest bestDto = toLocalizeBest(best, request.getImageKey());
+        IndoorLocalizeBest bestDto = toLocalizeBest(best);
 
         // 8) response 반환
         return IndoorLocalizeResponse.builder()
@@ -448,8 +450,21 @@ public class IndoorServiceImpl implements IndoorService {
     }
 
     private List<OcrLine> getOcrLines(IndoorLocalizeRequest request) {
-        // TODO: ocrService 연동 후 교체
-        return List.of();
+        OcrResultDto ocr = request.getOcrResult();
+        if (ocr == null) {
+            return List.of();
+        }
+        List<OcrLineDto> lines = ocr.lines() == null ? List.of() : ocr.lines();
+        if (!lines.isEmpty()) {
+            return lines.stream()
+                    .map(l -> new OcrLine(l.text(), l.confidence()))
+                    .toList();
+        }
+        String raw = ocr.rawText();
+        if (raw == null || raw.isBlank()) {
+            return List.of();
+        }
+        return List.of(new OcrLine(raw, 1.0));
     }
 
     private List<OcrToken> buildOcrTokens(List<OcrLine> lines) {
@@ -533,7 +548,7 @@ public class IndoorServiceImpl implements IndoorService {
         return upper;
     }
 
-    private IndoorLocalizeCandidate toLocalizeCandidate(CandidateScore c, String imageKey) {
+    private IndoorLocalizeCandidate toLocalizeCandidate(CandidateScore c) {
         IndoorLandmark lm = c.landmark;
         return IndoorLocalizeCandidate.builder()
                 .landmarkId(lm.getLandmarkId())
@@ -546,7 +561,7 @@ public class IndoorServiceImpl implements IndoorService {
                 .build();
     }
 
-    private IndoorLocalizeBest toLocalizeBest(CandidateScore c, String imageKey) {
+    private IndoorLocalizeBest toLocalizeBest(CandidateScore c) {
         IndoorLandmark lm = c.landmark;
         return IndoorLocalizeBest.builder()
                 .landmarkId(lm.getLandmarkId())

@@ -1,8 +1,8 @@
 package com.mandarin.backend.indoor.dto.request;
 
 import com.mandarin.backend.indoor.dto.common.IndoorLocalizeHint;
+import com.mandarin.backend.ticket.dto.OcrResultDto;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
@@ -19,8 +19,9 @@ public class IndoorLocalizeRequest {
     @NotNull
     private Long mapId;
 
-    @NotBlank
-    private String imageKey;
+    @Valid
+    @NotNull
+    private OcrResultDto ocrResult;
 
     @Valid
     private IndoorLocalizeHint hint;

@@ -25,7 +25,7 @@ class IndoorArNotifier extends _$IndoorArNotifier {
   }
 
   Future<void> localizeAndRoute({
-    required String imageKey,
+    required OcrResultDto ocrResult,
     required int destinationPoiId,
     IndoorLocalizeHintDto? hint,
     int maxCandidates = 3,
@@ -37,7 +37,7 @@ class IndoorArNotifier extends _$IndoorArNotifier {
       final localizeRes = await dataSource.localize(
         IndoorLocalizeRequestDto(
           mapId: 1,
-          imageKey: imageKey,
+          ocrResult: ocrResult,
           hint: hint,
           maxCandidates: maxCandidates,
         ),
