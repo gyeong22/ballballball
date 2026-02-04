@@ -7,6 +7,9 @@ import com.mandarin.backend.community.repository.CommentRepository;
 import com.mandarin.backend.community.repository.PostRepository;
 import com.mandarin.backend.community.repository.PostStatsRepository;
 import com.mandarin.backend.companion.dto.UserSummaryResponse;
+import com.mandarin.backend.notification.dto.NotificationEvent;
+import com.mandarin.backend.notification.entity.NotificationType;
+import com.mandarin.backend.notification.producer.NotificationProducer;
 import com.mandarin.backend.user.entity.User;
 import com.mandarin.backend.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -22,19 +25,22 @@ public class CommentServiceImpl implements CommentService {
     private final PostStatsRepository postStatsRepository;
     private final UserRepository userRepository;
     private final CommentLikeRepository commentLikeRepository;
+    // 알람
+    private final NotificationProducer notificationProducer;
 
     public CommentServiceImpl(
             CommentRepository commentRepository,
             PostRepository postRepository,
             PostStatsRepository postStatsRepository,
             UserRepository userRepository,
-            CommentLikeRepository commentLikeRepository
+            CommentLikeRepository commentLikeRepository, NotificationProducer notificationProducer
     ) {
         this.commentRepository = commentRepository;
         this.postRepository = postRepository;
         this.postStatsRepository = postStatsRepository;
         this.userRepository = userRepository;
         this.commentLikeRepository = commentLikeRepository;
+        this.notificationProducer = notificationProducer;
     }
 
     @Override
@@ -46,6 +52,17 @@ public class CommentServiceImpl implements CommentService {
         Comment comment = Comment.of(authorId, post.getId(), request.getContent(), CommentStatus.ACTIVE);
         Comment saved = commentRepository.save(comment);
         postStatsRepository.changeCommentCount(postId, 1);
+
+        // 게시글 작성자에게 댓글 알림
+        if (!Objects.equals(post.getAuthorId(), authorId)) { // 본인 댓글 제외
+            notificationProducer.send(new NotificationEvent(
+                    post.getAuthorId(),// receiver
+                    authorId, // sender
+                    NotificationType.COMMUNITY_COMMENT,
+                    post.getId(),                  // referenceId
+                    "내 게시글에 댓글이 달렸습니다."
+            ));
+        }
 
         AuthorSummaryResponse author = loadAuthor(authorId);
         return CommentResponse.of(saved, author, false);
@@ -166,6 +183,17 @@ public class CommentServiceImpl implements CommentService {
             liked = true; delta = +1;
         }
         comment.changeLikeCount(delta);
+
+        // 알람
+        if (liked && !Objects.equals(comment.getAuthorId(), userId)) {
+            notificationProducer.send(new NotificationEvent(
+                    comment.getAuthorId(),
+                    userId,
+                    NotificationType.COMMUNITY_REACTION,
+                    commentId,
+                    "내 댓글에 좋아요가 눌렸습니다."
+            ));
+        }
 
         long likeCount = commentLikeRepository.countByCommentId(commentId); // 최신값 반환
         return new CommentLikeToggleResponse(commentId, liked, likeCount);
