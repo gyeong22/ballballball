@@ -82,6 +82,25 @@ public class TicketVerificationServiceImpl implements TicketVerificationService 
                 .build();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public MyTicketResponse.MyTicketItem getMyTicketDetail(Long userId, Long attendanceId) {
+
+        UserAttendance ua = attendanceRepository
+                .findMyTicketDetail(userId, attendanceId)
+                .orElseThrow(() -> new IllegalArgumentException("내 티켓 정보를 찾을 수 없습니다."));
+
+        return MyTicketResponse.MyTicketItem.builder()
+                .attendanceId(ua.getId())
+                .verificationId(ua.getVerification().getVerificationId())
+                .gameAt(ua.getGameAt())
+                .stadium(ua.getStadium())
+                .homeTeam(ua.getHomeTeam())
+                .awayTeam(ua.getAwayTeam())
+                .seat(ua.getSeat())
+                .build();
+    }
+
     private void approveAndCreateAttendance(TicketVerification verification, VerificationResultCommand command) {
         VerificationResultCommand.AttendanceResult a = command.attendanceResult();
         if (a == null) {

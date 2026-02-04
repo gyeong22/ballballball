@@ -23,4 +23,6 @@ public interface TicketVerificationService {
     TicketVerification getVerification(UUID verificationId, Long requesterUserId);
 
     MyTicketResponse getMyTicket(Long userId);
+
+    MyTicketResponse.MyTicketItem getMyTicketDetail(Long userId, Long attendanceId);
 }
