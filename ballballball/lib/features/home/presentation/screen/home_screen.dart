@@ -15,6 +15,7 @@ import '../widgets/recommendation_companion_card.dart';
 import '../../../onboarding/presentation/screen/onboarding_survey_screen.dart';
 import 'news_detail_screen.dart';
 import 'news_list_screen.dart';
+import '../../../indoor_ar/presentation/screen/indoor_ar_screen.dart';
 
 /// 홈 화면
 class HomeScreen extends ConsumerStatefulWidget {
@@ -84,6 +85,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _onIndoorArTap,
+                  child: const Text('AR 테스트 (임시)'),
+                ),
               ),
             ),
 
@@ -157,6 +169,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _onBeginnerChatTap() {
     debugPrint('초보자 채팅 화면으로 이동');
+  }
+
+  void _onIndoorArTap() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const IndoorArScreen(),
+      ),
+    );
   }
 
   void _onCompanionTap(RecommendedCompanionEntity companion) {
