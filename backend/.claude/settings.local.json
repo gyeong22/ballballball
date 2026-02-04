@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find:*)",
+      "Bash(mvnw.cmd compile:*)",
+      "Bash(cmd.exe /c \"mvnw.cmd compile -q\")",
+      "Bash(docker ps:*)",
+      "Bash(docker-compose:*)",
+      "Bash(ls:*)",
+      "Bash(tree:*)"
+    ]
+  }
+}

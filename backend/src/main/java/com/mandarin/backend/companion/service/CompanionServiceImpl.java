@@ -6,6 +6,9 @@ import com.mandarin.backend.companion.repository.ApplicationRepository;
 import com.mandarin.backend.companion.repository.CompanionRepository;
 import com.mandarin.backend.companion.repository.CompanionTagRepository;
 import com.mandarin.backend.companion.repository.ParticipantRepository;
+import com.mandarin.backend.notification.dto.NotificationEvent;
+import com.mandarin.backend.notification.entity.NotificationType;
+import com.mandarin.backend.notification.producer.NotificationProducer;
 import com.mandarin.backend.user.entity.SocialLogin;
 import com.mandarin.backend.user.entity.User;
 import com.mandarin.backend.user.repository.SocialLoginRepository;
@@ -31,6 +34,8 @@ public class CompanionServiceImpl implements CompanionService {
     private final UserRepository userRepository;
     private final SocialLoginRepository socialLoginRepository;
 
+    private final NotificationProducer notificationProducer;
+
 
     @Override
     public Long save(CompanionCreateRequest req, Long userId) {
@@ -49,8 +54,8 @@ public class CompanionServiceImpl implements CompanionService {
             }
         }
 
-
         companionRepository.save(companion);
+
         return companion.getCompanionId();
     }
 
@@ -160,9 +165,8 @@ public class CompanionServiceImpl implements CompanionService {
 
     @Override
     public Long applyCompanion(Long companionId, Long applicantId, ApplicationCreateRequest req) {
-        if (!companionRepository.existsById(companionId)) {
-            throw new IllegalArgumentException("동행이 존재하지 않습니다.");
-        }
+        Companion companion = companionRepository.findById(companionId)
+                .orElseThrow(() -> new IllegalArgumentException("동행이 존재하지 않습니다."));
 
         // TODO(민경): 이미 신청했다면?
 
@@ -171,6 +175,10 @@ public class CompanionServiceImpl implements CompanionService {
                 CompanionApplication.create(req, companionId, applicantId);
 
         applicationRepository.save(application);
+
+        notificationProducer.send(new NotificationEvent(
+              companion.getHostUserId()  , applicantId, NotificationType.COMPANION_APPLY, companionId, "동행 신청이 있습니다"
+        ));
 
         return application.getCompanionApplicationId();
     }
@@ -212,6 +220,13 @@ public class CompanionServiceImpl implements CompanionService {
 
         participantRepository.save(participant);
 
+        Companion companion = companionRepository.findById(application.getCompanionId())
+                .orElseThrow(() -> new IllegalArgumentException("동행이 존재하지 않습니다."));
+
+        notificationProducer.send(new NotificationEvent(
+                 application.getApplicantId() , companion.getHostUserId(), NotificationType.COMPANION_APPROVED, application.getCompanionId(), "동행이 승인되어 있습니다"
+        ));
+
         return application;
     }
 
@@ -241,8 +256,21 @@ public class CompanionServiceImpl implements CompanionService {
                 .orElseThrow(() -> new IllegalArgumentException("동행이 존재하지 않습니다."));
 
         // 현재 로그인한 유저가 방장인지 확인 로직
+        if (!Objects.equals(companion.getHostUserId(), hostUserId)){
+            throw new IllegalArgumentException("방장만 동행을 종료할 수 있습니다.");
+        }
 
         companion.updateStatus("CLOSE"); // 동행 종료 처리
+
+        // 동행 참여자 모두에게 동행이 종료되었다고 알림 보내기 (호스트 제외)
+        for (ParticipantInfoResponse participant : getParticipants(companionId)) {
+            if (participant.getUserId().equals(hostUserId)) continue;
+
+            notificationProducer.send(new NotificationEvent(
+                    participant.getUserId(), hostUserId, NotificationType.COMPANION_ENDED, companionId, "동행이 종료되었습니다."
+            ));
+        }
+
     }
 
 
