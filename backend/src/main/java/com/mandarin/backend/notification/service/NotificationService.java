@@ -9,7 +9,7 @@ public interface NotificationService {
 
     NotificationResponse save(NotificationEvent event);
 
-    List<NotificationResponse> getNotifications(Long userId, Long cursor, int size);
+    List<NotificationResponse> getNotifications(Long userId);
 
     long getUnreadCount(Long userId);
 

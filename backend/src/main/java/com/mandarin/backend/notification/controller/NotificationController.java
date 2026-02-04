@@ -24,12 +24,10 @@ public class NotificationController {
 
     @GetMapping
     public ApiResponse<List<NotificationResponse>> getNotifications(
-            @AuthenticationPrincipal UserPrincipal principal,
-            @RequestParam(required = false) Long cursor,
-            @RequestParam(defaultValue = "20") int size
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
         return ApiResponse.success(
-                notificationService.getNotifications(principal.getUserId(), cursor, size)
+                notificationService.getNotifications(principal.getUserId())
         );
     }
 

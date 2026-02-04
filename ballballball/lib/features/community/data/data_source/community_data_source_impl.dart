@@ -147,7 +147,7 @@ class CommunityDataSourceImpl implements CommunityDataSource {
   @override
   Future<CommunityCommentDto> toggleCommentLike(int commentId) async {
     final response = await _dio.post(
-      '/api/v1/community/comments/$commentId/like',
+      '/api/v1/community/comments/$commentId/likes',
     );
     final data = _extractData(response.data);
     return CommunityCommentDto.fromJson(data);
