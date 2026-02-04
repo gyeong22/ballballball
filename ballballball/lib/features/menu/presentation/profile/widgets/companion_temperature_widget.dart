@@ -44,21 +44,31 @@ class CompanionTemperatureWidget extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         // 프로그레스 바
-        Container(
+        SizedBox(
           height: 10,
-          decoration: BoxDecoration(
-            color: const Color(0xFFEEEEEE),
-            borderRadius: BorderRadius.circular(5),
-          ),
-          child: FractionallySizedBox(
-            alignment: Alignment.centerLeft,
-            widthFactor: progress,
-            child: Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFFFF8D28),
-                borderRadius: BorderRadius.circular(5),
+          child: Stack(
+            children: [
+              // 배경 바
+              Container(
+                width: double.infinity,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEEEEEE),
+                  borderRadius: BorderRadius.circular(5),
+                ),
               ),
-            ),
+              // 진행 바
+              FractionallySizedBox(
+                widthFactor: progress,
+                child: Container(
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFF8D28),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ],

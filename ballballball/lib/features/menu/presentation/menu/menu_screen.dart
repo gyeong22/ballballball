@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
+import '../profile/my_profile_screen.dart';
 import 'menu_provider.dart';
 import 'widgets/menu_section_widget.dart';
 import 'widgets/profile_card_widget.dart';
@@ -43,7 +44,12 @@ class MenuScreen extends ConsumerWidget {
                   ProfileCardWidget(
                     user: user,
                     onTap: () {
-                      // TODO: 프로필 화면으로 이동
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const MyProfileScreen(),
+                        ),
+                      );
                     },
                   ),
                   const SizedBox(height: 10),
