@@ -271,9 +271,10 @@ public class PostServiceImpl implements PostService {
     private AuthorSummaryResponse loadAuthor(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("USER_NOT_FOUND"));
+        String profileImageUrl = s3UrlResolver.toUrl(user.getProfileImageKey());
         UserSummaryResponse summary = UserSummaryResponse.builder()
                 .userId(user.getUserId())
-                .profileImg(user.getProfileImageKey())
+                .profileImg(profileImageUrl)
                 .username(user.getNickname())
                 .ageGroup(null)
                 .gender(null)
@@ -289,9 +290,10 @@ public class PostServiceImpl implements PostService {
         List<User> users = userRepository.findAllById(uniqueIds);
 
         for (User user : users) {
+            String profileImageUrl = s3UrlResolver.toUrl(user.getProfileImageKey());
             UserSummaryResponse summary = UserSummaryResponse.builder()
                     .userId(user.getUserId())
-                    .profileImg(user.getProfileImageKey())
+                    .profileImg(profileImageUrl)
                     .username(user.getNickname())
                     .ageGroup(null)
                     .gender(null)
