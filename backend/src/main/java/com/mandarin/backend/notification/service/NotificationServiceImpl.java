@@ -32,14 +32,8 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<NotificationResponse> getNotifications(Long userId, Long cursor, int size) {
-        List<Notification> notifications;
-        if (cursor == null) {
-            notifications = notificationRepository.findByReceiverIdWithLimit(userId, size);
-        } else {
-            notifications = notificationRepository.findByReceiverIdWithCursor(userId, cursor, size);
-        }
-        return notifications.stream()
+    public List<NotificationResponse> getNotifications(Long userId) {
+        return notificationRepository.findByReceiverIdOrderByIdDesc(userId).stream()
                 .map(NotificationResponse::of)
                 .toList();
     }
