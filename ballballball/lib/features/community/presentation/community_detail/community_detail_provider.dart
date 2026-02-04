@@ -325,8 +325,9 @@ class CommunityDetailNotifier
       likeCount: updated.likeCount,
       isLiked: updated.isLiked,
       createdAt: hasValidCreatedAt ? updated.createdAt : original.createdAt,
-      // 좋아요 토글 시에는 원래 updatedAt 유지 (수정됨 표시 방지)
+      // 좋아요 토글 시에는 원래 updatedAt, editedAt 유지
       updatedAt: original.updatedAt,
+      editedAt: original.editedAt,
     );
   }
 
@@ -482,8 +483,9 @@ class CommunityDetailNotifier
         likeCount: override.likeCount,
         isLiked: override.isLiked,
         createdAt: comment.createdAt,
-        // 좋아요만 눌렀을 때 원래 updatedAt 유지 (수정됨 표시 방지)
         updatedAt: override.updatedAt,
+        // editedAt은 서버 값 그대로 사용 (실제 내용 수정 시에만 설정됨)
+        editedAt: comment.editedAt,
       );
     }).toList();
   }

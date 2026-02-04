@@ -18,6 +18,7 @@ class CommunityCommentDto with _$CommunityCommentDto {
     @Default(false) @JsonKey(name: 'liked') bool isLiked,
     @Default('') String createdAt,
     @Default('') String updatedAt,
+    String? editedAt,
   }) = _CommunityCommentDto;
 
   factory CommunityCommentDto.fromJson(Map<String, dynamic> json) =>
