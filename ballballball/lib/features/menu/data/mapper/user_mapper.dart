@@ -10,13 +10,14 @@ import '../dto/presigned_url/presigned_url_response_dto.dart';
 /// 사용자 관련 DTO를 Entity로 변환하는 매퍼
 class UserMapper {
   /// UserDto → UserEntity
+  /// companionTemperature가 null이면 기본값 36.5 사용 (백엔드 미구현)
   static UserEntity toUserEntity(UserDto dto) {
     return UserEntity(
       profileImageUrl: dto.profileImageUrl,
       nickname: dto.nickname,
       email: dto.email,
       comment: dto.comment,
-      companionTemperature: dto.companionTemperature,
+      companionTemperature: dto.companionTemperature ?? 36.5,
       favoriteTeam: dto.favoriteTeam,
       gameCount: dto.gameCount,
       companionCount: dto.companionCount,
