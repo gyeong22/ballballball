@@ -8,6 +8,7 @@ import com.mandarin.backend.chat.entity.ChatRoomMemberStatus;
 import com.mandarin.backend.chat.repository.ChatMessageRepository;
 import com.mandarin.backend.chat.repository.ChatRoomMemberRepository;
 import com.mandarin.backend.common.media.MediaAttachmentService;
+import com.mandarin.backend.common.s3.S3UrlResolver;
 import com.mandarin.backend.notification.dto.NotificationEvent;
 import com.mandarin.backend.notification.entity.NotificationType;
 import com.mandarin.backend.notification.producer.NotificationProducer;
@@ -33,6 +34,7 @@ public class ChatMessageService {
 
     // 알람
     private final NotificationProducer notificationProducer;
+    private final S3UrlResolver s3UrlResolver;
 
     // (WS) 메시지 저장만 담당
     @Transactional
@@ -67,7 +69,11 @@ public class ChatMessageService {
 
         User user = userRepository.findById(senderId).orElse(null);
         String nickname = (user != null) ? user.getNickname() : null;
-        String profileImageUrl = (user != null) ? user.getProfileImageKey() : null;
+        String profileImageUrl = null;
+        if (user != null) {
+            String key = user.getProfileImageKey();
+            profileImageUrl = (key == null || key.isBlank()) ? null : s3UrlResolver.toUrl(key);
+        }
         return ChatMessageBroadcastResponse.from(saved, nickname, profileImageUrl);
     }
 
