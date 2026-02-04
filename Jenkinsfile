@@ -106,7 +106,36 @@ EOF
             }
         }
 
-        stage('Deploy (App only)') {
+        stage('Ensure Docker Network') {
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
+            steps {
+                sh 'docker network create ball3-net || true'
+            }
+        }
+
+        stage('Start Infra') {
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
+            steps {
+                dir('backend') {
+                    sh 'docker-compose -f docker-compose-infra.yml up -d'
+                }
+            }
+        }
+
+        stage('Start Redis') {
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
+            steps {
+                dir('backend') {
+                    sh """
+docker-compose -f docker-compose-prod.yml \
+  --env-file ../${ENV_FILE} \
+  up -d --no-deps redis
+"""
+                }
+            }
+        }
+
+        stage('Deploy App') {
             when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
                 dir('backend') {
