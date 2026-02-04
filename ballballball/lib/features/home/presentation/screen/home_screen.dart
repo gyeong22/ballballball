@@ -9,6 +9,7 @@ import '../../../notification/presentation/provider/notification_list_provider.d
 import '../../../notification/presentation/screen/notification_list_screen.dart';
 import '../../domain/entity/news_entity.dart';
 import '../provider/news_provider.dart';
+import '../widgets/balance_game_widget.dart';
 import '../widgets/floating_button.dart';
 import '../widgets/home_app_bar.dart';
 import '../widgets/home_button.dart';
@@ -73,6 +74,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: _buildNewsSection(),
+            ),
+
+            const SizedBox(height: 32),
+            // 밸런스 게임 위젯
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: BalanceGameWidget(),
             ),
 
             const SizedBox(height: 32),
