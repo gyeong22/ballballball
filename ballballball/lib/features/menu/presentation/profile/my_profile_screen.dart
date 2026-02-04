@@ -57,7 +57,6 @@ class MyProfileScreen extends ConsumerWidget {
                       nickname: user.displayNickname,
                       email: user.email,
                       showEmail: true,
-                      isVerified: true,
                     ),
                     const SizedBox(height: 16),
                     // 본인설명

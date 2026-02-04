@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_color_styles.dart';
 
-/// 프로필 헤더 위젯 (프로필 이미지 + 닉네임 + 이메일 + 본인인증)
+/// 프로필 헤더 위젯 (프로필 이미지 + 닉네임 + 이메일)
 class ProfileHeaderWidget extends StatelessWidget {
   final String? profileImageUrl;
   final String nickname;
   final String? email;
   final bool showEmail;
-  final bool isVerified;
 
   const ProfileHeaderWidget({
     super.key,
@@ -16,7 +15,6 @@ class ProfileHeaderWidget extends StatelessWidget {
     required this.nickname,
     this.email,
     this.showEmail = true,
-    this.isVerified = true,
   });
 
   @override
@@ -50,7 +48,7 @@ class ProfileHeaderWidget extends StatelessWidget {
               : null,
         ),
         const SizedBox(width: 8),
-        // 닉네임 + 이메일 + 본인인증
+        // 닉네임 + 이메일
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,7 +64,7 @@ class ProfileHeaderWidget extends StatelessWidget {
                   color: AppColorStyles.black,
                 ),
               ),
-              // 이메일 (내 프로필에서만)
+              // 이메일(마이프로필에서만)
               if (showEmail && email != null) ...[
                 Text(
                   email!,
@@ -79,27 +77,6 @@ class ProfileHeaderWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
               ],
-              // 본인인증 완료
-              if (isVerified)
-                Row(
-                  children: [
-                    Icon(
-                      Icons.check_circle,
-                      size: 16,
-                      color: AppColorStyles.primary80,
-                    ),
-                    const SizedBox(width: 4),
-                    const Text(
-                      '본인인증 완료',
-                      style: TextStyle(
-                        fontFamily: 'KBO Dia Gothic',
-                        fontWeight: FontWeight.w500,
-                        fontSize: 15,
-                        color: AppColorStyles.black,
-                      ),
-                    ),
-                  ],
-                ),
             ],
           ),
         ),
