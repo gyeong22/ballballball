@@ -1,8 +1,11 @@
 package com.mandarin.backend.dutchpay.service;
 
+import com.mandarin.backend.chat.entity.ChatMessage;
+import com.mandarin.backend.chat.service.ChatMessageService;
 import com.mandarin.backend.dutchpay.client.TossPaymentsClient;
 import com.mandarin.backend.dutchpay.dto.request.DutchpayCancelRequest;
 import com.mandarin.backend.dutchpay.dto.request.DutchpayCreateRequest;
+import com.mandarin.backend.dutchpay.dto.request.DutchpayNotiRequest;
 import com.mandarin.backend.dutchpay.dto.request.DutchpayPaymentConfirmRequest;
 import com.mandarin.backend.dutchpay.dto.response.*;
 import com.mandarin.backend.dutchpay.entity.Dutchpay;
@@ -31,11 +34,21 @@ public class DutchpayServiceImpl implements DutchpayService {
     private final DutchpayPaymentRepository paymentRepository;
     private final TossPaymentsClient tossPaymentsClient;
     private final CompanionParticipantRepository companionParticipantRepository;
-    public DutchpayServiceImpl(DutchpayRepository dutchpayRepository, DutchpayPaymentRepository paymentRepository, TossPaymentsClient tossPaymentsClient, CompanionParticipantRepository companionParticipantRepository) {
+
+    private final ChatMessageService chatMessageService;
+
+    public DutchpayServiceImpl(
+            DutchpayRepository dutchpayRepository,
+            DutchpayPaymentRepository paymentRepository,
+            TossPaymentsClient tossPaymentsClient,
+            CompanionParticipantRepository companionParticipantRepository,
+            ChatMessageService chatMessageService) {
         this.dutchpayRepository = dutchpayRepository;
         this.paymentRepository = paymentRepository;
         this.tossPaymentsClient = tossPaymentsClient;
         this.companionParticipantRepository = companionParticipantRepository;
+
+        this.chatMessageService = chatMessageService;
     }
     @Transactional
     @Override
@@ -202,6 +215,40 @@ public class DutchpayServiceImpl implements DutchpayService {
                 .totalAmount(saved.getTotalAmount())
                 .expiresAt(saved.getExpiresAt())
                 .createdAt(saved.getCreatedAt())
+                .build();
+    }
+
+    @Override
+    public DutchpayNotiResponse sendNotification(Long dutchpayId, Long userId, DutchpayNotiRequest request) {
+        // 더치페이 조회
+        Dutchpay dutchpay = dutchpayRepository.findById(dutchpayId)
+                .orElseThrow(() -> new IllegalStateException("더치페이를 찾을 수 없습니다."));
+
+        // 더치페이 생성자 확인
+        if (!dutchpay.getCreatedBy().equals(userId)) {
+            throw new IllegalStateException("알림을 보낼 권한이 없습니다.");
+        }
+
+        if (dutchpay.getStatus() != DutchpayStatus.PROCEEDING) {
+            throw new IllegalStateException("이미 완료/종료된 더치페이에는 알림을 보낼 수 없습니다.");
+        }
+
+        Long companionId = dutchpay.getCompanionId();
+
+
+        // 알림 보내기 -> 메시지 있으면 그걸로, 없으면 기본: 정산이 완료되지 않은 더치페이가 있습니다. 확인해보세요!
+        String content = (request != null && request.getMessage() != null && !request.getMessage().isBlank())
+                ? request.getMessage().trim()
+                : "정산이 완료되지 않은 더치페이가 있습니다. 확인해보세요!";
+
+        ChatMessage chatMessage = chatMessageService.save(companionId, userId, content);
+
+        // return 만들기
+        return DutchpayNotiResponse.builder()
+                .companionId(companionId)
+                .content(content)
+                .sendAt(OffsetDateTime.now())
+                .chatMessageId(chatMessage.getId())
                 .build();
     }
 
