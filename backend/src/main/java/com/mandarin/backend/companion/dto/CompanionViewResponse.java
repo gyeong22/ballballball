@@ -92,7 +92,7 @@ public class CompanionViewResponse {
 
         this.user = UserSummaryResponse.builder()
                 .userId(userId)
-                .profileImg(null)
+                .profileImg(profileImg)
                 .username(username)
                 .ageGroup(ageGroup)
                 .gender(gender)
