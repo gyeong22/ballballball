@@ -1,7 +1,7 @@
 package com.mandarin.backend.indoor.dto.request;
 
+import com.mandarin.backend.indoor.dto.common.IndoorPoint;
 import com.mandarin.backend.indoor.dto.common.IndoorRouteOptions;
-import com.mandarin.backend.indoor.dto.common.IndoorRouteStart;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -20,7 +20,7 @@ public class IndoorRouteRequest {
 
     @NotNull
     @Valid
-    private IndoorRouteStart start;
+    private IndoorPoint start;
 
     @NotNull
     private Long destinationPoiId;
