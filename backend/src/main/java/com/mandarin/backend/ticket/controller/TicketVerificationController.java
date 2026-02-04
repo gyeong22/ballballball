@@ -1,11 +1,16 @@
 package com.mandarin.backend.ticket.controller;
 
+import com.mandarin.backend.security.principal.UserPrincipal;
+import com.mandarin.backend.ticket.dto.*;
 import com.mandarin.backend.ticket.entity.TicketVerification;
-import com.mandarin.backend.ticket.repository.TicketVerificationRepository;
+import com.mandarin.backend.ticket.service.TicketVerificationService;
+import com.mandarin.backend.ticket.service.VerificationResultCommand;
+import com.mandarin.backend.ticket.service.VerificationResultCommandMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -13,22 +18,79 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class TicketVerificationController {
 
-    private final TicketVerificationRepository repo;
+    private final TicketVerificationService service;
+    private final VerificationResultCommandMapper mapper;
 
+    /**
+     * 1) 검증 생성 (PROCESSING)
+     */
     @PostMapping
-    public Map<String, Object> create(@RequestParam("userId") Long userId,
-                                      @RequestParam("imageUrl") String imageUrl) {
-        TicketVerification v = TicketVerification.create(userId, imageUrl);
-        repo.save(v);
-        return Map.of(
-                "verificationId", v.getVerificationId(),
-                "status", v.getStatus().name()
+    public TicketVerificationCreateResponse start(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam String imageUrl
+    ) {
+        if (principal == null) {
+            throw new AccessDeniedException("authentication required");
+        }
+        UUID verificationId = UUID.randomUUID();
+
+        TicketVerification v = service.startVerification(
+                verificationId,
+                principal.getUserId(),
+                imageUrl
+        );
+
+        return new TicketVerificationCreateResponse(
+                v.getVerificationId(),
+                v.getStatus()
         );
     }
 
-    @GetMapping("/{id}")
-    public TicketVerification get(@PathVariable("id") UUID id) {
-        return repo.findById(id).orElseThrow();
-    }
-}
+    /**
+     * 2) 결과 제출 (OCR 결과 기반으로 APPROVED/REVIEW/REJECTED 결정)
+     * - 프론트가 즉시 UI 분기 가능하도록 결과를 반환한다.
+     */
+    @PostMapping("/{id}/result")
+    public VerificationResultResponse submitResult(
+            @PathVariable("id") UUID id,
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestBody OcrResultDto ocrResult
+    ) {
+        if (principal == null) {
+            throw new AccessDeniedException("authentication required");
+        }
+        VerificationResultCommand command = mapper.from(ocrResult);
+        service.completeVerification(id, principal.getUserId(), command);
 
+        TicketVerification v = service.getVerification(id, principal.getUserId());
+
+        return new VerificationResultResponse(
+                v.getVerificationId(),
+                v.getStatus().name(),
+                v.getReasonCode(),
+                v.getScoresJson()
+        );
+    }
+
+
+    /**
+     * 3) 단건 조회 (폴링/재조회용)
+     */
+    @GetMapping("/{id}")
+    public VerificationResultResponse get(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        if (principal == null) {
+            throw new AccessDeniedException("authentication required");
+        }
+        TicketVerification v = service.getVerification(id, principal.getUserId());
+        return new VerificationResultResponse(
+                v.getVerificationId(),
+                v.getStatus().name(),
+                v.getReasonCode(),
+                v.getScoresJson()
+        );
+    }
+
+}

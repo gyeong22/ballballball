@@ -1,59 +1,73 @@
 package com.mandarin.backend.ticket.entity;
 
-
+import com.mandarin.backend.common.entity.BaseEntity;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.OffsetDateTime;
-import java.util.UUID;
 
-@Entity
-@Table(name = "user_attendance",
-        uniqueConstraints = @UniqueConstraint(name = "uq_attendance_verification", columnNames = "verification_id"))
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class UserAttendance {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "attendance_id")
-    private Long attendanceId;
+@Entity
+@Table(
+        name = "user_attendance",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uq_user_attendance_verification_id", columnNames = "verification_id")
+        },
+        indexes = {
+                @Index(name = "idx_user_attendance_user_id_created_at", columnList = "user_id, created_at")
+        }
+)
+public class UserAttendance extends BaseEntity {
 
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
-    @Column(name = "verification_id", nullable = false, columnDefinition = "uuid")
-    private UUID verificationId;
+    /**
+     * 검증 1건당 직관결과 1건만 생기도록 UNIQUE + FK
+     */
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "verification_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_user_attendance_verification_id")
+    )
+    private TicketVerification verification;
 
     @Column(name = "game_at")
     private OffsetDateTime gameAt;
 
-    @Column(columnDefinition = "text")
+    @Column(name = "stadium", columnDefinition = "TEXT")
     private String stadium;
 
-    @Column(columnDefinition = "text")
+    @Column(name = "seat", columnDefinition = "TEXT")
     private String seat;
 
-    @Column(name = "home_team", columnDefinition = "text")
+    @Column(name = "home_team", columnDefinition = "TEXT")
     private String homeTeam;
 
-    @Column(name = "away_team", columnDefinition = "text")
+    @Column(name = "away_team", columnDefinition = "TEXT")
     private String awayTeam;
 
-    @Column(name = "created_at", nullable = false)
-    private OffsetDateTime createdAt = OffsetDateTime.now();
-
-    public static UserAttendance fromVerification(Long userId, TicketVerification v) {
+    public static UserAttendance of(
+            Long userId,
+            TicketVerification verification,
+            OffsetDateTime gameAt,
+            String stadium,
+            String seat,
+            String homeTeam,
+            String awayTeam
+    ) {
         UserAttendance a = new UserAttendance();
         a.userId = userId;
-        a.verificationId = v.getVerificationId();
-        a.gameAt = v.getGameAt();
-        a.stadium = v.getStadium();
-        a.seat = v.getSeat();
-        a.homeTeam = v.getHomeTeam();
-        a.awayTeam = v.getAwayTeam();
-        a.createdAt = OffsetDateTime.now();
+        a.verification = verification;
+        a.gameAt = gameAt;
+        a.stadium = stadium;
+        a.seat = seat;
+        a.homeTeam = homeTeam;
+        a.awayTeam = awayTeam;
         return a;
     }
 }
-

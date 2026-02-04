@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
+import 'core/services/fcm_service.dart';
 import 'firebase_options.dart';
 
 import 'core/auth/auth_provider.dart';
@@ -60,20 +61,16 @@ class _AppState extends ConsumerState<App> {
     // ✅ 포그라운드 알림 수신
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       // TODO: 인앱 알림 UI (스낵바/다이얼로그 등)
-      // message.notification?.title / body, message.data 확인
     });
 
     // ✅ 알림 탭 처리 (백그라운드 상태 → 앱 열기)
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       // TODO: message.data 기반 네비게이션 처리
-      // 예: final type = message.data['type'];
-      //     final id = message.data['referenceId'];
     });
 
-    // ✅ 토큰 갱신 대응 (재로그인/토큰 만료와 별개로 발생 가능)
+    // ✅ 토큰 갱신 대응
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
-      // TODO: 백엔드에 재등록
-      // dio.post('/api/v1/notifications/fcm-token', data: {'token': newToken});
+      await ref.read(fcmServiceProvider).registerFcmToken(newToken);
     });
   }
 
