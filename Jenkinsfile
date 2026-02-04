@@ -64,10 +64,10 @@ pipeline {
             when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
                 dir('backend') {
-                    sh """
+                    sh '''
 mkdir -p src/main/resources/firebase
-cp \$FIREBASE_SA src/main/resources/firebase/service-account.json
-"""
+cp "$FIREBASE_SA" src/main/resources/firebase/service-account.json
+'''
                 }
             }
         }
