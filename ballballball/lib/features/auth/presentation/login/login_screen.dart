@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/providers/dio_provider.dart';
+import '../../../../core/services/fcm_service.dart';
 import '../../../../core/deeplink/deep_link_handler.dart';
 import '../../../../core/deeplink/deep_link_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
@@ -77,6 +79,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           accessToken: accessToken,
           refreshToken: refreshToken,
         );
+
+    // FCM 알림 권한 요청 & 토큰 등록
+    try {
+      await FirebaseMessaging.instance.requestPermission();
+      final fcmToken = await FirebaseMessaging.instance.getToken();
+      if (fcmToken != null) {
+        await ref.read(fcmServiceProvider).registerFcmToken(fcmToken);
+      }
+    } catch (_) {
+      // FCM 토큰 등록 실패 시 무시
+    }
 
     if (!mounted) return;
 

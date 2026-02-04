@@ -11,9 +11,13 @@ import com.mandarin.backend.community.entity.ReactionType;
 import com.mandarin.backend.community.repository.PostReactionRepository;
 import com.mandarin.backend.community.repository.PostRepository;
 import com.mandarin.backend.community.repository.PostStatsRepository;
+import com.mandarin.backend.notification.dto.NotificationEvent;
+import com.mandarin.backend.notification.entity.NotificationType;
+import com.mandarin.backend.notification.producer.NotificationProducer;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -22,15 +26,18 @@ public class ReactionServiceImpl implements ReactionService {
     private final PostRepository postRepository;
     private final PostReactionRepository postReactionRepository;
     private final PostStatsRepository postStatsRepository;
+    // 알람
+    private final NotificationProducer notificationProducer;
 
     public ReactionServiceImpl(
             PostRepository postRepository,
             PostReactionRepository postReactionRepository,
-            PostStatsRepository postStatsRepository
+            PostStatsRepository postStatsRepository, NotificationProducer notificationProducer
     ) {
         this.postRepository = postRepository;
         this.postReactionRepository = postReactionRepository;
         this.postStatsRepository = postStatsRepository;
+        this.notificationProducer = notificationProducer;
     }
 
     @Override
@@ -51,10 +58,29 @@ public class ReactionServiceImpl implements ReactionService {
         reaction.toggle(requested);
         postReactionRepository.save(reaction);
 
+
+        // 저장후 알람
+        // 좋아요 킬때만 알람, 본인글에 누를때는 제외
+        ReactionType after = reaction.getReactionType();
+
+        boolean likedAdded = (before != ReactionType.LIKE && after == ReactionType.LIKE);
+        if (likedAdded && !Objects.equals(post.getAuthorId(), userId)) {
+            notificationProducer.send(new NotificationEvent(
+                    post.getAuthorId(),// receiver
+                    userId,// sender
+                    NotificationType.COMMUNITY_REACTION,
+                    post.getId(),// referenceId
+                    "내 게시글에 좋아요가 눌렸습니다."
+            ));
+        }
+
+
         int delta = likeDelta(before, reaction.getReactionType());
         if (delta != 0) {
             postStatsRepository.changeLikeCount(postId, delta);
         }
+
+
 
         PostStatsResponse stats = postStatsRepository.findById(postId)
                 .map(PostStatsResponse::of)
