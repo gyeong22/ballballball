@@ -28,6 +28,8 @@ pipeline {
         AWS_ACCESS_KEY_ID         = credentials('AWS_ACCESS_KEY_ID')
         AWS_SECRET_ACCESS_KEY     = credentials('AWS_SECRET_ACCESS_KEY')
         AWS_S3_BUCKET             = credentials('AWS_S3_BUCKET')
+
+        FIREBASE_SA               = credentials('FIREBASE_SERVICE_ACCOUNT')
     }
 
     stages {
@@ -55,6 +57,18 @@ pipeline {
             when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
                 dir('backend') { sh 'chmod +x mvnw' }
+            }
+        }
+
+        stage('Inject Firebase Credentials') {
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
+            steps {
+                dir('backend') {
+                    sh """
+mkdir -p src/main/resources/firebase
+cp \$FIREBASE_SA src/main/resources/firebase/service-account.json
+"""
+                }
             }
         }
 
