@@ -49,6 +49,10 @@ configurations.all {
     exclude(group = "com.google.firebase", module = "firebase-iid")
 }
 
+dependencies {
+    implementation("com.google.mlkit:text-recognition-korean:16.0.0")
+}
+
 
 dependencies {
     implementation("com.google.mlkit:text-recognition-korean:16.0.1")

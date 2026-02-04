@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,7 +13,7 @@ import '../widgets/detail_app_bar.dart';
 import '../widgets/detail_body.dart';
 import '../widgets/detail_error.dart';
 
-class CommunityDetailScreen extends ConsumerWidget {
+class CommunityDetailScreen extends ConsumerStatefulWidget {
   final int postId;
   final CommunityPostEntity? initialPost;
 
@@ -22,12 +24,34 @@ class CommunityDetailScreen extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(communityDetailNotifierProvider(postId));
+  ConsumerState<CommunityDetailScreen> createState() => _CommunityDetailScreenState();
+}
+
+class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
+  Timer? _refreshTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    // 3초마다 자동 갱신 (다른 기기에서 변경된 내용 반영)
+    _refreshTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+      ref.read(communityDetailNotifierProvider(widget.postId).notifier).silentRefresh();
+    });
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(communityDetailNotifierProvider(widget.postId));
     final currentUser = ref.watch(currentUserProvider);
     final currentUserId = currentUser?.id ?? '';
     final currentUserNickname = currentUser?.nickname ?? '';
-    final post = state.post ?? initialPost;
+    final post = state.post ?? widget.initialPost;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF3F3F3),
@@ -47,7 +71,7 @@ class CommunityDetailScreen extends ConsumerWidget {
             ),
             CommentInputBar(
               onSubmit: (text) => ref
-                  .read(communityDetailNotifierProvider(postId).notifier)
+                  .read(communityDetailNotifierProvider(widget.postId).notifier)
                   .createComment(text),
             ),
           ],

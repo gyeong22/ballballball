@@ -8,7 +8,11 @@ import '../../../../core/theme/app_color_styles.dart';
 class ImageUtils {
   ImageUtils._();
 
+  static const String _s3BaseUrl =
+      'https://ballball3-s3-bucket.s3.ap-northeast-2.amazonaws.com/';
+
   static Widget buildImageWidget(String imagePath, {double? width}) {
+    // HTTP URL
     if (imagePath.startsWith('http')) {
       return Image.network(
         imagePath,
@@ -20,6 +24,19 @@ class ImageUtils {
       );
     }
 
+    // S3 key (ball3/로 시작하는 경우)
+    if (imagePath.startsWith('ball3/')) {
+      return Image.network(
+        '$_s3BaseUrl$imagePath',
+        width: width,
+        fit: width != null ? BoxFit.cover : BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) {
+          return _buildErrorPlaceholder(width);
+        },
+      );
+    }
+
+    // Base64
     final bytes = decodeBase64Image(imagePath);
     if (bytes == null) {
       return _buildErrorPlaceholder(width);

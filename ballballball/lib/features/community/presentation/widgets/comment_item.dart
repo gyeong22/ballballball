@@ -85,9 +85,8 @@ class _CommentItemState extends State<CommentItem> {
   @override
   Widget build(BuildContext context) {
     final isOwner = widget.comment.author.id.toString() == widget.currentUserId;
-    final isEdited = widget.comment.updatedAt.isAfter(
-      widget.comment.createdAt.add(const Duration(seconds: 1)),
-    );
+    // editedAt이 있으면 실제로 내용이 수정된 것
+    final isEdited = widget.comment.editedAt != null;
 
     return CommentItemBody(
       comment: widget.comment,

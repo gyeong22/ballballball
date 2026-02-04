@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,6 +22,7 @@ class CommunityListScreen extends ConsumerStatefulWidget {
 
 class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
   late final ScrollController _scrollController;
+  Timer? _refreshTimer;
 
   @override
   void initState() {
@@ -28,10 +31,15 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
     Future.microtask(() {
       ref.read(communityListNotifierProvider.notifier).loadPosts();
     });
+    // 3초마다 자동 갱신 (깜빡임 없이)
+    _refreshTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+      ref.read(communityListNotifierProvider.notifier).silentRefresh();
+    });
   }
 
   @override
   void dispose() {
+    _refreshTimer?.cancel();
     _scrollController
       ..removeListener(_onScroll)
       ..dispose();
