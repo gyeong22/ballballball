@@ -208,6 +208,9 @@ public class DutchpayServiceImpl implements DutchpayService {
 
         paymentRepository.saveAll(payments);
 
+        // 알림 보내기
+        chatMessageService.save(companionId, userId, "새로운 더치페이가 생성되었습니다. 지금 바로 확인하세요!");
+
         // 4) Response 만들기
         return DutchpayCreateResponse.builder()
                 .dutchpayId(saved.getId())
