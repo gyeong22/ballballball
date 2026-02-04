@@ -1,5 +1,6 @@
 package com.mandarin.backend.companion.service;
 
+import com.mandarin.backend.common.s3.S3UrlResolver;
 import com.mandarin.backend.companion.dto.*;
 import com.mandarin.backend.companion.entity.*;
 import com.mandarin.backend.companion.repository.ApplicationRepository;
@@ -35,7 +36,7 @@ public class CompanionServiceImpl implements CompanionService {
     private final SocialLoginRepository socialLoginRepository;
 
     private final NotificationProducer notificationProducer;
-
+    private final S3UrlResolver s3UrlResolver;
 
     @Override
     public Long save(CompanionCreateRequest req, Long userId) {
@@ -337,7 +338,7 @@ public class CompanionServiceImpl implements CompanionService {
                 user.getNickname(),
                 socialLogin != null ? socialLogin.getAgeRange() : null,
                 socialLogin != null ? socialLogin.getGender() : null,
-                user.getProfileImageKey()
+                s3UrlResolver.toUrl(user.getProfileImageKey())
         );
 //        return new ApplicationDetailResponse(
 //                application.getApplicationId(),
@@ -402,6 +403,9 @@ public class CompanionServiceImpl implements CompanionService {
             v.setTags(tagMap.getOrDefault(id, List.of()));
             v.setCurrentParticipants(countMap.getOrDefault(id, 0));
             v.setParticipate(participatedSet.contains(id));
+            if (v.getUser() != null) {
+                v.getUser().setProfileImg(s3UrlResolver.toUrl(v.getUser().getProfileImg()));
+            }
         });
         return baseViews;
     }
@@ -412,7 +416,7 @@ public class CompanionServiceImpl implements CompanionService {
                 .orElseThrow(() -> new IllegalArgumentException("유저가 존재하지 않습니다."));
         return ParticipantInfoResponse.builder()
                 .userId(participant.getParticipantId())
-                .profileImageKey(user.getProfileImageKey())
+                .profileImageKey(s3UrlResolver.toUrl(user.getProfileImageKey()))
                 .nickname(user.getNickname())
                 .build();
     }
@@ -423,7 +427,7 @@ public class CompanionServiceImpl implements CompanionService {
         return ParticipantInfoResponse.builder()
                 .applicationId(application.getCompanionApplicationId())
                 .userId(application.getApplicantId())
-                .profileImageKey(user.getProfileImageKey())
+                .profileImageKey(s3UrlResolver.toUrl(user.getProfileImageKey()))
                 .nickname(user.getNickname())
                 .build();
     }
