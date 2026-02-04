@@ -1,4 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/auth/auth_provider.dart';
@@ -137,6 +138,7 @@ class LoginNotifier extends _$LoginNotifier {
   Future<void> _registerFcmToken() async {
     try {
       final fcmToken = await FirebaseMessaging.instance.getToken();
+      debugPrint('🔥 FCM 토큰: $fcmToken');
       if (fcmToken != null) {
         await ref.read(fcmServiceProvider).registerFcmToken(fcmToken);
       }

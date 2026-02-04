@@ -19,19 +19,14 @@ class FcmService {
   Future<bool> registerFcmToken(String fcmToken) async {
     try {
       final response = await _dio.post(
-        '/api/fcm/token',  // 실제 API 엔드포인트에 맞게 수정
+        '/api/v1/notifications/fcm-token',
         data: {
           'token': fcmToken,
         },
       );
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        print('FCM 토큰 등록 성공');
-        return true;
-      }
-      return false;
-    } on DioException catch (e) {
-      print('FCM 토큰 등록 실패: ${e.message}');
+      return response.statusCode == 200 || response.statusCode == 201;
+    } on DioException {
       return false;
     }
   }
@@ -40,19 +35,14 @@ class FcmService {
   Future<bool> unregisterFcmToken(String fcmToken) async {
     try {
       final response = await _dio.delete(
-        '/api/fcm/token',  // 실제 API 엔드포인트에 맞게 수정
+        '/api/v1/notifications/fcm-token',
         data: {
           'token': fcmToken,
         },
       );
 
-      if (response.statusCode == 200 || response.statusCode == 204) {
-        print('FCM 토큰 삭제 성공');
-        return true;
-      }
-      return false;
-    } on DioException catch (e) {
-      print('FCM 토큰 삭제 실패: ${e.message}');
+      return response.statusCode == 200 || response.statusCode == 204;
+    } on DioException {
       return false;
     }
   }
