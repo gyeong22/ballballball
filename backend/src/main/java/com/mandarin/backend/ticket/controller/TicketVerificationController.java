@@ -100,4 +100,11 @@ public class TicketVerificationController {
         return ApiResponse.success(service.getMyTicket(principal.getUserId()));
     }
 
+    // 내 티켓 상세 정보 조회
+    @GetMapping("/me/{attendanceId}")
+    public ApiResponse<MyTicketResponse.MyTicketItem> getTicketDetail(@AuthenticationPrincipal UserPrincipal principal,
+                                                                      @PathVariable Long attendanceId) {
+        return ApiResponse.success(service.getMyTicketDetail(principal.getUserId(), attendanceId));
+    }
+
 }
