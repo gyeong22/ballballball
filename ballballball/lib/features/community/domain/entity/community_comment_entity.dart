@@ -10,6 +10,7 @@ class CommunityCommentEntity {
   final bool isLiked;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final DateTime? editedAt;
 
   const CommunityCommentEntity({
     required this.id,
@@ -21,5 +22,6 @@ class CommunityCommentEntity {
     required this.isLiked,
     required this.createdAt,
     required this.updatedAt,
+    this.editedAt,
   });
 }
