@@ -12,7 +12,7 @@ import 'community_list_state.dart';
 
 part 'community_list_provider.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 class CommunityReactionOverrides extends _$CommunityReactionOverrides {
   @override
   Map<int, CommunityReactionEntity> build() => {};
@@ -81,11 +81,12 @@ class CommunityListNotifier extends _$CommunityListNotifier {
       final posts = refresh
           ? result.posts
           : [...state.posts, ...result.posts];
+      final effectivePosts = _applyOverridesToPosts(posts);
 
       state = state.copyWith(
         isLoading: false,
         isInitialized: true,
-        posts: posts,
+        posts: effectivePosts,
         nextCursor: result.nextCursor,
         hasMore: result.hasMore,
       );
@@ -116,7 +117,7 @@ class CommunityListNotifier extends _$CommunityListNotifier {
       );
 
       state = state.copyWith(
-        posts: result.posts,
+        posts: _applyOverridesToPosts(result.posts),
         nextCursor: result.nextCursor,
         hasMore: result.hasMore,
       );
@@ -141,7 +142,7 @@ class CommunityListNotifier extends _$CommunityListNotifier {
 
       state = state.copyWith(
         isLoadingMore: false,
-        posts: [...state.posts, ...result.posts],
+        posts: _applyOverridesToPosts([...state.posts, ...result.posts]),
         nextCursor: result.nextCursor,
         hasMore: result.hasMore,
       );
@@ -336,5 +337,37 @@ class CommunityListNotifier extends _$CommunityListNotifier {
         commentCount: post.commentCount,
       ),
     );
+  }
+
+  List<CommunityPostEntity> _applyOverridesToPosts(
+    List<CommunityPostEntity> posts,
+  ) {
+    final overrides = ref.read(communityReactionOverridesProvider);
+    if (overrides.isEmpty) {
+      return posts;
+    }
+
+    return posts.map((post) {
+      final override = overrides[post.id];
+      if (override == null) {
+        return post;
+      }
+      return CommunityPostEntity(
+        id: post.id,
+        title: post.title,
+        content: post.content,
+        category: post.category,
+        categoryId: post.categoryId,
+        images: post.images,
+        author: post.author,
+        viewCount: post.viewCount,
+        commentCount: post.commentCount,
+        likeCount: override.likeCount,
+        myReaction: override.myReaction,
+        status: post.status,
+        createdAt: post.createdAt,
+        updatedAt: post.updatedAt,
+      );
+    }).toList();
   }
 }

@@ -56,11 +56,11 @@ final communityUseCaseProvider = AutoDisposeProvider<CommunityUseCase>.internal(
 
 typedef CommunityUseCaseRef = AutoDisposeProviderRef<CommunityUseCase>;
 String _$communityReactionOverridesHash() =>
-    r'ed40fb56cd461b4e9bb4414a65cc8f3868666644';
+    r'383d06a43d6e0747da69c1df0e3e062fda692c3d';
 
 /// See also [CommunityReactionOverrides].
 @ProviderFor(CommunityReactionOverrides)
-final communityReactionOverridesProvider = AutoDisposeNotifierProvider<
+final communityReactionOverridesProvider = NotifierProvider<
     CommunityReactionOverrides, Map<int, CommunityReactionEntity>>.internal(
   CommunityReactionOverrides.new,
   name: r'communityReactionOverridesProvider',
@@ -72,9 +72,9 @@ final communityReactionOverridesProvider = AutoDisposeNotifierProvider<
 );
 
 typedef _$CommunityReactionOverrides
-    = AutoDisposeNotifier<Map<int, CommunityReactionEntity>>;
+    = Notifier<Map<int, CommunityReactionEntity>>;
 String _$communityListNotifierHash() =>
-    r'c0d5b252896249d6cdf4fce1b2138b8da3c52339';
+    r'22d8f78023edc0dda6b8a7bf692a4b074a03de84';
 
 /// See also [CommunityListNotifier].
 @ProviderFor(CommunityListNotifier)
