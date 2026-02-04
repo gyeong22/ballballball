@@ -8,7 +8,7 @@ part of 'user_dto.dart';
 
 _$UserDtoImpl _$$UserDtoImplFromJson(Map<String, dynamic> json) =>
     _$UserDtoImpl(
-      profileImageUrl: json['profileImageUrl'] as String?,
+      profileImageUrl: json['profileImageKey'] as String?,
       nickname: json['nickname'] as String?,
       email: json['email'] as String?,
       comment: json['comment'] as String?,
@@ -20,7 +20,7 @@ _$UserDtoImpl _$$UserDtoImplFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$$UserDtoImplToJson(_$UserDtoImpl instance) =>
     <String, dynamic>{
-      'profileImageUrl': instance.profileImageUrl,
+      'profileImageKey': instance.profileImageUrl,
       'nickname': instance.nickname,
       'email': instance.email,
       'comment': instance.comment,

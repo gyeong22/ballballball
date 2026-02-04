@@ -106,7 +106,7 @@ final loginWithKakaoUseCaseProvider =
 
 typedef LoginWithKakaoUseCaseRef
     = AutoDisposeProviderRef<LoginWithKakaoUseCase>;
-String _$loginNotifierHash() => r'5cefc365dc5938f0a50d6ed8e5a667f56b8aaee6';
+String _$loginNotifierHash() => r'98b2b2d5938910ab6dccd1af688987a07c40dcd4';
 
 /// See also [LoginNotifier].
 @ProviderFor(LoginNotifier)

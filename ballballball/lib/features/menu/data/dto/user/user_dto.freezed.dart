@@ -20,6 +20,7 @@ UserDto _$UserDtoFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$UserDto {
+  @JsonKey(name: 'profileImageKey')
   String? get profileImageUrl => throw _privateConstructorUsedError;
   String? get nickname => throw _privateConstructorUsedError;
   String? get email => throw _privateConstructorUsedError;
@@ -40,7 +41,7 @@ abstract class $UserDtoCopyWith<$Res> {
       _$UserDtoCopyWithImpl<$Res, UserDto>;
   @useResult
   $Res call(
-      {String? profileImageUrl,
+      {@JsonKey(name: 'profileImageKey') String? profileImageUrl,
       String? nickname,
       String? email,
       String? comment,
@@ -117,7 +118,7 @@ abstract class _$$UserDtoImplCopyWith<$Res> implements $UserDtoCopyWith<$Res> {
   @override
   @useResult
   $Res call(
-      {String? profileImageUrl,
+      {@JsonKey(name: 'profileImageKey') String? profileImageUrl,
       String? nickname,
       String? email,
       String? comment,
@@ -188,7 +189,7 @@ class __$$UserDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$UserDtoImpl implements _UserDto {
   const _$UserDtoImpl(
-      {this.profileImageUrl,
+      {@JsonKey(name: 'profileImageKey') this.profileImageUrl,
       this.nickname,
       this.email,
       this.comment,
@@ -201,6 +202,7 @@ class _$UserDtoImpl implements _UserDto {
       _$$UserDtoImplFromJson(json);
 
   @override
+  @JsonKey(name: 'profileImageKey')
   final String? profileImageUrl;
   @override
   final String? nickname;
@@ -264,7 +266,7 @@ class _$UserDtoImpl implements _UserDto {
 
 abstract class _UserDto implements UserDto {
   const factory _UserDto(
-      {final String? profileImageUrl,
+      {@JsonKey(name: 'profileImageKey') final String? profileImageUrl,
       final String? nickname,
       final String? email,
       final String? comment,
@@ -276,6 +278,7 @@ abstract class _UserDto implements UserDto {
   factory _UserDto.fromJson(Map<String, dynamic> json) = _$UserDtoImpl.fromJson;
 
   @override
+  @JsonKey(name: 'profileImageKey')
   String? get profileImageUrl;
   @override
   String? get nickname;

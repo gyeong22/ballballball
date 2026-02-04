@@ -1,14 +1,20 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
+import '../../data/repository/user_repository_provider.dart';
+import '../menu/menu_provider.dart';
 
 /// 프로필 수정 화면
-class ProfileEditScreen extends StatefulWidget {
+class ProfileEditScreen extends ConsumerStatefulWidget {
   final String? profileImageUrl;
   final String? initialNickname;
   final String? initialComment;
   final Future<void> Function(String nickname, String comment)? onSave;
-  final VoidCallback? onChangePhoto;
 
   const ProfileEditScreen({
     super.key,
@@ -16,16 +22,19 @@ class ProfileEditScreen extends StatefulWidget {
     this.initialNickname,
     this.initialComment,
     this.onSave,
-    this.onChangePhoto,
   });
 
   @override
-  State<ProfileEditScreen> createState() => _ProfileEditScreenState();
+  ConsumerState<ProfileEditScreen> createState() => _ProfileEditScreenState();
 }
 
-class _ProfileEditScreenState extends State<ProfileEditScreen> {
+class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   late final TextEditingController _nicknameController;
   late final TextEditingController _commentController;
+  final ImagePicker _imagePicker = ImagePicker();
+  String? _currentProfileImageUrl;
+  String? _localImagePath;
+  bool _isUploadingImage = false;
 
   @override
   void initState() {
@@ -34,6 +43,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         TextEditingController(text: widget.initialNickname ?? '');
     _commentController =
         TextEditingController(text: widget.initialComment ?? '');
+    _currentProfileImageUrl = widget.profileImageUrl;
   }
 
   @override
@@ -56,8 +66,108 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     }
   }
 
+  String _guessContentType(XFile file) {
+    final mime = file.mimeType;
+    if (mime != null && mime.isNotEmpty) return mime;
+
+    final path = file.path.toLowerCase();
+    if (path.endsWith('.png')) return 'image/png';
+    if (path.endsWith('.webp')) return 'image/webp';
+    if (path.endsWith('.gif')) return 'image/gif';
+    return 'image/jpeg';
+  }
+
+  Future<void> _handleChangePhoto() async {
+    final XFile? image = await _imagePicker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+    );
+
+    if (image == null) return;
+
+    setState(() {
+      _localImagePath = image.path;
+      _isUploadingImage = true;
+    });
+
+    try {
+      final contentType = _guessContentType(image);
+      final repository = ref.read(userRepositoryProvider);
+      final presigned = await repository.getPresignedUrl(
+        contentType: contentType,
+        folder: 'profile',
+      );
+
+      if (presigned.uploadUrl == null || presigned.key == null) {
+        throw Exception('presigned url not available');
+      }
+
+      final bytes = await image.readAsBytes();
+      final uploadDio = Dio();
+      await uploadDio.put(
+        presigned.uploadUrl!,
+        data: bytes,
+        options: Options(headers: {
+          'Content-Type': contentType,
+        }),
+      );
+
+      final updated = await repository.updateProfileImage(
+        key: presigned.key!,
+      );
+
+      await ref.read(menuNotifierProvider.notifier).refresh();
+
+      if (mounted) {
+        setState(() {
+          _currentProfileImageUrl = updated.url ?? _currentProfileImageUrl;
+          _localImagePath = null;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        String message = '이미지 업로드에 실패했습니다.';
+        if (e is DioException) {
+          final status = e.response?.statusCode;
+          final data = e.response?.data;
+          if (status != null) {
+            message = '이미지 업로드 실패 (HTTP $status)';
+          }
+          if (data != null) {
+            message = '$message$data';
+          }
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+        setState(() {
+          _localImagePath = null;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isUploadingImage = false;
+        });
+      }
+    }
+  }
+
+  ImageProvider? _buildProfileImageProvider() {
+    if (_localImagePath != null && _localImagePath!.isNotEmpty) {
+      return FileImage(File(_localImagePath!));
+    }
+    if (_currentProfileImageUrl != null &&
+        _currentProfileImageUrl!.isNotEmpty) {
+      return NetworkImage(_currentProfileImageUrl!);
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final imageProvider = _buildProfileImageProvider();
+
     return Scaffold(
       backgroundColor: AppColorStyles.white,
       appBar: AppBar(
@@ -118,14 +228,14 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                             offset: const Offset(0, 4),
                           ),
                         ],
-                        image: widget.profileImageUrl != null
+                        image: imageProvider != null
                             ? DecorationImage(
-                                image: NetworkImage(widget.profileImageUrl!),
+                                image: imageProvider,
                                 fit: BoxFit.cover,
                               )
                             : null,
                       ),
-                      child: widget.profileImageUrl == null
+                      child: imageProvider == null
                           ? const Icon(
                               Icons.person,
                               color: AppColorStyles.gray3,
@@ -137,7 +247,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                       right: -2,
                       bottom: -2,
                       child: InkWell(
-                        onTap: widget.onChangePhoto,
+                        onTap: _isUploadingImage ? null : _handleChangePhoto,
                         borderRadius: BorderRadius.circular(20),
                         child: Container(
                           width: 25,
@@ -150,11 +260,18 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                               width: 0.2,
                             ),
                           ),
-                          child: const Icon(
-                            Icons.photo_camera_outlined,
-                            size: 14,
-                            color: Color(0xFF727272),
-                          ),
+                          child: _isUploadingImage
+                              ? const Padding(
+                                  padding: EdgeInsets.all(4),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.photo_camera_outlined,
+                                  size: 14,
+                                  color: Color(0xFF727272),
+                                ),
                         ),
                       ),
                     ),
