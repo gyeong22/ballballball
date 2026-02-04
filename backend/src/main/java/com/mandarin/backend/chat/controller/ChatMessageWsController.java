@@ -38,7 +38,7 @@ public class ChatMessageWsController {
         Long userId = PrincipalUtils.requireUserPrincipal(principal).getUserId();
 
         ChatMessageBroadcastResponse response =
-                chatMessageService.saveAndBuildBroadcast(roomId, userId, request.getContent());
+                chatMessageService.saveAndBuildBroadcast(roomId, userId, request.getContent(), request.getImageKeys());
 
         messagingTemplate.convertAndSend("/topic/chat/rooms/" + roomId, response);
 

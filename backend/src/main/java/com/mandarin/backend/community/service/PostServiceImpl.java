@@ -2,6 +2,8 @@ package com.mandarin.backend.community.service;
 
 import com.mandarin.backend.common.ai.embedding.dto.EmbeddingResult;
 import com.mandarin.backend.common.ai.embedding.service.EmbeddingService;
+import com.mandarin.backend.common.media.MediaAttachmentService;
+import com.mandarin.backend.common.s3.S3UrlResolver;
 import com.mandarin.backend.community.dto.*;
 import com.mandarin.backend.community.entity.*;
 import com.mandarin.backend.community.repository.*;
@@ -22,8 +24,6 @@ public class PostServiceImpl implements PostService {
 
     private static final int PREVIEW_LENGTH = 80;
     private static final String SORT_LATEST = "LATEST";
-    private static final String CDN_BASE_URL = "https://cdn.example.com";
-
     private final PostRepository postRepository;
     private final CategoryRepository categoryRepository;
     private final PostStatsRepository postStatsRepository;
@@ -32,6 +32,8 @@ public class PostServiceImpl implements PostService {
     private final UserRepository userRepository;
     private final PostEmbeddingJdbcRepository postEmbeddingJdbcRepository;
     private final EmbeddingService embeddingService;
+    private final MediaAttachmentService mediaAttachmentService;
+    private final S3UrlResolver s3UrlResolver;
 
     public PostServiceImpl(
             PostRepository postRepository,
@@ -41,7 +43,9 @@ public class PostServiceImpl implements PostService {
             PostReactionRepository postReactionRepository,
             UserRepository userRepository,
             PostEmbeddingJdbcRepository postEmbeddingJdbcRepository,
-            EmbeddingService embeddingService
+            EmbeddingService embeddingService,
+            MediaAttachmentService mediaAttachmentService,
+            S3UrlResolver s3UrlResolver
     ) {
         this.postRepository = postRepository;
         this.categoryRepository = categoryRepository;
@@ -51,6 +55,8 @@ public class PostServiceImpl implements PostService {
         this.userRepository = userRepository;
         this.postEmbeddingJdbcRepository = postEmbeddingJdbcRepository;
         this.embeddingService = embeddingService;
+        this.mediaAttachmentService = mediaAttachmentService;
+        this.s3UrlResolver = s3UrlResolver;
     }
 
     @Override
@@ -62,8 +68,7 @@ public class PostServiceImpl implements PostService {
         Post post = Post.of(authorId, category, request.getTitle(), request.getContent(), PostStatus.ACTIVE);
         Post saved = postRepository.save(post);
 
-        List<String> images = normalizeImages(request.getImages());
-        saveImages(saved.getId(), images);
+        mediaAttachmentService.attachPostMedia(saved.getId(), request.getImages());
 
         PostStatsResponse stats = PostStatsResponse.of(ensureStats(saved));
         AuthorSummaryResponse author = loadAuthor(authorId);
@@ -228,34 +233,10 @@ public class PostServiceImpl implements PostService {
         return content.substring(0, PREVIEW_LENGTH);
     }
 
-    private void saveImages(Long postId, List<String> images) {
-        if (images == null || images.isEmpty()) return;
-        List<PostMedia> medias = new ArrayList<>();
-        for (String key : images) {
-            if (key == null || key.isBlank()) continue;
-            PostMedia media = PostMedia.of(postId, PostMediaType.IMAGE, key);
-            medias.add(media);
-        }
-        if (!medias.isEmpty()) {
-            postMediaRepository.saveAll(medias);
-        }
-    }
-
     private void handleImagesUpdate(Long postId, List<String> images) {
         if (images == null) return;
         postMediaRepository.deleteByPostId(postId);
-        List<String> normalized = normalizeImages(images);
-        saveImages(postId, normalized);
-    }
-
-    private List<String> normalizeImages(List<String> images) {
-        if (images == null) return null;
-        List<String> result = new ArrayList<>();
-        for (String key : images) {
-            if (key == null || key.isBlank()) continue;
-            result.add(key);
-        }
-        return result;
+        mediaAttachmentService.attachPostMedia(postId, images);
     }
 
     private PostStats ensureStats(Post post) {
@@ -284,11 +265,7 @@ public class PostServiceImpl implements PostService {
     }
 
     private String toMediaUrl(String mediaKey) {
-        if (mediaKey == null || mediaKey.isBlank()) return null;
-        if (CDN_BASE_URL.endsWith("/")) {
-            return CDN_BASE_URL + mediaKey;
-        }
-        return CDN_BASE_URL + "/" + mediaKey;
+        return s3UrlResolver.toUrl(mediaKey);
     }
 
     private AuthorSummaryResponse loadAuthor(Long userId) {
