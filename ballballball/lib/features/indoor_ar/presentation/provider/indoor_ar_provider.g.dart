@@ -6,7 +6,7 @@ part of 'indoor_ar_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$indoorArNotifierHash() => r'c22fed16f12d7e83b64241a3746853c318b9885c';
+String _$indoorArNotifierHash() => r'ab3ebc3f2dac65c186fb7807a3e8a08293dd0ecb';
 
 /// See also [IndoorArNotifier].
 @ProviderFor(IndoorArNotifier)
