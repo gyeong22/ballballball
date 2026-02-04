@@ -22,6 +22,17 @@ class CommunityReactionOverrides extends _$CommunityReactionOverrides {
   }
 }
 
+/// 댓글 좋아요 상태 오버라이드 (화면 이동 후에도 유지)
+@Riverpod(keepAlive: true)
+class CommunityCommentLikeOverrides extends _$CommunityCommentLikeOverrides {
+  @override
+  Map<int, ({int likeCount, bool isLiked, DateTime updatedAt})> build() => {};
+
+  void set(int commentId, {required int likeCount, required bool isLiked, required DateTime updatedAt}) {
+    state = {...state, commentId: (likeCount: likeCount, isLiked: isLiked, updatedAt: updatedAt)};
+  }
+}
+
 
 @riverpod
 CommunityDataSource communityDataSource(CommunityDataSourceRef ref) {
