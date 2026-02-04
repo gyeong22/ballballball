@@ -1,5 +1,6 @@
 package com.mandarin.backend.ticket.controller;
 
+import com.mandarin.backend.common.response.ApiResponse;
 import com.mandarin.backend.security.principal.UserPrincipal;
 import com.mandarin.backend.ticket.dto.*;
 import com.mandarin.backend.ticket.entity.TicketVerification;
@@ -91,6 +92,12 @@ public class TicketVerificationController {
                 v.getReasonCode(),
                 v.getScoresJson()
         );
+    }
+
+    // 유저별 내 티켓 목록 조회
+    @GetMapping("/me")
+    public ApiResponse<MyTicketResponse> getMyTicket(@AuthenticationPrincipal UserPrincipal principal) {
+        return ApiResponse.success(service.getMyTicket(principal.getUserId()));
     }
 
 }

@@ -1,5 +1,6 @@
 package com.mandarin.backend.ticket.service;
 
+import com.mandarin.backend.ticket.dto.MyTicketResponse;
 import com.mandarin.backend.ticket.entity.TicketVerification;
 import com.mandarin.backend.ticket.service.VerificationResultCommand;
 
@@ -20,4 +21,6 @@ public interface TicketVerificationService {
     );
 
     TicketVerification getVerification(UUID verificationId, Long requesterUserId);
+
+    MyTicketResponse getMyTicket(Long userId);
 }
