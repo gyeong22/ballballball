@@ -1,6 +1,7 @@
 import 'package:riverpod/riverpod.dart';
 
 import '../../domain/entity/community_comment_create_entity.dart';
+import '../../domain/entity/community_comment_entity.dart';
 import '../../domain/entity/community_comment_update_entity.dart';
 import '../../domain/entity/community_post_entity.dart';
 import '../../domain/entity/community_reaction_entity.dart';
@@ -145,9 +146,15 @@ class CommunityDetailNotifier
       final updated = await ref
           .read(communityUseCaseProvider)
           .toggleCommentLike(commentId);
-      final nextComments = state.comments
-          .map((comment) => comment.id == commentId ? updated : comment)
-          .toList();
+      final nextComments = state.comments.map((comment) {
+        if (comment.id != commentId) {
+          return comment;
+        }
+        return _mergeCommentLikeUpdate(
+          original: comment,
+          updated: updated,
+        );
+      }).toList();
       state = state.copyWith(comments: nextComments, errorMessage: null);
     } catch (e) {
       state = state.copyWith(errorMessage: e.toString());
@@ -254,6 +261,30 @@ class CommunityDetailNotifier
   }
 
   int _decrement(int value) => value > 0 ? value - 1 : 0;
+
+  CommunityCommentEntity _mergeCommentLikeUpdate({
+    required CommunityCommentEntity original,
+    required CommunityCommentEntity updated,
+  }) {
+    final defaultTime = DateTime.fromMillisecondsSinceEpoch(0);
+    final hasValidCreatedAt = updated.createdAt.isAfter(defaultTime);
+    final hasValidUpdatedAt = updated.updatedAt.isAfter(defaultTime);
+    final hasValidAuthor =
+        updated.author.id != 0 || updated.author.nickname.isNotEmpty;
+    final hasValidContent = updated.content.isNotEmpty;
+
+    return CommunityCommentEntity(
+      id: original.id,
+      postId: original.postId,
+      author: hasValidAuthor ? updated.author : original.author,
+      content: hasValidContent ? updated.content : original.content,
+      status: updated.status.isNotEmpty ? updated.status : original.status,
+      likeCount: updated.likeCount,
+      isLiked: updated.isLiked,
+      createdAt: hasValidCreatedAt ? updated.createdAt : original.createdAt,
+      updatedAt: hasValidUpdatedAt ? updated.updatedAt : original.updatedAt,
+    );
+  }
 
   String _mapErrorMessage(Object error) {
     final raw = error.toString();
