@@ -1,28 +1,22 @@
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
-import '../../../community/presentation/community_list/community_list_provider.dart';
-import '../../data/repository/user_repository_provider.dart';
-import '../menu/menu_provider.dart';
+import 'profile_edit_provider.dart';
 
-/// 프로필 수정 화면
 class ProfileEditScreen extends ConsumerStatefulWidget {
   final String? profileImageUrl;
   final String? initialNickname;
   final String? initialComment;
-  final Future<void> Function(String nickname, String comment)? onSave;
 
   const ProfileEditScreen({
     super.key,
     this.profileImageUrl,
     this.initialNickname,
     this.initialComment,
-    this.onSave,
   });
 
   @override
@@ -33,18 +27,12 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   late final TextEditingController _nicknameController;
   late final TextEditingController _commentController;
   final ImagePicker _imagePicker = ImagePicker();
-  String? _currentProfileImageUrl;
-  String? _localImagePath;
-  bool _isUploadingImage = false;
 
   @override
   void initState() {
     super.initState();
-    _nicknameController =
-        TextEditingController(text: widget.initialNickname ?? '');
-    _commentController =
-        TextEditingController(text: widget.initialComment ?? '');
-    _currentProfileImageUrl = widget.profileImageUrl;
+    _nicknameController = TextEditingController(text: widget.initialNickname ?? '');
+    _commentController = TextEditingController(text: widget.initialComment ?? '');
   }
 
   @override
@@ -55,27 +43,21 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   }
 
   Future<void> _handleSave() async {
-    final nickname = _nicknameController.text.trim();
-    final comment = _commentController.text.trim();
+    final notifier = ref.read(
+      profileEditNotifierProvider(
+        initialNickname: widget.initialNickname,
+        initialComment: widget.initialComment,
+        initialProfileImageUrl: widget.profileImageUrl,
+      ).notifier,
+    );
 
-    if (widget.onSave != null) {
-      await widget.onSave!(nickname, comment);
-    }
+    notifier.updateNickname(_nicknameController.text.trim());
+    notifier.updateComment(_commentController.text.trim());
 
-    if (mounted) {
+    final success = await notifier.saveProfile();
+    if (success && mounted) {
       Navigator.pop(context);
     }
-  }
-
-  String _guessContentType(XFile file) {
-    final mime = file.mimeType;
-    if (mime != null && mime.isNotEmpty) return mime;
-
-    final path = file.path.toLowerCase();
-    if (path.endsWith('.png')) return 'image/png';
-    if (path.endsWith('.webp')) return 'image/webp';
-    if (path.endsWith('.gif')) return 'image/gif';
-    return 'image/jpeg';
   }
 
   Future<void> _handleChangePhoto() async {
@@ -86,89 +68,56 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
 
     if (image == null) return;
 
-    setState(() {
-      _localImagePath = image.path;
-      _isUploadingImage = true;
-    });
-
-    try {
-      final contentType = _guessContentType(image);
-      final repository = ref.read(userRepositoryProvider);
-      final presigned = await repository.getPresignedUrl(
-        contentType: contentType,
-        folder: 'profile',
-      );
-
-      if (presigned.uploadUrl == null || presigned.key == null) {
-        throw Exception('presigned url not available');
-      }
-
-      final bytes = await image.readAsBytes();
-      final uploadDio = Dio();
-      await uploadDio.put(
-        presigned.uploadUrl!,
-        data: bytes,
-        options: Options(headers: {
-          'Content-Type': contentType,
-        }),
-      );
-
-      final updated = await repository.updateProfileImage(
-        key: presigned.key!,
-      );
-
-      await ref.read(menuNotifierProvider.notifier).refresh();
-      ref.read(communityListNotifierProvider.notifier).loadPosts(refresh: true);
-
-      if (mounted) {
-        setState(() {
-          _currentProfileImageUrl = updated.url ?? _currentProfileImageUrl;
-          _localImagePath = null;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        String message = '이미지 업로드에 실패했습니다.';
-        if (e is DioException) {
-          final status = e.response?.statusCode;
-          final data = e.response?.data;
-          if (status != null) {
-            message = '이미지 업로드 실패 (HTTP $status)';
-          }
-          if (data != null) {
-            message = '$message$data';
-          }
-        }
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
-        setState(() {
-          _localImagePath = null;
-        });
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isUploadingImage = false;
-        });
-      }
-    }
+    ref
+        .read(
+          profileEditNotifierProvider(
+            initialNickname: widget.initialNickname,
+            initialComment: widget.initialComment,
+            initialProfileImageUrl: widget.profileImageUrl,
+          ).notifier,
+        )
+        .uploadProfileImage(image);
   }
 
-  ImageProvider? _buildProfileImageProvider() {
-    if (_localImagePath != null && _localImagePath!.isNotEmpty) {
-      return FileImage(File(_localImagePath!));
+  ImageProvider? _buildProfileImageProvider(String? profileImageUrl, String? localImagePath) {
+    if (localImagePath != null && localImagePath.isNotEmpty) {
+      return FileImage(File(localImagePath));
     }
-    if (_currentProfileImageUrl != null &&
-        _currentProfileImageUrl!.isNotEmpty) {
-      return NetworkImage(_currentProfileImageUrl!);
+    if (profileImageUrl != null && profileImageUrl.isNotEmpty) {
+      return NetworkImage(profileImageUrl);
     }
     return null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final imageProvider = _buildProfileImageProvider();
+    final state = ref.watch(
+      profileEditNotifierProvider(
+        initialNickname: widget.initialNickname,
+        initialComment: widget.initialComment,
+        initialProfileImageUrl: widget.profileImageUrl,
+      ),
+    );
+
+    final imageProvider = _buildProfileImageProvider(
+      state.profileImageUrl,
+      state.localImagePath,
+    );
+
+    ref.listen(
+      profileEditNotifierProvider(
+        initialNickname: widget.initialNickname,
+        initialComment: widget.initialComment,
+        initialProfileImageUrl: widget.profileImageUrl,
+      ),
+      (previous, next) {
+        if (next.errorMessage != null && next.errorMessage != previous?.errorMessage) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(next.errorMessage!)),
+          );
+        }
+      },
+    );
 
     return Scaffold(
       backgroundColor: AppColorStyles.white,
@@ -191,16 +140,22 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         centerTitle: true,
         actions: [
           TextButton(
-            onPressed: _handleSave,
-            child: const Text(
-              '완료',
-              style: TextStyle(
-                fontFamily: 'KBO Dia Gothic',
-                fontWeight: FontWeight.w300,
-                fontSize: 16,
-                color: AppColorStyles.black,
-              ),
-            ),
+            onPressed: state.isSaving ? null : _handleSave,
+            child: state.isSaving
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Text(
+                    '완료',
+                    style: TextStyle(
+                      fontFamily: 'KBO Dia Gothic',
+                      fontWeight: FontWeight.w300,
+                      fontSize: 16,
+                      color: AppColorStyles.black,
+                    ),
+                  ),
           ),
         ],
       ),
@@ -249,7 +204,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                       right: -2,
                       bottom: -2,
                       child: InkWell(
-                        onTap: _isUploadingImage ? null : _handleChangePhoto,
+                        onTap: state.isUploadingImage ? null : _handleChangePhoto,
                         borderRadius: BorderRadius.circular(20),
                         child: Container(
                           width: 25,
@@ -262,7 +217,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                               width: 0.2,
                             ),
                           ),
-                          child: _isUploadingImage
+                          child: state.isUploadingImage
                               ? const Padding(
                                   padding: EdgeInsets.all(4),
                                   child: CircularProgressIndicator(
@@ -344,8 +299,7 @@ class _ProfileTextField extends StatelessWidget {
           fontSize: 16,
           color: AppColorStyles.black,
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: AppColorStyles.gray4, width: 1.5),

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
 import '../menu/menu_provider.dart';
-import '../../data/repository/user_repository_provider.dart';
 import 'widgets/companion_history_widget.dart';
 import 'widgets/companion_temperature_widget.dart';
 import 'widgets/profile_description_widget.dart';
@@ -71,25 +70,19 @@ class MyProfileScreen extends ConsumerWidget {
                       width: double.infinity,
                       height: 50,
                       child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
+                        onPressed: () async {
+                          await Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (_) => ProfileEditScreen(
                                 profileImageUrl: user.profileImageUrl,
                                 initialNickname: user.displayNickname,
                                 initialComment: user.comment,
-                                onSave: (nickname, comment) async {
-                                  final repository = ref.read(userRepositoryProvider);
-                                  await repository.editProfile(
-                                    nickname: nickname.isEmpty ? null : nickname,
-                                    comment: comment.isEmpty ? null : comment,
-                                  );
-                                  await ref.read(menuNotifierProvider.notifier).refresh();
-                                },
                               ),
                             ),
                           );
+                          // 프로필 수정 후 돌아오면 메뉴 상태 새로고침
+                          ref.read(menuNotifierProvider.notifier).refresh();
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFE6E6E6),
