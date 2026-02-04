@@ -1,5 +1,6 @@
 package com.mandarin.backend.ticket.service;
 
+import com.mandarin.backend.ticket.dto.MyTicketResponse;
 import com.mandarin.backend.ticket.entity.TicketVerification;
 import com.mandarin.backend.ticket.entity.TicketVerificationStatus;
 import com.mandarin.backend.ticket.entity.UserAttendance;
@@ -11,6 +12,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -55,6 +57,29 @@ public class TicketVerificationServiceImpl implements TicketVerificationService 
                 .orElseThrow(() -> new IllegalArgumentException("verification not found"));
         validateOwner(verification, requesterUserId);
         return verification;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MyTicketResponse getMyTicket(Long userId) {
+
+        List<UserAttendance> list = attendanceRepository.findMyTickets(userId);
+
+        List<MyTicketResponse.MyTicketItem> tickets = list.stream()
+                .map(ua -> MyTicketResponse.MyTicketItem.builder()
+                        .attendanceId(ua.getId())
+                        .verificationId(ua.getVerification().getVerificationId())
+                        .gameAt(ua.getGameAt())
+                        .stadium(ua.getStadium())
+                        .homeTeam(ua.getHomeTeam())
+                        .awayTeam(ua.getAwayTeam())
+                        .seat(ua.getSeat())
+                        .build())
+                .toList();
+
+        return MyTicketResponse.builder()
+                .tickets(tickets)
+                .build();
     }
 
     private void approveAndCreateAttendance(TicketVerification verification, VerificationResultCommand command) {
