@@ -18,6 +18,8 @@ public class CommentResponse {
     private final boolean likedByMe;
     private final OffsetDateTime createdAt;
     private final OffsetDateTime updatedAt;
+    private final OffsetDateTime editedAt;
+    private final boolean edited;
 
     private CommentResponse(
             Long commentId,
@@ -28,7 +30,9 @@ public class CommentResponse {
             int likeCount,
             boolean likedByMe,
             OffsetDateTime createdAt,
-            OffsetDateTime updatedAt
+            OffsetDateTime updatedAt,
+            OffsetDateTime editedAt,
+            boolean edited
     ) {
         this.commentId = commentId;
         this.postId = postId;
@@ -39,9 +43,15 @@ public class CommentResponse {
         this.likedByMe = likedByMe;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.editedAt = editedAt;
+        this.edited = edited;
     }
 
     public static CommentResponse of(Comment comment, AuthorSummaryResponse author, boolean likedByMe) {
+
+        OffsetDateTime editedAt = comment.getEditedAt();
+        boolean edited = editedAt != null;
+
         return new CommentResponse(
                 comment.getId(),
                 comment.getPostId(),
@@ -51,7 +61,9 @@ public class CommentResponse {
                 comment.getLikeCount(),
                 likedByMe,
                 comment.getCreatedAt(),
-                comment.getUpdatedAt()
+                comment.getUpdatedAt(),
+                editedAt,
+                edited
         );
     }
 }
