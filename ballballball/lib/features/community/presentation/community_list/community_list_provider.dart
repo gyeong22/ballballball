@@ -104,6 +104,27 @@ class CommunityListNotifier extends _$CommunityListNotifier {
     loadPosts(refresh: true);
   }
 
+  /// 백그라운드에서 조용히 갱신 (깜빡임 없음)
+  Future<void> silentRefresh() async {
+    if (state.isLoading || state.isLoadingMore) return;
+
+    try {
+      final result = await ref.read(communityUseCaseProvider).fetchPosts(
+        sort: _sortToApi(state.sort),
+        cursor: null,
+        size: _pageSize,
+      );
+
+      state = state.copyWith(
+        posts: result.posts,
+        nextCursor: result.nextCursor,
+        hasMore: result.hasMore,
+      );
+    } catch (_) {
+      // 조용히 실패
+    }
+  }
+
   Future<void> loadMore() async {
     if (!state.hasMore || state.isLoading || state.isLoadingMore) {
       return;
