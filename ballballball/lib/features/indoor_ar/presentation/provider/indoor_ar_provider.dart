@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../data/data_source/indoor_ar_data_source_provider.dart';
 import '../../data/dto/indoor_localize_request_dto.dart';
@@ -53,8 +54,10 @@ class IndoorArNotifier extends _$IndoorArNotifier {
   Future<void> localize(IndoorLocalizeRequestDto request) async {
     state = const IndoorArState.loading();
     try {
+      debugPrint('[IndoorAR] localize request=${request.toJson()}');
       final dataSource = ref.read(indoorArDataSourceProvider);
       final res = await dataSource.localize(request);
+      debugPrint('[IndoorAR] localize response=${res.toJson()}');
       final localizeEntity = IndoorArMapper.toLocalizeEntity(res);
       state = _mergeLoaded(localize: localizeEntity);
     } catch (e) {
@@ -72,6 +75,7 @@ class IndoorArNotifier extends _$IndoorArNotifier {
     state = const IndoorArState.loading();
     try {
       final dataSource = ref.read(indoorArDataSourceProvider);
+      debugPrint('[IndoorAR] localize request=${IndoorLocalizeRequestDto(mapId: 1, ocrResult: ocrResult, hint: hint, maxCandidates: maxCandidates).toJson()}');
       final localizeRes = await dataSource.localize(
         IndoorLocalizeRequestDto(
           mapId: 1,
@@ -80,6 +84,7 @@ class IndoorArNotifier extends _$IndoorArNotifier {
           maxCandidates: maxCandidates,
         ),
       );
+      debugPrint('[IndoorAR] localize response=${localizeRes.toJson()}');
       final localizeEntity = IndoorArMapper.toLocalizeEntity(localizeRes);
 
       if (localizeEntity.status != 'SUCCESS' ||
