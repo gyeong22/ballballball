@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../dutchpay/presentation/dutchpay_list/dutchpay_list_screen.dart';
+import '../../../menu/presentation/profile/user_profile_screen.dart';
 import '../../domain/entity/chat_room_entity.dart';
 import '../provider/chat_room_provider.dart';
 import 'join_requests_screen.dart';
@@ -66,7 +67,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
           // 참여자 목록 섹션
           _buildSection(
             title: '참여자 (${room.participantCount}명)',
-            child: _buildParticipantsList(room.participants),
+            child: _buildParticipantsList(context, room.participants),
           ),
 
           const SizedBox(height: 16),
@@ -182,7 +183,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
   }
 
   /// 참여자 목록
-  Widget _buildParticipantsList(List<ChatParticipant> participants) {
+  Widget _buildParticipantsList(BuildContext context, List<ChatParticipant> participants) {
     return Column(
       children: List.generate(participants.length, (index) {
         final participant = participants[index];
@@ -190,7 +191,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
 
         return Column(
           children: [
-            _buildParticipantTile(participant),
+            _buildParticipantTile(context, participant),
             if (!isLast)
               const Divider(
                 height: 1,
@@ -205,81 +206,95 @@ class CompanionSettingsScreen extends ConsumerWidget {
 
 
   /// 참여자 타일
-  Widget _buildParticipantTile(ChatParticipant participant) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          // 프로필 이미지
-          Container(
-            width: 48,
-            height: 48,
-            decoration: const BoxDecoration(
-              color: AppColorStyles.gray4,
-              shape: BoxShape.circle,
+  Widget _buildParticipantTile(BuildContext context, ChatParticipant participant) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => UserProfileScreen(
+              userId: int.tryParse(participant.id) ?? 0,
+              nickname: participant.nickname,
+              profileImageUrl: participant.profileImg,
             ),
-            child: participant.profileImg.isNotEmpty
-                ? ClipOval(
-                    child: Image.network(
-                      participant.profileImg,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.person,
-                        size: 24,
-                        color: AppColorStyles.gray2,
-                      ),
-                    ),
-                  )
-                : const Icon(
-                    Icons.person,
-                    size: 24,
-                    color: AppColorStyles.gray2,
-                  ),
           ),
-          const SizedBox(width: 12),
-
-          // 닉네임
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      participant.nickname,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: AppColorStyles.textPrimary,
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            // 프로필 이미지
+            Container(
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(
+                color: AppColorStyles.gray4,
+                shape: BoxShape.circle,
+              ),
+              child: participant.profileImg.isNotEmpty
+                  ? ClipOval(
+                      child: Image.network(
+                        participant.profileImg,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.person,
+                          size: 24,
+                          color: AppColorStyles.gray2,
+                        ),
                       ),
+                    )
+                  : const Icon(
+                      Icons.person,
+                      size: 24,
+                      color: AppColorStyles.gray2,
                     ),
-                    if (participant.isHost) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
+            ),
+            const SizedBox(width: 12),
+
+            // 닉네임
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        participant.nickname,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: AppColorStyles.textPrimary,
                         ),
-                        decoration: BoxDecoration(
-                          color: AppColorStyles.primary100,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Text(
-                          '방장',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColorStyles.white,
+                      ),
+                      if (participant.isHost) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColorStyles.primary100,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Text(
+                            '방장',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: AppColorStyles.white,
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
