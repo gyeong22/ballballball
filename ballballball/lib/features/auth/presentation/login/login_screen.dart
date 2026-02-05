@@ -142,6 +142,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 (route) => false,
               );
             },
+            onSkipLater: () {
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const MyApp()),
+                (route) => false,
+              );
+            },
           ),
         ),
         (route) => false,
