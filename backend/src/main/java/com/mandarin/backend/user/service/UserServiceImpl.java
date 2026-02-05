@@ -19,10 +19,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class UserServiceImpl implements UserService {
-    private static final String RESERVED_NICKNAME = "뽈뽈이";
+    private static final Set<String> RESERVED_NICKNAMES =
+            Set.of("뽈뽈이", "dohyun");
     private final TeamRepository teamRepository;
     private final UserRepository userRepository;
     private final JwtTokenProvider jwtTokenProvider;
@@ -85,7 +87,7 @@ public class UserServiceImpl implements UserService {
         if(nickname==null || nickname.isBlank()) {
             throw new IllegalArgumentException("닉네임을 입력해주세요.");
         }
-        if (RESERVED_NICKNAME.equals(nickname)) {
+        if (RESERVED_NICKNAMES.contains(nickname)) {
             throw new IllegalArgumentException("사용할 수 없는 닉네임입니다.");
         }
         if(nickname.length() < 2 || nickname.length() > 12) {
