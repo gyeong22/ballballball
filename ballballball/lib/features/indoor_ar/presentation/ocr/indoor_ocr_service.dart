@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import 'package:flutter/foundation.dart';
+import 'package:google_ml_kit/google_ml_kit.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../data/dto/indoor_localize_request_dto.dart';
@@ -15,13 +16,21 @@ class IndoorOcrService {
 
   final ImagePicker _picker;
   final TextRecognizer _recognizer;
+  final bool _saveSnapshots = true;
 
   Future<OcrResultDto?> captureAndRecognize() async {
     final picked = await _picker.pickImage(source: ImageSource.camera);
     if (picked == null) return null;
 
+    debugPrint('[IndoorOCR] camera image: ${picked.path}');
     final inputImage = InputImage.fromFilePath(picked.path);
     final recognized = await _recognizer.processImage(inputImage);
+    debugPrint('[IndoorOCR] rawText len=${recognized.text.length} '
+        'lines=${recognized.blocks.fold<int>(0, (acc, b) => acc + b.lines.length)}');
+
+    if (recognized.text.trim().isEmpty) {
+      return null;
+    }
 
     final lines = <OcrLineDto>[];
     for (final block in recognized.blocks) {
@@ -38,6 +47,7 @@ class IndoorOcrService {
                     width: rect.width.round(),
                     height: rect.height.round(),
                   ),
+            confidence: line.confidence,
           ),
         );
       }
@@ -54,10 +64,17 @@ class IndoorOcrService {
     final file = File(
         '${dir.path}/ocr_snapshot_${DateTime.now().millisecondsSinceEpoch}.png');
     await file.writeAsBytes(bytes);
+    debugPrint('[IndoorOCR] AR snapshot saved: ${file.path}');
 
     try {
       final inputImage = InputImage.fromFilePath(file.path);
       final recognized = await _recognizer.processImage(inputImage);
+      debugPrint('[IndoorOCR] rawText len=${recognized.text.length} '
+          'lines=${recognized.blocks.fold<int>(0, (acc, b) => acc + b.lines.length)}');
+
+      if (recognized.text.trim().isEmpty) {
+        return null;
+      }
 
       final lines = <OcrLineDto>[];
       for (final block in recognized.blocks) {
@@ -74,6 +91,7 @@ class IndoorOcrService {
                       width: rect.width.round(),
                       height: rect.height.round(),
                     ),
+              confidence: line.confidence,
             ),
           );
         }
@@ -84,7 +102,7 @@ class IndoorOcrService {
         lines: lines,
       );
     } finally {
-      if (await file.exists()) {
+      if (!_saveSnapshots && await file.exists()) {
         await file.delete();
       }
     }
