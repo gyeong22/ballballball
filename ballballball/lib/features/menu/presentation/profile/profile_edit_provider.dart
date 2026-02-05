@@ -2,7 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/providers/dio_provider.dart';
+import '../../../auth/data/profile_setup/data_source/profile_setup_data_source_impl.dart';
 import '../../../community/presentation/community_list/community_list_provider.dart';
+import '../../../companion/presentation/companion_list/companion_list_provider.dart';
 import '../../data/repository/user_repository_provider.dart';
 import '../menu/menu_provider.dart';
 import 'profile_edit_state.dart';
@@ -25,15 +28,91 @@ class ProfileEditNotifier extends _$ProfileEditNotifier {
   }
 
   void updateNickname(String value) {
-    state = state.copyWith(nickname: value);
+    final trimmed = value.trim();
+    final currentTrimmed = state.nickname.trim();
+
+    String? error;
+    if (trimmed.isNotEmpty && (trimmed.length < 2 || trimmed.length > 12)) {
+      error = '닉네임은 2~12자로 입력해주세요.';
+    }
+
+    // 닉네임이 실제로 변경된 경우에만 isNicknameChecked를 false로 리셋
+    state = state.copyWith(
+      nickname: value,
+      isNicknameChecked: trimmed == currentTrimmed ? state.isNicknameChecked : false,
+      errorMessage: error,
+    );
   }
 
   void updateComment(String value) {
     state = state.copyWith(comment: value);
   }
 
-  Future<bool> saveProfile() async {
+  Future<void> checkNickname(String initialNickname) async {
+    final nickname = state.nickname.trim();
+
+    // 닉네임이 비어있는 경우
+    if (nickname.isEmpty) {
+      state = state.copyWith(
+        isNicknameChecked: false,
+        errorMessage: '닉네임을 입력해주세요.',
+      );
+      return;
+    }
+
+    // 닉네임 길이 검증
+    if (nickname.length < 2 || nickname.length > 12) {
+      state = state.copyWith(
+        isNicknameChecked: false,
+        errorMessage: '닉네임은 2~12자로 입력해주세요.',
+      );
+      return;
+    }
+
+    // 원래 닉네임과 같으면 중복 체크 생략
+    if (nickname == initialNickname) {
+      state = state.copyWith(
+        isCheckingNickname: false,
+        isNicknameChecked: true,
+        errorMessage: null,
+      );
+      return;
+    }
+
+    // API 호출하여 중복 확인
+    state = state.copyWith(isCheckingNickname: true, errorMessage: null);
+    try {
+      final dataSource = ProfileSetupDataSourceImpl(ref.read(dioProvider));
+      final response = await dataSource.fetchNicknameAvailability(nickname);
+      final isAvailable = response.data.available;
+
+      state = state.copyWith(
+        isCheckingNickname: false,
+        isNicknameChecked: isAvailable,
+        errorMessage: isAvailable ? null : '이미 사용중인 닉네임입니다.',
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isCheckingNickname: false,
+        isNicknameChecked: false,
+        errorMessage: '닉네임 확인에 실패했습니다.',
+      );
+    }
+  }
+
+  Future<bool> saveProfile(String? initialNickname) async {
     if (state.isSaving) return false;
+
+    final currentNickname = state.nickname.trim();
+    final initial = initialNickname?.trim() ?? '';
+
+    // 닉네임이 실제로 변경되었는데 중복 확인을 안 한 경우
+    if (currentNickname.isNotEmpty && currentNickname != initial && !state.isNicknameChecked) {
+      state = state.copyWith(
+        errorMessage: '닉네임 중복 확인을 해주세요.',
+      );
+      return false;
+    }
 
     state = state.copyWith(isSaving: true, errorMessage: null, saveSuccess: false);
 
@@ -46,6 +125,7 @@ class ProfileEditNotifier extends _$ProfileEditNotifier {
 
       await ref.read(menuNotifierProvider.notifier).refresh();
       ref.read(communityListNotifierProvider.notifier).loadPosts(refresh: true);
+      ref.read(companionListNotifierProvider.notifier).refresh();
 
       state = state.copyWith(isSaving: false, saveSuccess: true);
       return true;

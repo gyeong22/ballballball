@@ -11,6 +11,8 @@ class ProfileEditState with _$ProfileEditState {
     String? localImagePath,
     @Default(false) bool isUploadingImage,
     @Default(false) bool isSaving,
+    @Default(false) bool isCheckingNickname,
+    @Default(false) bool isNicknameChecked,
     String? errorMessage,
     @Default(false) bool saveSuccess,
   }) = _ProfileEditState;
