@@ -255,7 +255,7 @@ class _RecommendationCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  companion.username,
+                  companion.nickname,
                   style: PretendardTextStyle.regular(
                     fontSize: 12,
                     color: AppColorStyles.gray2,
