@@ -16,19 +16,27 @@ class TicketListNotifier extends _$TicketListNotifier {
 
   /// 티켓 목록 로드
   Future<void> loadTickets() async {
+    print('🎫 [Provider] loadTickets 시작');
     state = const TicketListState.loading();
 
     try {
       final dataSource = ref.read(ticketDataSourceProvider);
+      print('🎫 [Provider] fetchMyTickets 호출');
       final response = await dataSource.fetchMyTickets();
+      print('🎫 [Provider] 응답 받음: ${response.tickets.length}개');
       final tickets = TicketMapper.toEntityList(response.tickets);
+      print('🎫 [Provider] 엔티티 변환 완료: ${tickets.length}개');
 
       if (tickets.isEmpty) {
+        print('🎫 [Provider] 티켓 없음 -> empty 상태');
         state = const TicketListState.empty();
       } else {
+        print('🎫 [Provider] 티켓 있음 -> loaded 상태');
         state = TicketListState.loaded(tickets: tickets);
       }
-    } catch (e) {
+    } catch (e, stack) {
+      print('🎫 [Provider] 에러 발생: $e');
+      print('🎫 [Provider] 스택: $stack');
       state = TicketListState.error(message: e.toString());
     }
   }
