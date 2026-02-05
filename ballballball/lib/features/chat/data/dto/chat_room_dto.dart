@@ -77,7 +77,7 @@ class ChatRoomMemberItemDto with _$ChatRoomMemberItemDto {
     int? lastReadMessageId,
     // 사용자 상세 정보
     String? nickname,
-    String? profileImage,
+    @JsonKey(name: 'profileImageUrl') String? profileImageUrl,
   }) = _ChatRoomMemberItemDto;
 
   factory ChatRoomMemberItemDto.fromJson(Map<String, dynamic> json) =>

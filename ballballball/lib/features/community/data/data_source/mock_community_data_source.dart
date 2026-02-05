@@ -712,31 +712,31 @@ class MockCommunityDataSource implements CommunityDataSource {
         return const CommunityUserDto(
           userId: 999,
           nickname: '야구러버',
-          profileImageUrl: 'https://picsum.photos/seed/user999/200',
+          profileImageKey: 'https://picsum.photos/seed/user999/200',
         );
       case 1:
         return const CommunityUserDto(
           userId: 1,
           nickname: 'mandarin',
-          profileImageUrl: 'https://picsum.photos/seed/user1/200',
+          profileImageKey: 'https://picsum.photos/seed/user1/200',
         );
       case 2:
         return const CommunityUserDto(
           userId: 2,
           nickname: 'homefan',
-          profileImageUrl: 'https://picsum.photos/seed/user2/200',
+          profileImageKey: 'https://picsum.photos/seed/user2/200',
         );
       case 3:
         return const CommunityUserDto(
           userId: 3,
           nickname: 'balllover',
-          profileImageUrl: 'https://picsum.photos/seed/user3/200',
+          profileImageKey: 'https://picsum.photos/seed/user3/200',
         );
       default:
         return CommunityUserDto(
           userId: userId,
           nickname: 'user$userId',
-          profileImageUrl: null,
+          profileImageKey: null,
         );
     }
   }

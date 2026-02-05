@@ -1030,7 +1030,8 @@ mixin _$ChatRoomMemberItemDto {
   String get status => throw _privateConstructorUsedError;
   int? get lastReadMessageId => throw _privateConstructorUsedError; // 사용자 상세 정보
   String? get nickname => throw _privateConstructorUsedError;
-  String? get profileImage => throw _privateConstructorUsedError;
+  @JsonKey(name: 'profileImageUrl')
+  String? get profileImageUrl => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -1050,7 +1051,7 @@ abstract class $ChatRoomMemberItemDtoCopyWith<$Res> {
       String status,
       int? lastReadMessageId,
       String? nickname,
-      String? profileImage});
+      @JsonKey(name: 'profileImageUrl') String? profileImageUrl});
 }
 
 /// @nodoc
@@ -1072,7 +1073,7 @@ class _$ChatRoomMemberItemDtoCopyWithImpl<$Res,
     Object? status = null,
     Object? lastReadMessageId = freezed,
     Object? nickname = freezed,
-    Object? profileImage = freezed,
+    Object? profileImageUrl = freezed,
   }) {
     return _then(_value.copyWith(
       userId: null == userId
@@ -1095,9 +1096,9 @@ class _$ChatRoomMemberItemDtoCopyWithImpl<$Res,
           ? _value.nickname
           : nickname // ignore: cast_nullable_to_non_nullable
               as String?,
-      profileImage: freezed == profileImage
-          ? _value.profileImage
-          : profileImage // ignore: cast_nullable_to_non_nullable
+      profileImageUrl: freezed == profileImageUrl
+          ? _value.profileImageUrl
+          : profileImageUrl // ignore: cast_nullable_to_non_nullable
               as String?,
     ) as $Val);
   }
@@ -1118,7 +1119,7 @@ abstract class _$$ChatRoomMemberItemDtoImplCopyWith<$Res>
       String status,
       int? lastReadMessageId,
       String? nickname,
-      String? profileImage});
+      @JsonKey(name: 'profileImageUrl') String? profileImageUrl});
 }
 
 /// @nodoc
@@ -1138,7 +1139,7 @@ class __$$ChatRoomMemberItemDtoImplCopyWithImpl<$Res>
     Object? status = null,
     Object? lastReadMessageId = freezed,
     Object? nickname = freezed,
-    Object? profileImage = freezed,
+    Object? profileImageUrl = freezed,
   }) {
     return _then(_$ChatRoomMemberItemDtoImpl(
       userId: null == userId
@@ -1161,9 +1162,9 @@ class __$$ChatRoomMemberItemDtoImplCopyWithImpl<$Res>
           ? _value.nickname
           : nickname // ignore: cast_nullable_to_non_nullable
               as String?,
-      profileImage: freezed == profileImage
-          ? _value.profileImage
-          : profileImage // ignore: cast_nullable_to_non_nullable
+      profileImageUrl: freezed == profileImageUrl
+          ? _value.profileImageUrl
+          : profileImageUrl // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
@@ -1178,7 +1179,7 @@ class _$ChatRoomMemberItemDtoImpl implements _ChatRoomMemberItemDto {
       required this.status,
       this.lastReadMessageId,
       this.nickname,
-      this.profileImage});
+      this.profileImageUrl});
 
   factory _$ChatRoomMemberItemDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$ChatRoomMemberItemDtoImplFromJson(json);
@@ -1195,11 +1196,12 @@ class _$ChatRoomMemberItemDtoImpl implements _ChatRoomMemberItemDto {
   @override
   final String? nickname;
   @override
-  final String? profileImage;
+  @JsonKey(name: 'profileImageUrl')
+  final String? profileImageUrl;
 
   @override
   String toString() {
-    return 'ChatRoomMemberItemDto(userId: $userId, role: $role, status: $status, lastReadMessageId: $lastReadMessageId, nickname: $nickname, profileImage: $profileImage)';
+    return 'ChatRoomMemberItemDto(userId: $userId, role: $role, status: $status, lastReadMessageId: $lastReadMessageId, nickname: $nickname, profileImageUrl: $profileImageUrl)';
   }
 
   @override
@@ -1214,14 +1216,14 @@ class _$ChatRoomMemberItemDtoImpl implements _ChatRoomMemberItemDto {
                 other.lastReadMessageId == lastReadMessageId) &&
             (identical(other.nickname, nickname) ||
                 other.nickname == nickname) &&
-            (identical(other.profileImage, profileImage) ||
-                other.profileImage == profileImage));
+            (identical(other.profileImageUrl, profileImageUrl) ||
+                other.profileImageUrl == profileImageUrl));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, userId, role, status,
-      lastReadMessageId, nickname, profileImage);
+      lastReadMessageId, nickname, profileImageUrl);
 
   @JsonKey(ignore: true)
   @override
@@ -1245,7 +1247,8 @@ abstract class _ChatRoomMemberItemDto implements ChatRoomMemberItemDto {
       required final String status,
       final int? lastReadMessageId,
       final String? nickname,
-      final String? profileImage}) = _$ChatRoomMemberItemDtoImpl;
+      @JsonKey(name: 'profileImageUrl') final String? profileImageUrl}) =
+  _$ChatRoomMemberItemDtoImpl;
 
   factory _ChatRoomMemberItemDto.fromJson(Map<String, dynamic> json) =
       _$ChatRoomMemberItemDtoImpl.fromJson;
@@ -1261,7 +1264,8 @@ abstract class _ChatRoomMemberItemDto implements ChatRoomMemberItemDto {
   @override // 사용자 상세 정보
   String? get nickname;
   @override
-  String? get profileImage;
+  @JsonKey(name: 'profileImageUrl')
+  String? get profileImageUrl;
   @override
   @JsonKey(ignore: true)
   _$$ChatRoomMemberItemDtoImplCopyWith<_$ChatRoomMemberItemDtoImpl>

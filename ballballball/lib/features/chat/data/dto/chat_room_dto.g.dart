@@ -105,7 +105,7 @@ _$ChatRoomMemberItemDtoImpl _$$ChatRoomMemberItemDtoImplFromJson(
       status: json['status'] as String,
       lastReadMessageId: (json['lastReadMessageId'] as num?)?.toInt(),
       nickname: json['nickname'] as String?,
-      profileImage: json['profileImage'] as String?,
+      profileImageUrl: json['profileImageUrl'] as String?,
     );
 
 Map<String, dynamic> _$$ChatRoomMemberItemDtoImplToJson(
@@ -116,7 +116,7 @@ Map<String, dynamic> _$$ChatRoomMemberItemDtoImplToJson(
       'status': instance.status,
       'lastReadMessageId': instance.lastReadMessageId,
       'nickname': instance.nickname,
-      'profileImage': instance.profileImage,
+      'profileImageUrl': instance.profileImageUrl,
     };
 
 _$CreateCompanionChatRoomRequestDtoImpl
