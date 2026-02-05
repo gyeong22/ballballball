@@ -96,6 +96,11 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
 
         profileEmbRepository.save(profileEmbedding);
 
+        if (userVec == null) {
+            log.warn("user embedding not found. userId={}, skipping profile embedding vector update", userId);
+            return;
+        }
+
         jdbcRepository.updateProfileEmbedding(companionId, VectorUtil.l2Normalize(userVec));
     }
 
