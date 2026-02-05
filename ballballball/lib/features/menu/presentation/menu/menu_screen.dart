@@ -110,35 +110,45 @@ class MenuScreen extends ConsumerWidget {
                   const SizedBox(height: 20),
                   // 로그아웃 버튼
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () async {
-                          // 로그아웃 처리
-                          await ref.read(authNotifierProvider.notifier).logout();
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    child: InkWell(
+                      onTap: () async {
+                        // 로그아웃 처리
+                        await ref.read(authNotifierProvider.notifier).logout();
 
-                          if (context.mounted) {
-                            // 화면 전환 (모든 route 제거)
-                            Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
-                              MaterialPageRoute(builder: (context) => const LoginScreen()),
-                              (route) => false,
-                            );
-                          }
-                        },
-                        child: const Text(
-                          '로그아웃',
-                          style: TextStyle(
-                            fontFamily: 'Pretendard',
-                            fontWeight: FontWeight.w500,
-                            fontSize: 16,
-                            color: Colors.red,
-                          ),
+                        if (context.mounted) {
+                          // 화면 전환 (모든 route 제거)
+                          Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                            MaterialPageRoute(builder: (context) => const LoginScreen()),
+                            (route) => false,
+                          );
+                        }
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.logout,
+                              color: AppColorStyles.gray2,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '로그아웃',
+                              style: TextStyle(
+                                fontFamily: 'Pretendard',
+                                fontWeight: FontWeight.w400,
+                                fontSize: 20,
+                                color: AppColorStyles.gray2,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 100), // 하단 여백
+                  const SizedBox(height: 100),
                 ],
               ),
             ),
