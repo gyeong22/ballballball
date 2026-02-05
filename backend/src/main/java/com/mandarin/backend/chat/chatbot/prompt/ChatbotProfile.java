@@ -1,5 +1,7 @@
 package com.mandarin.backend.chat.chatbot.prompt;
 
+import java.util.List;
+
 public final class ChatbotProfile {
     private ChatbotProfile() {}
 
@@ -11,6 +13,10 @@ public final class ChatbotProfile {
             return DEFAULT_BOT_NICKNAME;
         }
         return nickname.trim();
+    }
+
+    public static List<String> listBotNicknames() {
+        return List.of(DEFAULT_BOT_NICKNAME, DOHYUN_NICKNAME);
     }
 
     public static String developerPromptOverrideFor(String nickname) {
