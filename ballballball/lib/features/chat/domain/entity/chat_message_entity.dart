@@ -1,3 +1,9 @@
+/// 메시지 타입
+enum ChatMessageType {
+  text,
+  image,
+}
+
 /// 채팅 메시지 엔티티
 class ChatMessageEntity {
   final int id;
@@ -5,6 +11,7 @@ class ChatMessageEntity {
   final String senderName;
   final String senderProfileImg;
   final String content;
+  final ChatMessageType type;
   final DateTime createdAt;
   final bool isMe;
 
@@ -14,9 +21,13 @@ class ChatMessageEntity {
     required this.senderName,
     required this.senderProfileImg,
     required this.content,
+    this.type = ChatMessageType.text,
     required this.createdAt,
     required this.isMe,
   });
+
+  /// 이미지 메시지 여부
+  bool get isImage => type == ChatMessageType.image;
 
   /// 시간 표시 (오전/오후 HH:mm)
   String get timeDisplay {

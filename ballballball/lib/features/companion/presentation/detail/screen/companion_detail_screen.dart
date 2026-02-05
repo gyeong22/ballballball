@@ -226,7 +226,7 @@ class CompanionDetailScreen extends ConsumerWidget {
       builder: (context) => JoinRequestDialog(
         profileImg: companion.profileImg,
         title: companion.title,
-        hostNickname: companion.username,
+        hostNickname: companion.nickname ?? '호스트',
         currentParticipants: companion.currentParticipants,
         onJoin: (message) async {
           final success = await ref

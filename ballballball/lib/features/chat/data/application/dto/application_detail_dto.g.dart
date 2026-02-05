@@ -64,8 +64,8 @@ _$ApplicantUserDetailDtoImpl _$$ApplicantUserDetailDtoImplFromJson(
         Map<String, dynamic> json) =>
     _$ApplicantUserDetailDtoImpl(
       userId: (json['userId'] as num).toInt(),
-      nickname: json['username'] as String,
-      age: json['ageGroup'] as String,
+      nickname: json['nickname'] as String?,
+      age: json['ageRange'] as String?,
       gender: json['gender'] as String?,
       profileImage: json['profileImg'] as String?,
     );
@@ -74,8 +74,8 @@ Map<String, dynamic> _$$ApplicantUserDetailDtoImplToJson(
         _$ApplicantUserDetailDtoImpl instance) =>
     <String, dynamic>{
       'userId': instance.userId,
-      'username': instance.nickname,
-      'ageGroup': instance.age,
+      'nickname': instance.nickname,
+      'ageRange': instance.age,
       'gender': instance.gender,
       'profileImg': instance.profileImage,
     };

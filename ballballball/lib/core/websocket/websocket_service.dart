@@ -180,17 +180,36 @@ class WebSocketService {
     required int roomId,
     required String content,
     required int senderId,
+    String type = 'TEXT',
   }) {
     if (_stompClient == null || !_stompClient!.connected) {
       return;
     }
 
     final destination = '/app/chat/rooms/$roomId/messages';
-    final body = jsonEncode({'content': content, 'senderId': senderId});
+    final body = jsonEncode({
+      'content': content,
+      'senderId': senderId,
+      'type': type,
+    });
 
     _stompClient!.send(
       destination: destination,
       body: body,
+    );
+  }
+
+  /// 이미지 메시지 전송
+  void sendImageMessage({
+    required int roomId,
+    required String imageUrl,
+    required int senderId,
+  }) {
+    sendMessage(
+      roomId: roomId,
+      content: imageUrl,
+      senderId: senderId,
+      type: 'IMAGE',
     );
   }
 

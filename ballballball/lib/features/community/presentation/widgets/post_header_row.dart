@@ -7,7 +7,7 @@ import 'live_time_ago.dart';
 
 class PostHeaderRow extends StatelessWidget {
   final String nickname;
-  final String? profileImageUrl;
+  final String? profileImageKey;
   final DateTime createdAt;
   final bool isEdited;
   final double avatarRadius;
@@ -18,7 +18,7 @@ class PostHeaderRow extends StatelessWidget {
   const PostHeaderRow({
     super.key,
     required this.nickname,
-    required this.profileImageUrl,
+    required this.profileImageKey,
     required this.createdAt,
     this.isEdited = false,
     this.avatarRadius = 14,
@@ -32,7 +32,7 @@ class PostHeaderRow extends StatelessWidget {
     return Row(
       children: [
         CommunityUserAvatar(
-          imageUrl: profileImageUrl,
+          imageUrl: profileImageKey,
           radius: avatarRadius,
         ),
         SizedBox(width: avatarRadius <= 14 ? 8 : 10),

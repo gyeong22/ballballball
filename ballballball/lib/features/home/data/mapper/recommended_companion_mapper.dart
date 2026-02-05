@@ -15,9 +15,9 @@ class RecommendedCompanionMapper {
       maxParticipants: dto.maxParticipants,
       profileImg: dto.user.profileImg ?? '',
       userId: dto.user.userId.toString(),
-      username: dto.user.nickname,
-      ageGroup: dto.user.ageRange,
-      gender: dto.user.gender,
+      username: dto.user.nickname ?? '익명',
+      ageGroup: dto.user.ageRange ?? '미공개',
+      gender: dto.user.gender ?? '미공개',
       status: CompanionStatus.fromApiString(dto.status),
       matchingRate: dto.matchingRate,
     );

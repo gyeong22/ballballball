@@ -97,6 +97,7 @@ public class TicketVerificationController {
     // 유저별 내 티켓 목록 조회
     @GetMapping("/me")
     public ApiResponse<MyTicketResponse> getMyTicket(@AuthenticationPrincipal UserPrincipal principal) {
+        System.out.println("[TICKETS] principal userId=" + (principal != null ? principal.getUserId() : "null"));
         return ApiResponse.success(service.getMyTicket(principal.getUserId()));
     }
 

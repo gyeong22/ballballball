@@ -651,10 +651,9 @@ ApplicantUserDetailDto _$ApplicantUserDetailDtoFromJson(
 /// @nodoc
 mixin _$ApplicantUserDetailDto {
   int get userId => throw _privateConstructorUsedError;
-  @JsonKey(name: 'username')
-  String get nickname => throw _privateConstructorUsedError;
-  @JsonKey(name: 'ageGroup')
-  String get age => throw _privateConstructorUsedError;
+  String? get nickname => throw _privateConstructorUsedError;
+  @JsonKey(name: 'ageRange')
+  String? get age => throw _privateConstructorUsedError;
   String? get gender => throw _privateConstructorUsedError;
   @JsonKey(name: 'profileImg')
   String? get profileImage => throw _privateConstructorUsedError;
@@ -673,8 +672,8 @@ abstract class $ApplicantUserDetailDtoCopyWith<$Res> {
   @useResult
   $Res call(
       {int userId,
-      @JsonKey(name: 'username') String nickname,
-      @JsonKey(name: 'ageGroup') String age,
+      String? nickname,
+      @JsonKey(name: 'ageRange') String? age,
       String? gender,
       @JsonKey(name: 'profileImg') String? profileImage});
 }
@@ -694,8 +693,8 @@ class _$ApplicantUserDetailDtoCopyWithImpl<$Res,
   @override
   $Res call({
     Object? userId = null,
-    Object? nickname = null,
-    Object? age = null,
+    Object? nickname = freezed,
+    Object? age = freezed,
     Object? gender = freezed,
     Object? profileImage = freezed,
   }) {
@@ -704,14 +703,14 @@ class _$ApplicantUserDetailDtoCopyWithImpl<$Res,
           ? _value.userId
           : userId // ignore: cast_nullable_to_non_nullable
               as int,
-      nickname: null == nickname
+      nickname: freezed == nickname
           ? _value.nickname
           : nickname // ignore: cast_nullable_to_non_nullable
-              as String,
-      age: null == age
+              as String?,
+      age: freezed == age
           ? _value.age
           : age // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       gender: freezed == gender
           ? _value.gender
           : gender // ignore: cast_nullable_to_non_nullable
@@ -735,8 +734,8 @@ abstract class _$$ApplicantUserDetailDtoImplCopyWith<$Res>
   @useResult
   $Res call(
       {int userId,
-      @JsonKey(name: 'username') String nickname,
-      @JsonKey(name: 'ageGroup') String age,
+      String? nickname,
+      @JsonKey(name: 'ageRange') String? age,
       String? gender,
       @JsonKey(name: 'profileImg') String? profileImage});
 }
@@ -755,8 +754,8 @@ class __$$ApplicantUserDetailDtoImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? userId = null,
-    Object? nickname = null,
-    Object? age = null,
+    Object? nickname = freezed,
+    Object? age = freezed,
     Object? gender = freezed,
     Object? profileImage = freezed,
   }) {
@@ -765,14 +764,14 @@ class __$$ApplicantUserDetailDtoImplCopyWithImpl<$Res>
           ? _value.userId
           : userId // ignore: cast_nullable_to_non_nullable
               as int,
-      nickname: null == nickname
+      nickname: freezed == nickname
           ? _value.nickname
           : nickname // ignore: cast_nullable_to_non_nullable
-              as String,
-      age: null == age
+              as String?,
+      age: freezed == age
           ? _value.age
           : age // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       gender: freezed == gender
           ? _value.gender
           : gender // ignore: cast_nullable_to_non_nullable
@@ -790,8 +789,8 @@ class __$$ApplicantUserDetailDtoImplCopyWithImpl<$Res>
 class _$ApplicantUserDetailDtoImpl implements _ApplicantUserDetailDto {
   const _$ApplicantUserDetailDtoImpl(
       {required this.userId,
-      @JsonKey(name: 'username') required this.nickname,
-      @JsonKey(name: 'ageGroup') required this.age,
+      this.nickname,
+      @JsonKey(name: 'ageRange') this.age,
       this.gender,
       @JsonKey(name: 'profileImg') this.profileImage});
 
@@ -801,11 +800,10 @@ class _$ApplicantUserDetailDtoImpl implements _ApplicantUserDetailDto {
   @override
   final int userId;
   @override
-  @JsonKey(name: 'username')
-  final String nickname;
+  final String? nickname;
   @override
-  @JsonKey(name: 'ageGroup')
-  final String age;
+  @JsonKey(name: 'ageRange')
+  final String? age;
   @override
   final String? gender;
   @override
@@ -854,8 +852,8 @@ class _$ApplicantUserDetailDtoImpl implements _ApplicantUserDetailDto {
 abstract class _ApplicantUserDetailDto implements ApplicantUserDetailDto {
   const factory _ApplicantUserDetailDto(
           {required final int userId,
-          @JsonKey(name: 'username') required final String nickname,
-          @JsonKey(name: 'ageGroup') required final String age,
+          final String? nickname,
+          @JsonKey(name: 'ageRange') final String? age,
           final String? gender,
           @JsonKey(name: 'profileImg') final String? profileImage}) =
       _$ApplicantUserDetailDtoImpl;
@@ -866,11 +864,10 @@ abstract class _ApplicantUserDetailDto implements ApplicantUserDetailDto {
   @override
   int get userId;
   @override
-  @JsonKey(name: 'username')
-  String get nickname;
+  String? get nickname;
   @override
-  @JsonKey(name: 'ageGroup')
-  String get age;
+  @JsonKey(name: 'ageRange')
+  String? get age;
   @override
   String? get gender;
   @override

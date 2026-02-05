@@ -169,6 +169,70 @@ class ChatRoomNotifier extends _$ChatRoomNotifier {
     }
   }
 
+  /// 이미지 메시지 전송
+  Future<bool> sendImageMessage(String imageUrl) async {
+    // 빈 URL 무시
+    if (imageUrl.trim().isEmpty) return false;
+
+    // loaded 상태에서만 전송 가능
+    final loadedData = _getLoadedData();
+    if (loadedData == null) return false;
+
+    final (room, messages, isSending) = loadedData;
+
+    // 이미 전송 중이면 무시
+    if (isSending) return false;
+
+    // 현재 사용자 ID
+    final authNotifier = ref.read(authNotifierProvider.notifier);
+    final currentUserId = authNotifier.currentUserId;
+
+    if (currentUserId == null || _roomId == null) return false;
+
+    state = ChatRoomState.loaded(
+      room: room,
+      messages: messages,
+      isSending: true,
+    );
+
+    try {
+      // 낙관적 업데이트: 로컬에 이미지 메시지 먼저 추가
+      final tempMessage = ChatMessageEntity(
+        id: DateTime.now().millisecondsSinceEpoch,
+        senderId: currentUserId.toString(),
+        senderName: '나',
+        senderProfileImg: '',
+        content: imageUrl.trim(),
+        type: ChatMessageType.image,
+        createdAt: DateTime.now(),
+        isMe: true,
+      );
+
+      state = ChatRoomState.loaded(
+        room: room,
+        messages: [...messages, tempMessage],
+        isSending: false,
+      );
+
+      // WebSocket으로 이미지 메시지 전송
+      final wsManager = ref.read(webSocketManagerProvider.notifier);
+      wsManager.sendImageMessage(
+        roomId: _roomId!,
+        imageUrl: imageUrl.trim(),
+        senderId: currentUserId,
+      );
+
+      return true;
+    } catch (e) {
+      state = ChatRoomState.loaded(
+        room: room,
+        messages: messages,
+        isSending: false,
+      );
+      return false;
+    }
+  }
+
   /// 메시지 전송 (REST API fallback)
   Future<bool> sendMessageViaRest(String content) async {
     // 빈 메시지 무시
