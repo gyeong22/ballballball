@@ -5,6 +5,7 @@ import com.mandarin.backend.chat.dto.ChatRoomMemberListResponse;
 import com.mandarin.backend.chat.entity.ChatRoomMember;
 import com.mandarin.backend.chat.entity.ChatRoomMemberStatus;
 import com.mandarin.backend.chat.repository.ChatRoomMemberRepository;
+import com.mandarin.backend.common.s3.S3UrlResolver;
 import com.mandarin.backend.user.entity.User;
 import com.mandarin.backend.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,8 @@ public class ChatRoomMemberQueryService {
 
     private final ChatRoomMemberRepository chatRoomMemberRepository;
     private final UserRepository userRepository;
+
+    private final S3UrlResolver s3UrlResolver;
 
     @Transactional(readOnly = true)
     public ChatRoomMemberListResponse getApprovedMembers(Long roomId) {
@@ -42,7 +45,11 @@ public class ChatRoomMemberQueryService {
                 .map(m -> {
                     User user = userMap.get(m.getUserId());
                     String nickname = (user != null) ? user.getNickname() : null;
-                    String profileImageUrl = (user != null) ? user.getProfileImageKey() : null;
+                    String profileImageUrl = null;
+                    if (user != null) {
+                        String key = user.getProfileImageKey();
+                        profileImageUrl = (key == null || key.isBlank()) ? null : s3UrlResolver.toUrl(key);
+                    }
                     return new ChatRoomMemberListItemResponse(
                             m.getUserId(),
                             nickname,

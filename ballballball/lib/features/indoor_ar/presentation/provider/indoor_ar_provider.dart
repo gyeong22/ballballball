@@ -1,8 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../data/data_source/indoor_ar_data_source_provider.dart';
 import '../../data/dto/indoor_localize_request_dto.dart';
 import '../../data/dto/indoor_route_request_dto.dart';
 import '../../data/mapper/indoor_ar_mapper.dart';
+import '../../domain/entity/indoor_localize_entity.dart';
+import '../../domain/entity/indoor_poi_entity.dart';
+import '../../domain/entity/indoor_route_entity.dart';
 import 'indoor_ar_state.dart';
 
 part 'indoor_ar_provider.g.dart';
@@ -12,13 +16,50 @@ class IndoorArNotifier extends _$IndoorArNotifier {
   @override
   IndoorArState build() => const IndoorArState.initial();
 
-  Future<void> localize(IndoorLocalizeRequestDto request) async {
+  IndoorArState _mergeLoaded({
+    IndoorLocalizeEntity? localize,
+    IndoorRouteEntity? route,
+    List<IndoorPoiEntity>? pois,
+    int? mapId,
+  }) {
+    final prev = state;
+    if (prev is IndoorArLoaded) {
+      return IndoorArState.loaded(
+        localize: localize ?? prev.localize,
+        route: route ?? prev.route,
+        mapId: mapId ?? prev.mapId,
+        pois: pois ?? prev.pois,
+      );
+    }
+    return IndoorArState.loaded(
+      localize: localize,
+      route: route,
+      mapId: mapId,
+      pois: pois ?? const [],
+    );
+  }
+
+  Future<void> fetchPois({required int mapId, String? category}) async {
     state = const IndoorArState.loading();
     try {
       final dataSource = ref.read(indoorArDataSourceProvider);
+      final res = await dataSource.getPois(mapId, category: category);
+      final pois = IndoorArMapper.toPoiEntities(res);
+      state = _mergeLoaded(pois: pois, mapId: res.mapId);
+    } catch (e) {
+      state = IndoorArState.error(message: e.toString());
+    }
+  }
+
+  Future<void> localize(IndoorLocalizeRequestDto request) async {
+    state = const IndoorArState.loading();
+    try {
+      debugPrint('[IndoorAR] localize request=${request.toJson()}');
+      final dataSource = ref.read(indoorArDataSourceProvider);
       final res = await dataSource.localize(request);
+      debugPrint('[IndoorAR] localize response=${res.toJson()}');
       final localizeEntity = IndoorArMapper.toLocalizeEntity(res);
-      state = IndoorArState.loaded(localize: localizeEntity);
+      state = _mergeLoaded(localize: localizeEntity);
     } catch (e) {
       state = IndoorArState.error(message: e.toString());
     }
@@ -34,6 +75,7 @@ class IndoorArNotifier extends _$IndoorArNotifier {
     state = const IndoorArState.loading();
     try {
       final dataSource = ref.read(indoorArDataSourceProvider);
+      debugPrint('[IndoorAR] localize request=${IndoorLocalizeRequestDto(mapId: 1, ocrResult: ocrResult, hint: hint, maxCandidates: maxCandidates).toJson()}');
       final localizeRes = await dataSource.localize(
         IndoorLocalizeRequestDto(
           mapId: 1,
@@ -42,11 +84,12 @@ class IndoorArNotifier extends _$IndoorArNotifier {
           maxCandidates: maxCandidates,
         ),
       );
+      debugPrint('[IndoorAR] localize response=${localizeRes.toJson()}');
       final localizeEntity = IndoorArMapper.toLocalizeEntity(localizeRes);
 
       if (localizeEntity.status != 'SUCCESS' ||
           localizeEntity.best == null) {
-        state = IndoorArState.loaded(localize: localizeEntity);
+        state = _mergeLoaded(localize: localizeEntity);
         return;
       }
 
@@ -60,7 +103,7 @@ class IndoorArNotifier extends _$IndoorArNotifier {
         ),
       );
       final routeEntity = IndoorArMapper.toRouteEntity(routeRes);
-      state = IndoorArState.loaded(
+      state = _mergeLoaded(
         localize: localizeEntity,
         route: routeEntity,
       );
@@ -75,7 +118,7 @@ class IndoorArNotifier extends _$IndoorArNotifier {
       final dataSource = ref.read(indoorArDataSourceProvider);
       final res = await dataSource.createRoute(request);
       final routeEntity = IndoorArMapper.toRouteEntity(res);
-      state = IndoorArState.loaded(route: routeEntity);
+      state = _mergeLoaded(route: routeEntity);
     } catch (e) {
       state = IndoorArState.error(message: e.toString());
     }

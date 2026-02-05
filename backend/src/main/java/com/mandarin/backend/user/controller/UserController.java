@@ -41,10 +41,18 @@ public class UserController {
         return ApiResponse.success("PROFILE_UPDATED", userService.completeOnboarding(principal.getUserId(), req));
     }
 
+    // 내가 보는 프로필
     @GetMapping("/me")
     public ApiResponse<UserResponse> getMyProfile(@AuthenticationPrincipal UserPrincipal principal){
         Long userId = principal.getUserId();
-        return ApiResponse.success(userService.getMyProfile(userId));
+        return ApiResponse.success(userService.getProfile(userId, userId));
+    }
+
+    // 남이 보는 프로필
+    @GetMapping("/{userId}")
+    public ApiResponse<UserResponse> getUserProfile(@PathVariable Long userId,
+                                                    @AuthenticationPrincipal UserPrincipal principal) {
+        return ApiResponse.success(userService.getProfile(principal.getUserId(), userId));
     }
 
     @PatchMapping(value = "/me")

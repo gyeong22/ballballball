@@ -1,5 +1,6 @@
 package com.mandarin.backend.community.service;
 
+import com.mandarin.backend.common.s3.S3UrlResolver;
 import com.mandarin.backend.community.dto.*;
 import com.mandarin.backend.community.entity.*;
 import com.mandarin.backend.community.repository.CommentLikeRepository;
@@ -25,6 +26,7 @@ public class CommentServiceImpl implements CommentService {
     private final PostStatsRepository postStatsRepository;
     private final UserRepository userRepository;
     private final CommentLikeRepository commentLikeRepository;
+    private final S3UrlResolver s3UrlResolver;
     // 알람
     private final NotificationProducer notificationProducer;
 
@@ -33,13 +35,14 @@ public class CommentServiceImpl implements CommentService {
             PostRepository postRepository,
             PostStatsRepository postStatsRepository,
             UserRepository userRepository,
-            CommentLikeRepository commentLikeRepository, NotificationProducer notificationProducer
+            CommentLikeRepository commentLikeRepository, S3UrlResolver s3UrlResolver, NotificationProducer notificationProducer
     ) {
         this.commentRepository = commentRepository;
         this.postRepository = postRepository;
         this.postStatsRepository = postStatsRepository;
         this.userRepository = userRepository;
         this.commentLikeRepository = commentLikeRepository;
+        this.s3UrlResolver = s3UrlResolver;
         this.notificationProducer = notificationProducer;
     }
 
@@ -136,11 +139,12 @@ public class CommentServiceImpl implements CommentService {
     private AuthorSummaryResponse loadAuthor(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("USER_NOT_FOUND"));
+        String profileImageUrl=s3UrlResolver.toUrl(user.getProfileImageKey());
         UserSummaryResponse summary = UserSummaryResponse.builder()
                 .userId(user.getUserId())
-                .profileImg(user.getProfileImageKey())
+                .profileImg(profileImageUrl)
                 .nickname(user.getNickname())
-                .ageRange(null)
+                .ageRange(null)                
                 .gender(null)
                 .build();
         return AuthorSummaryResponse.from(summary);
@@ -154,9 +158,10 @@ public class CommentServiceImpl implements CommentService {
         List<User> users = userRepository.findAllById(uniqueIds);
 
         for (User user : users) {
+            String profileImageUrl=s3UrlResolver.toUrl(user.getProfileImageKey());
             UserSummaryResponse summary = UserSummaryResponse.builder()
                     .userId(user.getUserId())
-                    .profileImg(user.getProfileImageKey())
+                    .profileImg(profileImageUrl)
                     .nickname(user.getNickname())
                     .ageRange(null)
                     .gender(null)

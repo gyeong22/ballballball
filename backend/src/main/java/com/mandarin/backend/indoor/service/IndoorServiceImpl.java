@@ -154,15 +154,15 @@ public class IndoorServiceImpl implements IndoorService {
                 .landmarks(items)
                 .build();
     }
-
     @Transactional(readOnly = true)
     @Override
     public IndoorLocalizeResponse localize(IndoorLocalizeRequest request) {
-        // 1) map 존재 여부 확인
+        log.info("[IndoorLocalize] mapId={}, ocrResult={}", request.getMapId(), request.getOcrResult());
+
         IndoorMap map = indoorMapRepository.findById(request.getMapId())
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 map입니다."));
 
-        // 2) OCR lines 추출 + confidence 필터
+        // 1) OCR 텍스트 추출
         List<OcrLine> ocrLines = getOcrLines(request);
         double confThreshold = 0.6;
         List<OcrLine> filteredLines = ocrLines.stream()
@@ -177,53 +177,85 @@ public class IndoorServiceImpl implements IndoorService {
                     .build();
         }
 
-        // 3) OCR 텍스트 정규화 (여러 변형 생성)
-        List<OcrToken> ocrTokens = buildOcrTokens(filteredLines);
+        // 2) 각 OCR 줄마다 원본으로 DB 검색
+        List<CandidateScore> allCandidates = new ArrayList<>();
 
-        // 4) OCR 랜드마크 조회 (OCR 전용)
-        List<IndoorLandmark> landmarks = indoorLandmarkRepository.findLandmarksNative(
-                request.getMapId(), false, true, null, 1000, 0
-        );
+        for (OcrLine line : filteredLines) {
+            // ✅ 기본 전처리만 (trim만)
+            String queryText = line.text.trim();
+            if (queryText.isBlank()) {
+                continue;
+            }
 
-        // 4-1) 힌트 필터
-        boolean usedHint = request.getHint() != null
-                && request.getHint().getX() != null
-                && request.getHint().getY() != null;
-        double hintRadius = usedHint
-                ? (request.getHint().getRadiusMeters() != null ? request.getHint().getRadiusMeters() : 25.0)
-                : 0.0;
+            // DB에서 유사도 계산 (원본 기준)
+            List<IndoorLandmarkSimilarityRepository> views =
+                    indoorLandmarkRepository.findLandmarksBySimilarity(
+                            request.getMapId(), queryText, 1000
+                    );
 
-        int beforeHint = landmarks.size();
-        if (usedHint) {
-            double hx = request.getHint().getX();
-            double hy = request.getHint().getY();
-            double r = hintRadius;
-            landmarks = landmarks.stream()
-                    .filter(l -> dist(l.getX(), l.getY(), hx, hy) <= r)
-                    .toList();
-        }
+            // 패턴 보너스는 정규화 버전으로 계산
+            String normalized = normalizeText(queryText);
+            double bonus = calculatePatternBonus(normalized);
 
-        if (usedHint && beforeHint > 0 && landmarks.isEmpty()) {
-            return IndoorLocalizeResponse.builder()
-                    .status(IndoorLocalizeStatus.FAIL)
-                    .reason(IndoorLocalizeReason.OUT_OF_HINT_RADIUS)
-                    .build();
-        }
+            // OCR confidence 가중치
+            double confWeight = line.confidence == null ? 1.0 : (0.5 + 0.5 * line.confidence);
 
-        // 5) 랜드마크별 점수 계산
-        List<CandidateScore> scored = new ArrayList<>();
-        for (IndoorLandmark lm : landmarks) {
-            double score = scoreLandmark(lm, ocrTokens);
-            if (score > 0.0) {
-                scored.add(new CandidateScore(lm, score));
+            for (IndoorLandmarkSimilarityRepository v : views) {
+                double dbSimilarity = v.getSimilarity() == null ? 0.0 : v.getSimilarity();
+                double finalScore = dbSimilarity * confWeight + bonus;
+                allCandidates.add(new CandidateScore(toIndoorLandmark(v), finalScore));
             }
         }
 
-        // 6) 최고 점수 선택
-        scored.sort((a, b) -> Double.compare(b.score, a.score));
+        if (allCandidates.isEmpty()) {
+            return IndoorLocalizeResponse.builder()
+                    .status(IndoorLocalizeStatus.FAIL)
+                    .reason(IndoorLocalizeReason.NO_MATCH)
+                    .build();
+        }
 
-        int maxCandidates = request.getMaxCandidates() != null ? request.getMaxCandidates() : 3;
-        List<CandidateScore> top = scored.stream().limit(maxCandidates).toList();
+        // 3) 힌트 필터링
+        boolean usedHint = request.getHint() != null
+                && request.getHint().getX() != null
+                && request.getHint().getY() != null;
+
+        if (usedHint) {
+            double hx = request.getHint().getX();
+            double hy = request.getHint().getY();
+            double hintRadius = request.getHint().getRadiusMeters() != null
+                    ? request.getHint().getRadiusMeters() : 25.0;
+
+            int beforeHint = allCandidates.size();
+            allCandidates = allCandidates.stream()
+                    .filter(c -> dist(c.landmark.getX(), c.landmark.getY(), hx, hy) <= hintRadius)
+                    .toList();
+
+            if (beforeHint > 0 && allCandidates.isEmpty()) {
+                return IndoorLocalizeResponse.builder()
+                        .status(IndoorLocalizeStatus.FAIL)
+                        .reason(IndoorLocalizeReason.OUT_OF_HINT_RADIUS)
+                        .build();
+            }
+        }
+
+        // 4) 점수 정렬 및 중복 제거
+        Map<Long, CandidateScore> bestByLandmark = new HashMap<>();
+        for (CandidateScore c : allCandidates) {
+            Long lmId = c.landmark.getLandmarkId();
+            if (!bestByLandmark.containsKey(lmId) || c.score > bestByLandmark.get(lmId).score) {
+                bestByLandmark.put(lmId, c);
+            }
+        }
+
+        List<CandidateScore> uniqueCandidates = new ArrayList<>(bestByLandmark.values());
+        uniqueCandidates.sort((a, b) -> Double.compare(b.score, a.score));
+
+        // 5) 상위 후보 선택
+        int maxCandidates = request.getMaxCandidates() != null
+                ? request.getMaxCandidates() : 3;
+        List<CandidateScore> top = uniqueCandidates.stream()
+                .limit(maxCandidates)
+                .toList();
 
         if (top.isEmpty()) {
             return IndoorLocalizeResponse.builder()
@@ -232,9 +264,9 @@ public class IndoorServiceImpl implements IndoorService {
                     .build();
         }
 
-        // 7) threshold 적용 → matched / unmatched
-        double successThreshold = 0.75;
-        double ambiguousDelta = 0.05;
+        // 6) threshold 적용
+        double successThreshold = 0.3;
+        double ambiguousDelta = 0.1;
 
         CandidateScore best = top.get(0);
         if (best.score < successThreshold) {
@@ -244,29 +276,185 @@ public class IndoorServiceImpl implements IndoorService {
                     .build();
         }
 
-        boolean ambiguous = top.size() > 1 && (best.score - top.get(1).score) <= ambiguousDelta;
+        // 7) ambiguous 판단
+        boolean ambiguous = top.size() > 1
+                && (best.score - top.get(1).score) <= ambiguousDelta;
 
         List<IndoorLocalizeCandidate> candidates = top.stream()
-                .map(c -> toLocalizeCandidate(c))
+                .map(this::toLocalizeCandidate)
                 .toList();
 
         if (ambiguous) {
             return IndoorLocalizeResponse.builder()
                     .status(IndoorLocalizeStatus.AMBIGUOUS)
                     .candidates(candidates)
-                    .reason(IndoorLocalizeReason.IMAGE_KEY_DUPLICATE)
+                    .reason(IndoorLocalizeReason.MULTIPLE_SIMILAR_MATCHES)
                     .build();
         }
 
         IndoorLocalizeBest bestDto = toLocalizeBest(best);
 
-        // 8) response 반환
         return IndoorLocalizeResponse.builder()
                 .status(IndoorLocalizeStatus.SUCCESS)
                 .best(bestDto)
                 .candidates(candidates)
                 .build();
     }
+
+    /**
+     * 랜드마크 형태 패턴에 따른 보너스 점수
+     * OCR 원본을 정규화한 버전으로 패턴 매칭
+     */
+    private double calculatePatternBonus(String normalized) {
+        if (normalized == null || normalized.isBlank()) {
+            return 0.0;
+        }
+
+        // ✅ 숫자+HO 패턴 (예: 301HO, 205HO - 정규화 후)
+        if (normalized.matches("\\d+HO")) {
+            return 0.15;
+        }
+
+        // ✅ 게이트 패턴 (예: GATE3, G12)
+        if (normalized.matches("(GATE|G)\\d+")) {
+            return 0.12;
+        }
+
+        // ✅ 순수 숫자 (짧으면서 위치일 가능성)
+        if (normalized.matches("\\d{1,4}")) {
+            return 0.1;
+        }
+
+        // ✅ 알파벳+숫자 조합 (예: A101, B205)
+        if (normalized.matches("[A-Z]\\d+")) {
+            return 0.1;
+        }
+
+        // ✅ 긴 텍스트는 페널티 (안내문일 가능성)
+        if (normalized.length() > 15) {
+            return -0.05;
+        }
+
+        return 0.0;
+    }
+
+//    @Transactional(readOnly = true)
+//    @Override
+//    public IndoorLocalizeResponse localize(IndoorLocalizeRequest request) {
+//        log.info("[IndoorLocalize] mapId={}, ocrResult={}", request.getMapId(), request.getOcrResult());
+//        // 1) map 존재 여부 확인
+//        IndoorMap map = indoorMapRepository.findById(request.getMapId())
+//                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 map입니다."));
+//
+//        // 2) OCR lines 추출 + confidence 필터
+//        List<OcrLine> ocrLines = getOcrLines(request);
+//        double confThreshold = 0.6;
+//        List<OcrLine> filteredLines = ocrLines.stream()
+//                .filter(l -> l.text != null && !l.text.isBlank())
+//                .filter(l -> l.confidence == null || l.confidence >= confThreshold)
+//                .toList();
+//
+//        if (filteredLines.isEmpty()) {
+//            return IndoorLocalizeResponse.builder()
+//                    .status(IndoorLocalizeStatus.FAIL)
+//                    .reason(IndoorLocalizeReason.NO_MATCH)
+//                    .build();
+//        }
+//
+//        // 3) OCR 텍스트 정규화 (여러 변형 생성)
+//        String queryText = pickBestOcrText(filteredLines);
+//        if (queryText == null || queryText.isBlank()) {
+//            return IndoorLocalizeResponse.builder()
+//                    .status(IndoorLocalizeStatus.FAIL)
+//                    .reason(IndoorLocalizeReason.NO_MATCH)
+//                    .build();
+//        }
+//
+//        List<IndoorLandmarkSimilarityRepository> views = indoorLandmarkRepository.findLandmarksBySimilarity(
+//                request.getMapId(), queryText, 1000
+//        );
+//
+//        // 4-1) 힌트 필터
+//        boolean usedHint = request.getHint() != null
+//                && request.getHint().getX() != null
+//                && request.getHint().getY() != null;
+//        double hintRadius = usedHint
+//                ? (request.getHint().getRadiusMeters() != null ? request.getHint().getRadiusMeters() : 25.0)
+//                : 0.0;
+//
+//        int beforeHint = views.size();
+//        if (usedHint) {
+//            double hx = request.getHint().getX();
+//            double hy = request.getHint().getY();
+//            double r = hintRadius;
+//            views = views.stream()
+//                    .filter(v -> dist(v.getX(), v.getY(), hx, hy) <= r)
+//                    .toList();
+//        }
+//
+//        if (usedHint && beforeHint > 0 && views.isEmpty()) {
+//            return IndoorLocalizeResponse.builder()
+//                    .status(IndoorLocalizeStatus.FAIL)
+//                    .reason(IndoorLocalizeReason.OUT_OF_HINT_RADIUS)
+//                    .build();
+//        }
+//
+//        // 5) 랜드마크별 점수 계산
+//        List<CandidateScore> scored = views.stream()
+//                .map(v -> new CandidateScore(
+//                        toIndoorLandmark(v),
+//                        v.getSimilarity() == null ? 0.0 : v.getSimilarity()
+//                ))
+//                .toList();
+//
+//        // 6) 최고 점수 선택
+//        scored.sort((a, b) -> Double.compare(b.score, a.score));
+//
+//        int maxCandidates = request.getMaxCandidates() != null ? request.getMaxCandidates() : 3;
+//        List<CandidateScore> top = scored.stream().limit(maxCandidates).toList();
+//
+//        if (top.isEmpty()) {
+//            return IndoorLocalizeResponse.builder()
+//                    .status(IndoorLocalizeStatus.FAIL)
+//                    .reason(IndoorLocalizeReason.NO_MATCH)
+//                    .build();
+//        }
+//
+//        // 7) threshold 적용 → matched / unmatched
+//        double successThreshold = 0.3;
+//        double ambiguousDelta = 0.1;
+//
+//        CandidateScore best = top.get(0);
+//        if (best.score < successThreshold) {
+//            return IndoorLocalizeResponse.builder()
+//                    .status(IndoorLocalizeStatus.FAIL)
+//                    .reason(IndoorLocalizeReason.LOW_CONFIDENCE)
+//                    .build();
+//        }
+//
+//        boolean ambiguous = top.size() > 1 && (best.score - top.get(1).score) <= ambiguousDelta;
+//
+//        List<IndoorLocalizeCandidate> candidates = top.stream()
+//                .map(c -> toLocalizeCandidate(c))
+//                .toList();
+//
+//        if (ambiguous) {
+//            return IndoorLocalizeResponse.builder()
+//                    .status(IndoorLocalizeStatus.AMBIGUOUS)
+//                    .candidates(candidates)
+//                    .reason(IndoorLocalizeReason.IMAGE_KEY_DUPLICATE)
+//                    .build();
+//        }
+//
+//        IndoorLocalizeBest bestDto = toLocalizeBest(best);
+//
+//        // 8) response 반환
+//        return IndoorLocalizeResponse.builder()
+//                .status(IndoorLocalizeStatus.SUCCESS)
+//                .best(bestDto)
+//                .candidates(candidates)
+//                .build();
+//    }
 
     @Transactional(readOnly = true)
     @Override
@@ -467,78 +655,84 @@ public class IndoorServiceImpl implements IndoorService {
         return List.of(new OcrLine(raw, 1.0));
     }
 
-    private List<OcrToken> buildOcrTokens(List<OcrLine> lines) {
-        List<OcrToken> tokens = new ArrayList<>();
-        for (OcrLine line : lines) {
-            Set<String> variants = buildTextVariants(line.text);
-            tokens.add(new OcrToken(variants, line.confidence));
-        }
-        return tokens;
-    }
+//    private List<OcrToken> buildOcrTokens(List<OcrLine> lines) {
+//        List<OcrToken> tokens = new ArrayList<>();
+//        for (OcrLine line : lines) {
+//            Set<String> variants = buildTextVariants(line.text);
+//            tokens.add(new OcrToken(variants, line.confidence));
+//        }
+//        return tokens;
+//    }
+//
+//    private double scoreLandmark(IndoorLandmark lm, List<OcrToken> tokens) {
+//        Set<String> lmVariants = new HashSet<>();
+//        lmVariants.addAll(buildTextVariants(lm.getCanonicalText()));
+//        for (String a : parseAliases(lm.getAliases())) {
+//            lmVariants.addAll(buildTextVariants(a));
+//        }
+//
+//        double best = 0.0;
+//        Double bestConf = null;
+//        for (OcrToken t : tokens) {
+//            for (String o : t.variants) {
+//                for (String l : lmVariants) {
+//                    double s = matchScore(o, l);
+//                    if (s > best) {
+//                        best = s;
+//                        bestConf = t.confidence;
+//                    }
+//                }
+//            }
+//        }
+//
+//        if (best <= 0.0) return 0.0;
+//        double confWeight = bestConf == null ? 1.0 : (0.5 + 0.5 * bestConf);
+//        return best * confWeight;
+//    }
 
-    private double scoreLandmark(IndoorLandmark lm, List<OcrToken> tokens) {
-        Set<String> lmVariants = new HashSet<>();
-        lmVariants.addAll(buildTextVariants(lm.getCanonicalText()));
-        for (String a : parseAliases(lm.getAliases())) {
-            lmVariants.addAll(buildTextVariants(a));
-        }
+//    private double matchScore(String ocr, String lm) {
+//        if (ocr == null || lm == null) return 0.0;
+//        if (ocr.equals(lm)) return 1.0;
+//        if (ocr.contains(lm) || lm.contains(ocr)) return 0.8;
+//        return 0.0;
+//    }
 
-        double best = 0.0;
-        Double bestConf = null;
-        for (OcrToken t : tokens) {
-            for (String o : t.variants) {
-                for (String l : lmVariants) {
-                    double s = matchScore(o, l);
-                    if (s > best) {
-                        best = s;
-                        bestConf = t.confidence;
-                    }
-                }
+//    private Set<String> buildTextVariants(String text) {
+//        Set<String> variants = new HashSet<>();
+//        if (text == null) return variants;
+//        String trimmed = text.trim();
+//        if (trimmed.isEmpty()) return variants;
+//
+//        variants.add(trimmed);
+//        String normalized = normalizeText(trimmed);
+//        variants.add(normalized);
+//
+//        // 숫자+호 처리
+//        if (normalized.endsWith("HO")) {
+//            variants.add(normalized.replace("HO", ""));
+//        }
+//        if (normalized.matches("\\d+")) {
+//            variants.add(normalized + "HO");
+//        }
+//        return variants;
+//    }
+
+    private String pickBestOcrText(List<OcrLine> lines) {
+        if (lines == null || lines.isEmpty()) return null;
+        String best = null;
+        int bestLen = -1;
+        for (OcrLine l : lines) {
+            if (l == null || l.text == null) continue;
+            String t = l.text.trim();
+            if (t.isEmpty()) continue;
+            int len = t.length();
+            if (len > bestLen) {
+                bestLen = len;
+                best = t;
             }
         }
-
-        if (best <= 0.0) return 0.0;
-        double confWeight = bestConf == null ? 1.0 : (0.5 + 0.5 * bestConf);
-        return best * confWeight;
+        return best;
     }
-
-    private double matchScore(String ocr, String lm) {
-        if (ocr == null || lm == null) return 0.0;
-        if (ocr.equals(lm)) return 1.0;
-        if (ocr.contains(lm) || lm.contains(ocr)) return 0.8;
-        return 0.0;
-    }
-
-    private Set<String> buildTextVariants(String text) {
-        Set<String> variants = new HashSet<>();
-        if (text == null) return variants;
-        String trimmed = text.trim();
-        if (trimmed.isEmpty()) return variants;
-
-        variants.add(trimmed);
-        String normalized = normalizeText(trimmed);
-        variants.add(normalized);
-
-        // 숫자+호 처리
-        if (normalized.endsWith("HO")) {
-            variants.add(normalized.replace("HO", ""));
-        }
-        if (normalized.matches("\\d+")) {
-            variants.add(normalized + "HO");
-        }
-        return variants;
-    }
-
-    /*
-    private String normalizeText(String text) {
-        String upper = text.toUpperCase();
-        upper = upper.replaceAll("\\s+", "");
-        upper = upper.replaceAll("[^0-9A-Z가-힣]", "");
-        upper = upper.replace("호", "HO");
-        return upper;
-    }
-
-    */
 
     private String normalizeText(String text) {
         String upper = text.toUpperCase();
@@ -571,6 +765,20 @@ public class IndoorServiceImpl implements IndoorService {
                 .y(lm.getY())
                 .yawDeg(lm.getYawDeg())
                 .score(c.score)
+                .build();
+    }
+
+    private IndoorLandmark toIndoorLandmark(IndoorLandmarkSimilarityRepository v) {
+        return IndoorLandmark.builder()
+                .landmarkId(v.getLandmarkId())
+                .mapId(v.getMapId())
+                .canonicalText(v.getCanonicalText())
+                .aliases(v.getAliases())
+                .x(v.getX())
+                .y(v.getY())
+                .priority(v.getPriority() == null ? 0 : v.getPriority())
+                .imageKey(v.getImageKey())
+                .yawDeg(v.getYawDeg())
                 .build();
     }
 
@@ -714,10 +922,23 @@ public class IndoorServiceImpl implements IndoorService {
 
     private List<IndoorPoint> buildTurnPolyline(IndoorNode startNode, List<IndoorNode> nodePath, IndoorPoi destination) {
         List<IndoorPoint> turnPolyline = new ArrayList<>();
-        turnPolyline.add(new IndoorPoint(startNode.getX(), startNode.getY()));
+
+        boolean skipFirst = startNode != null
+                && nodePath != null
+                && !nodePath.isEmpty()
+                && startNode.getNodeId() != null
+                && startNode.getNodeId().equals(nodePath.get(0).getNodeId());
+
+        // 출발지
+        if (!skipFirst) {
+            turnPolyline.add(new IndoorPoint(startNode.getX(), startNode.getY()));
+        }
+
         for (IndoorNode n : nodePath) {
             turnPolyline.add(new IndoorPoint(n.getX(), n.getY()));
         }
+
+        // 목적지
         turnPolyline.add(new IndoorPoint(destination.getX(), destination.getY()));
         return turnPolyline;
     }
@@ -740,15 +961,15 @@ public class IndoorServiceImpl implements IndoorService {
         }
     }
 
-    private static class OcrToken {
-        private final Set<String> variants;
-        private final Double confidence;
-
-        private OcrToken(Set<String> variants, Double confidence) {
-            this.variants = variants;
-            this.confidence = confidence;
-        }
-    }
+//    private static class OcrToken {
+//        private final Set<String> variants;
+//        private final Double confidence;
+//
+//        private OcrToken(Set<String> variants, Double confidence) {
+//            this.variants = variants;
+//            this.confidence = confidence;
+//        }
+//    }
 
     private static class CandidateScore {
         private final IndoorLandmark landmark;
