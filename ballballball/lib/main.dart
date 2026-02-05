@@ -16,6 +16,7 @@ import 'features/indoor_ar/presentation/screen/indoor_ar_screen.dart';
 import 'features/ticket/presentation/screen/ticket_list_screen.dart';
 import 'features/notification/presentation/provider/notification_list_provider.dart';
 import 'features/notification/presentation/screen/notification_list_screen.dart';
+import 'features/menu/presentation/menu/menu_screen.dart';
 import 'shared/widgets/navigation/main_scaffold.dart';
 
 
@@ -257,7 +258,7 @@ class _MyAppState extends ConsumerState<MyApp> {
     CompanionListScreen(),
     TicketListScreen(),
     CommunityListScreen(),
-    Center(child: Text('My Page Screen')),
+    MenuScreen(),
   ];
 
   @override

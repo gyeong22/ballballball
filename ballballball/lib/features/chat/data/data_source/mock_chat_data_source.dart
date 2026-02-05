@@ -210,14 +210,14 @@ class MockChatDataSource implements ChatDataSource {
         role: 'HOST',
         status: 'APPROVED',
         nickname: '야구러버',
-        profileImage: '',
+        profileImageUrl: '',
       ),
       const ChatRoomMemberItemDto(
         userId: 1,
         role: 'GUEST',
         status: 'APPROVED',
         nickname: '야구팬123',
-        profileImage: '',
+        profileImageUrl: '',
       ),
     ];
   }
