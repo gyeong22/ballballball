@@ -36,8 +36,8 @@ class UserDataSourceImpl implements UserDataSource {
     String? comment,
   }) async {
     final response = await _dio.patch(
-      '/api/v1/users/me',
-      queryParameters: {
+      '/api/v1/users/me-edit',
+      data: {
         if (nickname != null) 'nickname': nickname,
         if (comment != null) 'comment': comment,
       },
@@ -78,5 +78,16 @@ class UserDataSourceImpl implements UserDataSource {
       response.data as Map<String, dynamic>,
       (data) => PresignedUrlResponseDto.fromJson(data as Map<String, dynamic>),
     );
+  }
+
+  @override
+  Future<bool> fetchNicknameAvailability(String nickname) async {
+    final response = await _dio.get(
+      '/api/v1/users/check-nickname',
+      queryParameters: {'nickname': nickname},
+    );
+    final data = response.data as Map<String, dynamic>;
+    final innerData = data['data'] as Map<String, dynamic>;
+    return innerData['available'] as bool? ?? false;
   }
 }

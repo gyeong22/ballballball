@@ -32,4 +32,8 @@ abstract interface class UserDataSource {
     required String contentType,
     required String folder,
   });
+
+  /// 닉네임 사용 가능 여부 확인
+  /// GET /api/v1/users/check-nickname
+  Future<bool> fetchNicknameAvailability(String nickname);
 }

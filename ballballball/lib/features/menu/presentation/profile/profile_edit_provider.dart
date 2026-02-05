@@ -2,8 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../../core/providers/dio_provider.dart';
-import '../../../auth/data/profile_setup/data_source/profile_setup_data_source_impl.dart';
 import '../../../community/presentation/community_list/community_list_provider.dart';
 import '../../../companion/presentation/companion_list/companion_list_provider.dart';
 import '../../data/repository/user_repository_provider.dart';
@@ -82,9 +80,7 @@ class ProfileEditNotifier extends _$ProfileEditNotifier {
     // API 호출하여 중복 확인
     state = state.copyWith(isCheckingNickname: true, errorMessage: null);
     try {
-      final dataSource = ProfileSetupDataSourceImpl(ref.read(dioProvider));
-      final response = await dataSource.fetchNicknameAvailability(nickname);
-      final isAvailable = response.data.available;
+      final isAvailable = await ref.read(userRepositoryProvider).checkNicknameAvailability(nickname);
 
       state = state.copyWith(
         isCheckingNickname: false,

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/auth/auth_provider.dart';
+import '../../../../core/theme/app_color_styles.dart';
 import '../../../auth/presentation/login/login_screen.dart';
 import 'menu_provider.dart';
+import 'widgets/menu_item_tile.dart';
 
 class MenuScreen extends ConsumerWidget {
   const MenuScreen({super.key});
@@ -81,14 +82,20 @@ class MenuScreen extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        _buildMenuItem('약관 및 이용동의', () {}),
-                        _buildMenuItem('오픈소스 라이선스', () {
-                          showLicensePage(
-                            context: context,
-                            applicationName: '뽈뽈뽈',
-                            applicationVersion: '1.0.0',
-                          );
-                        }),
+                        MenuItemTile(
+                          title: '약관 및 이용동의',
+                          onTap: () {},
+                        ),
+                        MenuItemTile(
+                          title: '오픈소스 라이선스',
+                          onTap: () {
+                            showLicensePage(
+                              context: context,
+                              applicationName: '뽈뽈뽈',
+                              applicationVersion: '1.0.0',
+                            );
+                          },
+                        ),
                         const SizedBox(height: 16),
                         // 앱 정보
                         const Padding(
@@ -103,7 +110,9 @@ class MenuScreen extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        _buildMenuItem('버전 정보(1.0.0)', null),
+                        const MenuItemTile(
+                          title: '버전 정보(1.0.0)',
+                        ),
                       ],
                     ),
                   ),
@@ -127,6 +136,7 @@ class MenuScreen extends ConsumerWidget {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             Icon(
                               Icons.logout,
@@ -153,35 +163,6 @@ class MenuScreen extends ConsumerWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMenuItem(String title, VoidCallback? onTap) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontFamily: 'Pretendard',
-                fontWeight: FontWeight.w400,
-                fontSize: 20,
-                color: AppColorStyles.black,
-              ),
-            ),
-            const Spacer(),
-            if (onTap != null)
-              const Icon(
-                Icons.chevron_right,
-                color: Color(0xFF7F7F7F),
-                size: 20,
-              ),
-          ],
         ),
       ),
     );
