@@ -14,9 +14,11 @@ import '../widgets/floating_button.dart';
 import '../widgets/home_app_bar.dart';
 import '../widgets/home_button.dart';
 import '../widgets/news_card.dart';
+import '../widgets/popular_posts_widget.dart';
 import '../widgets/recommendation_companion_card.dart';
 import '../../../onboarding/presentation/screen/onboarding_survey_screen.dart';
 import '../../../chatbot/presentation/screen/ai_chatbot_screen.dart';
+import '../../../chat/presentation/screen/chat_list_screen.dart';
 import '../../../ocr/presentation/screen/ocr_screen.dart';
 import 'news_detail_screen.dart';
 import 'news_list_screen.dart';
@@ -81,6 +83,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 20),
               child: BalanceGameWidget(),
+            ),
+
+            const SizedBox(height: 32),
+            // 인기 게시글 위젯
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: PopularPostsWidget(),
             ),
 
             const SizedBox(height: 32),
@@ -167,7 +176,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _onChatTap() {
-    debugPrint('채팅 목록 화면으로 이동');
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const ChatListScreen(),
+      ),
+    );
   }
 
   void _onNewsItemTap(int index, NewsEntity news) {
