@@ -10,6 +10,7 @@ import com.mandarin.backend.companion.repository.ParticipantRepository;
 import com.mandarin.backend.notification.dto.NotificationEvent;
 import com.mandarin.backend.notification.entity.NotificationType;
 import com.mandarin.backend.notification.producer.NotificationProducer;
+import com.mandarin.backend.outbox.service.EventOutboxService;
 import com.mandarin.backend.user.entity.SocialLogin;
 import com.mandarin.backend.user.entity.User;
 import com.mandarin.backend.user.repository.SocialLoginRepository;
@@ -37,6 +38,9 @@ public class CompanionServiceImpl implements CompanionService {
 
     private final NotificationProducer notificationProducer;
     private final S3UrlResolver s3UrlResolver;
+
+    private final EventOutboxService eventOutboxService;
+
 
     @Transactional
     @Override
