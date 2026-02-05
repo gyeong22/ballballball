@@ -72,3 +72,6 @@ Temporary Items
 nul
 **/nul
 
+### Claude Code ###
+.claude/
+
