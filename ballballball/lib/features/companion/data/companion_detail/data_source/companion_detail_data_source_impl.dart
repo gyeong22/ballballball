@@ -22,8 +22,8 @@ class CompanionDetailDataSourceImpl implements CompanionDetailDataSource {
       '/api/v1/companions/$companionId/applications',
       data: {
         'message': message,
-        'appliedSource': '',
-        'appliedRequestId': '',
+        'appliedSource': null,
+        'appliedRequestId': null,
       },
     );
   }

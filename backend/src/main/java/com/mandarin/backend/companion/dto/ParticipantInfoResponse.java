@@ -21,12 +21,12 @@ public class ParticipantInfoResponse {
 
 
     public ParticipantInfoResponse(
-            Long companionParticipantId,
+            Long applicationId,
             Long userId,
             String profileImageKey,
             String nickname
     ) {
-        this.applicationId = companionParticipantId;
+        this.applicationId = applicationId;
         this.userId = userId;
         this.profileImageKey = profileImageKey;
         this.nickname = nickname;

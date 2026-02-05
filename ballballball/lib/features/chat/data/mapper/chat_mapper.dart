@@ -19,7 +19,7 @@ class ChatMapper {
       id: dto.messageId,
       senderId: dto.senderId.toString(),
       senderName: dto.senderNickname ?? member?.nickname ?? '알 수 없음',
-      senderProfileImg: dto.senderProfileImage ?? member?.profileImage ?? '',
+      senderProfileImg: dto.senderProfileImage ?? member?.profileImageUrl ?? '',
       content: dto.content,
       createdAt: DateTime.parse(dto.createdAt),
       isMe: currentUserId != null && dto.senderId == currentUserId,
@@ -37,7 +37,7 @@ class ChatMapper {
       id: dto.messageId,
       senderId: dto.userId.toString(),
       senderName: member?.nickname ?? '알 수 없음',
-      senderProfileImg: member?.profileImage ?? '',
+      senderProfileImg: member?.profileImageUrl ?? '',
       content: dto.content,
       createdAt: DateTime.parse(dto.createdAt),
       isMe: currentUserId != null && dto.userId == currentUserId,
@@ -56,7 +56,7 @@ class ChatMapper {
       id: json['messageId'] as int? ?? 0,
       senderId: userId.toString(),
       senderName: member?.nickname ?? '알 수 없음',
-      senderProfileImg: member?.profileImage ?? '',
+      senderProfileImg: member?.profileImageUrl ?? '',
       content: json['content'] as String? ?? '',
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
@@ -70,7 +70,7 @@ class ChatMapper {
     return ChatParticipant(
       id: dto.userId.toString(),
       nickname: dto.nickname ?? '알 수 없음',
-      profileImg: dto.profileImage ?? '',
+      profileImg: dto.profileImageUrl ?? '',
       isHost: dto.role == 'HOST',
     );
   }

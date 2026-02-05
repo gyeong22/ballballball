@@ -6,10 +6,12 @@ import 'onboarding_survey_screen.dart';
 /// 온보딩 인트로 화면 - 첫 로그인 시 표시
 class OnboardingIntroScreen extends StatelessWidget {
   final VoidCallback onSkip;
+  final VoidCallback onSkipLater;
 
   const OnboardingIntroScreen({
     super.key,
     required this.onSkip,
+    required this.onSkipLater,
   });
 
   @override
@@ -25,7 +27,7 @@ class OnboardingIntroScreen extends StatelessWidget {
               Align(
                 alignment: Alignment.topRight,
                 child: IconButton(
-                  onPressed: onSkip,
+                  onPressed: onSkipLater,
                   icon: const Icon(
                     Icons.close,
                     color: AppColorStyles.gray2,
@@ -109,7 +111,7 @@ class OnboardingIntroScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 56,
                 child: TextButton(
-                  onPressed: onSkip,
+                  onPressed: onSkipLater,
                   style: TextButton.styleFrom(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),

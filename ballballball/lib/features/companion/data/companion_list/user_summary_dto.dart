@@ -8,8 +8,8 @@ class UserSummaryDto with _$UserSummaryDto {
   const factory UserSummaryDto({
     int? userId,
     String? profileImg,
-    required String username,
-    required String ageGroup,
+    required String nickname,
+    required String ageRange,
     required String gender,
   }) = _UserSummaryDto;
 

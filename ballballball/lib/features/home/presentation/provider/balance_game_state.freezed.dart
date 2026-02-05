@@ -1,0 +1,1454 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'balance_game_state.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+T _$identity<T>(T value) => value;
+
+final _privateConstructorUsedError = UnsupportedError(
+    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
+
+/// @nodoc
+mixin _$BalanceGameState {
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() initial,
+    required TResult Function() loading,
+    required TResult Function(BalanceGameEntity game, String? selectedChoice)
+        loaded,
+    required TResult Function(String message) error,
+    required TResult Function() empty,
+  }) =>
+      throw _privateConstructorUsedError;
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? initial,
+    TResult? Function()? loading,
+    TResult? Function(BalanceGameEntity game, String? selectedChoice)? loaded,
+    TResult? Function(String message)? error,
+    TResult? Function()? empty,
+  }) =>
+      throw _privateConstructorUsedError;
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? initial,
+    TResult Function()? loading,
+    TResult Function(BalanceGameEntity game, String? selectedChoice)? loaded,
+    TResult Function(String message)? error,
+    TResult Function()? empty,
+    required TResult orElse(),
+  }) =>
+      throw _privateConstructorUsedError;
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(BalanceGameStateInitial value) initial,
+    required TResult Function(BalanceGameStateLoading value) loading,
+    required TResult Function(BalanceGameStateLoaded value) loaded,
+    required TResult Function(BalanceGameStateError value) error,
+    required TResult Function(BalanceGameStateEmpty value) empty,
+  }) =>
+      throw _privateConstructorUsedError;
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(BalanceGameStateInitial value)? initial,
+    TResult? Function(BalanceGameStateLoading value)? loading,
+    TResult? Function(BalanceGameStateLoaded value)? loaded,
+    TResult? Function(BalanceGameStateError value)? error,
+    TResult? Function(BalanceGameStateEmpty value)? empty,
+  }) =>
+      throw _privateConstructorUsedError;
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(BalanceGameStateInitial value)? initial,
+    TResult Function(BalanceGameStateLoading value)? loading,
+    TResult Function(BalanceGameStateLoaded value)? loaded,
+    TResult Function(BalanceGameStateError value)? error,
+    TResult Function(BalanceGameStateEmpty value)? empty,
+    required TResult orElse(),
+  }) =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $BalanceGameStateCopyWith<$Res> {
+  factory $BalanceGameStateCopyWith(
+          BalanceGameState value, $Res Function(BalanceGameState) then) =
+      _$BalanceGameStateCopyWithImpl<$Res, BalanceGameState>;
+}
+
+/// @nodoc
+class _$BalanceGameStateCopyWithImpl<$Res, $Val extends BalanceGameState>
+    implements $BalanceGameStateCopyWith<$Res> {
+  _$BalanceGameStateCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+}
+
+/// @nodoc
+abstract class _$$BalanceGameStateInitialImplCopyWith<$Res> {
+  factory _$$BalanceGameStateInitialImplCopyWith(
+          _$BalanceGameStateInitialImpl value,
+          $Res Function(_$BalanceGameStateInitialImpl) then) =
+      __$$BalanceGameStateInitialImplCopyWithImpl<$Res>;
+}
+
+/// @nodoc
+class __$$BalanceGameStateInitialImplCopyWithImpl<$Res>
+    extends _$BalanceGameStateCopyWithImpl<$Res, _$BalanceGameStateInitialImpl>
+    implements _$$BalanceGameStateInitialImplCopyWith<$Res> {
+  __$$BalanceGameStateInitialImplCopyWithImpl(
+      _$BalanceGameStateInitialImpl _value,
+      $Res Function(_$BalanceGameStateInitialImpl) _then)
+      : super(_value, _then);
+}
+
+/// @nodoc
+
+class _$BalanceGameStateInitialImpl implements BalanceGameStateInitial {
+  const _$BalanceGameStateInitialImpl();
+
+  @override
+  String toString() {
+    return 'BalanceGameState.initial()';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$BalanceGameStateInitialImpl);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() initial,
+    required TResult Function() loading,
+    required TResult Function(BalanceGameEntity game, String? selectedChoice)
+        loaded,
+    required TResult Function(String message) error,
+    required TResult Function() empty,
+  }) {
+    return initial();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? initial,
+    TResult? Function()? loading,
+    TResult? Function(BalanceGameEntity game, String? selectedChoice)? loaded,
+    TResult? Function(String message)? error,
+    TResult? Function()? empty,
+  }) {
+    return initial?.call();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? initial,
+    TResult Function()? loading,
+    TResult Function(BalanceGameEntity game, String? selectedChoice)? loaded,
+    TResult Function(String message)? error,
+    TResult Function()? empty,
+    required TResult orElse(),
+  }) {
+    if (initial != null) {
+      return initial();
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(BalanceGameStateInitial value) initial,
+    required TResult Function(BalanceGameStateLoading value) loading,
+    required TResult Function(BalanceGameStateLoaded value) loaded,
+    required TResult Function(BalanceGameStateError value) error,
+    required TResult Function(BalanceGameStateEmpty value) empty,
+  }) {
+    return initial(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(BalanceGameStateInitial value)? initial,
+    TResult? Function(BalanceGameStateLoading value)? loading,
+    TResult? Function(BalanceGameStateLoaded value)? loaded,
+    TResult? Function(BalanceGameStateError value)? error,
+    TResult? Function(BalanceGameStateEmpty value)? empty,
+  }) {
+    return initial?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(BalanceGameStateInitial value)? initial,
+    TResult Function(BalanceGameStateLoading value)? loading,
+    TResult Function(BalanceGameStateLoaded value)? loaded,
+    TResult Function(BalanceGameStateError value)? error,
+    TResult Function(BalanceGameStateEmpty value)? empty,
+    required TResult orElse(),
+  }) {
+    if (initial != null) {
+      return initial(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class BalanceGameStateInitial implements BalanceGameState {
+  const factory BalanceGameStateInitial() = _$BalanceGameStateInitialImpl;
+}
+
+/// @nodoc
+abstract class _$$BalanceGameStateLoadingImplCopyWith<$Res> {
+  factory _$$BalanceGameStateLoadingImplCopyWith(
+          _$BalanceGameStateLoadingImpl value,
+          $Res Function(_$BalanceGameStateLoadingImpl) then) =
+      __$$BalanceGameStateLoadingImplCopyWithImpl<$Res>;
+}
+
+/// @nodoc
+class __$$BalanceGameStateLoadingImplCopyWithImpl<$Res>
+    extends _$BalanceGameStateCopyWithImpl<$Res, _$BalanceGameStateLoadingImpl>
+    implements _$$BalanceGameStateLoadingImplCopyWith<$Res> {
+  __$$BalanceGameStateLoadingImplCopyWithImpl(
+      _$BalanceGameStateLoadingImpl _value,
+      $Res Function(_$BalanceGameStateLoadingImpl) _then)
+      : super(_value, _then);
+}
+
+/// @nodoc
+
+class _$BalanceGameStateLoadingImpl implements BalanceGameStateLoading {
+  const _$BalanceGameStateLoadingImpl();
+
+  @override
+  String toString() {
+    return 'BalanceGameState.loading()';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$BalanceGameStateLoadingImpl);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() initial,
+    required TResult Function() loading,
+    required TResult Function(BalanceGameEntity game, String? selectedChoice)
+        loaded,
+    required TResult Function(String message) error,
+    required TResult Function() empty,
+  }) {
+    return loading();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? initial,
+    TResult? Function()? loading,
+    TResult? Function(BalanceGameEntity game, String? selectedChoice)? loaded,
+    TResult? Function(String message)? error,
+    TResult? Function()? empty,
+  }) {
+    return loading?.call();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? initial,
+    TResult Function()? loading,
+    TResult Function(BalanceGameEntity game, String? selectedChoice)? loaded,
+    TResult Function(String message)? error,
+    TResult Function()? empty,
+    required TResult orElse(),
+  }) {
+    if (loading != null) {
+      return loading();
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(BalanceGameStateInitial value) initial,
+    required TResult Function(BalanceGameStateLoading value) loading,
+    required TResult Function(BalanceGameStateLoaded value) loaded,
+    required TResult Function(BalanceGameStateError value) error,
+    required TResult Function(BalanceGameStateEmpty value) empty,
+  }) {
+    return loading(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(BalanceGameStateInitial value)? initial,
+    TResult? Function(BalanceGameStateLoading value)? loading,
+    TResult? Function(BalanceGameStateLoaded value)? loaded,
+    TResult? Function(BalanceGameStateError value)? error,
+    TResult? Function(BalanceGameStateEmpty value)? empty,
+  }) {
+    return loading?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(BalanceGameStateInitial value)? initial,
+    TResult Function(BalanceGameStateLoading value)? loading,
+    TResult Function(BalanceGameStateLoaded value)? loaded,
+    TResult Function(BalanceGameStateError value)? error,
+    TResult Function(BalanceGameStateEmpty value)? empty,
+    required TResult orElse(),
+  }) {
+    if (loading != null) {
+      return loading(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class BalanceGameStateLoading implements BalanceGameState {
+  const factory BalanceGameStateLoading() = _$BalanceGameStateLoadingImpl;
+}
+
+/// @nodoc
+abstract class _$$BalanceGameStateLoadedImplCopyWith<$Res> {
+  factory _$$BalanceGameStateLoadedImplCopyWith(
+          _$BalanceGameStateLoadedImpl value,
+          $Res Function(_$BalanceGameStateLoadedImpl) then) =
+      __$$BalanceGameStateLoadedImplCopyWithImpl<$Res>;
+  @useResult
+  $Res call({BalanceGameEntity game, String? selectedChoice});
+}
+
+/// @nodoc
+class __$$BalanceGameStateLoadedImplCopyWithImpl<$Res>
+    extends _$BalanceGameStateCopyWithImpl<$Res, _$BalanceGameStateLoadedImpl>
+    implements _$$BalanceGameStateLoadedImplCopyWith<$Res> {
+  __$$BalanceGameStateLoadedImplCopyWithImpl(
+      _$BalanceGameStateLoadedImpl _value,
+      $Res Function(_$BalanceGameStateLoadedImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? game = null,
+    Object? selectedChoice = freezed,
+  }) {
+    return _then(_$BalanceGameStateLoadedImpl(
+      game: null == game
+          ? _value.game
+          : game // ignore: cast_nullable_to_non_nullable
+              as BalanceGameEntity,
+      selectedChoice: freezed == selectedChoice
+          ? _value.selectedChoice
+          : selectedChoice // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$BalanceGameStateLoadedImpl implements BalanceGameStateLoaded {
+  const _$BalanceGameStateLoadedImpl(
+      {required this.game, required this.selectedChoice});
+
+  @override
+  final BalanceGameEntity game;
+  @override
+  final String? selectedChoice;
+
+  @override
+  String toString() {
+    return 'BalanceGameState.loaded(game: $game, selectedChoice: $selectedChoice)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$BalanceGameStateLoadedImpl &&
+            (identical(other.game, game) || other.game == game) &&
+            (identical(other.selectedChoice, selectedChoice) ||
+                other.selectedChoice == selectedChoice));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, game, selectedChoice);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$BalanceGameStateLoadedImplCopyWith<_$BalanceGameStateLoadedImpl>
+      get copyWith => __$$BalanceGameStateLoadedImplCopyWithImpl<
+          _$BalanceGameStateLoadedImpl>(this, _$identity);
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() initial,
+    required TResult Function() loading,
+    required TResult Function(BalanceGameEntity game, String? selectedChoice)
+        loaded,
+    required TResult Function(String message) error,
+    required TResult Function() empty,
+  }) {
+    return loaded(game, selectedChoice);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? initial,
+    TResult? Function()? loading,
+    TResult? Function(BalanceGameEntity game, String? selectedChoice)? loaded,
+    TResult? Function(String message)? error,
+    TResult? Function()? empty,
+  }) {
+    return loaded?.call(game, selectedChoice);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? initial,
+    TResult Function()? loading,
+    TResult Function(BalanceGameEntity game, String? selectedChoice)? loaded,
+    TResult Function(String message)? error,
+    TResult Function()? empty,
+    required TResult orElse(),
+  }) {
+    if (loaded != null) {
+      return loaded(game, selectedChoice);
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(BalanceGameStateInitial value) initial,
+    required TResult Function(BalanceGameStateLoading value) loading,
+    required TResult Function(BalanceGameStateLoaded value) loaded,
+    required TResult Function(BalanceGameStateError value) error,
+    required TResult Function(BalanceGameStateEmpty value) empty,
+  }) {
+    return loaded(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(BalanceGameStateInitial value)? initial,
+    TResult? Function(BalanceGameStateLoading value)? loading,
+    TResult? Function(BalanceGameStateLoaded value)? loaded,
+    TResult? Function(BalanceGameStateError value)? error,
+    TResult? Function(BalanceGameStateEmpty value)? empty,
+  }) {
+    return loaded?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(BalanceGameStateInitial value)? initial,
+    TResult Function(BalanceGameStateLoading value)? loading,
+    TResult Function(BalanceGameStateLoaded value)? loaded,
+    TResult Function(BalanceGameStateError value)? error,
+    TResult Function(BalanceGameStateEmpty value)? empty,
+    required TResult orElse(),
+  }) {
+    if (loaded != null) {
+      return loaded(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class BalanceGameStateLoaded implements BalanceGameState {
+  const factory BalanceGameStateLoaded(
+      {required final BalanceGameEntity game,
+      required final String? selectedChoice}) = _$BalanceGameStateLoadedImpl;
+
+  BalanceGameEntity get game;
+  String? get selectedChoice;
+  @JsonKey(ignore: true)
+  _$$BalanceGameStateLoadedImplCopyWith<_$BalanceGameStateLoadedImpl>
+      get copyWith => throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class _$$BalanceGameStateErrorImplCopyWith<$Res> {
+  factory _$$BalanceGameStateErrorImplCopyWith(
+          _$BalanceGameStateErrorImpl value,
+          $Res Function(_$BalanceGameStateErrorImpl) then) =
+      __$$BalanceGameStateErrorImplCopyWithImpl<$Res>;
+  @useResult
+  $Res call({String message});
+}
+
+/// @nodoc
+class __$$BalanceGameStateErrorImplCopyWithImpl<$Res>
+    extends _$BalanceGameStateCopyWithImpl<$Res, _$BalanceGameStateErrorImpl>
+    implements _$$BalanceGameStateErrorImplCopyWith<$Res> {
+  __$$BalanceGameStateErrorImplCopyWithImpl(_$BalanceGameStateErrorImpl _value,
+      $Res Function(_$BalanceGameStateErrorImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? message = null,
+  }) {
+    return _then(_$BalanceGameStateErrorImpl(
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$BalanceGameStateErrorImpl implements BalanceGameStateError {
+  const _$BalanceGameStateErrorImpl({required this.message});
+
+  @override
+  final String message;
+
+  @override
+  String toString() {
+    return 'BalanceGameState.error(message: $message)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$BalanceGameStateErrorImpl &&
+            (identical(other.message, message) || other.message == message));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, message);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$BalanceGameStateErrorImplCopyWith<_$BalanceGameStateErrorImpl>
+      get copyWith => __$$BalanceGameStateErrorImplCopyWithImpl<
+          _$BalanceGameStateErrorImpl>(this, _$identity);
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() initial,
+    required TResult Function() loading,
+    required TResult Function(BalanceGameEntity game, String? selectedChoice)
+        loaded,
+    required TResult Function(String message) error,
+    required TResult Function() empty,
+  }) {
+    return error(message);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? initial,
+    TResult? Function()? loading,
+    TResult? Function(BalanceGameEntity game, String? selectedChoice)? loaded,
+    TResult? Function(String message)? error,
+    TResult? Function()? empty,
+  }) {
+    return error?.call(message);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? initial,
+    TResult Function()? loading,
+    TResult Function(BalanceGameEntity game, String? selectedChoice)? loaded,
+    TResult Function(String message)? error,
+    TResult Function()? empty,
+    required TResult orElse(),
+  }) {
+    if (error != null) {
+      return error(message);
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(BalanceGameStateInitial value) initial,
+    required TResult Function(BalanceGameStateLoading value) loading,
+    required TResult Function(BalanceGameStateLoaded value) loaded,
+    required TResult Function(BalanceGameStateError value) error,
+    required TResult Function(BalanceGameStateEmpty value) empty,
+  }) {
+    return error(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(BalanceGameStateInitial value)? initial,
+    TResult? Function(BalanceGameStateLoading value)? loading,
+    TResult? Function(BalanceGameStateLoaded value)? loaded,
+    TResult? Function(BalanceGameStateError value)? error,
+    TResult? Function(BalanceGameStateEmpty value)? empty,
+  }) {
+    return error?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(BalanceGameStateInitial value)? initial,
+    TResult Function(BalanceGameStateLoading value)? loading,
+    TResult Function(BalanceGameStateLoaded value)? loaded,
+    TResult Function(BalanceGameStateError value)? error,
+    TResult Function(BalanceGameStateEmpty value)? empty,
+    required TResult orElse(),
+  }) {
+    if (error != null) {
+      return error(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class BalanceGameStateError implements BalanceGameState {
+  const factory BalanceGameStateError({required final String message}) =
+      _$BalanceGameStateErrorImpl;
+
+  String get message;
+  @JsonKey(ignore: true)
+  _$$BalanceGameStateErrorImplCopyWith<_$BalanceGameStateErrorImpl>
+      get copyWith => throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class _$$BalanceGameStateEmptyImplCopyWith<$Res> {
+  factory _$$BalanceGameStateEmptyImplCopyWith(
+          _$BalanceGameStateEmptyImpl value,
+          $Res Function(_$BalanceGameStateEmptyImpl) then) =
+      __$$BalanceGameStateEmptyImplCopyWithImpl<$Res>;
+}
+
+/// @nodoc
+class __$$BalanceGameStateEmptyImplCopyWithImpl<$Res>
+    extends _$BalanceGameStateCopyWithImpl<$Res, _$BalanceGameStateEmptyImpl>
+    implements _$$BalanceGameStateEmptyImplCopyWith<$Res> {
+  __$$BalanceGameStateEmptyImplCopyWithImpl(_$BalanceGameStateEmptyImpl _value,
+      $Res Function(_$BalanceGameStateEmptyImpl) _then)
+      : super(_value, _then);
+}
+
+/// @nodoc
+
+class _$BalanceGameStateEmptyImpl implements BalanceGameStateEmpty {
+  const _$BalanceGameStateEmptyImpl();
+
+  @override
+  String toString() {
+    return 'BalanceGameState.empty()';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$BalanceGameStateEmptyImpl);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() initial,
+    required TResult Function() loading,
+    required TResult Function(BalanceGameEntity game, String? selectedChoice)
+        loaded,
+    required TResult Function(String message) error,
+    required TResult Function() empty,
+  }) {
+    return empty();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? initial,
+    TResult? Function()? loading,
+    TResult? Function(BalanceGameEntity game, String? selectedChoice)? loaded,
+    TResult? Function(String message)? error,
+    TResult? Function()? empty,
+  }) {
+    return empty?.call();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? initial,
+    TResult Function()? loading,
+    TResult Function(BalanceGameEntity game, String? selectedChoice)? loaded,
+    TResult Function(String message)? error,
+    TResult Function()? empty,
+    required TResult orElse(),
+  }) {
+    if (empty != null) {
+      return empty();
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(BalanceGameStateInitial value) initial,
+    required TResult Function(BalanceGameStateLoading value) loading,
+    required TResult Function(BalanceGameStateLoaded value) loaded,
+    required TResult Function(BalanceGameStateError value) error,
+    required TResult Function(BalanceGameStateEmpty value) empty,
+  }) {
+    return empty(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(BalanceGameStateInitial value)? initial,
+    TResult? Function(BalanceGameStateLoading value)? loading,
+    TResult? Function(BalanceGameStateLoaded value)? loaded,
+    TResult? Function(BalanceGameStateError value)? error,
+    TResult? Function(BalanceGameStateEmpty value)? empty,
+  }) {
+    return empty?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(BalanceGameStateInitial value)? initial,
+    TResult Function(BalanceGameStateLoading value)? loading,
+    TResult Function(BalanceGameStateLoaded value)? loaded,
+    TResult Function(BalanceGameStateError value)? error,
+    TResult Function(BalanceGameStateEmpty value)? empty,
+    required TResult orElse(),
+  }) {
+    if (empty != null) {
+      return empty(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class BalanceGameStateEmpty implements BalanceGameState {
+  const factory BalanceGameStateEmpty() = _$BalanceGameStateEmptyImpl;
+}
+
+/// @nodoc
+mixin _$BalanceGameDetailState {
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() initial,
+    required TResult Function() loading,
+    required TResult Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)
+        loaded,
+    required TResult Function(String message) error,
+  }) =>
+      throw _privateConstructorUsedError;
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? initial,
+    TResult? Function()? loading,
+    TResult? Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+        loaded,
+    TResult? Function(String message)? error,
+  }) =>
+      throw _privateConstructorUsedError;
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? initial,
+    TResult Function()? loading,
+    TResult Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+        loaded,
+    TResult Function(String message)? error,
+    required TResult orElse(),
+  }) =>
+      throw _privateConstructorUsedError;
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(BalanceGameDetailStateInitial value) initial,
+    required TResult Function(BalanceGameDetailStateLoading value) loading,
+    required TResult Function(BalanceGameDetailStateLoaded value) loaded,
+    required TResult Function(BalanceGameDetailStateError value) error,
+  }) =>
+      throw _privateConstructorUsedError;
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(BalanceGameDetailStateInitial value)? initial,
+    TResult? Function(BalanceGameDetailStateLoading value)? loading,
+    TResult? Function(BalanceGameDetailStateLoaded value)? loaded,
+    TResult? Function(BalanceGameDetailStateError value)? error,
+  }) =>
+      throw _privateConstructorUsedError;
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(BalanceGameDetailStateInitial value)? initial,
+    TResult Function(BalanceGameDetailStateLoading value)? loading,
+    TResult Function(BalanceGameDetailStateLoaded value)? loaded,
+    TResult Function(BalanceGameDetailStateError value)? error,
+    required TResult orElse(),
+  }) =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $BalanceGameDetailStateCopyWith<$Res> {
+  factory $BalanceGameDetailStateCopyWith(BalanceGameDetailState value,
+          $Res Function(BalanceGameDetailState) then) =
+      _$BalanceGameDetailStateCopyWithImpl<$Res, BalanceGameDetailState>;
+}
+
+/// @nodoc
+class _$BalanceGameDetailStateCopyWithImpl<$Res,
+        $Val extends BalanceGameDetailState>
+    implements $BalanceGameDetailStateCopyWith<$Res> {
+  _$BalanceGameDetailStateCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+}
+
+/// @nodoc
+abstract class _$$BalanceGameDetailStateInitialImplCopyWith<$Res> {
+  factory _$$BalanceGameDetailStateInitialImplCopyWith(
+          _$BalanceGameDetailStateInitialImpl value,
+          $Res Function(_$BalanceGameDetailStateInitialImpl) then) =
+      __$$BalanceGameDetailStateInitialImplCopyWithImpl<$Res>;
+}
+
+/// @nodoc
+class __$$BalanceGameDetailStateInitialImplCopyWithImpl<$Res>
+    extends _$BalanceGameDetailStateCopyWithImpl<$Res,
+        _$BalanceGameDetailStateInitialImpl>
+    implements _$$BalanceGameDetailStateInitialImplCopyWith<$Res> {
+  __$$BalanceGameDetailStateInitialImplCopyWithImpl(
+      _$BalanceGameDetailStateInitialImpl _value,
+      $Res Function(_$BalanceGameDetailStateInitialImpl) _then)
+      : super(_value, _then);
+}
+
+/// @nodoc
+
+class _$BalanceGameDetailStateInitialImpl
+    implements BalanceGameDetailStateInitial {
+  const _$BalanceGameDetailStateInitialImpl();
+
+  @override
+  String toString() {
+    return 'BalanceGameDetailState.initial()';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$BalanceGameDetailStateInitialImpl);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() initial,
+    required TResult Function() loading,
+    required TResult Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)
+        loaded,
+    required TResult Function(String message) error,
+  }) {
+    return initial();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? initial,
+    TResult? Function()? loading,
+    TResult? Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+        loaded,
+    TResult? Function(String message)? error,
+  }) {
+    return initial?.call();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? initial,
+    TResult Function()? loading,
+    TResult Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+        loaded,
+    TResult Function(String message)? error,
+    required TResult orElse(),
+  }) {
+    if (initial != null) {
+      return initial();
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(BalanceGameDetailStateInitial value) initial,
+    required TResult Function(BalanceGameDetailStateLoading value) loading,
+    required TResult Function(BalanceGameDetailStateLoaded value) loaded,
+    required TResult Function(BalanceGameDetailStateError value) error,
+  }) {
+    return initial(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(BalanceGameDetailStateInitial value)? initial,
+    TResult? Function(BalanceGameDetailStateLoading value)? loading,
+    TResult? Function(BalanceGameDetailStateLoaded value)? loaded,
+    TResult? Function(BalanceGameDetailStateError value)? error,
+  }) {
+    return initial?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(BalanceGameDetailStateInitial value)? initial,
+    TResult Function(BalanceGameDetailStateLoading value)? loading,
+    TResult Function(BalanceGameDetailStateLoaded value)? loaded,
+    TResult Function(BalanceGameDetailStateError value)? error,
+    required TResult orElse(),
+  }) {
+    if (initial != null) {
+      return initial(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class BalanceGameDetailStateInitial implements BalanceGameDetailState {
+  const factory BalanceGameDetailStateInitial() =
+      _$BalanceGameDetailStateInitialImpl;
+}
+
+/// @nodoc
+abstract class _$$BalanceGameDetailStateLoadingImplCopyWith<$Res> {
+  factory _$$BalanceGameDetailStateLoadingImplCopyWith(
+          _$BalanceGameDetailStateLoadingImpl value,
+          $Res Function(_$BalanceGameDetailStateLoadingImpl) then) =
+      __$$BalanceGameDetailStateLoadingImplCopyWithImpl<$Res>;
+}
+
+/// @nodoc
+class __$$BalanceGameDetailStateLoadingImplCopyWithImpl<$Res>
+    extends _$BalanceGameDetailStateCopyWithImpl<$Res,
+        _$BalanceGameDetailStateLoadingImpl>
+    implements _$$BalanceGameDetailStateLoadingImplCopyWith<$Res> {
+  __$$BalanceGameDetailStateLoadingImplCopyWithImpl(
+      _$BalanceGameDetailStateLoadingImpl _value,
+      $Res Function(_$BalanceGameDetailStateLoadingImpl) _then)
+      : super(_value, _then);
+}
+
+/// @nodoc
+
+class _$BalanceGameDetailStateLoadingImpl
+    implements BalanceGameDetailStateLoading {
+  const _$BalanceGameDetailStateLoadingImpl();
+
+  @override
+  String toString() {
+    return 'BalanceGameDetailState.loading()';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$BalanceGameDetailStateLoadingImpl);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() initial,
+    required TResult Function() loading,
+    required TResult Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)
+        loaded,
+    required TResult Function(String message) error,
+  }) {
+    return loading();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? initial,
+    TResult? Function()? loading,
+    TResult? Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+        loaded,
+    TResult? Function(String message)? error,
+  }) {
+    return loading?.call();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? initial,
+    TResult Function()? loading,
+    TResult Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+        loaded,
+    TResult Function(String message)? error,
+    required TResult orElse(),
+  }) {
+    if (loading != null) {
+      return loading();
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(BalanceGameDetailStateInitial value) initial,
+    required TResult Function(BalanceGameDetailStateLoading value) loading,
+    required TResult Function(BalanceGameDetailStateLoaded value) loaded,
+    required TResult Function(BalanceGameDetailStateError value) error,
+  }) {
+    return loading(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(BalanceGameDetailStateInitial value)? initial,
+    TResult? Function(BalanceGameDetailStateLoading value)? loading,
+    TResult? Function(BalanceGameDetailStateLoaded value)? loaded,
+    TResult? Function(BalanceGameDetailStateError value)? error,
+  }) {
+    return loading?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(BalanceGameDetailStateInitial value)? initial,
+    TResult Function(BalanceGameDetailStateLoading value)? loading,
+    TResult Function(BalanceGameDetailStateLoaded value)? loaded,
+    TResult Function(BalanceGameDetailStateError value)? error,
+    required TResult orElse(),
+  }) {
+    if (loading != null) {
+      return loading(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class BalanceGameDetailStateLoading implements BalanceGameDetailState {
+  const factory BalanceGameDetailStateLoading() =
+      _$BalanceGameDetailStateLoadingImpl;
+}
+
+/// @nodoc
+abstract class _$$BalanceGameDetailStateLoadedImplCopyWith<$Res> {
+  factory _$$BalanceGameDetailStateLoadedImplCopyWith(
+          _$BalanceGameDetailStateLoadedImpl value,
+          $Res Function(_$BalanceGameDetailStateLoadedImpl) then) =
+      __$$BalanceGameDetailStateLoadedImplCopyWithImpl<$Res>;
+  @useResult
+  $Res call({BalanceGameEntity game, List<BalanceGameCommentEntity> comments});
+}
+
+/// @nodoc
+class __$$BalanceGameDetailStateLoadedImplCopyWithImpl<$Res>
+    extends _$BalanceGameDetailStateCopyWithImpl<$Res,
+        _$BalanceGameDetailStateLoadedImpl>
+    implements _$$BalanceGameDetailStateLoadedImplCopyWith<$Res> {
+  __$$BalanceGameDetailStateLoadedImplCopyWithImpl(
+      _$BalanceGameDetailStateLoadedImpl _value,
+      $Res Function(_$BalanceGameDetailStateLoadedImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? game = null,
+    Object? comments = null,
+  }) {
+    return _then(_$BalanceGameDetailStateLoadedImpl(
+      game: null == game
+          ? _value.game
+          : game // ignore: cast_nullable_to_non_nullable
+              as BalanceGameEntity,
+      comments: null == comments
+          ? _value._comments
+          : comments // ignore: cast_nullable_to_non_nullable
+              as List<BalanceGameCommentEntity>,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$BalanceGameDetailStateLoadedImpl
+    implements BalanceGameDetailStateLoaded {
+  const _$BalanceGameDetailStateLoadedImpl(
+      {required this.game,
+      required final List<BalanceGameCommentEntity> comments})
+      : _comments = comments;
+
+  @override
+  final BalanceGameEntity game;
+  final List<BalanceGameCommentEntity> _comments;
+  @override
+  List<BalanceGameCommentEntity> get comments {
+    if (_comments is EqualUnmodifiableListView) return _comments;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_comments);
+  }
+
+  @override
+  String toString() {
+    return 'BalanceGameDetailState.loaded(game: $game, comments: $comments)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$BalanceGameDetailStateLoadedImpl &&
+            (identical(other.game, game) || other.game == game) &&
+            const DeepCollectionEquality().equals(other._comments, _comments));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      runtimeType, game, const DeepCollectionEquality().hash(_comments));
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$BalanceGameDetailStateLoadedImplCopyWith<
+          _$BalanceGameDetailStateLoadedImpl>
+      get copyWith => __$$BalanceGameDetailStateLoadedImplCopyWithImpl<
+          _$BalanceGameDetailStateLoadedImpl>(this, _$identity);
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() initial,
+    required TResult Function() loading,
+    required TResult Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)
+        loaded,
+    required TResult Function(String message) error,
+  }) {
+    return loaded(game, comments);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? initial,
+    TResult? Function()? loading,
+    TResult? Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+        loaded,
+    TResult? Function(String message)? error,
+  }) {
+    return loaded?.call(game, comments);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? initial,
+    TResult Function()? loading,
+    TResult Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+        loaded,
+    TResult Function(String message)? error,
+    required TResult orElse(),
+  }) {
+    if (loaded != null) {
+      return loaded(game, comments);
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(BalanceGameDetailStateInitial value) initial,
+    required TResult Function(BalanceGameDetailStateLoading value) loading,
+    required TResult Function(BalanceGameDetailStateLoaded value) loaded,
+    required TResult Function(BalanceGameDetailStateError value) error,
+  }) {
+    return loaded(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(BalanceGameDetailStateInitial value)? initial,
+    TResult? Function(BalanceGameDetailStateLoading value)? loading,
+    TResult? Function(BalanceGameDetailStateLoaded value)? loaded,
+    TResult? Function(BalanceGameDetailStateError value)? error,
+  }) {
+    return loaded?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(BalanceGameDetailStateInitial value)? initial,
+    TResult Function(BalanceGameDetailStateLoading value)? loading,
+    TResult Function(BalanceGameDetailStateLoaded value)? loaded,
+    TResult Function(BalanceGameDetailStateError value)? error,
+    required TResult orElse(),
+  }) {
+    if (loaded != null) {
+      return loaded(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class BalanceGameDetailStateLoaded implements BalanceGameDetailState {
+  const factory BalanceGameDetailStateLoaded(
+          {required final BalanceGameEntity game,
+          required final List<BalanceGameCommentEntity> comments}) =
+      _$BalanceGameDetailStateLoadedImpl;
+
+  BalanceGameEntity get game;
+  List<BalanceGameCommentEntity> get comments;
+  @JsonKey(ignore: true)
+  _$$BalanceGameDetailStateLoadedImplCopyWith<
+          _$BalanceGameDetailStateLoadedImpl>
+      get copyWith => throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class _$$BalanceGameDetailStateErrorImplCopyWith<$Res> {
+  factory _$$BalanceGameDetailStateErrorImplCopyWith(
+          _$BalanceGameDetailStateErrorImpl value,
+          $Res Function(_$BalanceGameDetailStateErrorImpl) then) =
+      __$$BalanceGameDetailStateErrorImplCopyWithImpl<$Res>;
+  @useResult
+  $Res call({String message});
+}
+
+/// @nodoc
+class __$$BalanceGameDetailStateErrorImplCopyWithImpl<$Res>
+    extends _$BalanceGameDetailStateCopyWithImpl<$Res,
+        _$BalanceGameDetailStateErrorImpl>
+    implements _$$BalanceGameDetailStateErrorImplCopyWith<$Res> {
+  __$$BalanceGameDetailStateErrorImplCopyWithImpl(
+      _$BalanceGameDetailStateErrorImpl _value,
+      $Res Function(_$BalanceGameDetailStateErrorImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? message = null,
+  }) {
+    return _then(_$BalanceGameDetailStateErrorImpl(
+      message: null == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+
+class _$BalanceGameDetailStateErrorImpl implements BalanceGameDetailStateError {
+  const _$BalanceGameDetailStateErrorImpl({required this.message});
+
+  @override
+  final String message;
+
+  @override
+  String toString() {
+    return 'BalanceGameDetailState.error(message: $message)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$BalanceGameDetailStateErrorImpl &&
+            (identical(other.message, message) || other.message == message));
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, message);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$BalanceGameDetailStateErrorImplCopyWith<_$BalanceGameDetailStateErrorImpl>
+      get copyWith => __$$BalanceGameDetailStateErrorImplCopyWithImpl<
+          _$BalanceGameDetailStateErrorImpl>(this, _$identity);
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() initial,
+    required TResult Function() loading,
+    required TResult Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)
+        loaded,
+    required TResult Function(String message) error,
+  }) {
+    return error(message);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? initial,
+    TResult? Function()? loading,
+    TResult? Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+        loaded,
+    TResult? Function(String message)? error,
+  }) {
+    return error?.call(message);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? initial,
+    TResult Function()? loading,
+    TResult Function(
+            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+        loaded,
+    TResult Function(String message)? error,
+    required TResult orElse(),
+  }) {
+    if (error != null) {
+      return error(message);
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(BalanceGameDetailStateInitial value) initial,
+    required TResult Function(BalanceGameDetailStateLoading value) loading,
+    required TResult Function(BalanceGameDetailStateLoaded value) loaded,
+    required TResult Function(BalanceGameDetailStateError value) error,
+  }) {
+    return error(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(BalanceGameDetailStateInitial value)? initial,
+    TResult? Function(BalanceGameDetailStateLoading value)? loading,
+    TResult? Function(BalanceGameDetailStateLoaded value)? loaded,
+    TResult? Function(BalanceGameDetailStateError value)? error,
+  }) {
+    return error?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(BalanceGameDetailStateInitial value)? initial,
+    TResult Function(BalanceGameDetailStateLoading value)? loading,
+    TResult Function(BalanceGameDetailStateLoaded value)? loaded,
+    TResult Function(BalanceGameDetailStateError value)? error,
+    required TResult orElse(),
+  }) {
+    if (error != null) {
+      return error(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class BalanceGameDetailStateError implements BalanceGameDetailState {
+  const factory BalanceGameDetailStateError({required final String message}) =
+      _$BalanceGameDetailStateErrorImpl;
+
+  String get message;
+  @JsonKey(ignore: true)
+  _$$BalanceGameDetailStateErrorImplCopyWith<_$BalanceGameDetailStateErrorImpl>
+      get copyWith => throw _privateConstructorUsedError;
+}
