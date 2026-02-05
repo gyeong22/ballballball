@@ -8,9 +8,6 @@ import java.util.List;
 
 public interface CompanionService {
 
-    // TODO: 파라미터명 통일하고 순서 맞추기
-
-    //동행 게시글 작성
     //동행 게시글 작성
     Long save(CompanionCreateRequest req, Long userId);
 
@@ -36,7 +33,7 @@ public interface CompanionService {
     void deleteCompanion(Long hostUserId, Long companionId);
 
     // 동행 신청 (동행 id, 신청자 id)
-    Long applyCompanion(Long companionId, Long applicationId, ApplicationCreateRequest req);
+    Long applyCompanion(Long companionId, Long applicantId, ApplicationCreateRequest req);
 
     // 동행 종료 (방장 id, 동행 id)
     void endCompanion(Long hostUserId, Long companionId);

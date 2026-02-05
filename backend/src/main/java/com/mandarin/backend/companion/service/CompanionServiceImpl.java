@@ -38,6 +38,7 @@ public class CompanionServiceImpl implements CompanionService {
     private final NotificationProducer notificationProducer;
     private final S3UrlResolver s3UrlResolver;
 
+    @Transactional
     @Override
     public Long save(CompanionCreateRequest req, Long userId) {
         log.info("userId : {}", userId);
@@ -107,11 +108,16 @@ public class CompanionServiceImpl implements CompanionService {
         }
     }
 
+    @Transactional
     @Override
     public void deleteCompanion(Long hostUserId, Long companionId) {
-        if (!companionRepository.existsById(companionId)) {
-            throw new IllegalArgumentException("동행이 존재하지 않습니다.");
+        Companion companion = companionRepository.findById(companionId)
+                .orElseThrow(() -> new IllegalArgumentException("동행이 존재하지 않습니다."));
+
+        if (!Objects.equals(companion.getHostUserId(), hostUserId)) {
+            throw new IllegalArgumentException("방장만 동행을 삭제할 수 있습니다.");
         }
+
         companionRepository.deleteById(companionId);
     }
 
@@ -164,6 +170,7 @@ public class CompanionServiceImpl implements CompanionService {
     }
 
 
+    @Transactional
     @Override
     public Long applyCompanion(Long companionId, Long applicantId, ApplicationCreateRequest req) {
         Companion companion = companionRepository.findById(companionId)
@@ -340,20 +347,6 @@ public class CompanionServiceImpl implements CompanionService {
                 socialLogin != null ? socialLogin.getGender() : null,
                 s3UrlResolver.toUrl(user.getProfileImageKey())
         );
-//        return new ApplicationDetailResponse(
-//                application.getApplicationId(),
-//                application.getCreatedAt(),
-//                application.getMessage(),
-//
-//                companion.getCompanionId(),
-//                companion.getTitle(),
-//
-//                user.getUserId(),
-//                user.getNickname(),
-//                socialLogin != null ? socialLogin.getAgeRange() : null,
-//                socialLogin != null ? socialLogin.getGender(): null,
-//                user.getProfileImageKey()
-//        );
     }
 
     @Override
