@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface DutchpayRepository extends JpaRepository<Dutchpay, Long> {
-
+    List<Dutchpay> findByIdAndCreatedBy(Long id, Long createdBy);
 }

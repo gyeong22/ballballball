@@ -1,5 +1,5 @@
-//// APP
-//
+// APP
+
 package com.mandarin.backend.oauth.controller;
 
 import com.mandarin.backend.auth.dto.TokenResponse;

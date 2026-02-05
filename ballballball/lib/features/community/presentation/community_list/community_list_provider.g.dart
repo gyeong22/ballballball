@@ -56,11 +56,11 @@ final communityUseCaseProvider = AutoDisposeProvider<CommunityUseCase>.internal(
 
 typedef CommunityUseCaseRef = AutoDisposeProviderRef<CommunityUseCase>;
 String _$communityReactionOverridesHash() =>
-    r'ed40fb56cd461b4e9bb4414a65cc8f3868666644';
+    r'88ddeb6a1404f27225c4f0f25e02aa2328ad64c7';
 
 /// See also [CommunityReactionOverrides].
 @ProviderFor(CommunityReactionOverrides)
-final communityReactionOverridesProvider = AutoDisposeNotifierProvider<
+final communityReactionOverridesProvider = NotifierProvider<
     CommunityReactionOverrides, Map<int, CommunityReactionEntity>>.internal(
   CommunityReactionOverrides.new,
   name: r'communityReactionOverridesProvider',
@@ -72,9 +72,30 @@ final communityReactionOverridesProvider = AutoDisposeNotifierProvider<
 );
 
 typedef _$CommunityReactionOverrides
-    = AutoDisposeNotifier<Map<int, CommunityReactionEntity>>;
+    = Notifier<Map<int, CommunityReactionEntity>>;
+String _$communityCommentLikeOverridesHash() =>
+    r'e1041b91d66106542c95b52d33505e0846f4c21c';
+
+/// 댓글 좋아요 상태 오버라이드 (화면 이동 후에도 유지)
+///
+/// Copied from [CommunityCommentLikeOverrides].
+@ProviderFor(CommunityCommentLikeOverrides)
+final communityCommentLikeOverridesProvider = NotifierProvider<
+    CommunityCommentLikeOverrides,
+    Map<int, ({int likeCount, bool isLiked, DateTime updatedAt})>>.internal(
+  CommunityCommentLikeOverrides.new,
+  name: r'communityCommentLikeOverridesProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$communityCommentLikeOverridesHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef _$CommunityCommentLikeOverrides
+    = Notifier<Map<int, ({int likeCount, bool isLiked, DateTime updatedAt})>>;
 String _$communityListNotifierHash() =>
-    r'c0d5b252896249d6cdf4fce1b2138b8da3c52339';
+    r'865aa578bc6416f9ab27c15662ec033a81925534';
 
 /// See also [CommunityListNotifier].
 @ProviderFor(CommunityListNotifier)

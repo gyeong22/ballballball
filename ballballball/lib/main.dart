@@ -12,6 +12,7 @@ import 'features/auth/presentation/login/login_screen.dart';
 import 'features/community/presentation/community_list/community_list_screen.dart';
 import 'features/companion/presentation/companion_list/companion_list_screen.dart';
 import 'features/home/presentation/screen/home_screen.dart';
+import 'features/indoor_ar/presentation/screen/indoor_ar_screen.dart';
 import 'shared/widgets/navigation/main_scaffold.dart';
 
 // ✅ 백그라운드 메시지 핸들러 (반드시 main() 밖 top-level)
@@ -85,6 +86,9 @@ class _AppState extends ConsumerState<App> {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
+      routes: {
+        '/indoor-ar': (_) => const IndoorArScreen(),
+      },
       home: isLoggedIn ? const MyApp() : const LoginScreen(),
     );
   }

@@ -33,6 +33,7 @@ class DetailBody extends ConsumerWidget {
     final isOwner = post.author.id.toString() == currentUserId;
 
     return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(0, 11, 0, 0),
       child: Column(
         children: [

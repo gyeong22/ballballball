@@ -14,6 +14,7 @@ public class UserResponse {
     private String comment;
     private BigDecimal companionTemperature;
     private String favoriteTeam;
-    private int gameCount;
-    private int companionCount;
+    private long gameCount;
+    private long companionCount;
+    private boolean canEdit;
 }
