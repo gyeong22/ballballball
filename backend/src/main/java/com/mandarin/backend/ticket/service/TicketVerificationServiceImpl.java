@@ -75,8 +75,8 @@ public class TicketVerificationServiceImpl implements TicketVerificationService 
                         .verificationId(ua.getVerification().getVerificationId())
                         .gameAt(ua.getGameAt())
                         .stadium(ua.getStadium())
-                        .homeTeam(ua.getHomeTeam())
-                        .awayTeam(ua.getAwayTeam())
+                        .homeTeam(toTeamName(ua.getHomeTeam()))
+                        .awayTeam(toTeamName(ua.getAwayTeam()))
                         .seat(ua.getSeat())
                         .build())
                 .toList();
@@ -99,8 +99,8 @@ public class TicketVerificationServiceImpl implements TicketVerificationService 
                 .verificationId(ua.getVerification().getVerificationId())
                 .gameAt(ua.getGameAt())
                 .stadium(ua.getStadium())
-                .homeTeam(ua.getHomeTeam())
-                .awayTeam(ua.getAwayTeam())
+                .homeTeam(toTeamName(ua.getHomeTeam()))
+                .awayTeam(toTeamName(ua.getAwayTeam()))
                 .seat(ua.getSeat())
                 .build();
     }
@@ -193,6 +193,13 @@ public class TicketVerificationServiceImpl implements TicketVerificationService 
                 .map(team -> team.getHomeStadium())
                 .map(stadium -> stadium.getName())
                 .orElse(stadiumFromOcr);
+    }
+
+    private String toTeamName(String teamCode) {
+        if (teamCode == null || teamCode.isBlank()) return null;
+        return teamRepository.findByCode(teamCode)
+                .map(t -> t.getName())
+                .orElse(teamCode);
     }
 
     private void validateTransition(TicketVerificationStatus current, TicketVerificationStatus target) {
