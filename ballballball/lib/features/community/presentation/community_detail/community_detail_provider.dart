@@ -4,7 +4,6 @@ import '../../domain/entity/community_comment_create_entity.dart';
 import '../../domain/entity/community_comment_entity.dart';
 import '../../domain/entity/community_comment_update_entity.dart';
 import '../../domain/entity/community_post_entity.dart';
-import '../../domain/entity/community_reaction_entity.dart';
 import '../community_list/community_list_provider.dart';
 import 'community_detail_state.dart';
 
@@ -491,7 +490,7 @@ class CommunityDetailNotifier
 
   CommunityPostEntity _applyReactionOverride(CommunityPostEntity post) {
     final overrides = ref.read(communityReactionOverridesProvider);
-    final CommunityReactionEntity? override = overrides[post.id];
+    final override = overrides[post.id];
     if (override == null) {
       return post;
     }

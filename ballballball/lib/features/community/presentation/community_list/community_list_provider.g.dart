@@ -56,12 +56,15 @@ final communityUseCaseProvider = AutoDisposeProvider<CommunityUseCase>.internal(
 
 typedef CommunityUseCaseRef = AutoDisposeProviderRef<CommunityUseCase>;
 String _$communityReactionOverridesHash() =>
-    r'88ddeb6a1404f27225c4f0f25e02aa2328ad64c7';
+    r'006df1aa86f9326b72b3260341d5308c5e922413';
 
-/// See also [CommunityReactionOverrides].
+/// 게시글 좋아요 상태 오버라이드 (댓글처럼 Record 타입 사용)
+///
+/// Copied from [CommunityReactionOverrides].
 @ProviderFor(CommunityReactionOverrides)
 final communityReactionOverridesProvider = NotifierProvider<
-    CommunityReactionOverrides, Map<int, CommunityReactionEntity>>.internal(
+    CommunityReactionOverrides,
+    Map<int, ({String? myReaction, int likeCount})>>.internal(
   CommunityReactionOverrides.new,
   name: r'communityReactionOverridesProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -72,7 +75,7 @@ final communityReactionOverridesProvider = NotifierProvider<
 );
 
 typedef _$CommunityReactionOverrides
-    = Notifier<Map<int, CommunityReactionEntity>>;
+    = Notifier<Map<int, ({String? myReaction, int likeCount})>>;
 String _$communityCommentLikeOverridesHash() =>
     r'e1041b91d66106542c95b52d33505e0846f4c21c';
 
@@ -95,7 +98,7 @@ final communityCommentLikeOverridesProvider = NotifierProvider<
 typedef _$CommunityCommentLikeOverrides
     = Notifier<Map<int, ({int likeCount, bool isLiked, DateTime updatedAt})>>;
 String _$communityListNotifierHash() =>
-    r'865aa578bc6416f9ab27c15662ec033a81925534';
+    r'ab1656d51c06eee1535b72f934854faf3f7ec98c';
 
 /// See also [CommunityListNotifier].
 @ProviderFor(CommunityListNotifier)
