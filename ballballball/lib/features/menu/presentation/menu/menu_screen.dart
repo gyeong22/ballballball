@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
-import '../../../home/presentation/screen/news_list_screen.dart';
+import '../../../../core/auth/auth_provider.dart';
+import '../../../auth/presentation/login/login_screen.dart';
 import 'menu_provider.dart';
-import 'widgets/menu_section_widget.dart';
 
 class MenuScreen extends ConsumerWidget {
   const MenuScreen({super.key});
@@ -57,30 +57,6 @@ class MenuScreen extends ConsumerWidget {
               child: Column(
                 children: [
                   const SizedBox(height: 10),
-                  // 서비스 섹션
-                  MenuSectionWidget(
-                    title: '서비스',
-                    items: [
-                      MenuItemData(
-                        title: '밸런스 게임',
-                        onTap: () {
-                          // TODO: 밸런스 게임 화면으로 이동
-                        },
-                      ),
-                      MenuItemData(
-                        title: '야구 뉴스',
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const NewsListScreen(),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
                   // 약관 및 정책 + 앱 정보 섹션
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 20),
@@ -129,6 +105,37 @@ class MenuScreen extends ConsumerWidget {
                         ),
                         _buildMenuItem('버전 정보(1.0.0)', null),
                       ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  // 로그아웃 버튼
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () async {
+                          // 로그아웃 처리
+                          await ref.read(authNotifierProvider.notifier).logout();
+
+                          if (context.mounted) {
+                            // 화면 전환 (모든 route 제거)
+                            Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                              MaterialPageRoute(builder: (context) => const LoginScreen()),
+                              (route) => false,
+                            );
+                          }
+                        },
+                        child: const Text(
+                          '로그아웃',
+                          style: TextStyle(
+                            fontFamily: 'Pretendard',
+                            fontWeight: FontWeight.w500,
+                            fontSize: 16,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 100), // 하단 여백
