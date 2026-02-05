@@ -431,6 +431,9 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
         ? Vector3(0, -0.2, -1.0)
         : Vector3(0, -0.2, 0);
 
+    // Model orientation: adjust pitch so arrows lie flat on the floor.
+    const modelPitchRad = -pi / 2;
+    const modelYawOffsetRad = 0.0;
     double lastYawRad = 0.0;
     for (var i = 0; i < window.length; i++) {
       final wp = window[i];
@@ -459,7 +462,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
         type: NodeType.localGLB,
         uri: _arrowModelUrl,
         position: position,
-        eulerAngles: Vector3(0, yawRad, 0),
+        eulerAngles: Vector3(modelPitchRad, yawRad + modelYawOffsetRad, 0),
         scale: Vector3.all(0.28),
       );
       final added = await _objectManager?.addNode(node);
