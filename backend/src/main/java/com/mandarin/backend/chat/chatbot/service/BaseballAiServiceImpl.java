@@ -1,6 +1,7 @@
 package com.mandarin.backend.chat.chatbot.service;
 
 import com.mandarin.backend.chat.chatbot.prompt.BaseballPromptFactory;
+import com.mandarin.backend.chat.chatbot.prompt.ChatbotProfile;
 import com.mandarin.backend.common.ai.llm.dto.ChatMessageDto;
 import com.mandarin.backend.common.ai.llm.service.LlmService;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +36,35 @@ public class BaseballAiServiceImpl implements BaseballAiService {
 
         if (answer == null || answer.isBlank()) {
             return "이 질문에 대해서는 아직 정확한 정보를 찾지 못했어.";
+        }
+
+        return answer.trim();
+    }
+
+
+    @Override
+    public String answer(String question, String botNickname) {
+        String developerPromptOverride = ChatbotProfile.developerPromptOverrideFor(botNickname);
+        if (developerPromptOverride == null || developerPromptOverride.isBlank()) {
+            return answer(question);
+        }
+        if (question == null || question.isBlank()) {
+            return "Please ask a clear question so I can help.";
+        }
+
+        List<ChatMessageDto> messages =
+                BaseballPromptFactory.build(question, developerPromptOverride);
+
+        String answer;
+        try {
+            answer = llmService.chat(messages);
+        } catch (Exception e) {
+            log.warn("[BASEBALL-AI] LLM call failed", e);
+            return "I'm having trouble responding right now. Please try again shortly.";
+        }
+
+        if (answer == null || answer.isBlank()) {
+            return "I couldn't find a solid answer to that question.";
         }
 
         return answer.trim();
