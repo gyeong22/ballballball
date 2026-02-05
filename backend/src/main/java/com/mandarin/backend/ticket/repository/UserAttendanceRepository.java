@@ -30,4 +30,6 @@ public interface UserAttendanceRepository extends JpaRepository<UserAttendance, 
     Optional<UserAttendance> findMyTicketDetail(@Param("userId") Long userId,
                                                 @Param("attendanceId") Long attendanceId);
 
+    long countByUserId(Long userId);
+
 }

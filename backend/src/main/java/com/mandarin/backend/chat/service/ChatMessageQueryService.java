@@ -4,6 +4,7 @@ import com.mandarin.backend.chat.dto.ChatMessageListItem;
 import com.mandarin.backend.chat.dto.ChatMessagePageResponse;
 import com.mandarin.backend.chat.entity.ChatMessage;
 import com.mandarin.backend.chat.repository.ChatMessageRepository;
+import com.mandarin.backend.common.s3.S3UrlResolver;
 import com.mandarin.backend.user.entity.User;
 import com.mandarin.backend.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,8 @@ public class ChatMessageQueryService {
 
     private final ChatMessageRepository chatMessageRepository;
     private final UserRepository userRepository;
+
+    private final S3UrlResolver s3UrlResolver;
 
     /**
      * cursor가 없으면 최신부터 size개
@@ -60,7 +63,11 @@ public class ChatMessageQueryService {
                 .map(m -> {
                     User user = userMap.get(m.getUserId());
                     String nickname = (user != null) ? user.getNickname() : null;
-                    String profileImageUrl = (user != null) ? user.getProfileImageKey() : null;
+                    String profileImageUrl = null;
+                    if (user != null) {
+                        String key = user.getProfileImageKey();
+                        profileImageUrl = (key == null || key.isBlank()) ? null : s3UrlResolver.toUrl(key);
+                    }
                     return ChatMessageListItem.builder()
                             .messageId(m.getId())
                             .senderId(m.getUserId())

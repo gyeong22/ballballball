@@ -1,13 +1,14 @@
 package com.mandarin.backend.user.service;
 
 import com.mandarin.backend.common.s3.S3UrlResolver;
+import com.mandarin.backend.companion.repository.ParticipantRepository;
+import com.mandarin.backend.ticket.repository.UserAttendanceRepository;
 import com.mandarin.backend.user.dto.*;
 import com.mandarin.backend.user.entity.BaseballLevel;
 import com.mandarin.backend.user.entity.Team;
 import com.mandarin.backend.user.entity.User;
 import com.mandarin.backend.user.repository.TeamRepository;
 import com.mandarin.backend.user.repository.UserRepository;
-import com.mandarin.backend.user.storage.ImageStorage;
 import com.mandarin.backend.security.jwt.JwtProperties;
 import com.mandarin.backend.security.jwt.JwtTokenProvider;
 import com.mandarin.backend.security.jwt.RefreshTokenRedisRepository;
@@ -16,7 +17,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
 
@@ -29,18 +29,22 @@ public class UserServiceImpl implements UserService {
     private final RefreshTokenRedisRepository refreshTokenRedisRepository;
     private final JwtProperties jwtProperties;
     private final S3UrlResolver s3UrlResolver;
+    private final UserAttendanceRepository userAttendanceRepository;
+    private final ParticipantRepository companionParticipantRepository;
     public UserServiceImpl(TeamRepository teamRepository,
                            UserRepository userRepository,
                            JwtTokenProvider jwtTokenProvider,
                            RefreshTokenRedisRepository refreshTokenRedisRepository,
                            JwtProperties jwtProperties,
-                           S3UrlResolver s3UrlResolver) {
+                           S3UrlResolver s3UrlResolver, UserAttendanceRepository userAttendanceRepository, ParticipantRepository companionParticipantRepository1) {
         this.teamRepository = teamRepository;
         this.userRepository = userRepository;
         this.jwtTokenProvider = jwtTokenProvider;
         this.refreshTokenRedisRepository = refreshTokenRedisRepository;
         this.jwtProperties = jwtProperties;
         this.s3UrlResolver = s3UrlResolver;
+        this.userAttendanceRepository = userAttendanceRepository;
+        this.companionParticipantRepository = companionParticipantRepository1;
     }
 
     public List<TeamResponse> getTeams(){
@@ -151,35 +155,6 @@ public class UserServiceImpl implements UserService {
 
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public UserResponse getMyProfile(Long userId) {
-
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
-
-        String favoriteTeamName = null;
-
-        Long favoriteTeamId = user.getFavoriteTeam(); // ← User에 있는 필드
-        if (favoriteTeamId != null) {
-            favoriteTeamName = teamRepository.findById(favoriteTeamId)
-                    .map(Team::getName)
-                    .orElse(null);
-        }
-
-        String profileImageUrl=s3UrlResolver.toUrl(user.getProfileImageKey());
-
-        return new UserResponse(
-                profileImageUrl,
-                user.getNickname(),
-                user.getEmail(),
-                user.getComment(),
-                user.getCompanionTemperature(),
-                favoriteTeamName,
-                0, 0 // 일단 동행 횟수 0으로 박아둠
-        );
-    }
-
     @Transactional
     public ProfileUpdateResponse updateMyProfile(Long userId, String rawNickname,String comment){
         User user = userRepository.findById(userId)
@@ -243,6 +218,39 @@ public class UserServiceImpl implements UserService {
 
         // 응답은 url
         return new ProfileImageUpdateResponse(key, s3UrlResolver.toUrl(key));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserResponse getProfile(Long viewerId, Long targetUserId) {
+
+        User user = userRepository.findById(targetUserId)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
+
+        boolean canEdit = viewerId != null && viewerId.equals(targetUserId);
+
+        String favoriteTeamName = null;
+        Long favoriteTeamId = user.getFavoriteTeam(); // ← User에 있는 필드
+        if (favoriteTeamId != null) {
+            favoriteTeamName = teamRepository.findById(favoriteTeamId)
+                    .map(Team::getName)
+                    .orElse(null);
+        }
+        String email = canEdit ? user.getEmail() : null;
+        String profileImageUrl=s3UrlResolver.toUrl(user.getProfileImageKey());
+        long attendanceCount = userAttendanceRepository.countByUserId(targetUserId);
+        long companionCount = companionParticipantRepository.countByParticipantId(targetUserId);
+        return new UserResponse(
+                profileImageUrl,
+                user.getNickname(),
+                email,
+                user.getComment(),
+                user.getCompanionTemperature(),
+                favoriteTeamName,
+                attendanceCount,
+                companionCount,// 일단 동행 횟수 0으로 박아둠
+                canEdit
+        );
     }
 
     private TokenResponse issueTokens(User user) {

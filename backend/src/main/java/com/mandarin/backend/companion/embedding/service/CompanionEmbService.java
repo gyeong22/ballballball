@@ -8,7 +8,7 @@ public interface CompanionEmbService {
 
     void updateContentEmb(Long companionId, String text);
 
-    void createProfileEmb(Long companionId, String text, int count, String ver);
+    void createProfileEmb(Long companionId, Long userId, int count, String ver);
 
     void updateProfileEmbOnJoin(Long companionId, Long userId, int count, String ver);
 

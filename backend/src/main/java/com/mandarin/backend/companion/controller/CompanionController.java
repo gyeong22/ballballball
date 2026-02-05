@@ -50,13 +50,8 @@ public class CompanionController {
         companionEmbService.createContentEmb(companionId,
                 companionEmbService.contentTemplate(request.getTitle(), request.getContent(), tags));
 
-        // 동행 프로필 임베딩 저장
-        companionEmbService.createProfileEmb(
-                companionId,
-                companionEmbService.contentTemplate(request.getTitle(), request.getContent(), tags),
-                1,
-                "v1"
-        );
+        // 동행 프로필 임베딩 저장 (호스트 유저 벡터로 초기화)
+        companionEmbService.createProfileEmb(companionId, request.getHostUserId(), 1, "v1");
 
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(Map.of("companionId", companionId)));
     }
