@@ -17,6 +17,7 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
   bool _hasScrolledToBottom = false;
+  ChatbotMode _currentMode = ChatbotMode.bolbol;
 
   @override
   void dispose() {
@@ -36,7 +37,7 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(chatbotNotifierProvider);
+    final state = ref.watch(chatbotNotifierProvider(_currentMode));
 
     return Scaffold(
       backgroundColor: AppColorStyles.gray5,
@@ -46,15 +47,30 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset(
-              'assets/images/ballball_bet_front.png',
-              width: 32,
-              height: 32,
-            ),
+            // 도현이 모드일 때 이미지가 없으면 아이콘으로 대체
+            _currentMode == ChatbotMode.bolbol
+                ? Image.asset(
+                    'assets/images/ballball_bet_front.png',
+                    width: 32,
+                    height: 32,
+                  )
+                : Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: Colors.purple.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.smart_toy,
+                      size: 20,
+                      color: Colors.purple,
+                    ),
+                  ),
             const SizedBox(width: 8),
-            const Text(
-              '뽈뽈이',
-              style: TextStyle(
+            Text(
+              _currentMode.displayName,
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: AppColorStyles.textPrimary,
@@ -91,7 +107,9 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
               Text(message),
               const SizedBox(height: 16),
               ElevatedButton(
-                onPressed: () => ref.read(chatbotNotifierProvider.notifier).refresh(),
+                onPressed: () => ref
+                    .read(chatbotNotifierProvider(_currentMode).notifier)
+                    .refresh(),
                 child: const Text('다시 시도'),
               ),
             ],
@@ -108,14 +126,28 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(
-              'assets/images/ballball_bet_front.png',
-              width: 100,
-              height: 100,
-            ),
+            _currentMode == ChatbotMode.bolbol
+                ? Image.asset(
+                    'assets/images/ballball_bet_front.png',
+                    width: 100,
+                    height: 100,
+                  )
+                : Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      color: Colors.purple.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.smart_toy,
+                      size: 50,
+                      color: Colors.purple,
+                    ),
+                  ),
             const SizedBox(height: 16),
             Text(
-              '안녕! 나는 뽈뽈이야!\n야구에 대해 궁금한 거 물어봐~',
+              _currentMode.emptyMessage,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16,
@@ -202,15 +234,23 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: AppColorStyles.primary100.withValues(alpha: 0.1),
+                color: _currentMode == ChatbotMode.bolbol
+                    ? AppColorStyles.primary100.withValues(alpha: 0.1)
+                    : Colors.purple.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: ClipOval(
-                child: Image.asset(
-                  'assets/images/ballball_bet_front.png',
-                  fit: BoxFit.cover,
-                ),
-              ),
+              child: _currentMode == ChatbotMode.bolbol
+                  ? ClipOval(
+                      child: Image.asset(
+                        'assets/images/ballball_bet_front.png',
+                        fit: BoxFit.cover,
+                      ),
+                    )
+                  : const Icon(
+                      Icons.smart_toy,
+                      size: 24,
+                      color: Colors.purple,
+                    ),
             ),
             const SizedBox(width: 8),
           ],
@@ -219,9 +259,9 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    '뽈뽈이',
-                    style: TextStyle(
+                  Text(
+                    _currentMode.displayName,
+                    style: const TextStyle(
                       fontSize: 12,
                       color: AppColorStyles.gray2,
                       fontWeight: FontWeight.w500,
@@ -300,7 +340,7 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
   Widget _buildInputArea(bool isSending) {
     return Container(
       padding: EdgeInsets.only(
-        left: 16,
+        left: 12,
         right: 16,
         top: 12,
         bottom: 12 + MediaQuery.of(context).viewPadding.bottom,
@@ -317,6 +357,24 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
       ),
       child: Row(
         children: [
+          // 모드 전환 버튼
+          GestureDetector(
+            onTap: isSending ? null : _showModeSelector,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: isSending ? AppColorStyles.gray4 : AppColorStyles.gray5,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.add,
+                color: isSending ? AppColorStyles.gray3 : AppColorStyles.gray1,
+                size: 24,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
           Expanded(
             child: Container(
               decoration: BoxDecoration(
@@ -333,7 +391,7 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
                   color: AppColorStyles.textPrimary,
                 ),
                 decoration: InputDecoration(
-                  hintText: '야구에 대해 물어보세요',
+                  hintText: _currentMode.hintText,
                   hintStyle: TextStyle(color: AppColorStyles.gray3),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(
@@ -375,12 +433,144 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
     );
   }
 
+  /// 모드 선택 바텀시트
+  void _showModeSelector() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '챗봇 선택',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColorStyles.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            // 뽈뽈이
+            _buildModeOption(
+              mode: ChatbotMode.bolbol,
+              icon: Image.asset(
+                'assets/images/ballball_bet_front.png',
+                width: 40,
+                height: 40,
+              ),
+              description: '야구에 대해 물어보세요',
+            ),
+            const SizedBox(height: 12),
+            // 도현이
+            _buildModeOption(
+              mode: ChatbotMode.dohyun,
+              icon: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: Colors.purple.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.smart_toy,
+                  size: 24,
+                  color: Colors.purple,
+                ),
+              ),
+              description: '도현이에게 무엇이든 물어보세요',
+            ),
+            SizedBox(height: MediaQuery.of(context).viewPadding.bottom + 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 모드 선택 옵션
+  Widget _buildModeOption({
+    required ChatbotMode mode,
+    required Widget icon,
+    required String description,
+  }) {
+    final isSelected = _currentMode == mode;
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.pop(context);
+        if (_currentMode != mode) {
+          setState(() {
+            _currentMode = mode;
+            _hasScrolledToBottom = false;
+          });
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppColorStyles.primary100.withValues(alpha: 0.1)
+              : AppColorStyles.gray5,
+          borderRadius: BorderRadius.circular(12),
+          border: isSelected
+              ? Border.all(color: AppColorStyles.primary100, width: 2)
+              : null,
+        ),
+        child: Row(
+          children: [
+            icon,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    mode.displayName,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: isSelected
+                          ? AppColorStyles.primary100
+                          : AppColorStyles.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColorStyles.gray2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (isSelected)
+              Icon(
+                Icons.check_circle,
+                color: AppColorStyles.primary100,
+                size: 24,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// 메시지 전송
   void _handleSend() async {
     final content = _messageController.text;
     if (content.trim().isEmpty) return;
 
-    final success = await ref.read(chatbotNotifierProvider.notifier).sendMessage(content);
+    final success = await ref
+        .read(chatbotNotifierProvider(_currentMode).notifier)
+        .sendMessage(content);
 
     if (success) {
       _messageController.clear();
