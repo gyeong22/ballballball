@@ -56,6 +56,9 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
   Vector3? _lastPose;
   Vector3? _lastPoseForDist;
   double _accumulatedDist = 0.0;
+  double _cameraYawRad = 0.0;
+  double _lastRenderYawRad = 0.0;
+  double _calibratedYawOffsetRad = 0.0;
   int _poseStaleCount = 0;
   int _lastStartIdx = -1;
   bool _renderInFlight = false;
@@ -133,6 +136,9 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       _lastPose = null;
       _lastPoseForDist = null;
       _accumulatedDist = 0.0;
+      _cameraYawRad = 0.0;
+      _lastRenderYawRad = 0.0;
+      _calibratedYawOffsetRad = 0.0;
       _poseStaleCount = 0;
       _lastStartIdx = -1;
       _arViewKey = UniqueKey();
@@ -189,6 +195,11 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
 
           if (localize.status == 'SUCCESS' && localize.best != null) {
             setState(() => _step = _ArFlowStep.confirmLocation);
+            final yawDeg = localize.best!.yawDeg;
+            if (yawDeg != null) {
+              _calibratedYawOffsetRad = yawDeg * pi / 180.0;
+              _lastRenderYawRad = 0.0;
+            }
             _handleAutoRelocalize(mapId, localize.best!);
             _localizeInFlight = false;
           } else {
@@ -307,6 +318,9 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
     _routeOrigin = route.waypoints.isNotEmpty ? route.waypoints.first : null;
     _lastPoseForDist = null;
     _accumulatedDist = 0.0;
+    _cameraYawRad = 0.0;
+    _lastRenderYawRad = 0.0;
+    _calibratedYawOffsetRad = 0.0;
 
     if (!_assetChecked) {
       _assetChecked = true;
@@ -338,10 +352,12 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
 
   Future<void> _renderRouteWindow(
     IndoorRouteEntity route,
-    int startIdx,
+    int startIdx, {
+    bool force = false,
+  }
   ) async {
     if (_objectManager == null) return;
-    if (startIdx == _lastStartIdx) return;
+    if (!force && startIdx == _lastStartIdx) return;
     if (_renderInFlight) {
       _pendingStartIdx = startIdx;
       return;
@@ -369,10 +385,12 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       final wp = window[i];
       final dx = (wp.x - origin.x) * _mapToArScale;
       final dz = (wp.y - origin.y) * _mapToArScale;
+      final yaw = _cameraYawRad - _calibratedYawOffsetRad;
+      final rotated = _rotateByYaw(Vector3(-dz, 0, -dx), yaw);
       final node = ARNode(
         type: NodeType.localGLB,
         uri: _arrowModelUrl,
-        position: Vector3(dx, 0, -dz) + baseOffset,
+        position: rotated + baseOffset,
         scale: Vector3.all(0.28),
       );
       final added = await _objectManager?.addNode(node);
@@ -393,6 +411,14 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
     _pendingStartIdx = null;
   }
 
+  Vector3 _rotateByYaw(Vector3 v, double yawRad) {
+    final cosY = cos(yawRad);
+    final sinY = sin(yawRad);
+    final x = v.x * cosY - v.z * sinY;
+    final z = v.x * sinY + v.z * cosY;
+    return Vector3(x, v.y, z);
+  }
+
   void _startPoseTracking(IndoorRouteEntity route) {
     _arPoseTimer?.cancel();
     _arPoseTimer = Timer.periodic(const Duration(milliseconds: 500), (_) async {
@@ -405,6 +431,11 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       if (current == null) {
         debugPrint('[AR] pose=null tracking=$_trackingState');
         return;
+      }
+      final rot = pose?.getRotation();
+      if (rot != null) {
+        // yaw around Y axis
+        _cameraYawRad = atan2(rot.entry(0, 2), rot.entry(0, 0));
       }
 
       double? delta;
@@ -428,6 +459,12 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
         'idx=$idx startIdx=$_lastStartIdx delta=${delta?.toStringAsFixed(4)} '
         'stale=$_poseStaleCount pos=$current',
       );
+      final yawDelta = (_cameraYawRad - _lastRenderYawRad).abs();
+      if (yawDelta > 0.25) {
+        _lastRenderYawRad = _cameraYawRad;
+        await _renderRouteWindow(route, idx, force: true);
+        return;
+      }
       await _renderRouteWindow(route, idx);
     });
   }
