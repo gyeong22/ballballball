@@ -16,7 +16,9 @@ public class DateTimeExtractor {
 
     // 2026.03.12 / 2026-3-2 / 2026/03/12
     private static final Pattern DATE_PATTERN =
-            Pattern.compile("(20\\d{2})\\s*[./-]\\s*(\\d{1,2})\\s*[./-]\\s*(\\d{1,2})");
+//            Pattern.compile("(20\\d{2})\\s*[./-]\\s*(\\d{1,2})\\s*[./-]\\s*(\\d{1,2})");
+            // \n을 제거하고, 마지막 [일] 뒤에도 공백이 있을 수 있으므로 \\s* 정도만 추가하거나 비워둡니다.
+            Pattern.compile("(20\\d{2})\\s*[년./-]\\s*(\\d{1,2})\\s*[월./-]\\s*(\\d{1,2})\\s*[일]?");
 
     // 18:30 / 8:05
     private static final Pattern TIME_PATTERN =
@@ -102,7 +104,7 @@ public class DateTimeExtractor {
         } else {
             // 시간이 없으면 낮은 confidence로 REVIEW 유도
             odt = OffsetDateTime.of(LocalDateTime.of(date, LocalTime.MIDNIGHT), zone.getRules().getOffset(Instant.now()));
-            conf = 0.6;
+            conf = 0.7;
         }
 
         // evidence는 매칭된 부분 주변으로
