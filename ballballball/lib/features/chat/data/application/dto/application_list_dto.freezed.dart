@@ -395,14 +395,10 @@ ApplicationListItemDto _$ApplicationListItemDtoFromJson(
 
 /// @nodoc
 mixin _$ApplicationListItemDto {
-// 서버 로그에 맞춰 필드 구조를 평평하게 변경
-  int get userId => throw _privateConstructorUsedError;
-  String get nickname => throw _privateConstructorUsedError;
-  String? get profileImageUrl =>
-      throw _privateConstructorUsedError; // null이 들어오므로 반드시 String?
-// 만약 서버 응답에 없는데 UI에서 써야 한다면
-// 기본값을 주거나 서버에서 보내주도록 수정해야 합니다.
   int get applicationId => throw _privateConstructorUsedError;
+  int get userId => throw _privateConstructorUsedError;
+  String? get nickname => throw _privateConstructorUsedError;
+  String? get profileImageKey => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -418,10 +414,10 @@ abstract class $ApplicationListItemDtoCopyWith<$Res> {
       _$ApplicationListItemDtoCopyWithImpl<$Res, ApplicationListItemDto>;
   @useResult
   $Res call(
-      {int userId,
-      String nickname,
-      String? profileImageUrl,
-      int applicationId,
+      {int applicationId,
+      int userId,
+      String? nickname,
+      String? profileImageKey,
       DateTime? createdAt});
 }
 
@@ -439,29 +435,29 @@ class _$ApplicationListItemDtoCopyWithImpl<$Res,
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? userId = null,
-    Object? nickname = null,
-    Object? profileImageUrl = freezed,
     Object? applicationId = null,
+    Object? userId = null,
+    Object? nickname = freezed,
+    Object? profileImageKey = freezed,
     Object? createdAt = freezed,
   }) {
     return _then(_value.copyWith(
-      userId: null == userId
-          ? _value.userId
-          : userId // ignore: cast_nullable_to_non_nullable
-              as int,
-      nickname: null == nickname
-          ? _value.nickname
-          : nickname // ignore: cast_nullable_to_non_nullable
-              as String,
-      profileImageUrl: freezed == profileImageUrl
-          ? _value.profileImageUrl
-          : profileImageUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
       applicationId: null == applicationId
           ? _value.applicationId
           : applicationId // ignore: cast_nullable_to_non_nullable
               as int,
+      userId: null == userId
+          ? _value.userId
+          : userId // ignore: cast_nullable_to_non_nullable
+              as int,
+      nickname: freezed == nickname
+          ? _value.nickname
+          : nickname // ignore: cast_nullable_to_non_nullable
+              as String?,
+      profileImageKey: freezed == profileImageKey
+          ? _value.profileImageKey
+          : profileImageKey // ignore: cast_nullable_to_non_nullable
+              as String?,
       createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -480,10 +476,10 @@ abstract class _$$ApplicationListItemDtoImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {int userId,
-      String nickname,
-      String? profileImageUrl,
-      int applicationId,
+      {int applicationId,
+      int userId,
+      String? nickname,
+      String? profileImageKey,
       DateTime? createdAt});
 }
 
@@ -500,29 +496,29 @@ class __$$ApplicationListItemDtoImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? userId = null,
-    Object? nickname = null,
-    Object? profileImageUrl = freezed,
     Object? applicationId = null,
+    Object? userId = null,
+    Object? nickname = freezed,
+    Object? profileImageKey = freezed,
     Object? createdAt = freezed,
   }) {
     return _then(_$ApplicationListItemDtoImpl(
-      userId: null == userId
-          ? _value.userId
-          : userId // ignore: cast_nullable_to_non_nullable
-              as int,
-      nickname: null == nickname
-          ? _value.nickname
-          : nickname // ignore: cast_nullable_to_non_nullable
-              as String,
-      profileImageUrl: freezed == profileImageUrl
-          ? _value.profileImageUrl
-          : profileImageUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
       applicationId: null == applicationId
           ? _value.applicationId
           : applicationId // ignore: cast_nullable_to_non_nullable
               as int,
+      userId: null == userId
+          ? _value.userId
+          : userId // ignore: cast_nullable_to_non_nullable
+              as int,
+      nickname: freezed == nickname
+          ? _value.nickname
+          : nickname // ignore: cast_nullable_to_non_nullable
+              as String?,
+      profileImageKey: freezed == profileImageKey
+          ? _value.profileImageKey
+          : profileImageKey // ignore: cast_nullable_to_non_nullable
+              as String?,
       createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -535,34 +531,29 @@ class __$$ApplicationListItemDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$ApplicationListItemDtoImpl implements _ApplicationListItemDto {
   const _$ApplicationListItemDtoImpl(
-      {required this.userId,
-      required this.nickname,
-      this.profileImageUrl,
-      this.applicationId = 0,
+      {required this.applicationId,
+      required this.userId,
+      this.nickname,
+      this.profileImageKey,
       this.createdAt});
 
   factory _$ApplicationListItemDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$ApplicationListItemDtoImplFromJson(json);
 
-// 서버 로그에 맞춰 필드 구조를 평평하게 변경
+  @override
+  final int applicationId;
   @override
   final int userId;
   @override
-  final String nickname;
+  final String? nickname;
   @override
-  final String? profileImageUrl;
-// null이 들어오므로 반드시 String?
-// 만약 서버 응답에 없는데 UI에서 써야 한다면
-// 기본값을 주거나 서버에서 보내주도록 수정해야 합니다.
-  @override
-  @JsonKey()
-  final int applicationId;
+  final String? profileImageKey;
   @override
   final DateTime? createdAt;
 
   @override
   String toString() {
-    return 'ApplicationListItemDto(userId: $userId, nickname: $nickname, profileImageUrl: $profileImageUrl, applicationId: $applicationId, createdAt: $createdAt)';
+    return 'ApplicationListItemDto(applicationId: $applicationId, userId: $userId, nickname: $nickname, profileImageKey: $profileImageKey, createdAt: $createdAt)';
   }
 
   @override
@@ -570,13 +561,13 @@ class _$ApplicationListItemDtoImpl implements _ApplicationListItemDto {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$ApplicationListItemDtoImpl &&
+            (identical(other.applicationId, applicationId) ||
+                other.applicationId == applicationId) &&
             (identical(other.userId, userId) || other.userId == userId) &&
             (identical(other.nickname, nickname) ||
                 other.nickname == nickname) &&
-            (identical(other.profileImageUrl, profileImageUrl) ||
-                other.profileImageUrl == profileImageUrl) &&
-            (identical(other.applicationId, applicationId) ||
-                other.applicationId == applicationId) &&
+            (identical(other.profileImageKey, profileImageKey) ||
+                other.profileImageKey == profileImageKey) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt));
   }
@@ -584,7 +575,7 @@ class _$ApplicationListItemDtoImpl implements _ApplicationListItemDto {
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
-      runtimeType, userId, nickname, profileImageUrl, applicationId, createdAt);
+      runtimeType, applicationId, userId, nickname, profileImageKey, createdAt);
 
   @JsonKey(ignore: true)
   @override
@@ -603,25 +594,23 @@ class _$ApplicationListItemDtoImpl implements _ApplicationListItemDto {
 
 abstract class _ApplicationListItemDto implements ApplicationListItemDto {
   const factory _ApplicationListItemDto(
-      {required final int userId,
-      required final String nickname,
-      final String? profileImageUrl,
-      final int applicationId,
+      {required final int applicationId,
+      required final int userId,
+      final String? nickname,
+      final String? profileImageKey,
       final DateTime? createdAt}) = _$ApplicationListItemDtoImpl;
 
   factory _ApplicationListItemDto.fromJson(Map<String, dynamic> json) =
       _$ApplicationListItemDtoImpl.fromJson;
 
-  @override // 서버 로그에 맞춰 필드 구조를 평평하게 변경
+  @override
+  int get applicationId;
+  @override
   int get userId;
   @override
-  String get nickname;
+  String? get nickname;
   @override
-  String? get profileImageUrl;
-  @override // null이 들어오므로 반드시 String?
-// 만약 서버 응답에 없는데 UI에서 써야 한다면
-// 기본값을 주거나 서버에서 보내주도록 수정해야 합니다.
-  int get applicationId;
+  String? get profileImageKey;
   @override
   DateTime? get createdAt;
   @override
