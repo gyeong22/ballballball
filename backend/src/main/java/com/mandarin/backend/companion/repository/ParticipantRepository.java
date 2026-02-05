@@ -64,6 +64,7 @@ public interface ParticipantRepository extends JpaRepository<CompanionParticipan
 """)
     List<Object[]> countParticipants(List<Long> companionIds);
 
+    long countByParticipantId(Long participandId);
 
 
 }
