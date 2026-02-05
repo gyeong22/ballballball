@@ -51,6 +51,20 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
   IndoorRouteEntity? _pendingRoute;
   String? _renderedRouteId;
   bool _assetChecked = false;
+  Timer? _arPoseTimer;
+  Vector3? _cameraStart;
+  Vector3? _lastPose;
+  Vector3? _lastPoseForDist;
+  double _accumulatedDist = 0.0;
+  int _poseStaleCount = 0;
+  int _lastStartIdx = -1;
+  bool _renderInFlight = false;
+  int? _pendingStartIdx;
+  double _waypointSpacingMeters = 3.0;
+  double _mapToArScale = 1.0;
+  IndoorWaypointEntity? _routeOrigin;
+  String _trackingState = 'UNKNOWN';
+  static const bool _requireTracking = false;
   bool _requested = false;
   _ArFlowStep _step = _ArFlowStep.selectDestination;
   _DestinationOption? _selectedDestination;
@@ -88,6 +102,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
   @override
   void dispose() {
     _localizeTimer?.cancel();
+    _arPoseTimer?.cancel();
     _ocrService.dispose();
     _sessionManager?.dispose();
     WidgetsBinding.instance.removeObserver(this);
@@ -103,15 +118,23 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
 
   void _restartArView() {
     setState(() {
-      _sessionManager?.dispose();
-      _sessionManager = null;
-      _objectManager = null;
-      _anchorManager = null;
-      _locationManager = null;
+    _sessionManager?.dispose();
+    _sessionManager = null;
+    _objectManager = null;
+    _anchorManager = null;
+    _locationManager = null;
       _routeNodes.clear();
       _renderedRouteId = null;
       _pendingRoute = null;
       _assetChecked = false;
+      _arPoseTimer?.cancel();
+      _arPoseTimer = null;
+      _cameraStart = null;
+      _lastPose = null;
+      _lastPoseForDist = null;
+      _accumulatedDist = 0.0;
+      _poseStaleCount = 0;
+      _lastStartIdx = -1;
       _arViewKey = UniqueKey();
     });
   }
@@ -147,6 +170,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
             _localizeTimer?.cancel();
             _localizeInFlight = false;
             _renderRouteAr(route);
+            _startPoseTracking(route);
             return;
           }
 
@@ -249,6 +273,13 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       handleTaps: false,
     );
     _objectManager?.onInitialize();
+    _sessionManager?.onTrackingStateChanged = (state, reason) {
+      _trackingState = state;
+      debugPrint('[AR] tracking state=$state reason=$reason');
+      if (_requireTracking && state != 'TRACKING') {
+        _cameraStart = null;
+      }
+    };
 
     final state = ref.read(indoorArNotifierProvider);
     final route = state.mapOrNull(loaded: (s) => s.route);
@@ -273,6 +304,9 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
     }
     if (_renderedRouteId == route.routeId) return;
     _renderedRouteId = route.routeId;
+    _routeOrigin = route.waypoints.isNotEmpty ? route.waypoints.first : null;
+    _lastPoseForDist = null;
+    _accumulatedDist = 0.0;
 
     if (!_assetChecked) {
       _assetChecked = true;
@@ -285,7 +319,36 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       }
     }
 
-    await Future.delayed(const Duration(milliseconds: 500));
+    _waypointSpacingMeters = 1.8;
+    _mapToArScale = _estimateMapScale(route.waypoints, _waypointSpacingMeters);
+    await _renderRouteWindow(route, 0);
+  }
+
+  double _estimateMapScale(
+      List<IndoorWaypointEntity> waypoints, double desiredSpacingMeters) {
+    if (waypoints.length < 2) return 1.0;
+    final a = waypoints[0];
+    final b = waypoints[1];
+    final dx = b.x - a.x;
+    final dy = b.y - a.y;
+    final dist = sqrt(dx * dx + dy * dy);
+    if (dist <= 1e-6) return 1.0;
+    return desiredSpacingMeters / dist;
+  }
+
+  Future<void> _renderRouteWindow(
+    IndoorRouteEntity route,
+    int startIdx,
+  ) async {
+    if (_objectManager == null) return;
+    if (startIdx == _lastStartIdx) return;
+    if (_renderInFlight) {
+      _pendingStartIdx = startIdx;
+      return;
+    }
+    _renderInFlight = true;
+
+    await Future.delayed(const Duration(milliseconds: 300));
 
     for (final node in _routeNodes) {
       _objectManager?.removeNode(node);
@@ -295,29 +358,78 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
     final waypoints = route.waypoints;
     if (waypoints.isEmpty) return;
 
-    final fixed = waypoints.where((w) => w.kind != 'PATH').toList();
-    final paths = waypoints.where((w) => w.kind == 'PATH').toList();
-    final selected = <IndoorWaypointEntity>[];
-    selected.addAll(fixed);
-    if (selected.length < 8) {
-      selected.addAll(paths);
-    }
-    selected.sort((a, b) => a.idx.compareTo(b.idx));
-    final limited = selected.take(8).toList(growable: false);
+    final clampedStart = startIdx
+        .clamp(0, max(0, waypoints.length - 1))
+        .toInt();
+    final window = waypoints.skip(clampedStart).take(5).toList(growable: false);
+    final origin = _routeOrigin ?? waypoints.first;
+    final baseOffset = Vector3(0, -0.2, -1.0);
 
-    for (var i = 0; i < limited.length; i++) {
+    for (var i = 0; i < window.length; i++) {
+      final wp = window[i];
+      final dx = (wp.x - origin.x) * _mapToArScale;
+      final dz = (wp.y - origin.y) * _mapToArScale;
       final node = ARNode(
         type: NodeType.localGLB,
         uri: _arrowModelUrl,
-        position: Vector3(0, -0.2, -1.0 - i * 0.8),
-        scale: Vector3.all(0.2),
+        position: Vector3(dx, 0, -dz) + baseOffset,
+        scale: Vector3.all(0.28),
       );
       final added = await _objectManager?.addNode(node);
-      debugPrint('[AR] addNode idx=$i success=$added uri=$_arrowModelUrl pos=${node.position}');
+      debugPrint('[AR] addNode idx=${clampedStart + i} success=$added uri=$_arrowModelUrl pos=${node.position}');
       if (added == true) {
         _routeNodes.add(node);
       }
     }
+
+    _lastStartIdx = startIdx;
+    _renderInFlight = false;
+    if (_pendingStartIdx != null && _pendingStartIdx != _lastStartIdx) {
+      final nextIdx = _pendingStartIdx!;
+      _pendingStartIdx = null;
+      await _renderRouteWindow(route, nextIdx);
+      return;
+    }
+    _pendingStartIdx = null;
+  }
+
+  void _startPoseTracking(IndoorRouteEntity route) {
+    _arPoseTimer?.cancel();
+    _arPoseTimer = Timer.periodic(const Duration(milliseconds: 500), (_) async {
+      if (_step != _ArFlowStep.navigating) return;
+      if (_sessionManager == null) return;
+      if (_requireTracking && _trackingState != 'TRACKING') return;
+
+      final pose = await _sessionManager!.getCameraPose();
+      final current = pose?.getTranslation();
+      if (current == null) {
+        debugPrint('[AR] pose=null tracking=$_trackingState');
+        return;
+      }
+
+      double? delta;
+      if (_lastPose != null) {
+        delta = (current - _lastPose!).length;
+        if (delta < 1e-4) {
+          _poseStaleCount += 1;
+        } else {
+          _poseStaleCount = 0;
+        }
+      }
+      _lastPose = current;
+
+      if (_lastPoseForDist != null) {
+        _accumulatedDist += (current - _lastPoseForDist!).length;
+      }
+      _lastPoseForDist = current;
+      final idx = (_accumulatedDist / _waypointSpacingMeters).floor();
+      debugPrint(
+        '[AR] pose tracking=$_trackingState dist=${_accumulatedDist.toStringAsFixed(2)} '
+        'idx=$idx startIdx=$_lastStartIdx delta=${delta?.toStringAsFixed(4)} '
+        'stale=$_poseStaleCount pos=$current',
+      );
+      await _renderRouteWindow(route, idx);
+    });
   }
 
   Future<void> _runAutoLocalize({bool forceCapture = false}) async {
@@ -423,6 +535,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       _step = _ArFlowStep.arrived;
     });
     _localizeTimer?.cancel();
+    _arPoseTimer?.cancel();
   }
 
   Future<void> _handleAmbiguous(
