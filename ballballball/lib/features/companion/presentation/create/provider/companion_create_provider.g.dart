@@ -7,7 +7,7 @@ part of 'companion_create_provider.dart';
 // **************************************************************************
 
 String _$companionCreateNotifierHash() =>
-    r'770329c63bebabc0e3c308132e8257b24b136981';
+    r'6456576c5a0b770d820c8375851b0084f1e0ed9f';
 
 /// 동행 글 작성 Notifier
 ///

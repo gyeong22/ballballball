@@ -83,7 +83,7 @@ class CompanionCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    companion.username,
+                    companion.nickname,
                     style: PretendardTextStyle.regular(
                       fontSize: 13,
                       color: AppColorStyles.gray2,
@@ -91,7 +91,7 @@ class CompanionCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '${companion.ageGroup} ${companion.gender}',
+                    '${companion.ageRange} ${companion.gender}',
                     style: PretendardTextStyle.regular(
                       fontSize: 12,
                       color: AppColorStyles.gray2,

@@ -42,6 +42,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
   _DestinationOption? _selectedDestination;
   bool _arrived = false;
   IndoorPointDto? _manualStart;
+  String? _manualStartLabel;
   IndoorPointDto? _lastConfirmedPoint;
   Timer? _localizeTimer;
   bool _localizeInFlight = false;
@@ -155,6 +156,12 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
           ),
         if (_step == _ArFlowStep.confirmLocation)
           _ConfirmPanel(
+            currentLocationName: _manualStartLabel ??
+                state.maybeMap(
+                  loaded: (s) => s.localize?.best?.canonicalText,
+                  orElse: () => null,
+                ) ??
+                '인식 중',
             selectedName: _selectedDestination?.name ?? '선택한 목적지',
             onConfirm: () => _onConfirmLocation(mapId),
             onRetry: _onRetryLocalize,
@@ -214,14 +221,22 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
       return;
     }
     if (forceCapture) {
-      ocrResult = await _captureOcrFromAr() ??
-          await _ocrService.captureAndRecognize();
+      ocrResult = await _captureOcrFromAr();
+      if (_isEmptyOcr(ocrResult)) {
+        ocrResult = await _ocrService.captureAndRecognize();
+      }
       if (ocrResult == null) {
         _localizeInFlight = false;
         return;
       }
       _lastOcrResult = ocrResult;
     }
+
+    debugPrint(
+      '[IndoorLocalize] rawTextLen=${ocrResult!.rawText.length} '
+      'lines=${ocrResult.lines.length} '
+      'sample="${ocrResult.lines.isEmpty ? '' : ocrResult.lines.first.text}"',
+    );
 
     ref.read(indoorArNotifierProvider.notifier).localize(
           IndoorLocalizeRequestDto(
@@ -231,6 +246,12 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
         );
   }
 
+  bool _isEmptyOcr(OcrResultDto? ocr) {
+    if (ocr == null) return true;
+    if (ocr.rawText.trim().isNotEmpty) return false;
+    return ocr.lines.isEmpty;
+  }
+
   void _onDestinationSelected(_DestinationOption option) {
     setState(() {
       _selectedDestination = option;
@@ -238,6 +259,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
       _requested = false;
       _arrived = false;
       _manualStart = null;
+      _manualStartLabel = null;
       _lastConfirmedPoint = null;
       _lastOcrResult = null;
     });
@@ -334,6 +356,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
 
     setState(() {
       _manualStart = IndoorPointDto(x: result.x, y: result.y);
+      _manualStartLabel = result.name;
       _step = _ArFlowStep.confirmLocation;
     });
   }
@@ -444,10 +467,25 @@ class _GuideBanner extends StatelessWidget {
           color: Colors.black.withValues(alpha: 0.65),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white, fontSize: 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: onManualInput,
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              child: const Text('직접 입력'),
+            ),
+          ],
         ),
       ),
     );
@@ -524,12 +562,14 @@ class _DestinationSelector extends StatelessWidget {
 
 class _ConfirmPanel extends StatelessWidget {
   const _ConfirmPanel({
+    required this.currentLocationName,
     required this.selectedName,
     required this.onConfirm,
     required this.onRetry,
     required this.onManualInput,
   });
 
+  final String currentLocationName;
   final String selectedName;
   final VoidCallback onConfirm;
   final VoidCallback onRetry;
@@ -563,6 +603,11 @@ class _ConfirmPanel extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
+              '현재 위치: $currentLocationName',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
               '목적지: $selectedName',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
@@ -584,10 +629,10 @@ class _ConfirmPanel extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: TextButton(
+              child: OutlinedButton(
                 onPressed: onManualInput,
                 child: const Text('현재 위치 직접 입력'),
               ),

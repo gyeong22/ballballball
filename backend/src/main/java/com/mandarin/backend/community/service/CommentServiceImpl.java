@@ -143,8 +143,8 @@ public class CommentServiceImpl implements CommentService {
         UserSummaryResponse summary = UserSummaryResponse.builder()
                 .userId(user.getUserId())
                 .profileImg(profileImageUrl)
-                .username(user.getNickname())
-                .ageGroup(null)
+                .nickname(user.getNickname())
+                .ageRange(null)                
                 .gender(null)
                 .build();
         return AuthorSummaryResponse.from(summary);
@@ -162,8 +162,8 @@ public class CommentServiceImpl implements CommentService {
             UserSummaryResponse summary = UserSummaryResponse.builder()
                     .userId(user.getUserId())
                     .profileImg(profileImageUrl)
-                    .username(user.getNickname())
-                    .ageGroup(null)
+                    .nickname(user.getNickname())
+                    .ageRange(null)
                     .gender(null)
                     .build();
             result.put(user.getUserId(), AuthorSummaryResponse.from(summary));

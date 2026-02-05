@@ -58,12 +58,13 @@ public interface ParticipantRepository extends JpaRepository<CompanionParticipan
     @Query("""
     select p.companionId, count(p)
     from CompanionParticipant p
-    where p.status = 'APPROVED'
+    where p.status = 'ACTIVE'
       and p.companionId in :companionIds
     group by p.companionId
 """)
     List<Object[]> countParticipants(List<Long> companionIds);
 
+    long countByParticipantId(Long participandId);
 
 
 }

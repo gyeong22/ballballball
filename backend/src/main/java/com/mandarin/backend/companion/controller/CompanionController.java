@@ -36,13 +36,13 @@ public class CompanionController {
     private final DutchpayService dutchpayService;
 
     @PostMapping
-    public ResponseEntity<?> createCompanion(@RequestBody CompanionCreateRequest request){
+    public ResponseEntity<?> createCompanion(@AuthenticationPrincipal UserPrincipal principal, @RequestBody CompanionCreateRequest request){
+        Long userId = principal.getUserId();
         // 생성 직후 상세 페이지로 바로 이동해서 id 넘겨줌
-        Long companionId = companionService.save(request, request.getHostUserId());
+        Long companionId = companionService.save(request, userId);
 
         // 동행 생성 후 동행 참여자에 방장도 넣어줘야 함
-        // TODO: userId 변경하기
-        companionService.participate(companionId, request.getHostUserId());
+        companionService.participate(companionId, userId);
 
         String[] tags = tagToString(request.getTags());
 
@@ -50,13 +50,8 @@ public class CompanionController {
         companionEmbService.createContentEmb(companionId,
                 companionEmbService.contentTemplate(request.getTitle(), request.getContent(), tags));
 
-        // 동행 프로필 임베딩 저장
-        companionEmbService.createProfileEmb(
-                companionId,
-                companionEmbService.contentTemplate(request.getTitle(), request.getContent(), tags),
-                1,
-                "v1"
-        );
+        // 동행 프로필 임베딩 저장 (호스트 유저 벡터로 초기화)
+        companionEmbService.createProfileEmb(companionId, userId, 1, "v1");
 
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(Map.of("companionId", companionId)));
     }
@@ -78,7 +73,7 @@ public class CompanionController {
 
     @GetMapping
     public ResponseEntity<?> getCompanions(@RequestParam(required = false) String category,@RequestParam(required = false) String search, @AuthenticationPrincipal UserPrincipal principal){
-        Long userId = principal != null ? principal.getUserId() : 1L;
+        Long userId = principal.getUserId();
 
         if(search != null){
             return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionList(userId))));
@@ -92,21 +87,22 @@ public class CompanionController {
     }
 
     @DeleteMapping("/{companionId}")
-    public ResponseEntity<?> deleteCompanion(@PathVariable Long companionId){
-        companionService.deleteCompanion(1L, companionId);
+    public ResponseEntity<?> deleteCompanion(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal){
+        Long userId = principal.getUserId();
+        companionService.deleteCompanion(userId, companionId);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
     @GetMapping("/my")
     public ResponseEntity<?> getCompanionsByType(@RequestParam String type, @AuthenticationPrincipal UserPrincipal principal){
-        Long userId = principal != null ? principal.getUserId() : 1L;
+        Long userId = principal.getUserId();
         return ResponseEntity.ok(ApiResponse.success(Map.of("companions", companionService.getCompanionListByType(userId ,type))));
     }
 
 
     @GetMapping("/{companionId}")
     public ResponseEntity<?> getCompanionDetail(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal){
-        Long userId = principal != null ? principal.getUserId() : 1L;
+        Long userId = principal.getUserId();
 
         return ResponseEntity.ok(ApiResponse.success(Map.of("companion", companionService.getCompanion(companionId, userId))));
     }
@@ -115,7 +111,7 @@ public class CompanionController {
     //동행신청
     @PostMapping("/{companionId}/applications")
     public ResponseEntity<?> applyCompanion(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal, @RequestBody ApplicationCreateRequest req){
-        Long userId = principal != null ? principal.getUserId() : 1L;
+        Long userId = principal.getUserId();
 
         companionService.applyCompanion(companionId, userId, req);
 
@@ -127,15 +123,16 @@ public class CompanionController {
 
     //동행 종료
     @PatchMapping("/{companionId}/end")
-    public ResponseEntity<?> endCompanion(@PathVariable Long companionId){
-        companionService.endCompanion(1L, companionId);
+    public ResponseEntity<?> endCompanion(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal){
+        Long userId = principal.getUserId();
+        companionService.endCompanion(userId, companionId);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
     //동행 나가기
     @PatchMapping("/{companionId}/leave")
-    public ResponseEntity<?> exitCompanion(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal){  //userId 받아야 함
-        Long userId = principal != null ? principal.getUserId() : 1L;
+    public ResponseEntity<?> exitCompanion(@PathVariable Long companionId, @AuthenticationPrincipal UserPrincipal principal){
+        Long userId = principal.getUserId();
 
         // 나가기 전 사람 수
         int count = companionService.getParticipantCount(companionId);
