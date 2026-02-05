@@ -60,6 +60,20 @@ public class TicketVerificationController {
         if (principal == null) {
             throw new AccessDeniedException("authentication required");
         }
+        
+        // 임시 로그 추가
+        System.out.println("[OCR-IN] rawText.len=" + (ocrResult.rawText() == null ? 0 : ocrResult.rawText().length()));
+        System.out.println("[OCR-IN] lines.size=" + (ocrResult.lines() == null ? null : ocrResult.lines().size()));
+        if (ocrResult.lines() != null) {
+            for (int i = 0; i < Math.min(ocrResult.lines().size(), 5); i++) {
+                var l = ocrResult.lines().get(i);
+                System.out.println("[OCR-IN] line[" + i + "] text=" + (l == null ? null : l.text())
+                        + ", conf=" + (l == null ? null : l.confidence())
+                        + ", bbox=" + (l == null || l.bbox() == null ? null : (l.bbox().x()+","+l.bbox().y())));
+            }
+        }//끝
+        
+        
         VerificationResultCommand command = mapper.from(ocrResult);
         service.completeVerification(id, principal.getUserId(), command);
 

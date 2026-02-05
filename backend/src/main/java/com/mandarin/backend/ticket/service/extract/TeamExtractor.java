@@ -46,10 +46,30 @@ public class TeamExtractor {
         // 1️⃣ VS 문맥 우선
         if (hasVs) {
             ExtractResult<Teams> byVs = extractFromVsLines(ocr.lines());
-            if (byVs.isPresent()) return byVs;
+            if (byVs.isPresent()) {
+                if (isComplete(byVs.value())) return byVs;
 
-            // ❌ VS 있는데 못 찾았으면 절대 추측하지 않는다
-            return ExtractResult.empty();
+                // VS 문맥에서 1팀만 찾은 경우 전체 텍스트에서 나머지 1팀을 보완
+                ExtractResult<Teams> filled = fillMissingTeam(byVs, allNorm, allRaw);
+                if (filled.isPresent()) return filled;
+                return byVs;
+            }
+
+            // VS가 라인 분리되어 들어오는 OCR 케이스를 위해 전체 텍스트에서 한 번 더 탐색
+            List<String> teams = findTeams(allNorm, true);
+            if (teams.isEmpty()) return ExtractResult.empty();
+            if (teams.size() == 1) {
+                return new ExtractResult<>(
+                        new Teams(UNKNOWN_TEAM, teams.get(0)),
+                        0.58,
+                        shorten(allRaw, 120)
+                );
+            }
+            return new ExtractResult<>(
+                    new Teams(teams.get(0), teams.get(1)),
+                    0.82,
+                    shorten(allRaw, 120)
+            );
         }
 
         // 2️⃣ VS 없는 티켓(콘서트/기타)만 fallback 허용
@@ -78,16 +98,16 @@ public class TeamExtractor {
     private ExtractResult<Teams> extractFromVsLines(List<OcrLineDto> lines) {
         if (lines == null) return ExtractResult.empty();
 
-        for (OcrLineDto lineDto : lines) {
+        for (int i = 0; i < lines.size(); i++) {
+            OcrLineDto lineDto = lines.get(i);
             String raw = nvl(lineDto.text());
             if (raw.isBlank()) continue;
 
             String norm = normalize(raw);
             if (!VS_PATTERN.matcher(norm).find()) continue;
 
-            // VS 라인 전체에서 팀 찾기
+            // 1) VS 라인 단독
             List<String> teams = findTeams(norm, true);
-
             if (teams.size() >= 2) {
                 return new ExtractResult<>(
                         new Teams(teams.get(0), teams.get(1)),
@@ -96,11 +116,22 @@ public class TeamExtractor {
                 );
             }
 
+            // 2) VS 주변 라인 결합 (이전/현재/다음)
+            String merged = mergeWindow(lines, i, 2);
+            teams = findTeams(normalize(merged), true);
+            if (teams.size() >= 2) {
+                return new ExtractResult<>(
+                        new Teams(teams.get(0), teams.get(1)),
+                        0.86,
+                        merged.trim()
+                );
+            }
+
             if (teams.size() == 1) {
                 return new ExtractResult<>(
                         new Teams(UNKNOWN_TEAM, teams.get(0)),
                         0.60,
-                        raw.trim()
+                        merged.trim()
                 );
             }
         }
@@ -115,6 +146,9 @@ public class TeamExtractor {
      */
     private List<String> findTeams(String normalizedText, boolean strictTwoLetter) {
         Map<String, Integer> score = new HashMap<>();
+        List<String> tokens = Arrays.stream(normalizedText.split("\\s+"))
+                .filter(t -> t != null && !t.isBlank())
+                .toList();
 
         for (var e : dict.snapshot()) {
             String alias = e.alias(); // 이미 normalized_alias
@@ -125,7 +159,22 @@ public class TeamExtractor {
                 if (!strictTwoLetter) continue;
             }
 
-            if (containsExactPhrase(normalizedText, alias)) {
+            boolean matched = containsExactPhrase(normalizedText, alias);
+
+            // OCR confusion 대응: 단일 토큰 alias에 한해 치환 후보 비교
+            if (!matched && !alias.contains(" ")) {
+                for (String token : tokens) {
+                    for (String candidate : expandOcrCandidates(token)) {
+                        if (candidate.equals(alias)) {
+                            matched = true;
+                            break;
+                        }
+                    }
+                    if (matched) break;
+                }
+            }
+
+            if (matched) {
                 score.merge(e.code(), alias.length(), Integer::sum);
             }
         }
@@ -159,6 +208,60 @@ public class TeamExtractor {
                 .filter(t -> t != null && !t.isBlank())
                 .reduce("", (a, b) -> a + "\n" + b);
         return raw + "\n" + lines;
+    }
+
+    private ExtractResult<Teams> fillMissingTeam(ExtractResult<Teams> partial, String allNorm, String allRaw) {
+        Teams t = partial.value();
+        if (t == null) return ExtractResult.empty();
+
+        String known = UNKNOWN_TEAM.equals(t.homeTeam()) ? t.awayTeam() : t.homeTeam();
+        if (known == null || known.isBlank() || UNKNOWN_TEAM.equals(known)) return ExtractResult.empty();
+
+        List<String> allTeams = findTeams(allNorm, true);
+        String candidate = null;
+        for (String code : allTeams) {
+            if (!known.equals(code)) {
+                candidate = code;
+                break;
+            }
+        }
+        if (candidate == null) return ExtractResult.empty();
+
+        Teams completed = UNKNOWN_TEAM.equals(t.homeTeam())
+                ? new Teams(candidate, known)
+                : new Teams(known, candidate);
+        return new ExtractResult<>(completed, Math.max(partial.confidence(), 0.82), shorten(allRaw, 120));
+    }
+
+    private static boolean isComplete(Teams t) {
+        return t != null
+                && t.homeTeam() != null && !UNKNOWN_TEAM.equals(t.homeTeam())
+                && t.awayTeam() != null && !UNKNOWN_TEAM.equals(t.awayTeam());
+    }
+
+    private static Set<String> expandOcrCandidates(String token) {
+        Set<String> out = new LinkedHashSet<>();
+        if (token == null || token.isBlank()) return out;
+        out.add(token);
+        out.add(token.replace('5', 's'));
+        out.add(token.replace('1', 'l'));
+        out.add(token.replace('1', 'i'));
+        out.add(token.replace('0', 'o'));
+        out.add(token.replace('8', 'b'));
+        return out;
+    }
+
+    private static String mergeWindow(List<OcrLineDto> lines, int center, int radius) {
+        int from = Math.max(0, center - radius);
+        int to = Math.min(lines.size() - 1, center + radius);
+        StringBuilder sb = new StringBuilder();
+        for (int i = from; i <= to; i++) {
+            String t = nvl(lines.get(i).text());
+            if (t.isBlank()) continue;
+            if (!sb.isEmpty()) sb.append(' ');
+            sb.append(t);
+        }
+        return sb.toString();
     }
 
     private static String shorten(String s, int max) {
