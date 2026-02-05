@@ -14,7 +14,7 @@ abstract interface class UserDataSource {
   Future<ApiResponseDto<UserDto>> fetchUserProfile(int userId);
 
   /// 프로필 수정
-  /// PATCH /api/v1/users/me-edit
+  /// PATCH /api/v1/users/me
   Future<ApiResponseDto<ProfileEditResponseDto>> editProfile({
     String? nickname,
     String? comment,

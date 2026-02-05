@@ -36,15 +36,15 @@ class UserDataSourceImpl implements UserDataSource {
     String? comment,
   }) async {
     final response = await _dio.patch(
-      '/api/v1/users/me-edit',
-      data: {
+      '/api/v1/users/me',
+      queryParameters: {
         if (nickname != null) 'nickname': nickname,
         if (comment != null) 'comment': comment,
       },
     );
     return ApiResponseDto.fromJson(
       response.data as Map<String, dynamic>,
-      (data) => ProfileEditResponseDto.fromJson(data as Map<String, dynamic>),
+      (data) => ProfileEditResponseDto.fromJson(data as Map<String, dynamic>? ?? {}),
     );
   }
 
@@ -87,7 +87,9 @@ class UserDataSourceImpl implements UserDataSource {
       queryParameters: {'nickname': nickname},
     );
     final data = response.data as Map<String, dynamic>;
-    final innerData = data['data'] as Map<String, dynamic>;
-    return innerData['available'] as bool? ?? false;
+    final payload = data['data'];
+    if (payload is bool) return payload;
+    if (payload is Map<String, dynamic>) return payload['available'] as bool? ?? false;
+    return false;
   }
 }

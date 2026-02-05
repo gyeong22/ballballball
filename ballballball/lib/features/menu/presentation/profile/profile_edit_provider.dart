@@ -12,6 +12,8 @@ part 'profile_edit_provider.g.dart';
 
 @riverpod
 class ProfileEditNotifier extends _$ProfileEditNotifier {
+  XFile? _pendingImage;
+
   @override
   ProfileEditState build({
     String? initialNickname,
@@ -113,6 +115,11 @@ class ProfileEditNotifier extends _$ProfileEditNotifier {
     state = state.copyWith(isSaving: true, errorMessage: null, saveSuccess: false);
 
     try {
+      // 이미지가 변경된 경우 먼저 업로드
+      if (_pendingImage != null) {
+        await _uploadPendingImage();
+      }
+
       final repository = ref.read(userRepositoryProvider);
       await repository.editProfile(
         nickname: state.nickname.isEmpty ? null : state.nickname,
@@ -126,9 +133,18 @@ class ProfileEditNotifier extends _$ProfileEditNotifier {
       state = state.copyWith(isSaving: false, saveSuccess: true);
       return true;
     } catch (e) {
+      String message = _pendingImage != null
+          ? '이미지 업로드에 실패했습니다.'
+          : '프로필 저장에 실패했습니다.';
+      if (e is DioException && _pendingImage != null) {
+        final status = e.response?.statusCode;
+        if (status != null) {
+          message = '이미지 업로드 실패 (HTTP $status)';
+        }
+      }
       state = state.copyWith(
         isSaving: false,
-        errorMessage: '프로필 저장에 실패했습니다.',
+        errorMessage: message,
       );
       return false;
     }
@@ -145,63 +161,38 @@ class ProfileEditNotifier extends _$ProfileEditNotifier {
     return 'image/jpeg';
   }
 
-  Future<void> uploadProfileImage(XFile image) async {
-    if (state.isUploadingImage) return;
+  /// 이미지 선택 시 로컬만 저장 (실제 업로드는 saveProfile 시점)
+  void selectImage(XFile image) {
+    _pendingImage = image;
+    state = state.copyWith(localImagePath: image.path);
+  }
 
-    state = state.copyWith(
-      localImagePath: image.path,
-      isUploadingImage: true,
-      errorMessage: null,
+  /// saveProfile 내에서 호출 - 실제 S3 업로드 + 서버 적용
+  Future<void> _uploadPendingImage() async {
+    final image = _pendingImage!;
+    final contentType = _guessContentType(image);
+    final repository = ref.read(userRepositoryProvider);
+    final presigned = await repository.getPresignedUrl(
+      contentType: contentType,
+      folder: 'profile',
     );
 
-    try {
-      final contentType = _guessContentType(image);
-      final repository = ref.read(userRepositoryProvider);
-      final presigned = await repository.getPresignedUrl(
-        contentType: contentType,
-        folder: 'profile',
-      );
-
-      if (presigned.uploadUrl == null || presigned.key == null) {
-        throw Exception('presigned url not available');
-      }
-
-      final bytes = await image.readAsBytes();
-      final uploadDio = Dio();
-      await uploadDio.put(
-        presigned.uploadUrl!,
-        data: bytes,
-        options: Options(headers: {
-          'Content-Type': contentType,
-        }),
-      );
-
-      final updated = await repository.updateProfileImage(
-        key: presigned.key!,
-      );
-
-      await ref.read(menuNotifierProvider.notifier).refresh();
-      ref.read(communityListNotifierProvider.notifier).loadPosts(refresh: true);
-
-      state = state.copyWith(
-        profileImageUrl: updated.url ?? state.profileImageUrl,
-        localImagePath: null,
-        isUploadingImage: false,
-      );
-    } catch (e) {
-      String message = '이미지 업로드에 실패했습니다.';
-      if (e is DioException) {
-        final status = e.response?.statusCode;
-        if (status != null) {
-          message = '이미지 업로드 실패 (HTTP $status)';
-        }
-      }
-      state = state.copyWith(
-        localImagePath: null,
-        isUploadingImage: false,
-        errorMessage: message,
-      );
+    if (presigned.uploadUrl == null || presigned.key == null) {
+      throw Exception('presigned url not available');
     }
+
+    final bytes = await image.readAsBytes();
+    final uploadDio = Dio();
+    await uploadDio.put(
+      presigned.uploadUrl!,
+      data: bytes,
+      options: Options(headers: {
+        'Content-Type': contentType,
+      }),
+    );
+
+    await repository.updateProfileImage(key: presigned.key!);
+    _pendingImage = null;
   }
 
   void clearError() {

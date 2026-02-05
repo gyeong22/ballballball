@@ -78,7 +78,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             initialProfileImageUrl: widget.profileImageUrl,
           ).notifier,
         )
-        .uploadProfileImage(image);
+        .selectImage(image);
   }
 
   @override
