@@ -20,8 +20,12 @@ mixin _$IndoorArState {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(IndoorLocalizeEntity? localize,
-            IndoorRouteEntity? route, int? mapId, List<IndoorPoiEntity> pois)
+    required TResult Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)
         loaded,
     required TResult Function(String message) error,
   }) =>
@@ -30,8 +34,12 @@ mixin _$IndoorArState {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(IndoorLocalizeEntity? localize, IndoorRouteEntity? route,
-            int? mapId, List<IndoorPoiEntity> pois)?
+    TResult? Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)?
         loaded,
     TResult? Function(String message)? error,
   }) =>
@@ -40,8 +48,12 @@ mixin _$IndoorArState {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(IndoorLocalizeEntity? localize, IndoorRouteEntity? route,
-            int? mapId, List<IndoorPoiEntity> pois)?
+    TResult Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -132,8 +144,12 @@ class _$IndoorArInitialImpl implements IndoorArInitial {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(IndoorLocalizeEntity? localize,
-            IndoorRouteEntity? route, int? mapId, List<IndoorPoiEntity> pois)
+    required TResult Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -145,8 +161,12 @@ class _$IndoorArInitialImpl implements IndoorArInitial {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(IndoorLocalizeEntity? localize, IndoorRouteEntity? route,
-            int? mapId, List<IndoorPoiEntity> pois)?
+    TResult? Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -158,8 +178,12 @@ class _$IndoorArInitialImpl implements IndoorArInitial {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(IndoorLocalizeEntity? localize, IndoorRouteEntity? route,
-            int? mapId, List<IndoorPoiEntity> pois)?
+    TResult Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -252,8 +276,12 @@ class _$IndoorArLoadingImpl implements IndoorArLoading {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(IndoorLocalizeEntity? localize,
-            IndoorRouteEntity? route, int? mapId, List<IndoorPoiEntity> pois)
+    required TResult Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -265,8 +293,12 @@ class _$IndoorArLoadingImpl implements IndoorArLoading {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(IndoorLocalizeEntity? localize, IndoorRouteEntity? route,
-            int? mapId, List<IndoorPoiEntity> pois)?
+    TResult? Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -278,8 +310,12 @@ class _$IndoorArLoadingImpl implements IndoorArLoading {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(IndoorLocalizeEntity? localize, IndoorRouteEntity? route,
-            int? mapId, List<IndoorPoiEntity> pois)?
+    TResult Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -342,7 +378,8 @@ abstract class _$$IndoorArLoadedImplCopyWith<$Res> {
       {IndoorLocalizeEntity? localize,
       IndoorRouteEntity? route,
       int? mapId,
-      List<IndoorPoiEntity> pois});
+      List<IndoorPoiEntity> pois,
+      List<IndoorLandmarkEntity> landmarks});
 }
 
 /// @nodoc
@@ -360,6 +397,7 @@ class __$$IndoorArLoadedImplCopyWithImpl<$Res>
     Object? route = freezed,
     Object? mapId = freezed,
     Object? pois = null,
+    Object? landmarks = null,
   }) {
     return _then(_$IndoorArLoadedImpl(
       localize: freezed == localize
@@ -378,6 +416,10 @@ class __$$IndoorArLoadedImplCopyWithImpl<$Res>
           ? _value._pois
           : pois // ignore: cast_nullable_to_non_nullable
               as List<IndoorPoiEntity>,
+      landmarks: null == landmarks
+          ? _value._landmarks
+          : landmarks // ignore: cast_nullable_to_non_nullable
+              as List<IndoorLandmarkEntity>,
     ));
   }
 }
@@ -389,8 +431,10 @@ class _$IndoorArLoadedImpl implements IndoorArLoaded {
       {this.localize,
       this.route,
       this.mapId,
-      final List<IndoorPoiEntity> pois = const []})
-      : _pois = pois;
+      final List<IndoorPoiEntity> pois = const [],
+      final List<IndoorLandmarkEntity> landmarks = const []})
+      : _pois = pois,
+        _landmarks = landmarks;
 
   @override
   final IndoorLocalizeEntity? localize;
@@ -407,9 +451,18 @@ class _$IndoorArLoadedImpl implements IndoorArLoaded {
     return EqualUnmodifiableListView(_pois);
   }
 
+  final List<IndoorLandmarkEntity> _landmarks;
+  @override
+  @JsonKey()
+  List<IndoorLandmarkEntity> get landmarks {
+    if (_landmarks is EqualUnmodifiableListView) return _landmarks;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_landmarks);
+  }
+
   @override
   String toString() {
-    return 'IndoorArState.loaded(localize: $localize, route: $route, mapId: $mapId, pois: $pois)';
+    return 'IndoorArState.loaded(localize: $localize, route: $route, mapId: $mapId, pois: $pois, landmarks: $landmarks)';
   }
 
   @override
@@ -421,12 +474,19 @@ class _$IndoorArLoadedImpl implements IndoorArLoaded {
                 other.localize == localize) &&
             (identical(other.route, route) || other.route == route) &&
             (identical(other.mapId, mapId) || other.mapId == mapId) &&
-            const DeepCollectionEquality().equals(other._pois, _pois));
+            const DeepCollectionEquality().equals(other._pois, _pois) &&
+            const DeepCollectionEquality()
+                .equals(other._landmarks, _landmarks));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, localize, route, mapId,
-      const DeepCollectionEquality().hash(_pois));
+  int get hashCode => Object.hash(
+      runtimeType,
+      localize,
+      route,
+      mapId,
+      const DeepCollectionEquality().hash(_pois),
+      const DeepCollectionEquality().hash(_landmarks));
 
   @JsonKey(ignore: true)
   @override
@@ -440,12 +500,16 @@ class _$IndoorArLoadedImpl implements IndoorArLoaded {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(IndoorLocalizeEntity? localize,
-            IndoorRouteEntity? route, int? mapId, List<IndoorPoiEntity> pois)
+    required TResult Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)
         loaded,
     required TResult Function(String message) error,
   }) {
-    return loaded(localize, route, mapId, pois);
+    return loaded(localize, route, mapId, pois, landmarks);
   }
 
   @override
@@ -453,12 +517,16 @@ class _$IndoorArLoadedImpl implements IndoorArLoaded {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(IndoorLocalizeEntity? localize, IndoorRouteEntity? route,
-            int? mapId, List<IndoorPoiEntity> pois)?
+    TResult? Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)?
         loaded,
     TResult? Function(String message)? error,
   }) {
-    return loaded?.call(localize, route, mapId, pois);
+    return loaded?.call(localize, route, mapId, pois, landmarks);
   }
 
   @override
@@ -466,14 +534,18 @@ class _$IndoorArLoadedImpl implements IndoorArLoaded {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(IndoorLocalizeEntity? localize, IndoorRouteEntity? route,
-            int? mapId, List<IndoorPoiEntity> pois)?
+    TResult Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
   }) {
     if (loaded != null) {
-      return loaded(localize, route, mapId, pois);
+      return loaded(localize, route, mapId, pois, landmarks);
     }
     return orElse();
   }
@@ -521,12 +593,14 @@ abstract class IndoorArLoaded implements IndoorArState {
       {final IndoorLocalizeEntity? localize,
       final IndoorRouteEntity? route,
       final int? mapId,
-      final List<IndoorPoiEntity> pois}) = _$IndoorArLoadedImpl;
+      final List<IndoorPoiEntity> pois,
+      final List<IndoorLandmarkEntity> landmarks}) = _$IndoorArLoadedImpl;
 
   IndoorLocalizeEntity? get localize;
   IndoorRouteEntity? get route;
   int? get mapId;
   List<IndoorPoiEntity> get pois;
+  List<IndoorLandmarkEntity> get landmarks;
   @JsonKey(ignore: true)
   _$$IndoorArLoadedImplCopyWith<_$IndoorArLoadedImpl> get copyWith =>
       throw _privateConstructorUsedError;
@@ -598,8 +672,12 @@ class _$IndoorArErrorImpl implements IndoorArError {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(IndoorLocalizeEntity? localize,
-            IndoorRouteEntity? route, int? mapId, List<IndoorPoiEntity> pois)
+    required TResult Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -611,8 +689,12 @@ class _$IndoorArErrorImpl implements IndoorArError {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(IndoorLocalizeEntity? localize, IndoorRouteEntity? route,
-            int? mapId, List<IndoorPoiEntity> pois)?
+    TResult? Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -624,8 +706,12 @@ class _$IndoorArErrorImpl implements IndoorArError {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(IndoorLocalizeEntity? localize, IndoorRouteEntity? route,
-            int? mapId, List<IndoorPoiEntity> pois)?
+    TResult Function(
+            IndoorLocalizeEntity? localize,
+            IndoorRouteEntity? route,
+            int? mapId,
+            List<IndoorPoiEntity> pois,
+            List<IndoorLandmarkEntity> landmarks)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),

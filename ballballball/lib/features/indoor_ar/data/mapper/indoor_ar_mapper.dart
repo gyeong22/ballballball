@@ -1,6 +1,8 @@
+import '../dto/indoor_landmarks_response_dto.dart';
 import '../dto/indoor_localize_response_dto.dart';
 import '../dto/indoor_pois_response_dto.dart';
 import '../dto/indoor_route_response_dto.dart';
+import '../../domain/entity/indoor_landmark_entity.dart';
 import '../../domain/entity/indoor_localize_entity.dart';
 import '../../domain/entity/indoor_poi_entity.dart';
 import '../../domain/entity/indoor_route_entity.dart';
@@ -12,7 +14,9 @@ class IndoorArMapper {
     return IndoorLocalizeEntity(
       status: dto.status,
       best: dto.best == null ? null : _toLocalizeBest(dto.best!),
-      candidates: dto.candidates.map(_toLocalizeCandidate).toList(),
+      candidates: _dedupeCandidates(
+        dto.candidates.map(_toLocalizeCandidate).toList(),
+      ),
       reason: dto.reason,
     );
   }
@@ -67,6 +71,25 @@ class IndoorArMapper {
         .toList();
   }
 
+  static List<IndoorLandmarkEntity> toLandmarkEntities(
+      IndoorLandmarksResponseDto dto) {
+    return dto.landmarks
+        .map(
+          (l) => IndoorLandmarkEntity(
+            landmarkId: l.landmarkId,
+            canonicalText: l.canonicalText,
+            aliases: l.aliases,
+            type: l.type,
+            imageKey: l.imageKey,
+            x: l.x,
+            y: l.y,
+            yawDeg: l.yawDeg,
+            priority: l.priority,
+          ),
+        )
+        .toList();
+  }
+
   static IndoorLocalizeItemEntity _toLocalizeBest(
       IndoorLocalizeBestDto dto) {
     return IndoorLocalizeItemEntity(
@@ -91,6 +114,25 @@ class IndoorArMapper {
       yawDeg: dto.yawDeg,
       score: dto.score,
     );
+  }
+
+  static List<IndoorLocalizeItemEntity> _dedupeCandidates(
+      List<IndoorLocalizeItemEntity> items) {
+    final Map<String, IndoorLocalizeItemEntity> bestByText = {};
+    for (final item in items) {
+      final key = item.canonicalText.trim().toUpperCase();
+      final existing = bestByText[key];
+      if (existing == null) {
+        bestByText[key] = item;
+        continue;
+      }
+      final existingScore = existing.score ?? 0;
+      final nextScore = item.score ?? 0;
+      if (nextScore > existingScore) {
+        bestByText[key] = item;
+      }
+    }
+    return bestByText.values.toList(growable: false);
   }
 
   static List<IndoorWaypointEntity> _limitWaypoints(
