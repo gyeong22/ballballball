@@ -6,6 +6,8 @@ import '../../utils/image_utils.dart';
 import '../community_create_state.dart';
 
 class PhotoSection extends StatelessWidget {
+  static const int _maxImages = 5;
+
   final CommunityCreateState state;
   final VoidCallback onAddPhoto;
   final VoidCallback onAddMockPhoto;
@@ -19,6 +21,9 @@ class PhotoSection extends StatelessWidget {
     required this.onRemovePhoto,
   });
 
+  int get _currentImageCount =>
+      state.blocks.whereType<ImageBlock>().length;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -30,7 +35,7 @@ class PhotoSection extends StatelessWidget {
           spacing: 10,
           runSpacing: 10,
           children: [
-            _buildAddButton(),
+            _buildAddButton(context),
             ..._buildThumbnails(),
           ],
         ),
@@ -62,10 +67,30 @@ class PhotoSection extends StatelessWidget {
     );
   }
 
-  Widget _buildAddButton() {
+  void _showMaxImageError(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('사진은 최대 5장까지 등록할 수 있어요.'),
+      ),
+    );
+  }
+
+  Widget _buildAddButton(BuildContext context) {
     return GestureDetector(
-      onTap: onAddPhoto,
-      onLongPress: onAddMockPhoto,
+      onTap: () {
+        if (_currentImageCount >= _maxImages) {
+          _showMaxImageError(context);
+          return;
+        }
+        onAddPhoto();
+      },
+      onLongPress: () {
+        if (_currentImageCount >= _maxImages) {
+          _showMaxImageError(context);
+          return;
+        }
+        onAddMockPhoto();
+      },
       child: Container(
         width: 78,
         height: 78,
