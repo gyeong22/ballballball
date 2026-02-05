@@ -76,8 +76,38 @@ class CommunityDetailNotifier
   }
 
   Future<void> refresh() async {
+    // 오버라이드 초기화 (서버 데이터 그대로 반영)
+    ref.read(communityReactionOverridesProvider.notifier).remove(_postId);
+    final commentIds = state.comments.map((c) => c.id).toList();
+    ref.read(communityCommentLikeOverridesProvider.notifier).removeAll(commentIds);
+
     state = state.copyWith(isLoading: true, errorMessage: null);
-    await _load();
+    await _loadFresh();  // 서버 데이터만 사용 (목록 병합 없음)
+  }
+
+  /// 서버 데이터만 사용 (목록 provider 병합 없음)
+  Future<void> _loadFresh() async {
+    try {
+      final post = await ref
+          .read(communityUseCaseProvider)
+          .fetchPostDetail(_postId);
+      // 서버 데이터 그대로 사용 (병합/오버라이드 없음)
+      state = state.copyWith(isLoading: false, post: post, errorMessage: null);
+
+      final comments = await ref
+          .read(communityUseCaseProvider)
+          .fetchComments(_postId);
+      state = state.copyWith(
+        comments: comments.comments,  // 서버 데이터 그대로
+        commentsNextCursor: comments.nextCursor,
+        commentsHasMore: comments.hasMore,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: _mapErrorMessage(e),
+      );
+    }
   }
 
   /// 백그라운드에서 조용히 갱신 (깜빡임 없음)
@@ -170,21 +200,42 @@ class CommunityDetailNotifier
   }
 
   Future<void> toggleCommentLike(int commentId) async {
-    try {
-      // 좋아요 토글 전 원래 updatedAt 저장
-      final originalComment = state.comments.firstWhere(
-        (c) => c.id == commentId,
-        orElse: () => state.comments.first,
-      );
-      final originalUpdatedAt = originalComment.updatedAt;
+    // 원본 댓글 찾기
+    final originalIndex = state.comments.indexWhere((c) => c.id == commentId);
+    if (originalIndex == -1) return;
 
+    final originalComment = state.comments[originalIndex];
+    final originalUpdatedAt = originalComment.updatedAt;
+
+    // 1. 낙관적 업데이트 (즉시 UI 반영)
+    final optimisticComments = state.comments.map((comment) {
+      if (comment.id != commentId) return comment;
+      final newIsLiked = !comment.isLiked;
+      final newLikeCount = comment.likeCount + (newIsLiked ? 1 : -1);
+      return CommunityCommentEntity(
+        id: comment.id,
+        postId: comment.postId,
+        author: comment.author,
+        content: comment.content,
+        status: comment.status,
+        likeCount: newLikeCount < 0 ? 0 : newLikeCount,
+        isLiked: newIsLiked,
+        createdAt: comment.createdAt,
+        updatedAt: comment.updatedAt,
+        editedAt: comment.editedAt,
+      );
+    }).toList();
+    state = state.copyWith(comments: optimisticComments);
+
+    try {
+      // 2. API 호출
       final updated = await ref
           .read(communityUseCaseProvider)
           .toggleCommentLike(commentId);
+
+      // 3. 서버 응답으로 최종 업데이트
       final nextComments = state.comments.map((comment) {
-        if (comment.id != commentId) {
-          return comment;
-        }
+        if (comment.id != commentId) return comment;
         return _mergeCommentLikeUpdate(
           original: comment,
           updated: updated,
@@ -193,7 +244,6 @@ class CommunityDetailNotifier
       state = state.copyWith(comments: nextComments, errorMessage: null);
 
       // 댓글 좋아요 상태를 오버라이드에 저장 (화면 이동 후에도 유지)
-      // 원래 updatedAt을 저장하여 "수정됨" 표시 방지
       ref.read(communityCommentLikeOverridesProvider.notifier).set(
         commentId,
         likeCount: updated.likeCount,
@@ -201,7 +251,10 @@ class CommunityDetailNotifier
         updatedAt: originalUpdatedAt,
       );
     } catch (e) {
-      state = state.copyWith(errorMessage: e.toString());
+      // 4. 실패 시 원본으로 복원
+      final revertedComments = List<CommunityCommentEntity>.from(state.comments);
+      revertedComments[originalIndex] = originalComment;
+      state = state.copyWith(comments: revertedComments, errorMessage: e.toString());
     }
   }
 

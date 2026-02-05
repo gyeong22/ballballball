@@ -15,7 +15,7 @@ class CommunityCommentDto with _$CommunityCommentDto {
     @Default('') String content,
     @Default('ACTIVE') String status,
     @Default(0) int likeCount,
-    @Default(false) @JsonKey(name: 'liked') bool isLiked,
+    @Default(false) @JsonKey(name: 'likedByMe') bool isLiked,
     @Default('') String createdAt,
     @Default('') String updatedAt,
     String? editedAt,

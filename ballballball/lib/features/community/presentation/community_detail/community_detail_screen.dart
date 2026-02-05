@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,22 +26,6 @@ class CommunityDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
-  Timer? _refreshTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    // 3초마다 자동 갱신 (다른 기기에서 변경된 내용 반영)
-    _refreshTimer = Timer.periodic(const Duration(seconds: 3), (_) {
-      ref.read(communityDetailNotifierProvider(widget.postId).notifier).silentRefresh();
-    });
-  }
-
-  @override
-  void dispose() {
-    _refreshTimer?.cancel();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,13 +76,18 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
       return DetailError(message: state.errorMessage);
     }
 
-    return DetailBody(
-      post: post,
-      comments: state.comments,
-      isLoadingCommentsMore: state.isLoadingCommentsMore,
-      commentsHasMore: state.commentsHasMore,
-      currentUserId: currentUserId,
-      currentUserNickname: currentUserNickname,
+    return RefreshIndicator(
+      onRefresh: () => ref
+          .read(communityDetailNotifierProvider(widget.postId).notifier)
+          .refresh(),
+      child: DetailBody(
+        post: post,
+        comments: state.comments,
+        isLoadingCommentsMore: state.isLoadingCommentsMore,
+        commentsHasMore: state.commentsHasMore,
+        currentUserId: currentUserId,
+        currentUserNickname: currentUserNickname,
+      ),
     );
   }
 }

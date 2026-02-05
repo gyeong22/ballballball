@@ -26,7 +26,7 @@ mixin _$CommunityCommentDto {
   String get content => throw _privateConstructorUsedError;
   String get status => throw _privateConstructorUsedError;
   int get likeCount => throw _privateConstructorUsedError;
-  @JsonKey(name: 'liked')
+  @JsonKey(name: 'likedByMe')
   bool get isLiked => throw _privateConstructorUsedError;
   String get createdAt => throw _privateConstructorUsedError;
   String get updatedAt => throw _privateConstructorUsedError;
@@ -51,7 +51,7 @@ abstract class $CommunityCommentDtoCopyWith<$Res> {
       String content,
       String status,
       int likeCount,
-      @JsonKey(name: 'liked') bool isLiked,
+      @JsonKey(name: 'likedByMe') bool isLiked,
       String createdAt,
       String updatedAt,
       String? editedAt});
@@ -151,7 +151,7 @@ abstract class _$$CommunityCommentDtoImplCopyWith<$Res>
       String content,
       String status,
       int likeCount,
-      @JsonKey(name: 'liked') bool isLiked,
+      @JsonKey(name: 'likedByMe') bool isLiked,
       String createdAt,
       String updatedAt,
       String? editedAt});
@@ -237,7 +237,7 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
       this.content = '',
       this.status = 'ACTIVE',
       this.likeCount = 0,
-      @JsonKey(name: 'liked') this.isLiked = false,
+      @JsonKey(name: 'likedByMe') this.isLiked = false,
       this.createdAt = '',
       this.updatedAt = '',
       this.editedAt});
@@ -264,7 +264,7 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
   @JsonKey()
   final int likeCount;
   @override
-  @JsonKey(name: 'liked')
+  @JsonKey(name: 'likedByMe')
   final bool isLiked;
   @override
   @JsonKey()
@@ -330,7 +330,7 @@ abstract class _CommunityCommentDto implements CommunityCommentDto {
       final String content,
       final String status,
       final int likeCount,
-      @JsonKey(name: 'liked') final bool isLiked,
+      @JsonKey(name: 'likedByMe') final bool isLiked,
       final String createdAt,
       final String updatedAt,
       final String? editedAt}) = _$CommunityCommentDtoImpl;
@@ -351,7 +351,7 @@ abstract class _CommunityCommentDto implements CommunityCommentDto {
   @override
   int get likeCount;
   @override
-  @JsonKey(name: 'liked')
+  @JsonKey(name: 'likedByMe')
   bool get isLiked;
   @override
   String get createdAt;
