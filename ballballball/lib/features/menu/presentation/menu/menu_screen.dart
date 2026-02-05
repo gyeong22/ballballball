@@ -3,10 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../home/presentation/screen/news_list_screen.dart';
-import '../profile/my_profile_screen.dart';
 import 'menu_provider.dart';
 import 'widgets/menu_section_widget.dart';
-import 'widgets/profile_card_widget.dart';
 
 class MenuScreen extends ConsumerWidget {
   const MenuScreen({super.key});
@@ -17,6 +15,24 @@ class MenuScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF3F3F3),
+      appBar: AppBar(
+        backgroundColor: AppColorStyles.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: AppColorStyles.black),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          '메뉴',
+          style: TextStyle(
+            fontFamily: 'KBO Dia Gothic',
+            fontWeight: FontWeight.w500,
+            fontSize: 18,
+            color: AppColorStyles.black,
+          ),
+        ),
+        centerTitle: true,
+      ),
       body: SafeArea(
         child: menuState.when(
           initial: () => const SizedBox.shrink(),
@@ -40,19 +56,6 @@ class MenuScreen extends ConsumerWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               child: Column(
                 children: [
-                  const SizedBox(height: 10),
-                  // 프로필 카드
-                  ProfileCardWidget(
-                    user: user,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const MyProfileScreen(),
-                        ),
-                      );
-                    },
-                  ),
                   const SizedBox(height: 10),
                   // 서비스 섹션
                   MenuSectionWidget(

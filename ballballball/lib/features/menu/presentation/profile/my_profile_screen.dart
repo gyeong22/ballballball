@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
 import '../menu/menu_provider.dart';
+import '../menu/menu_screen.dart';
 import 'widgets/companion_history_widget.dart';
 import 'widgets/companion_temperature_widget.dart';
 import 'widgets/profile_description_widget.dart';
@@ -24,10 +25,7 @@ class MyProfileScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: AppColorStyles.white,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColorStyles.black),
-          onPressed: () => Navigator.pop(context),
-        ),
+        automaticallyImplyLeading: false,
         title: const Text(
           '프로필',
           style: TextStyle(
@@ -38,6 +36,19 @@ class MyProfileScreen extends ConsumerWidget {
           ),
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.menu, color: AppColorStyles.black),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const MenuScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: menuState.when(
         initial: () => const SizedBox.shrink(),
