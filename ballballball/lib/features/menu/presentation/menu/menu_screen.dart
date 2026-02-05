@@ -14,7 +14,7 @@ class MenuScreen extends ConsumerWidget {
     final menuState = ref.watch(menuNotifierProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F3F3),
+      backgroundColor: AppColorStyles.white,
       appBar: AppBar(
         backgroundColor: AppColorStyles.white,
         elevation: 0,
