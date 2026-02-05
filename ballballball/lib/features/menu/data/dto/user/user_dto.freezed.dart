@@ -264,8 +264,16 @@ class _$UserDtoImpl implements _UserDto {
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, profileImageUrl, nickname, email,
-      comment, companionTemperature, favoriteTeam, gameCount, companionCount,
+  int get hashCode => Object.hash(
+      runtimeType,
+      profileImageUrl,
+      nickname,
+      email,
+      comment,
+      companionTemperature,
+      favoriteTeam,
+      gameCount,
+      companionCount,
       canEdit);
 
   @JsonKey(ignore: true)
