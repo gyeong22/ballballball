@@ -25,6 +25,25 @@ final balanceGameNotifierProvider =
 );
 
 typedef _$BalanceGameNotifier = AutoDisposeNotifier<BalanceGameState>;
+String _$balanceGameListNotifierHash() =>
+    r'48065e6d33755dc1602fa8341267cf8557e4f864';
+
+/// 밸런스 게임 목록 Notifier (전체보기용)
+///
+/// Copied from [BalanceGameListNotifier].
+@ProviderFor(BalanceGameListNotifier)
+final balanceGameListNotifierProvider = AutoDisposeNotifierProvider<
+    BalanceGameListNotifier, BalanceGameListState>.internal(
+  BalanceGameListNotifier.new,
+  name: r'balanceGameListNotifierProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$balanceGameListNotifierHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef _$BalanceGameListNotifier = AutoDisposeNotifier<BalanceGameListState>;
 String _$balanceGameDetailNotifierHash() =>
     r'8e4982a1794d6149a02c9ddfbd4c23e0962bbd60';
 

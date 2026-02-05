@@ -91,6 +91,40 @@ class BalanceGameNotifier extends _$BalanceGameNotifier {
   }
 }
 
+/// 밸런스 게임 목록 Notifier (전체보기용)
+@riverpod
+class BalanceGameListNotifier extends _$BalanceGameListNotifier {
+  @override
+  BalanceGameListState build() {
+    loadGames();
+    return const BalanceGameListState.initial();
+  }
+
+  /// 밸런스 게임 목록 로드
+  Future<void> loadGames() async {
+    state = const BalanceGameListState.loading();
+
+    try {
+      final dataSource = ref.read(balanceGameDataSourceProvider);
+      final response = await dataSource.fetchActiveGames();
+      final games = BalanceGameMapper.toEntityList(response.games);
+
+      if (games.isEmpty) {
+        state = const BalanceGameListState.empty();
+      } else {
+        state = BalanceGameListState.loaded(games: games);
+      }
+    } catch (e) {
+      state = BalanceGameListState.error(message: e.toString());
+    }
+  }
+
+  /// 새로고침
+  Future<void> refresh() async {
+    await loadGames();
+  }
+}
+
 /// 밸런스 게임 상세 화면 Notifier
 @riverpod
 class BalanceGameDetailNotifier extends _$BalanceGameDetailNotifier {
