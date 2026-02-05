@@ -157,3 +157,33 @@ Map<String, dynamic> _$$CreateCompanionChatRoomDataDtoImplToJson(
     <String, dynamic>{
       'roomId': instance.roomId,
     };
+
+_$OpenChatRoomDtoImpl _$$OpenChatRoomDtoImplFromJson(
+        Map<String, dynamic> json) =>
+    _$OpenChatRoomDtoImpl(
+      roomId: (json['roomId'] as num).toInt(),
+      title: json['title'] as String,
+      description: json['description'] as String?,
+    );
+
+Map<String, dynamic> _$$OpenChatRoomDtoImplToJson(
+        _$OpenChatRoomDtoImpl instance) =>
+    <String, dynamic>{
+      'roomId': instance.roomId,
+      'title': instance.title,
+      'description': instance.description,
+    };
+
+_$CreateOpenChatRoomRequestDtoImpl _$$CreateOpenChatRoomRequestDtoImplFromJson(
+        Map<String, dynamic> json) =>
+    _$CreateOpenChatRoomRequestDtoImpl(
+      title: json['title'] as String,
+      description: json['description'] as String?,
+    );
+
+Map<String, dynamic> _$$CreateOpenChatRoomRequestDtoImplToJson(
+        _$CreateOpenChatRoomRequestDtoImpl instance) =>
+    <String, dynamic>{
+      'title': instance.title,
+      'description': instance.description,
+    };

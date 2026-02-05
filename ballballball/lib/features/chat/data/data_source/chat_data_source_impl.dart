@@ -212,4 +212,40 @@ class ChatDataSourceImpl implements ChatDataSource {
   void clearAllCache() {
     _memberCache.clear();
   }
+
+  @override
+  Future<List<OpenChatRoomDto>> getOpenChatRooms() async {
+    final response = await _dio.get('/api/v1/chat/rooms/open');
+    final data = response.data['data'] as List<dynamic>;
+    return data
+        .map((item) => OpenChatRoomDto.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
+  Future<OpenChatRoomDto> getMainOpenChatRoom() async {
+    final response = await _dio.get('/api/v1/chat/rooms/open/main');
+    final data = response.data['data'] as Map<String, dynamic>;
+    return OpenChatRoomDto.fromJson(data);
+  }
+
+  @override
+  Future<void> joinOpenChatRoom(int roomId) async {
+    await _dio.post('/api/v1/chat/rooms/open/$roomId/join');
+  }
+
+  @override
+  Future<int> createOpenChatRoom({
+    required String title,
+    String? description,
+  }) async {
+    final response = await _dio.post(
+      '/api/v1/chat/rooms/open',
+      data: {
+        'title': title,
+        'description': description,
+      },
+    );
+    return response.data['data'] as int;
+  }
 }

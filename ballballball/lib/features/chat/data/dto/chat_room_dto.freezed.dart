@@ -1740,3 +1740,346 @@ abstract class _CreateCompanionChatRoomDataDto
           _$CreateCompanionChatRoomDataDtoImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
+
+OpenChatRoomDto _$OpenChatRoomDtoFromJson(Map<String, dynamic> json) {
+  return _OpenChatRoomDto.fromJson(json);
+}
+
+/// @nodoc
+mixin _$OpenChatRoomDto {
+  int get roomId => throw _privateConstructorUsedError;
+  String get title => throw _privateConstructorUsedError;
+  String? get description => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $OpenChatRoomDtoCopyWith<OpenChatRoomDto> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $OpenChatRoomDtoCopyWith<$Res> {
+  factory $OpenChatRoomDtoCopyWith(
+          OpenChatRoomDto value, $Res Function(OpenChatRoomDto) then) =
+      _$OpenChatRoomDtoCopyWithImpl<$Res, OpenChatRoomDto>;
+  @useResult
+  $Res call({int roomId, String title, String? description});
+}
+
+/// @nodoc
+class _$OpenChatRoomDtoCopyWithImpl<$Res, $Val extends OpenChatRoomDto>
+    implements $OpenChatRoomDtoCopyWith<$Res> {
+  _$OpenChatRoomDtoCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? roomId = null,
+    Object? title = null,
+    Object? description = freezed,
+  }) {
+    return _then(_value.copyWith(
+      roomId: null == roomId
+          ? _value.roomId
+          : roomId // ignore: cast_nullable_to_non_nullable
+              as int,
+      title: null == title
+          ? _value.title
+          : title // ignore: cast_nullable_to_non_nullable
+              as String,
+      description: freezed == description
+          ? _value.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$OpenChatRoomDtoImplCopyWith<$Res>
+    implements $OpenChatRoomDtoCopyWith<$Res> {
+  factory _$$OpenChatRoomDtoImplCopyWith(_$OpenChatRoomDtoImpl value,
+          $Res Function(_$OpenChatRoomDtoImpl) then) =
+      __$$OpenChatRoomDtoImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({int roomId, String title, String? description});
+}
+
+/// @nodoc
+class __$$OpenChatRoomDtoImplCopyWithImpl<$Res>
+    extends _$OpenChatRoomDtoCopyWithImpl<$Res, _$OpenChatRoomDtoImpl>
+    implements _$$OpenChatRoomDtoImplCopyWith<$Res> {
+  __$$OpenChatRoomDtoImplCopyWithImpl(
+      _$OpenChatRoomDtoImpl _value, $Res Function(_$OpenChatRoomDtoImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? roomId = null,
+    Object? title = null,
+    Object? description = freezed,
+  }) {
+    return _then(_$OpenChatRoomDtoImpl(
+      roomId: null == roomId
+          ? _value.roomId
+          : roomId // ignore: cast_nullable_to_non_nullable
+              as int,
+      title: null == title
+          ? _value.title
+          : title // ignore: cast_nullable_to_non_nullable
+              as String,
+      description: freezed == description
+          ? _value.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$OpenChatRoomDtoImpl implements _OpenChatRoomDto {
+  const _$OpenChatRoomDtoImpl(
+      {required this.roomId, required this.title, this.description});
+
+  factory _$OpenChatRoomDtoImpl.fromJson(Map<String, dynamic> json) =>
+      _$$OpenChatRoomDtoImplFromJson(json);
+
+  @override
+  final int roomId;
+  @override
+  final String title;
+  @override
+  final String? description;
+
+  @override
+  String toString() {
+    return 'OpenChatRoomDto(roomId: $roomId, title: $title, description: $description)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$OpenChatRoomDtoImpl &&
+            (identical(other.roomId, roomId) || other.roomId == roomId) &&
+            (identical(other.title, title) || other.title == title) &&
+            (identical(other.description, description) ||
+                other.description == description));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(runtimeType, roomId, title, description);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$OpenChatRoomDtoImplCopyWith<_$OpenChatRoomDtoImpl> get copyWith =>
+      __$$OpenChatRoomDtoImplCopyWithImpl<_$OpenChatRoomDtoImpl>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$OpenChatRoomDtoImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _OpenChatRoomDto implements OpenChatRoomDto {
+  const factory _OpenChatRoomDto(
+      {required final int roomId,
+      required final String title,
+      final String? description}) = _$OpenChatRoomDtoImpl;
+
+  factory _OpenChatRoomDto.fromJson(Map<String, dynamic> json) =
+      _$OpenChatRoomDtoImpl.fromJson;
+
+  @override
+  int get roomId;
+  @override
+  String get title;
+  @override
+  String? get description;
+  @override
+  @JsonKey(ignore: true)
+  _$$OpenChatRoomDtoImplCopyWith<_$OpenChatRoomDtoImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+CreateOpenChatRoomRequestDto _$CreateOpenChatRoomRequestDtoFromJson(
+    Map<String, dynamic> json) {
+  return _CreateOpenChatRoomRequestDto.fromJson(json);
+}
+
+/// @nodoc
+mixin _$CreateOpenChatRoomRequestDto {
+  String get title => throw _privateConstructorUsedError;
+  String? get description => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $CreateOpenChatRoomRequestDtoCopyWith<CreateOpenChatRoomRequestDto>
+      get copyWith => throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $CreateOpenChatRoomRequestDtoCopyWith<$Res> {
+  factory $CreateOpenChatRoomRequestDtoCopyWith(
+          CreateOpenChatRoomRequestDto value,
+          $Res Function(CreateOpenChatRoomRequestDto) then) =
+      _$CreateOpenChatRoomRequestDtoCopyWithImpl<$Res,
+          CreateOpenChatRoomRequestDto>;
+  @useResult
+  $Res call({String title, String? description});
+}
+
+/// @nodoc
+class _$CreateOpenChatRoomRequestDtoCopyWithImpl<$Res,
+        $Val extends CreateOpenChatRoomRequestDto>
+    implements $CreateOpenChatRoomRequestDtoCopyWith<$Res> {
+  _$CreateOpenChatRoomRequestDtoCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? title = null,
+    Object? description = freezed,
+  }) {
+    return _then(_value.copyWith(
+      title: null == title
+          ? _value.title
+          : title // ignore: cast_nullable_to_non_nullable
+              as String,
+      description: freezed == description
+          ? _value.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$CreateOpenChatRoomRequestDtoImplCopyWith<$Res>
+    implements $CreateOpenChatRoomRequestDtoCopyWith<$Res> {
+  factory _$$CreateOpenChatRoomRequestDtoImplCopyWith(
+          _$CreateOpenChatRoomRequestDtoImpl value,
+          $Res Function(_$CreateOpenChatRoomRequestDtoImpl) then) =
+      __$$CreateOpenChatRoomRequestDtoImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({String title, String? description});
+}
+
+/// @nodoc
+class __$$CreateOpenChatRoomRequestDtoImplCopyWithImpl<$Res>
+    extends _$CreateOpenChatRoomRequestDtoCopyWithImpl<$Res,
+        _$CreateOpenChatRoomRequestDtoImpl>
+    implements _$$CreateOpenChatRoomRequestDtoImplCopyWith<$Res> {
+  __$$CreateOpenChatRoomRequestDtoImplCopyWithImpl(
+      _$CreateOpenChatRoomRequestDtoImpl _value,
+      $Res Function(_$CreateOpenChatRoomRequestDtoImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? title = null,
+    Object? description = freezed,
+  }) {
+    return _then(_$CreateOpenChatRoomRequestDtoImpl(
+      title: null == title
+          ? _value.title
+          : title // ignore: cast_nullable_to_non_nullable
+              as String,
+      description: freezed == description
+          ? _value.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$CreateOpenChatRoomRequestDtoImpl
+    implements _CreateOpenChatRoomRequestDto {
+  const _$CreateOpenChatRoomRequestDtoImpl(
+      {required this.title, this.description});
+
+  factory _$CreateOpenChatRoomRequestDtoImpl.fromJson(
+          Map<String, dynamic> json) =>
+      _$$CreateOpenChatRoomRequestDtoImplFromJson(json);
+
+  @override
+  final String title;
+  @override
+  final String? description;
+
+  @override
+  String toString() {
+    return 'CreateOpenChatRoomRequestDto(title: $title, description: $description)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$CreateOpenChatRoomRequestDtoImpl &&
+            (identical(other.title, title) || other.title == title) &&
+            (identical(other.description, description) ||
+                other.description == description));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(runtimeType, title, description);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$CreateOpenChatRoomRequestDtoImplCopyWith<
+          _$CreateOpenChatRoomRequestDtoImpl>
+      get copyWith => __$$CreateOpenChatRoomRequestDtoImplCopyWithImpl<
+          _$CreateOpenChatRoomRequestDtoImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$CreateOpenChatRoomRequestDtoImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _CreateOpenChatRoomRequestDto
+    implements CreateOpenChatRoomRequestDto {
+  const factory _CreateOpenChatRoomRequestDto(
+      {required final String title,
+      final String? description}) = _$CreateOpenChatRoomRequestDtoImpl;
+
+  factory _CreateOpenChatRoomRequestDto.fromJson(Map<String, dynamic> json) =
+      _$CreateOpenChatRoomRequestDtoImpl.fromJson;
+
+  @override
+  String get title;
+  @override
+  String? get description;
+  @override
+  @JsonKey(ignore: true)
+  _$$CreateOpenChatRoomRequestDtoImplCopyWith<
+          _$CreateOpenChatRoomRequestDtoImpl>
+      get copyWith => throw _privateConstructorUsedError;
+}

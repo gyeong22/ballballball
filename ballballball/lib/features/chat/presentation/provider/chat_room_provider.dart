@@ -218,7 +218,7 @@ class ChatRoomNotifier extends _$ChatRoomNotifier {
       final wsManager = ref.read(webSocketManagerProvider.notifier);
       wsManager.sendImageMessage(
         roomId: _roomId!,
-        imageUrl: imageUrl.trim(),
+        imageKey: imageUrl.trim(),
         senderId: currentUserId,
       );
 

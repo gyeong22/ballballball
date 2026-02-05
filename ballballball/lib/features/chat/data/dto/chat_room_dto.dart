@@ -115,3 +115,28 @@ class CreateCompanionChatRoomDataDto with _$CreateCompanionChatRoomDataDto {
   factory CreateCompanionChatRoomDataDto.fromJson(Map<String, dynamic> json) =>
       _$CreateCompanionChatRoomDataDtoFromJson(json);
 }
+
+/// 오픈 채팅방 DTO
+@freezed
+class OpenChatRoomDto with _$OpenChatRoomDto {
+  const factory OpenChatRoomDto({
+    required int roomId,
+    required String title,
+    String? description,
+  }) = _OpenChatRoomDto;
+
+  factory OpenChatRoomDto.fromJson(Map<String, dynamic> json) =>
+      _$OpenChatRoomDtoFromJson(json);
+}
+
+/// 오픈 채팅방 생성 요청 DTO
+@freezed
+class CreateOpenChatRoomRequestDto with _$CreateOpenChatRoomRequestDto {
+  const factory CreateOpenChatRoomRequestDto({
+    required String title,
+    String? description,
+  }) = _CreateOpenChatRoomRequestDto;
+
+  factory CreateOpenChatRoomRequestDto.fromJson(Map<String, dynamic> json) =>
+      _$CreateOpenChatRoomRequestDtoFromJson(json);
+}
