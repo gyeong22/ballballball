@@ -8,7 +8,7 @@ class CommunityUserMapper {
     return CommunityUserEntity(
       id: dto.userId,
       nickname: dto.nickname,
-      profileImageUrl: dto.profileImageUrl,
+      profileImageKey: dto.profileImageKey,
     );
   }
 
@@ -16,7 +16,7 @@ class CommunityUserMapper {
     return CommunityUserDto(
       userId: entity.id,
       nickname: entity.nickname,
-      profileImageUrl: entity.profileImageUrl,
+      profileImageKey: entity.profileImageKey,
     );
   }
 }

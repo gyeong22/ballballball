@@ -133,7 +133,7 @@ class ChatDataSourceImpl implements ChatDataSource {
         id: messageData['messageId'] as int? ?? DateTime.now().millisecondsSinceEpoch,
         senderId: currentUserId.toString(),
         senderName: memberMap[currentUserId]?.nickname ?? '나',
-        senderProfileImg: memberMap[currentUserId]?.profileImage ?? '',
+        senderProfileImg: memberMap[currentUserId]?.profileImageUrl ?? '',
         content: content,
         createdAt: messageData['createdAt'] != null
             ? DateTime.parse(messageData['createdAt'] as String)

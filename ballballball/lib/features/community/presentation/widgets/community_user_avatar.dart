@@ -12,13 +12,24 @@ class CommunityUserAvatar extends StatelessWidget {
     this.radius = 18,
   });
 
+  static const String _s3BaseUrl =
+      'https://ballball3-s3-bucket.s3.ap-northeast-2.amazonaws.com/';
+
+  String? _resolveImageUrl(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    if (raw.startsWith('http')) return raw;
+    if (raw.startsWith('ball3/')) return '$_s3BaseUrl$raw';
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final hasImage = imageUrl != null && imageUrl!.isNotEmpty;
+    final resolvedUrl = _resolveImageUrl(imageUrl);
+    final hasImage = resolvedUrl != null && resolvedUrl.isNotEmpty;
     return CircleAvatar(
       radius: radius,
       backgroundColor: AppColorStyles.gray4,
-      backgroundImage: hasImage ? NetworkImage(imageUrl!) : null,
+      backgroundImage: hasImage ? NetworkImage(resolvedUrl!) : null,
       child: hasImage
           ? null
           : const Icon(Icons.person_outline, color: AppColorStyles.gray2),
