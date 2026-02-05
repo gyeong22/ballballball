@@ -9,7 +9,7 @@ class NewsDataSourceImpl implements NewsDataSource {
   NewsDataSourceImpl(this._dio);
 
   @override
-  Future<NewsListResponseDto> fetchNews({int size = 3}) async {
+  Future<NewsListResponseDto> fetchNews({int size = 5}) async {
     final response = await _dio.get(
       '/api/v1/news',
       queryParameters: {

@@ -15,6 +15,7 @@ class NewsEntity {
   });
 
   /// 기본 이미지 URL (이미지가 없을 때 사용)
+  /// TODO: 뽈뽈이 이미지로 변경
   String get displayImageUrl =>
       imageUrl ?? 'https://via.placeholder.com/365x408?text=No+Image';
 }

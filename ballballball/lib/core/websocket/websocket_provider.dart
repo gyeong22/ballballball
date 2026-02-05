@@ -88,6 +88,19 @@ class WebSocketManager extends _$WebSocketManager {
     );
   }
 
+  /// 이미지 메시지 전송
+  void sendImageMessage({
+    required int roomId,
+    required String imageUrl,
+    required int senderId,
+  }) {
+    _service?.sendImageMessage(
+      roomId: roomId,
+      imageUrl: imageUrl,
+      senderId: senderId,
+    );
+  }
+
   /// 현재 연결 상태
   WebSocketConnectionState get connectionState =>
       _service?.currentState ?? WebSocketConnectionState.disconnected;

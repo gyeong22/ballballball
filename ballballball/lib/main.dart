@@ -17,6 +17,9 @@ import 'features/ticket/presentation/screen/ticket_list_screen.dart';
 import 'features/notification/presentation/provider/notification_list_provider.dart';
 import 'features/notification/presentation/screen/notification_list_screen.dart';
 import 'features/menu/presentation/menu/menu_screen.dart';
+import 'features/companion/presentation/detail/screen/companion_detail_screen.dart';
+import 'features/community/presentation/community_detail/community_detail_screen.dart';
+import 'features/home/presentation/screen/balance_game_detail_screen.dart';
 import 'shared/widgets/navigation/main_scaffold.dart';
 
 
@@ -170,29 +173,46 @@ class _AppState extends ConsumerState<App> {
 
   /// 타입별 화면 이동
   void _navigateByNotificationType(BuildContext context, String type, int? referenceId) {
+    if (referenceId == null) {
+      _navigateToNotificationList(context);
+      return;
+    }
+
     switch (type) {
       case 'CHAT_MESSAGE':
-        // TODO: 채팅 화면으로 이동
-        debugPrint('채팅 화면으로 이동: $referenceId');
-        _navigateToNotificationList(context);
+        // 채팅 알림 -> 동행 상세 화면으로 이동 (채팅은 동행 상세에서 접근)
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => CompanionDetailScreen(companionId: referenceId),
+          ),
+        );
         break;
       case 'COMPANION_APPLY':
       case 'COMPANION_APPROVED':
       case 'COMPANION_ENDED':
-        // TODO: 동행 상세 화면으로 이동
-        debugPrint('동행 상세 화면으로 이동: $referenceId');
-        _navigateToNotificationList(context);
+        // 동행 상세 화면으로 이동
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => CompanionDetailScreen(companionId: referenceId),
+          ),
+        );
         break;
       case 'COMMUNITY_COMMENT':
       case 'COMMUNITY_REACTION':
-        // TODO: 게시글 상세 화면으로 이동
-        debugPrint('게시글 상세 화면으로 이동: $referenceId');
-        _navigateToNotificationList(context);
+        // 게시글 상세 화면으로 이동
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => CommunityDetailScreen(postId: referenceId),
+          ),
+        );
         break;
       case 'BALANCE_RESULT':
-        // TODO: 밸런스 결과 화면으로 이동
-        debugPrint('밸런스 결과 화면으로 이동: $referenceId');
-        _navigateToNotificationList(context);
+        // 밸런스 결과 화면으로 이동
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => BalanceGameDetailScreen(postId: referenceId),
+          ),
+        );
         break;
       default:
         _navigateToNotificationList(context);

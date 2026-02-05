@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../../domain/entity/indoor_landmark_entity.dart';
 import '../../domain/entity/indoor_localize_entity.dart';
 import '../../domain/entity/indoor_poi_entity.dart';
 import '../../domain/entity/indoor_route_entity.dart';
@@ -14,6 +15,7 @@ class IndoorArState with _$IndoorArState {
     IndoorRouteEntity? route,
     int? mapId,
     @Default([]) List<IndoorPoiEntity> pois,
+    @Default([]) List<IndoorLandmarkEntity> landmarks,
   }) = IndoorArLoaded;
   const factory IndoorArState.error({
     required String message,

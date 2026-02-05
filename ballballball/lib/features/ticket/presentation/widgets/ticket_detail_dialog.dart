@@ -110,7 +110,7 @@ class _TicketCard extends StatelessWidget {
             children: [
               // 홈팀
               _TeamBadge(
-                teamName: ticket.homeTeam,
+                teamName: ticket.homeTeam ?? '미정',
                 label: 'HOME',
               ),
               const SizedBox(width: 16),
@@ -135,7 +135,7 @@ class _TicketCard extends StatelessWidget {
               const SizedBox(width: 16),
               // 어웨이팀
               _TeamBadge(
-                teamName: ticket.awayTeam,
+                teamName: ticket.awayTeam ?? '미정',
                 label: 'AWAY',
               ),
             ],
@@ -169,7 +169,7 @@ class _TicketCard extends StatelessWidget {
           _InfoRow(
             icon: Icons.stadium_outlined,
             label: '경기장',
-            value: ticket.stadium,
+            value: ticket.stadium ?? '경기장 미정',
           ),
         ],
       ),

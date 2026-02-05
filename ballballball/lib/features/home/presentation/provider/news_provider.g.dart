@@ -22,9 +22,9 @@ final homeNewsListProvider = AutoDisposeProvider<List<NewsEntity>>.internal(
 );
 
 typedef HomeNewsListRef = AutoDisposeProviderRef<List<NewsEntity>>;
-String _$homeNewsNotifierHash() => r'179f9c0867f3756e0ab11873c16dfbf3172ad40e';
+String _$homeNewsNotifierHash() => r'53035c56e79cf7f9aaf70b1a16380036ca6ec747';
 
-/// 홈 화면 뉴스 Notifier (3개)
+/// 홈 화면 뉴스 Notifier (5개)
 ///
 /// Copied from [HomeNewsNotifier].
 @ProviderFor(HomeNewsNotifier)

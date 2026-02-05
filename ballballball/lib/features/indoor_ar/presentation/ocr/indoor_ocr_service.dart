@@ -19,7 +19,10 @@ class IndoorOcrService {
   final bool _saveSnapshots = true;
 
   Future<OcrResultDto?> captureAndRecognize() async {
-    final picked = await _picker.pickImage(source: ImageSource.camera);
+    final picked = await _picker.pickImage(
+      source: ImageSource.camera,
+      preferredCameraDevice: CameraDevice.rear,
+    );
     if (picked == null) return null;
 
     debugPrint('[IndoorOCR] camera image: ${picked.path}');
@@ -35,6 +38,7 @@ class IndoorOcrService {
     final lines = <OcrLineDto>[];
     for (final block in recognized.blocks) {
       for (final line in block.lines) {
+        if (!_isUsableLine(line)) continue;
         final rect = line.boundingBox;
         lines.add(
           OcrLineDto(
@@ -53,8 +57,9 @@ class IndoorOcrService {
       }
     }
 
+    final filteredRaw = lines.map((e) => e.text).join('\n').trim();
     return OcrResultDto(
-      rawText: recognized.text,
+      rawText: filteredRaw.isEmpty ? recognized.text : filteredRaw,
       lines: lines,
     );
   }
@@ -79,6 +84,7 @@ class IndoorOcrService {
       final lines = <OcrLineDto>[];
       for (final block in recognized.blocks) {
         for (final line in block.lines) {
+          if (!_isUsableLine(line)) continue;
           final rect = line.boundingBox;
           lines.add(
             OcrLineDto(
@@ -97,8 +103,9 @@ class IndoorOcrService {
         }
       }
 
+      final filteredRaw = lines.map((e) => e.text).join('\n').trim();
       return OcrResultDto(
-        rawText: recognized.text,
+        rawText: filteredRaw.isEmpty ? recognized.text : filteredRaw,
         lines: lines,
       );
     } finally {
@@ -106,6 +113,14 @@ class IndoorOcrService {
         await file.delete();
       }
     }
+  }
+
+  bool _isUsableLine(TextLine line) {
+    final text = line.text.trim();
+    if (text.length < 2) return false;
+    final confidence = line.confidence;
+    if (confidence != null && confidence < 0.6) return false;
+    return true;
   }
 
   Future<void> dispose() async {

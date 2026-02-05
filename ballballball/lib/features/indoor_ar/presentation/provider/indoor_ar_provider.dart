@@ -4,6 +4,7 @@ import '../../data/data_source/indoor_ar_data_source_provider.dart';
 import '../../data/dto/indoor_localize_request_dto.dart';
 import '../../data/dto/indoor_route_request_dto.dart';
 import '../../data/mapper/indoor_ar_mapper.dart';
+import '../../domain/entity/indoor_landmark_entity.dart';
 import '../../domain/entity/indoor_localize_entity.dart';
 import '../../domain/entity/indoor_poi_entity.dart';
 import '../../domain/entity/indoor_route_entity.dart';
@@ -20,6 +21,7 @@ class IndoorArNotifier extends _$IndoorArNotifier {
     IndoorLocalizeEntity? localize,
     IndoorRouteEntity? route,
     List<IndoorPoiEntity>? pois,
+    List<IndoorLandmarkEntity>? landmarks,
     int? mapId,
   }) {
     final prev = state;
@@ -29,6 +31,7 @@ class IndoorArNotifier extends _$IndoorArNotifier {
         route: route ?? prev.route,
         mapId: mapId ?? prev.mapId,
         pois: pois ?? prev.pois,
+        landmarks: landmarks ?? prev.landmarks,
       );
     }
     return IndoorArState.loaded(
@@ -36,17 +39,52 @@ class IndoorArNotifier extends _$IndoorArNotifier {
       route: route,
       mapId: mapId,
       pois: pois ?? const [],
+      landmarks: landmarks ?? const [],
     );
   }
 
   Future<void> fetchPois({required int mapId, String? category}) async {
-    state = const IndoorArState.loading();
+    if (state is! IndoorArLoaded) {
+      state = const IndoorArState.loading();
+    }
     try {
       final dataSource = ref.read(indoorArDataSourceProvider);
       final res = await dataSource.getPois(mapId, category: category);
       final pois = IndoorArMapper.toPoiEntities(res);
       state = _mergeLoaded(pois: pois, mapId: res.mapId);
     } catch (e) {
+      if (state is IndoorArLoaded) {
+        return;
+      }
+      state = IndoorArState.error(message: e.toString());
+    }
+  }
+
+  Future<void> fetchLandmarks({
+    required int mapId,
+    String? type,
+    String? q,
+    int? limit,
+    int? offset,
+  }) async {
+    if (state is! IndoorArLoaded) {
+      state = const IndoorArState.loading();
+    }
+    try {
+      final dataSource = ref.read(indoorArDataSourceProvider);
+      final res = await dataSource.getLandmarks(
+        mapId,
+        type: type,
+        q: q,
+        limit: limit,
+        offset: offset,
+      );
+      final landmarks = IndoorArMapper.toLandmarkEntities(res);
+      state = _mergeLoaded(landmarks: landmarks, mapId: res.mapId);
+    } catch (e) {
+      if (state is IndoorArLoaded) {
+        return;
+      }
       state = IndoorArState.error(message: e.toString());
     }
   }

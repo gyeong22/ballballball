@@ -2,13 +2,15 @@
 class JoinRequestEntity {
   final int applicationId;
   final int userId;
-  final String userNickname;
+  final String? userNickname;
+  final String? profileImageKey;
   final DateTime createdAt;
 
   JoinRequestEntity({
     required this.applicationId,
     required this.userId,
-    required this.userNickname,
+    this.userNickname,
+    this.profileImageKey,
     required this.createdAt,
   });
 

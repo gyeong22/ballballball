@@ -56,6 +56,7 @@ public class IndoorController {
             @RequestBody IndoorRouteRequest request
     ) {
         IndoorRouteResponse res = indoorService.createRoute(request);
+        log.info("==============================================see wayPoint=========================" + res.getWaypoints());
         return ResponseEntity.ok(ApiResponse.success(res));
     }
 }

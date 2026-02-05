@@ -7,7 +7,7 @@ part of 'ticket_provider.dart';
 // **************************************************************************
 
 String _$ticketListNotifierHash() =>
-    r'a299d75ed4f27aed0a134db7fe446a08871e7444';
+    r'e9cd2eb8b57bf38b53fcb75ddd98bb03519ae8d7';
 
 /// 티켓 목록 Notifier
 ///
