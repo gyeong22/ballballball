@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
+import '../../../home/presentation/screen/news_list_screen.dart';
 import '../profile/my_profile_screen.dart';
 import 'menu_provider.dart';
 import 'widgets/menu_section_widget.dart';
@@ -64,15 +65,14 @@ class MenuScreen extends ConsumerWidget {
                         },
                       ),
                       MenuItemData(
-                        title: '알쓸야잡',
-                        onTap: () {
-                          // TODO: 알쓸야잡 화면으로 이동
-                        },
-                      ),
-                      MenuItemData(
                         title: '야구 뉴스',
                         onTap: () {
-                          // TODO: 야구 뉴스 화면으로 이동
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const NewsListScreen(),
+                            ),
+                          );
                         },
                       ),
                     ],
