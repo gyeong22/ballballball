@@ -22,6 +22,15 @@ class UserDataSourceImpl implements UserDataSource {
   }
 
   @override
+  Future<ApiResponseDto<UserDto>> fetchUserProfile(int userId) async {
+    final response = await _dio.get('/api/v1/users/$userId');
+    return ApiResponseDto.fromJson(
+      response.data as Map<String, dynamic>,
+      (data) => UserDto.fromJson(data as Map<String, dynamic>),
+    );
+  }
+
+  @override
   Future<ApiResponseDto<ProfileEditResponseDto>> editProfile({
     String? nickname,
     String? comment,

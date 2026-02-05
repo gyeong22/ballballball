@@ -9,6 +9,10 @@ abstract interface class UserDataSource {
   /// GET /api/v1/users/me
   Future<ApiResponseDto<UserDto>> fetchMyProfile();
 
+  /// 다른 유저 프로필 조회
+  /// GET /api/v1/users/{userId}
+  Future<ApiResponseDto<UserDto>> fetchUserProfile(int userId);
+
   /// 프로필 수정
   /// PATCH /api/v1/users/me-edit
   Future<ApiResponseDto<ProfileEditResponseDto>> editProfile({

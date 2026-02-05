@@ -8,6 +8,7 @@ class UserEntity {
   final String? favoriteTeam;
   final int? gameCount;
   final int? companionCount;
+  final bool? canEdit;
 
   const UserEntity({
     this.profileImageUrl,
@@ -18,6 +19,7 @@ class UserEntity {
     this.favoriteTeam,
     this.gameCount,
     this.companionCount,
+    this.canEdit,
   });
 
   /// 기본 프로필 이미지 URL

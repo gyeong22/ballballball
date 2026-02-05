@@ -29,6 +29,7 @@ mixin _$UserDto {
   String? get favoriteTeam => throw _privateConstructorUsedError;
   int? get gameCount => throw _privateConstructorUsedError;
   int? get companionCount => throw _privateConstructorUsedError;
+  bool? get canEdit => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -48,7 +49,8 @@ abstract class $UserDtoCopyWith<$Res> {
       double? companionTemperature,
       String? favoriteTeam,
       int? gameCount,
-      int? companionCount});
+      int? companionCount,
+      bool? canEdit});
 }
 
 /// @nodoc
@@ -72,6 +74,7 @@ class _$UserDtoCopyWithImpl<$Res, $Val extends UserDto>
     Object? favoriteTeam = freezed,
     Object? gameCount = freezed,
     Object? companionCount = freezed,
+    Object? canEdit = freezed,
   }) {
     return _then(_value.copyWith(
       profileImageUrl: freezed == profileImageUrl
@@ -106,6 +109,10 @@ class _$UserDtoCopyWithImpl<$Res, $Val extends UserDto>
           ? _value.companionCount
           : companionCount // ignore: cast_nullable_to_non_nullable
               as int?,
+      canEdit: freezed == canEdit
+          ? _value.canEdit
+          : canEdit // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 }
@@ -125,7 +132,8 @@ abstract class _$$UserDtoImplCopyWith<$Res> implements $UserDtoCopyWith<$Res> {
       double? companionTemperature,
       String? favoriteTeam,
       int? gameCount,
-      int? companionCount});
+      int? companionCount,
+      bool? canEdit});
 }
 
 /// @nodoc
@@ -147,6 +155,7 @@ class __$$UserDtoImplCopyWithImpl<$Res>
     Object? favoriteTeam = freezed,
     Object? gameCount = freezed,
     Object? companionCount = freezed,
+    Object? canEdit = freezed,
   }) {
     return _then(_$UserDtoImpl(
       profileImageUrl: freezed == profileImageUrl
@@ -181,6 +190,10 @@ class __$$UserDtoImplCopyWithImpl<$Res>
           ? _value.companionCount
           : companionCount // ignore: cast_nullable_to_non_nullable
               as int?,
+      canEdit: freezed == canEdit
+          ? _value.canEdit
+          : canEdit // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -196,7 +209,8 @@ class _$UserDtoImpl implements _UserDto {
       this.companionTemperature,
       this.favoriteTeam,
       this.gameCount,
-      this.companionCount});
+      this.companionCount,
+      this.canEdit});
 
   factory _$UserDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserDtoImplFromJson(json);
@@ -218,10 +232,12 @@ class _$UserDtoImpl implements _UserDto {
   final int? gameCount;
   @override
   final int? companionCount;
+  @override
+  final bool? canEdit;
 
   @override
   String toString() {
-    return 'UserDto(profileImageUrl: $profileImageUrl, nickname: $nickname, email: $email, comment: $comment, companionTemperature: $companionTemperature, favoriteTeam: $favoriteTeam, gameCount: $gameCount, companionCount: $companionCount)';
+    return 'UserDto(profileImageUrl: $profileImageUrl, nickname: $nickname, email: $email, comment: $comment, companionTemperature: $companionTemperature, favoriteTeam: $favoriteTeam, gameCount: $gameCount, companionCount: $companionCount, canEdit: $canEdit)';
   }
 
   @override
@@ -242,13 +258,15 @@ class _$UserDtoImpl implements _UserDto {
             (identical(other.gameCount, gameCount) ||
                 other.gameCount == gameCount) &&
             (identical(other.companionCount, companionCount) ||
-                other.companionCount == companionCount));
+                other.companionCount == companionCount) &&
+            (identical(other.canEdit, canEdit) || other.canEdit == canEdit));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, profileImageUrl, nickname, email,
-      comment, companionTemperature, favoriteTeam, gameCount, companionCount);
+      comment, companionTemperature, favoriteTeam, gameCount, companionCount,
+      canEdit);
 
   @JsonKey(ignore: true)
   @override
@@ -273,7 +291,8 @@ abstract class _UserDto implements UserDto {
       final double? companionTemperature,
       final String? favoriteTeam,
       final int? gameCount,
-      final int? companionCount}) = _$UserDtoImpl;
+      final int? companionCount,
+      final bool? canEdit}) = _$UserDtoImpl;
 
   factory _UserDto.fromJson(Map<String, dynamic> json) = _$UserDtoImpl.fromJson;
 
@@ -294,6 +313,8 @@ abstract class _UserDto implements UserDto {
   int? get gameCount;
   @override
   int? get companionCount;
+  @override
+  bool? get canEdit;
   @override
   @JsonKey(ignore: true)
   _$$UserDtoImplCopyWith<_$UserDtoImpl> get copyWith =>

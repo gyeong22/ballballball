@@ -21,6 +21,7 @@ class UserMapper {
       favoriteTeam: dto.favoriteTeam,
       gameCount: dto.gameCount,
       companionCount: dto.companionCount,
+      canEdit: dto.canEdit,
     );
   }
 

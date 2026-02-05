@@ -8,6 +8,9 @@ abstract interface class UserRepository {
   /// 내 정보 조회
   Future<UserEntity> fetchMyProfile();
 
+  /// 다른 유저 프로필 조회
+  Future<UserEntity> fetchUserProfile(int userId);
+
   /// 프로필 수정
   Future<ProfileEditEntity> editProfile({
     String? nickname,

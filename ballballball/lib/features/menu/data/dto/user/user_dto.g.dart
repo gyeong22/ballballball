@@ -16,6 +16,7 @@ _$UserDtoImpl _$$UserDtoImplFromJson(Map<String, dynamic> json) =>
       favoriteTeam: json['favoriteTeam'] as String?,
       gameCount: (json['gameCount'] as num?)?.toInt(),
       companionCount: (json['companionCount'] as num?)?.toInt(),
+      canEdit: json['canEdit'] as bool?,
     );
 
 Map<String, dynamic> _$$UserDtoImplToJson(_$UserDtoImpl instance) =>
@@ -28,4 +29,5 @@ Map<String, dynamic> _$$UserDtoImplToJson(_$UserDtoImpl instance) =>
       'favoriteTeam': instance.favoriteTeam,
       'gameCount': instance.gameCount,
       'companionCount': instance.companionCount,
+      'canEdit': instance.canEdit,
     };

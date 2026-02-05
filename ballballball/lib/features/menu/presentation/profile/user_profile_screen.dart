@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
+import '../menu/menu_provider.dart';
 import 'widgets/companion_history_widget.dart';
 import 'widgets/companion_temperature_widget.dart';
 import 'widgets/profile_description_widget.dart';
@@ -9,30 +11,23 @@ import 'widgets/profile_section_card.dart';
 import 'widgets/profile_stats_widget.dart';
 
 /// 남이 보는 프로필 화면 (프로필 수정 버튼 없음)
-class UserProfileScreen extends StatelessWidget {
+class UserProfileScreen extends ConsumerWidget {
   final int userId;
-  final String nickname;
+  // 기존 호출부 호환용 (미사용)
+  final String? nickname;
   final String? profileImageUrl;
-  final String? comment;
-  final double? temperature;
-  final String? favoriteTeam;
-  final int? gameCount;
-  final int? companionCount;
 
   const UserProfileScreen({
     super.key,
     required this.userId,
-    required this.nickname,
+    this.nickname,
     this.profileImageUrl,
-    this.comment,
-    this.temperature,
-    this.favoriteTeam,
-    this.gameCount,
-    this.companionCount,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profileState = ref.watch(userProfileByIdProvider(userId));
+
     return Scaffold(
       backgroundColor: const Color(0xFFF3F3F3),
       appBar: AppBar(
@@ -53,59 +48,63 @@ class UserProfileScreen extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const SizedBox(height: 10),
-            // 프로필 정보 카드
-            ProfileSectionCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 헤더 (프로필 이미지 + 닉네임) - 이메일 표시 안함
-                  ProfileHeaderWidget(
-                    profileImageUrl: profileImageUrl,
-                    nickname: nickname,
-                    showEmail: false,
-                  ),
-                  const SizedBox(height: 16),
-                  // 본인설명
-                  ProfileDescriptionWidget(
-                    description: comment,
-                  ),
-                  // 프로필 수정 버튼 없음
-                ],
+      body: profileState.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) => Center(child: Text('오류: $error')),
+        data: (user) => SingleChildScrollView(
+          child: Column(
+            children: [
+              const SizedBox(height: 10),
+              // 프로필 정보 카드
+              ProfileSectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 헤더 (프로필 이미지 + 닉네임) - 이메일 표시 안함
+                    ProfileHeaderWidget(
+                      profileImageUrl: user.profileImageUrl,
+                      nickname: user.displayNickname,
+                      showEmail: false,
+                    ),
+                    const SizedBox(height: 16),
+                    // 본인설명
+                    ProfileDescriptionWidget(
+                      description: user.comment,
+                    ),
+                    // 프로필 수정 버튼 없음
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            // 동행온도
-            ProfileSectionCard(
-              child: CompanionTemperatureWidget(
-                temperature: temperature ?? 36.5,
+              const SizedBox(height: 10),
+              // 동행온도
+              ProfileSectionCard(
+                child: CompanionTemperatureWidget(
+                  temperature: user.displayTemperature,
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            // MY TEAM | 내 직관기록
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: ProfileStatsWidget(
-                favoriteTeam: favoriteTeam,
-                gameCount: gameCount ?? 0,
+              const SizedBox(height: 10),
+              // MY TEAM | 내 직관기록
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: ProfileStatsWidget(
+                  favoriteTeam: user.favoriteTeam,
+                  gameCount: user.gameCount ?? 0,
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            // 동행기록
-            ProfileSectionCard(
-              child: CompanionHistoryWidget(
-                totalCount: companionCount ?? 0,
-                items: const [],
-                onTap: () {
-                  // TODO: 동행기록 전체보기
-                },
+              const SizedBox(height: 10),
+              // 동행기록
+              ProfileSectionCard(
+                child: CompanionHistoryWidget(
+                  totalCount: user.companionCount ?? 0,
+                  items: const [],
+                  onTap: () {
+                    // TODO: 동행기록 전체보기
+                  },
+                ),
               ),
-            ),
-            const SizedBox(height: 100),
-          ],
+              const SizedBox(height: 100),
+            ],
+          ),
         ),
       ),
     );

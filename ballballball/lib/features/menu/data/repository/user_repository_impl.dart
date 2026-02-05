@@ -18,6 +18,12 @@ class UserRepositoryImpl implements UserRepository {
   }
 
   @override
+  Future<UserEntity> fetchUserProfile(int userId) async {
+    final response = await _dataSource.fetchUserProfile(userId);
+    return UserMapper.toUserEntity(response.data);
+  }
+
+  @override
   Future<ProfileEditEntity> editProfile({
     String? nickname,
     String? comment,

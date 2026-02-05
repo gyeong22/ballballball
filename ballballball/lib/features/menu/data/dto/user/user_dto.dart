@@ -16,6 +16,7 @@ class UserDto with _$UserDto {
     String? favoriteTeam,
     int? gameCount,
     int? companionCount,
+    bool? canEdit,
   }) = _UserDto;
 
   factory UserDto.fromJson(Map<String, dynamic> json) => _$UserDtoFromJson(json);

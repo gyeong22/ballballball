@@ -5,6 +5,7 @@ import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../dutchpay/presentation/dutchpay_list/dutchpay_list_screen.dart';
 import '../../../menu/presentation/profile/user_profile_screen.dart';
+import '../../../menu/presentation/profile/my_profile_screen.dart';
 import '../../domain/entity/chat_room_entity.dart';
 import '../provider/chat_room_provider.dart';
 import 'join_requests_screen.dart';
@@ -67,7 +68,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
           // 참여자 목록 섹션
           _buildSection(
             title: '참여자 (${room.participantCount}명)',
-            child: _buildParticipantsList(context, room.participants),
+            child: _buildParticipantsList(context, ref, room.participants),
           ),
 
           const SizedBox(height: 16),
@@ -183,7 +184,11 @@ class CompanionSettingsScreen extends ConsumerWidget {
   }
 
   /// 참여자 목록
-  Widget _buildParticipantsList(BuildContext context, List<ChatParticipant> participants) {
+  Widget _buildParticipantsList(
+    BuildContext context,
+    WidgetRef ref,
+    List<ChatParticipant> participants,
+  ) {
     return Column(
       children: List.generate(participants.length, (index) {
         final participant = participants[index];
@@ -191,7 +196,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
 
         return Column(
           children: [
-            _buildParticipantTile(context, participant),
+            _buildParticipantTile(context, ref, participant),
             if (!isLast)
               const Divider(
                 height: 1,
@@ -206,9 +211,24 @@ class CompanionSettingsScreen extends ConsumerWidget {
 
 
   /// 참여자 타일
-  Widget _buildParticipantTile(BuildContext context, ChatParticipant participant) {
+  Widget _buildParticipantTile(
+    BuildContext context,
+    WidgetRef ref,
+    ChatParticipant participant,
+  ) {
+    final authState = ref.watch(authNotifierProvider);
+    final currentUserId = authState.valueOrNull?.userId?.toString() ?? '';
     return GestureDetector(
       onTap: () {
+        if (participant.id == currentUserId) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const MyProfileScreen(),
+            ),
+          );
+          return;
+        }
         Navigator.push(
           context,
           MaterialPageRoute(

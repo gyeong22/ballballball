@@ -37,3 +37,10 @@ Future<UserEntity> userProfile(UserProfileRef ref) async {
   final repository = ref.watch(userRepositoryProvider);
   return repository.fetchMyProfile();
 }
+
+/// 다른 유저 프로필 정보 Provider
+final userProfileByIdProvider =
+    FutureProvider.autoDispose.family<UserEntity, int>((ref, userId) async {
+  final repository = ref.watch(userRepositoryProvider);
+  return repository.fetchUserProfile(userId);
+});
