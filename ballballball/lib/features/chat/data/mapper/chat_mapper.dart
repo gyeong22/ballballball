@@ -8,6 +8,17 @@ class ChatMapper {
   /// 현재 사용자 ID (외부에서 설정)
   static int? currentUserId;
 
+  /// 메시지 타입 문자열 -> Enum 변환
+  static ChatMessageType _parseMessageType(String? type) {
+    switch (type?.toUpperCase()) {
+      case 'IMAGE':
+        return ChatMessageType.image;
+      case 'TEXT':
+      default:
+        return ChatMessageType.text;
+    }
+  }
+
   /// ChatMessageItemDto -> ChatMessageEntity
   static ChatMessageEntity mapMessageDtoToEntity(
     ChatMessageItemDto dto, {
@@ -21,6 +32,7 @@ class ChatMapper {
       senderName: dto.senderNickname ?? member?.nickname ?? '알 수 없음',
       senderProfileImg: dto.senderProfileImage ?? member?.profileImage ?? '',
       content: dto.content,
+      type: _parseMessageType(dto.type),
       createdAt: DateTime.parse(dto.createdAt),
       isMe: currentUserId != null && dto.senderId == currentUserId,
     );
@@ -39,6 +51,7 @@ class ChatMapper {
       senderName: member?.nickname ?? '알 수 없음',
       senderProfileImg: member?.profileImage ?? '',
       content: dto.content,
+      type: _parseMessageType(dto.type),
       createdAt: DateTime.parse(dto.createdAt),
       isMe: currentUserId != null && dto.userId == currentUserId,
     );
@@ -58,6 +71,7 @@ class ChatMapper {
       senderName: member?.nickname ?? '알 수 없음',
       senderProfileImg: member?.profileImage ?? '',
       content: json['content'] as String? ?? '',
+      type: _parseMessageType(json['type'] as String?),
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
           : DateTime.now(),

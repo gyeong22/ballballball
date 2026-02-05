@@ -1,6 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/providers/dio_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../domain/entity/chat_message_entity.dart';
 import '../provider/chat_room_provider.dart';
@@ -24,6 +27,8 @@ class ChatRoomScreen extends ConsumerStatefulWidget {
 class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
+  final _imagePicker = ImagePicker();
+  bool _isUploadingImage = false;
 
   @override
   void dispose() {
@@ -247,7 +252,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    _buildBubble(message.content, isMe),
+                    _buildBubble(message, isMe),
                     const SizedBox(width: 6),
                     Text(
                       message.timeDisplay,
@@ -269,7 +274,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
               ),
             ),
             const SizedBox(width: 6),
-            _buildBubble(message.content, isMe),
+            _buildBubble(message, isMe),
           ],
         ],
       ),
@@ -277,7 +282,13 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
   }
 
   /// 말풍선
-  Widget _buildBubble(String content, bool isMe) {
+  Widget _buildBubble(ChatMessageEntity message, bool isMe) {
+    // 이미지 메시지
+    if (message.isImage) {
+      return _buildImageBubble(message.content, isMe);
+    }
+
+    // 텍스트 메시지
     return Container(
       constraints: BoxConstraints(
         maxWidth: MediaQuery.of(context).size.width * 0.65,
@@ -300,7 +311,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
         ],
       ),
       child: Text(
-        content,
+        message.content,
         style: TextStyle(
           fontSize: 15,
           color: isMe ? AppColorStyles.white : AppColorStyles.textPrimary,
@@ -310,11 +321,127 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     );
   }
 
+  /// 이미지 말풍선
+  Widget _buildImageBubble(String imageUrl, bool isMe) {
+    // S3 key를 전체 URL로 변환
+    final fullUrl = imageUrl.startsWith('http')
+        ? imageUrl
+        : 'https://ball-bucket.s3.ap-northeast-2.amazonaws.com/$imageUrl';
+
+    return GestureDetector(
+      onTap: () => _showImagePreview(fullUrl),
+      child: Container(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.65,
+          maxHeight: 200,
+        ),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(16),
+            topRight: const Radius.circular(16),
+            bottomLeft: Radius.circular(isMe ? 16 : 4),
+            bottomRight: Radius.circular(isMe ? 4 : 16),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(16),
+            topRight: const Radius.circular(16),
+            bottomLeft: Radius.circular(isMe ? 16 : 4),
+            bottomRight: Radius.circular(isMe ? 4 : 16),
+          ),
+          child: Image.network(
+            fullUrl,
+            fit: BoxFit.cover,
+            loadingBuilder: (context, child, loadingProgress) {
+              if (loadingProgress == null) return child;
+              return Container(
+                width: 150,
+                height: 150,
+                color: AppColorStyles.gray5,
+                child: Center(
+                  child: CircularProgressIndicator(
+                    value: loadingProgress.expectedTotalBytes != null
+                        ? loadingProgress.cumulativeBytesLoaded /
+                            loadingProgress.expectedTotalBytes!
+                        : null,
+                    strokeWidth: 2,
+                    color: AppColorStyles.primary100,
+                  ),
+                ),
+              );
+            },
+            errorBuilder: (_, __, ___) => Container(
+              width: 150,
+              height: 150,
+              color: AppColorStyles.gray5,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.broken_image_outlined,
+                    size: 32,
+                    color: AppColorStyles.gray3,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '이미지를 불러올 수 없습니다',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColorStyles.gray3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 이미지 미리보기 전체화면
+  void _showImagePreview(String imageUrl) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(
+            backgroundColor: Colors.black,
+            iconTheme: const IconThemeData(color: Colors.white),
+          ),
+          body: Center(
+            child: InteractiveViewer(
+              child: Image.network(
+                imageUrl,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const Icon(
+                  Icons.broken_image_outlined,
+                  size: 64,
+                  color: Colors.white54,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// 입력 영역
   Widget _buildInputArea(bool isSending) {
+    final isDisabled = isSending || _isUploadingImage;
+
     return Container(
       padding: EdgeInsets.only(
-        left: 16,
+        left: 12,
         right: 16,
         top: 12,
         bottom: 12 + MediaQuery.of(context).viewPadding.bottom,
@@ -331,6 +458,34 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
       ),
       child: Row(
         children: [
+          // 이미지 버튼
+          GestureDetector(
+            onTap: isDisabled ? null : _handlePickImage,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: isDisabled ? AppColorStyles.gray4 : AppColorStyles.gray5,
+                shape: BoxShape.circle,
+              ),
+              child: _isUploadingImage
+                  ? const Padding(
+                      padding: EdgeInsets.all(10),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColorStyles.primary100,
+                      ),
+                    )
+                  : Icon(
+                      Icons.image_outlined,
+                      color: isDisabled
+                          ? AppColorStyles.gray3
+                          : AppColorStyles.gray1,
+                      size: 22,
+                    ),
+            ),
+          ),
+          const SizedBox(width: 8),
           Expanded(
             child: Container(
               decoration: BoxDecoration(
@@ -339,7 +494,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
               ),
               child: TextField(
                 controller: _messageController,
-                enabled: !isSending,
+                enabled: !isDisabled,
                 maxLines: 4,
                 minLines: 1,
                 style: const TextStyle(
@@ -361,12 +516,12 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
           ),
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: isSending ? null : _handleSend,
+            onTap: isDisabled ? null : _handleSend,
             child: Container(
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: isSending
+                color: isDisabled
                     ? AppColorStyles.gray4
                     : AppColorStyles.primary100,
                 shape: BoxShape.circle,
@@ -391,6 +546,78 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     );
   }
 
+  /// 이미지 선택 및 전송
+  Future<void> _handlePickImage() async {
+    final XFile? image = await _imagePicker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+    );
+
+    if (image == null) return;
+
+    setState(() {
+      _isUploadingImage = true;
+    });
+
+    try {
+      final bytes = await image.readAsBytes();
+      final mimeType = image.mimeType ?? 'image/jpeg';
+
+      // 1. Presigned URL 발급
+      final dio = ref.read(dioProvider);
+      final presignResponse = await dio.post(
+        '/api/v1/files/presign-put',
+        data: {
+          'contentType': mimeType,
+          'folder': 'chat',
+        },
+      );
+
+      final presignData = presignResponse.data['data'];
+      final String key = presignData['key'];
+      final String uploadUrl = presignData['uploadUrl'];
+
+      // 2. S3에 직접 업로드
+      final uploadDio = Dio();
+      await uploadDio.put(
+        uploadUrl,
+        data: Stream.fromIterable([bytes]),
+        options: Options(
+          headers: {
+            'Content-Type': mimeType,
+            'Content-Length': bytes.length,
+          },
+        ),
+      );
+
+      // 3. 이미지 메시지 전송
+      final success = await ref
+          .read(chatRoomNotifierProvider(widget.companionId).notifier)
+          .sendImageMessage(key);
+
+      if (success) {
+        // 스크롤 맨 아래로
+        _scrollToBottom();
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('이미지 전송에 실패했습니다')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('이미지 업로드 실패: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isUploadingImage = false;
+        });
+      }
+    }
+  }
+
   /// 메시지 전송
   void _handleSend() async {
     final content = _messageController.text;
@@ -402,17 +629,21 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
 
     if (success) {
       _messageController.clear();
-      // 스크롤 맨 아래로
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scrollController.hasClients) {
-          _scrollController.animateTo(
-            _scrollController.position.maxScrollExtent,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOut,
-          );
-        }
-      });
+      _scrollToBottom();
     }
+  }
+
+  /// 스크롤 맨 아래로
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
   }
 
   /// 동행 설정 화면으로 이동
