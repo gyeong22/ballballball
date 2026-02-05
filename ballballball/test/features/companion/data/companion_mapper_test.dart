@@ -27,8 +27,8 @@ void main() {
         user: UserSummaryDto(
           userId: 123,
           profileImg: 'https://picsum.photos/200',
-          username: '야구러버',
-          ageGroup: '20대',
+          nickname: '야구러버',
+          ageRange: '20대',
           gender: '여자',
         ),
       );

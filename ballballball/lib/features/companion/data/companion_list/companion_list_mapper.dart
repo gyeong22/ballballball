@@ -16,8 +16,8 @@ class CompanionMapper {
       maxParticipants: dto.maxParticipants,
       profileImg: dto.user.profileImg ?? '',
       userId: dto.user.userId.toString(),
-      username: dto.user.username,
-      ageGroup: dto.user.ageGroup,
+      nickname: dto.user.nickname,
+      ageRange: dto.user.ageRange,
       gender: dto.user.gender,
       status: CompanionStatus.fromApiString(dto.status),
     );

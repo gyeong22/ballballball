@@ -109,7 +109,7 @@ class CompanionDetailContent extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          companion.username,
+          companion.nickname,
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -117,7 +117,7 @@ class CompanionDetailContent extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          '${companion.ageGroup} ${companion.gender}',
+          '${companion.ageRange} ${companion.gender}',
           style: TextStyle(
             fontSize: 13,
             color: Colors.grey[600],
