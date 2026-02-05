@@ -34,4 +34,20 @@ public class BaseballPromptFactory {
                 )
         );
     }
+
+    public static List<ChatMessageDto> build(String userQuestion, String developerPromptOverride) {
+        if (developerPromptOverride == null || developerPromptOverride.isBlank()) {
+            return build(userQuestion);
+        }
+        return List.of(
+                new ChatMessageDto(
+                        "developer",
+                        developerPromptOverride
+                ),
+                new ChatMessageDto(
+                        "user",
+                        userQuestion
+                )
+        );
+    }
 }

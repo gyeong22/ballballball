@@ -75,4 +75,26 @@ CREATE TABLE IF NOT EXISTS balance_vote (
     choice    CHAR(1)      NULL,
     voted_at  TIMESTAMPTZ  NULL DEFAULT now(),
     CONSTRAINT ux_balance_vote_post_user UNIQUE (post_id, user_id)
+
+INSERT INTO "user" (
+    nickname,
+    role,
+    signup_completed,
+    companion_survey_completed,
+    companion_temperature,
+    created_at,
+    updated_at
+)
+SELECT
+    'dohyun',
+    'ADMIN',
+    true,
+    true,
+    100,
+    now(),
+    now()
+    WHERE NOT EXISTS (
+    SELECT 1
+    FROM "user"
+    WHERE nickname = 'dohyun'
 );
