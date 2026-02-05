@@ -13,8 +13,8 @@ import lombok.Setter;
 @Builder
 public class UserSummaryResponse {
     private Long userId;
-    private String username;
-    private String ageGroup;
+    private String nickname;
+    private String ageRange;
     private String gender;
     private String profileImg;
 }

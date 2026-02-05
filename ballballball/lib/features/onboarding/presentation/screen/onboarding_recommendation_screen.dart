@@ -412,7 +412,7 @@ class _RecommendationCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        companion.username,
+                        companion.nickname,
                         style: PretendardTextStyle.semiBold(
                           fontSize: 18,
                           color: AppColorStyles.black,
@@ -420,7 +420,7 @@ class _RecommendationCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${companion.ageGroup} · ${companion.gender}',
+                        '${companion.ageRange} · ${companion.gender}',
                         style: PretendardTextStyle.regular(
                           fontSize: 14,
                           color: AppColorStyles.gray2,

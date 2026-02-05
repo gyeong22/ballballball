@@ -49,17 +49,16 @@ class TicketListScreen extends ConsumerWidget {
 }
 
 /// 티켓 리스트 뷰
-class _TicketListView extends StatelessWidget {
+class _TicketListView extends ConsumerWidget {
   final List<TicketEntity> tickets;
 
   const _TicketListView({required this.tickets});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return RefreshIndicator(
       onRefresh: () async {
-        // RefreshIndicator는 ConsumerWidget 밖에 있으므로
-        // ProviderScope.containerOf를 사용하거나 별도 처리 필요
+        await ref.read(ticketListNotifierProvider.notifier).refresh();
       },
       color: AppColorStyles.primary100,
       child: ListView.separated(

@@ -52,8 +52,8 @@ class MockCompanionDataSource implements CompanionDataSource {
       user: const UserSummaryDto(
         userId: 123,
         profileImg: 'https://picsum.photos/200',
-        username: '야구러버',
-        ageGroup: '20대',
+        nickname: '야구러버',
+        ageRange: '20대',
         gender: '여자',
       ),
     ));
@@ -75,8 +75,8 @@ class MockCompanionDataSource implements CompanionDataSource {
       user: const UserSummaryDto(
         userId: 999,
         profileImg: 'https://picsum.photos/203',
-        username: '버스매니아',
-        ageGroup: '40대',
+        nickname: '버스매니아',
+        ageRange: '40대',
         gender: '여자',
       ),
     ));
@@ -99,8 +99,8 @@ class MockCompanionDataSource implements CompanionDataSource {
       user: const UserSummaryDto(
         userId: 456,
         profileImg: 'https://picsum.photos/201',
-        username: '직관왕',
-        ageGroup: '30대',
+        nickname: '직관왕',
+        ageRange: '30대',
         gender: '남자',
       ),
     ));
@@ -122,8 +122,8 @@ class MockCompanionDataSource implements CompanionDataSource {
       user: const UserSummaryDto(
         userId: 111,
         profileImg: 'https://picsum.photos/204',
-        username: '치맥러버',
-        ageGroup: '20대',
+        nickname: '치맥러버',
+        ageRange: '20대',
         gender: '남자',
       ),
     ));
@@ -146,8 +146,8 @@ class MockCompanionDataSource implements CompanionDataSource {
       user: const UserSummaryDto(
         userId: 789,
         profileImg: 'https://picsum.photos/202',
-        username: '쇼핑마스터',
-        ageGroup: '20대',
+        nickname: '쇼핑마스터',
+        ageRange: '20대',
         gender: '남자',
       ),
     ));
@@ -169,8 +169,8 @@ class MockCompanionDataSource implements CompanionDataSource {
       user: const UserSummaryDto(
         userId: 222,
         profileImg: 'https://picsum.photos/205',
-        username: '공구마스터',
-        ageGroup: '30대',
+        nickname: '공구마스터',
+        ageRange: '30대',
         gender: '여자',
       ),
     ));
@@ -259,8 +259,8 @@ class MockCompanionDataSource implements CompanionDataSource {
       user: UserSummaryDto(
         userId: data['hostUserId'] as int? ?? 1,
         profileImg: 'https://picsum.photos/200',
-        username: '새로운유저',
-        ageGroup: '20대',
+        nickname: '새로운유저',
+        ageRange: '20대',
         gender: '남자',
       ),
     );

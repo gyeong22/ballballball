@@ -21,7 +21,7 @@ public class AuthorSummaryResponse {
         if (userSummary == null) return null;
         return new AuthorSummaryResponse(
                 userSummary.getUserId(),
-                userSummary.getUsername(),
+                userSummary.getNickname(),
                 userSummary.getProfileImg()
         );
     }

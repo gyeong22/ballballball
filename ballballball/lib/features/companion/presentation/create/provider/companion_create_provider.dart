@@ -59,8 +59,8 @@ class CompanionCreateNotifier extends _$CompanionCreateNotifier {
         maxParticipants: maxParticipants,
         profileImg: '', // 서버에서 설정
         userId: currentUser.id,
-        username: currentUser.nickname ?? '익명',
-        ageGroup: '', // 서버에서 설정
+        nickname: currentUser.nickname ?? '익명',
+        ageRange: '', // 서버에서 설정
         gender: '', // 서버에서 설정
         status: CompanionStatus.open,
       );
@@ -121,8 +121,8 @@ class CompanionCreateNotifier extends _$CompanionCreateNotifier {
         maxParticipants: maxParticipants,
         profileImg: '',
         userId: currentUser.id,
-        username: currentUser.nickname ?? '익명',
-        ageGroup: '',
+        nickname: currentUser.nickname ?? '익명',
+        ageRange: '',
         gender: '',
         status: CompanionStatus.open,
       );
