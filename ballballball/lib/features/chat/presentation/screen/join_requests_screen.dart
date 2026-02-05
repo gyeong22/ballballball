@@ -126,7 +126,7 @@ class JoinRequestsScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    request.userNickname,
+                    request.userNickname ?? '닉네임 없음',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -234,7 +234,7 @@ class JoinRequestsScreen extends ConsumerWidget {
 
               // 닉네임
               Text(
-                detail.nickname,
+                detail.nickname ?? '닉네임 없음',
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
@@ -252,7 +252,7 @@ class JoinRequestsScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  '${detail.ageGroup} · ${detail.genderDisplay}',
+                  '${detail.ageGroup ?? '미공개'} · ${detail.genderDisplay}',
                   style: TextStyle(
                     fontSize: 14,
                     color: AppColorStyles.gray1,
@@ -432,7 +432,7 @@ class JoinRequestsScreen extends ConsumerWidget {
     if (success && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${detail.nickname}님의 가입을 승인했습니다'),
+          content: Text('${detail.nickname ?? '사용자'}님의 가입을 승인했습니다'),
           behavior: SnackBarBehavior.floating,
           backgroundColor: AppColorStyles.success,
         ),
@@ -469,7 +469,7 @@ class JoinRequestsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                '${detail.nickname}님의 가입 요청을\n거절하시겠습니까?',
+                '${detail.nickname ?? '사용자'}님의 가입 요청을\n거절하시겠습니까?',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 15,

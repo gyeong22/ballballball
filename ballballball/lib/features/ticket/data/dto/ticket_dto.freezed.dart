@@ -23,9 +23,9 @@ mixin _$TicketDto {
   int get attendanceId => throw _privateConstructorUsedError;
   String get verificationId => throw _privateConstructorUsedError;
   String get gameAt => throw _privateConstructorUsedError;
-  String get stadium => throw _privateConstructorUsedError;
-  String get homeTeam => throw _privateConstructorUsedError;
-  String get awayTeam => throw _privateConstructorUsedError;
+  String? get stadium => throw _privateConstructorUsedError;
+  String? get homeTeam => throw _privateConstructorUsedError;
+  String? get awayTeam => throw _privateConstructorUsedError;
   String get seat => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -43,9 +43,9 @@ abstract class $TicketDtoCopyWith<$Res> {
       {int attendanceId,
       String verificationId,
       String gameAt,
-      String stadium,
-      String homeTeam,
-      String awayTeam,
+      String? stadium,
+      String? homeTeam,
+      String? awayTeam,
       String seat});
 }
 
@@ -65,9 +65,9 @@ class _$TicketDtoCopyWithImpl<$Res, $Val extends TicketDto>
     Object? attendanceId = null,
     Object? verificationId = null,
     Object? gameAt = null,
-    Object? stadium = null,
-    Object? homeTeam = null,
-    Object? awayTeam = null,
+    Object? stadium = freezed,
+    Object? homeTeam = freezed,
+    Object? awayTeam = freezed,
     Object? seat = null,
   }) {
     return _then(_value.copyWith(
@@ -83,18 +83,18 @@ class _$TicketDtoCopyWithImpl<$Res, $Val extends TicketDto>
           ? _value.gameAt
           : gameAt // ignore: cast_nullable_to_non_nullable
               as String,
-      stadium: null == stadium
+      stadium: freezed == stadium
           ? _value.stadium
           : stadium // ignore: cast_nullable_to_non_nullable
-              as String,
-      homeTeam: null == homeTeam
+              as String?,
+      homeTeam: freezed == homeTeam
           ? _value.homeTeam
           : homeTeam // ignore: cast_nullable_to_non_nullable
-              as String,
-      awayTeam: null == awayTeam
+              as String?,
+      awayTeam: freezed == awayTeam
           ? _value.awayTeam
           : awayTeam // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       seat: null == seat
           ? _value.seat
           : seat // ignore: cast_nullable_to_non_nullable
@@ -115,9 +115,9 @@ abstract class _$$TicketDtoImplCopyWith<$Res>
       {int attendanceId,
       String verificationId,
       String gameAt,
-      String stadium,
-      String homeTeam,
-      String awayTeam,
+      String? stadium,
+      String? homeTeam,
+      String? awayTeam,
       String seat});
 }
 
@@ -135,9 +135,9 @@ class __$$TicketDtoImplCopyWithImpl<$Res>
     Object? attendanceId = null,
     Object? verificationId = null,
     Object? gameAt = null,
-    Object? stadium = null,
-    Object? homeTeam = null,
-    Object? awayTeam = null,
+    Object? stadium = freezed,
+    Object? homeTeam = freezed,
+    Object? awayTeam = freezed,
     Object? seat = null,
   }) {
     return _then(_$TicketDtoImpl(
@@ -153,18 +153,18 @@ class __$$TicketDtoImplCopyWithImpl<$Res>
           ? _value.gameAt
           : gameAt // ignore: cast_nullable_to_non_nullable
               as String,
-      stadium: null == stadium
+      stadium: freezed == stadium
           ? _value.stadium
           : stadium // ignore: cast_nullable_to_non_nullable
-              as String,
-      homeTeam: null == homeTeam
+              as String?,
+      homeTeam: freezed == homeTeam
           ? _value.homeTeam
           : homeTeam // ignore: cast_nullable_to_non_nullable
-              as String,
-      awayTeam: null == awayTeam
+              as String?,
+      awayTeam: freezed == awayTeam
           ? _value.awayTeam
           : awayTeam // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       seat: null == seat
           ? _value.seat
           : seat // ignore: cast_nullable_to_non_nullable
@@ -180,9 +180,9 @@ class _$TicketDtoImpl implements _TicketDto {
       {required this.attendanceId,
       required this.verificationId,
       required this.gameAt,
-      required this.stadium,
-      required this.homeTeam,
-      required this.awayTeam,
+      this.stadium,
+      this.homeTeam,
+      this.awayTeam,
       required this.seat});
 
   factory _$TicketDtoImpl.fromJson(Map<String, dynamic> json) =>
@@ -195,11 +195,11 @@ class _$TicketDtoImpl implements _TicketDto {
   @override
   final String gameAt;
   @override
-  final String stadium;
+  final String? stadium;
   @override
-  final String homeTeam;
+  final String? homeTeam;
   @override
-  final String awayTeam;
+  final String? awayTeam;
   @override
   final String seat;
 
@@ -250,9 +250,9 @@ abstract class _TicketDto implements TicketDto {
       {required final int attendanceId,
       required final String verificationId,
       required final String gameAt,
-      required final String stadium,
-      required final String homeTeam,
-      required final String awayTeam,
+      final String? stadium,
+      final String? homeTeam,
+      final String? awayTeam,
       required final String seat}) = _$TicketDtoImpl;
 
   factory _TicketDto.fromJson(Map<String, dynamic> json) =
@@ -265,11 +265,11 @@ abstract class _TicketDto implements TicketDto {
   @override
   String get gameAt;
   @override
-  String get stadium;
+  String? get stadium;
   @override
-  String get homeTeam;
+  String? get homeTeam;
   @override
-  String get awayTeam;
+  String? get awayTeam;
   @override
   String get seat;
   @override

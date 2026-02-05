@@ -10,9 +10,9 @@ class TicketDto with _$TicketDto {
     required int attendanceId,
     required String verificationId,
     required String gameAt,
-    required String stadium,
-    required String homeTeam,
-    required String awayTeam,
+    String? stadium,
+    String? homeTeam,
+    String? awayTeam,
     required String seat,
   }) = _TicketDto;
 
