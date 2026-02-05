@@ -10,8 +10,9 @@ import com.mandarin.backend.security.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -98,6 +99,50 @@ public class ChatRoomController {
         chatAuthorizationService.validateApprovedMember(roomId, userId);
         return
                 ApiResponse.success(chatRoomMemberQueryService.getApprovedMembers(roomId));
+    }
+
+    /**
+     * 오픈 채팅방 목록 조회
+     * GET /api/v1/chat/rooms/open
+     */
+    @GetMapping("/open")
+    public ApiResponse<List<OpenChatRoomResponse>> getOpenChatRooms() {
+        return ApiResponse.success(chatRoomService.getOpenChatRooms());
+    }
+
+    /**
+     * 메인 오픈 채팅방 조회 (유일한 오픈채팅방)
+     * GET /api/v1/chat/rooms/open/main
+     */
+    @GetMapping("/open/main")
+    public ApiResponse<OpenChatRoomResponse> getMainOpenChatRoom() {
+        return ApiResponse.success(chatRoomService.getMainOpenChatRoom());
+    }
+
+    /**
+     * 오픈 채팅방 참여
+     * POST /api/v1/chat/rooms/open/{roomId}/join
+     */
+    @PostMapping("/open/{roomId}/join")
+    public ApiResponse<Void> joinOpenChatRoom(
+            @PathVariable Long roomId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        chatRoomService.joinOpenChatRoom(roomId, principal.getUserId());
+        return ApiResponse.success(null);
+    }
+
+    /**
+     * 오픈 채팅방 생성
+     * POST /api/v1/chat/rooms/open
+     */
+    @PostMapping("/open")
+    public ApiResponse<Long> createOpenChatRoom(
+            @RequestBody OpenChatRoomCreateRequest req) {
+        Long roomId = chatRoomService.createOpenChatRoom(
+                req.getTitle(),
+                req.getDescription()
+        );
+        return ApiResponse.success(roomId);
     }
 
 }
