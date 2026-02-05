@@ -8,12 +8,12 @@ import '../provider/balance_game_provider.dart';
 /// 밸런스 게임 상세 화면
 class BalanceGameDetailScreen extends ConsumerWidget {
   final int postId;
-  final String myChoice;
+  final String? myChoice;
 
   const BalanceGameDetailScreen({
     super.key,
     required this.postId,
-    required this.myChoice,
+    this.myChoice,
   });
 
   @override
@@ -114,15 +114,16 @@ class BalanceGameDetailScreen extends ConsumerWidget {
 /// 질문 섹션
 class _QuestionSection extends StatelessWidget {
   final BalanceGameEntity game;
-  final String myChoice;
+  final String? myChoice;
 
   const _QuestionSection({
     required this.game,
-    required this.myChoice,
+    this.myChoice,
   });
 
   @override
   Widget build(BuildContext context) {
+    final hasChoice = myChoice != null && myChoice!.isNotEmpty;
     final myOptionText = myChoice == 'A' ? game.optionA : game.optionB;
     final myColor = myChoice == 'A'
         ? AppColorStyles.primary100
@@ -142,69 +143,71 @@ class _QuestionSection extends StatelessWidget {
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 20),
-          // 내 선택
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: myColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: myColor,
-                width: 2,
+          if (hasChoice) ...[
+            const SizedBox(height: 20),
+            // 내 선택
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: myColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: myColor,
+                  width: 2,
+                ),
               ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: myColor,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Text(
-                      myChoice,
-                      style: PretendardTextStyle.bold(
-                        fontSize: 18,
-                        color: AppColorStyles.white,
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: myColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Text(
+                        myChoice!,
+                        style: PretendardTextStyle.bold(
+                          fontSize: 18,
+                          color: AppColorStyles.white,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '나의 선택',
-                        style: PretendardTextStyle.medium(
-                          fontSize: 12,
-                          color: myColor,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '나의 선택',
+                          style: PretendardTextStyle.medium(
+                            fontSize: 12,
+                            color: myColor,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        myOptionText,
-                        style: PretendardTextStyle.semiBold(
-                          fontSize: 16,
-                          color: AppColorStyles.black,
+                        const SizedBox(height: 2),
+                        Text(
+                          myOptionText,
+                          style: PretendardTextStyle.semiBold(
+                            fontSize: 16,
+                            color: AppColorStyles.black,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                Icon(
-                  Icons.check_circle,
-                  color: myColor,
-                  size: 24,
-                ),
-              ],
+                  Icon(
+                    Icons.check_circle,
+                    color: myColor,
+                    size: 24,
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

@@ -16,9 +16,9 @@ class CompanionMapper {
       maxParticipants: dto.maxParticipants,
       profileImg: dto.user.profileImg ?? '',
       userId: dto.user.userId.toString(),
-      nickname: dto.user.nickname,
-      ageRange: dto.user.ageRange,
-      gender: dto.user.gender,
+      nickname: dto.user.nickname ?? '익명',
+      ageRange: dto.user.ageRange ?? '미공개',
+      gender: dto.user.gender ?? '미공개',
       status: CompanionStatus.fromApiString(dto.status),
     );
   }
