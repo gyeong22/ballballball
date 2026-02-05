@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_color_styles.dart';
+import '../../../companion/presentation/detail/screen/companion_detail_screen.dart';
+import '../../../community/presentation/community_detail/community_detail_screen.dart';
+import '../../../home/presentation/screen/balance_game_detail_screen.dart';
 import '../../domain/notification_entity.dart';
 import '../../domain/notification_type.dart';
 import '../provider/notification_list_provider.dart';
@@ -202,23 +205,39 @@ class _NotificationListScreenState
 
     switch (notification.type) {
       case NotificationType.chatMessage:
-        // 채팅 화면으로 이동
-        debugPrint('채팅 화면으로 이동: $referenceId');
+        // 채팅 알림 -> 동행 상세 화면으로 이동 (채팅은 동행 상세에서 접근)
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => CompanionDetailScreen(companionId: referenceId),
+          ),
+        );
         break;
       case NotificationType.companionApply:
       case NotificationType.companionApproved:
       case NotificationType.companionEnded:
         // 동행 상세 화면으로 이동
-        debugPrint('동행 상세 화면으로 이동: $referenceId');
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => CompanionDetailScreen(companionId: referenceId),
+          ),
+        );
         break;
       case NotificationType.communityComment:
       case NotificationType.communityReaction:
         // 게시글 상세 화면으로 이동
-        debugPrint('게시글 상세 화면으로 이동: $referenceId');
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => CommunityDetailScreen(postId: referenceId),
+          ),
+        );
         break;
       case NotificationType.balanceResult:
         // 밸런스 결과 화면으로 이동
-        debugPrint('밸런스 결과 화면으로 이동: $referenceId');
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => BalanceGameDetailScreen(postId: referenceId),
+          ),
+        );
         break;
       case NotificationType.unknown:
         break;
