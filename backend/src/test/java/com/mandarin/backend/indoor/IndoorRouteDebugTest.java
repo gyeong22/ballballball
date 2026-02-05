@@ -27,6 +27,19 @@ class IndoorRouteDebugTest {
 
         IndoorRouteResponse res = indoorService.createRoute(req);
 
+        // 출발 yaw 계산 (map 기준)
+        var poly = res.getPolyline();
+        if (poly.size() >= 2) {
+            var a = poly.get(0);
+            var b = poly.get(1);
+            double dx = b.getX() - a.getX();
+            double dy = b.getY() - a.getY();
+            double yawRad = Math.atan2(dx, -dy); // map (x,y) -> AR (x,z) 기준
+            double yawDeg = Math.toDegrees(yawRad);
+            System.out.println("startYawDeg=" + yawDeg);
+        }
+
+
         System.out.println("routeId=" + res.getRouteId());
         System.out.println("distanceMeters=" + res.getDistanceMeters());
         res.getTurns().forEach(t -> System.out.println("turnType=" + t.getType()));
