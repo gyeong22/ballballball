@@ -9,8 +9,8 @@ class CompanionDetailEntity {
   final bool isParticipate;
   final String profileImg;
   final String userId;
-  final String username;
-  final String ageGroup;
+  final String nickname;
+  final String ageRange;
   final String gender;
   final String status;
   final DateTime createdAt;
@@ -25,8 +25,8 @@ class CompanionDetailEntity {
     required this.isParticipate,
     required this.profileImg,
     required this.userId,
-    required this.username,
-    required this.ageGroup,
+    required this.nickname,
+    required this.ageRange,
     required this.gender,
     required this.status,
     required this.createdAt,

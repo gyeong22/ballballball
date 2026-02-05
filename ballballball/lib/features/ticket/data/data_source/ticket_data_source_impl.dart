@@ -10,19 +10,23 @@ class TicketDataSourceImpl implements TicketDataSource {
 
   @override
   Future<TicketListResponseDto> fetchMyTickets() async {
-    final response = await _dio.get('/api/v1/tickets/verifications/me');
+    print('🎫 [TICKET] 티켓 목록 조회 시작');
+    try {
+      final response = await _dio.get('/api/v1/tickets/verifications/me');
+      print('🎫 [TICKET] API 응답: ${response.data}');
 
-    // API 응답 구조:
-    // {
-    //   "code": "SUCCESS",
-    //   "message": "api call success",
-    //   "data": {
-    //     "tickets": [...]
-    //   }
-    // }
+      final data = response.data['data'] as Map<String, dynamic>;
+      print('🎫 [TICKET] data 파싱: $data');
 
-    final data = response.data['data'] as Map<String, dynamic>;
-    return TicketListResponseDto.fromJson(data);
+      final result = TicketListResponseDto.fromJson(data);
+      print('🎫 [TICKET] DTO 변환 완료: ${result.tickets.length}개');
+
+      return result;
+    } catch (e, stack) {
+      print('🎫 [TICKET] 에러 발생: $e');
+      print('🎫 [TICKET] 스택: $stack');
+      rethrow;
+    }
   }
 
   @override

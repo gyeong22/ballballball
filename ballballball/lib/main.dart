@@ -19,7 +19,7 @@ import 'features/notification/presentation/screen/notification_list_screen.dart'
 import 'features/menu/presentation/menu/menu_screen.dart';
 import 'shared/widgets/navigation/main_scaffold.dart';
 
-// ✅ 백그라운드 메시지 핸들러 (반드시 main() 밖 top-level)
+
 // - iOS/Android 모두를 위해 @pragma 권장
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -27,9 +27,6 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-
-  // TODO: 백그라운드에서 처리할 로직(로그 등)
-  // message.data / message.notification 확인 가능
 }
 
 Future<void> main() async {
