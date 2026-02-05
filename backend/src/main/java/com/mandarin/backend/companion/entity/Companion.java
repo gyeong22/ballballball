@@ -55,7 +55,7 @@ public class Companion {
                 request.getTitle(),
                 request.getContent(),
                 request.getMaxParticipants(),
-                CompanionStatus.valueOf(request.getStatus()),
+                CompanionStatus.OPEN,
                 OffsetDateTime.now(),
                 new ArrayList<>()
         );

@@ -297,8 +297,8 @@ public class PostServiceImpl implements PostService {
         UserSummaryResponse summary = UserSummaryResponse.builder()
                 .userId(user.getUserId())
                 .profileImg(user.getProfileImageKey())
-                .username(user.getNickname())
-                .ageGroup(null)
+                .nickname(user.getNickname())
+                .ageRange(null)
                 .gender(null)
                 .build();
         return AuthorSummaryResponse.from(summary);
@@ -315,8 +315,8 @@ public class PostServiceImpl implements PostService {
             UserSummaryResponse summary = UserSummaryResponse.builder()
                     .userId(user.getUserId())
                     .profileImg(user.getProfileImageKey())
-                    .username(user.getNickname())
-                    .ageGroup(null)
+                    .nickname(user.getNickname())
+                    .ageRange(null)
                     .gender(null)
                     .build();
             result.put(user.getUserId(), AuthorSummaryResponse.from(summary));
