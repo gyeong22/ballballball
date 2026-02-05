@@ -81,27 +81,22 @@ public class CompanionEmbServiceImpl implements CompanionEmbService{
 
 
     @Override
-    public void createProfileEmb(Long companionId, String text, int count, String ver) {
+    public void createProfileEmb(Long companionId, Long userId, int count, String ver) {
 
-        try {
-            EmbeddingResult result = embeddingService.embed(text);
+        float[] userVec = userEmbeddingJdbcRepository.getEmbedding(userId);
 
-            CompanionProfileEmbedding profileEmbedding =
-                    CompanionProfileEmbedding.builder()
-                            .companionId(companionId)
-                            .embeddingModel(result.embeddingModel())
-                            .companionAvgEmbeddingCount(count)
-                            .updatedAt(OffsetDateTime.now())
-                            .recipeVersion(ver)
-                            .build();
+        CompanionProfileEmbedding profileEmbedding =
+                CompanionProfileEmbedding.builder()
+                        .companionId(companionId)
+                        .embeddingModel("text-embedding-3-small")
+                        .companionAvgEmbeddingCount(count)
+                        .updatedAt(OffsetDateTime.now())
+                        .recipeVersion(ver)
+                        .build();
 
-            profileEmbRepository.save(profileEmbedding);
+        profileEmbRepository.save(profileEmbedding);
 
-            jdbcRepository.updateProfileEmbedding(companionId, result.embedding());
-
-        } catch (NoSuchAlgorithmException e) {
-            log.error("create profile embedding error", e);
-        }
+        jdbcRepository.updateProfileEmbedding(companionId, VectorUtil.l2Normalize(userVec));
     }
 
 
