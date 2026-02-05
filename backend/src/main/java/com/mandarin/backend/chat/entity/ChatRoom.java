@@ -51,4 +51,15 @@ public class ChatRoom extends BaseEntity {
         room.status=ChatRoomStatus.ACTIVE;
         return room;
     }
+
+    // 오픈 채팅방 생성
+    public static ChatRoom createForOpen(String title, String description) {
+        ChatRoom room = new ChatRoom();
+        room.companionId = null;
+        room.title = title;
+        room.description = description;
+        room.roomType = ChatRoomType.OPEN;
+        room.status = ChatRoomStatus.ACTIVE;
+        return room;
+    }
 }
