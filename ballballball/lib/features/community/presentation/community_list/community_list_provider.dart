@@ -20,6 +20,16 @@ class CommunityReactionOverrides extends _$CommunityReactionOverrides {
   void set(int postId, CommunityReactionEntity reaction) {
     state = {...state, postId: reaction};
   }
+
+  void remove(int postId) {
+    final newState = Map<int, CommunityReactionEntity>.from(state);
+    newState.remove(postId);
+    state = newState;
+  }
+
+  void clear() {
+    state = {};
+  }
 }
 
 /// 댓글 좋아요 상태 오버라이드 (화면 이동 후에도 유지)
@@ -30,6 +40,14 @@ class CommunityCommentLikeOverrides extends _$CommunityCommentLikeOverrides {
 
   void set(int commentId, {required int likeCount, required bool isLiked, required DateTime updatedAt}) {
     state = {...state, commentId: (likeCount: likeCount, isLiked: isLiked, updatedAt: updatedAt)};
+  }
+
+  void removeAll(List<int> commentIds) {
+    final newState = Map<int, ({int likeCount, bool isLiked, DateTime updatedAt})>.from(state);
+    for (final id in commentIds) {
+      newState.remove(id);
+    }
+    state = newState;
   }
 }
 
@@ -70,6 +88,8 @@ class CommunityListNotifier extends _$CommunityListNotifier {
     }
 
     if (refresh) {
+      // 새로고침 시 오버라이드 초기화 (서버 데이터 그대로 반영)
+      ref.read(communityReactionOverridesProvider.notifier).clear();
       state = state.copyWith(
         isLoading: true,
         isLoadingMore: false,
@@ -121,6 +141,9 @@ class CommunityListNotifier extends _$CommunityListNotifier {
     if (state.isLoading || state.isLoadingMore) return;
 
     try {
+      // 오버라이드 초기화 (서버 데이터 그대로 반영)
+      ref.read(communityReactionOverridesProvider.notifier).clear();
+
       final result = await ref.read(communityUseCaseProvider).fetchPosts(
         sort: _sortToApi(state.sort),
         cursor: null,
@@ -128,7 +151,7 @@ class CommunityListNotifier extends _$CommunityListNotifier {
       );
 
       state = state.copyWith(
-        posts: _applyOverridesToPosts(result.posts),
+        posts: result.posts,  // 서버 데이터 그대로 사용
         nextCursor: result.nextCursor,
         hasMore: result.hasMore,
       );
