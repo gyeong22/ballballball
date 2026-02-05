@@ -11,9 +11,9 @@ _$TicketDtoImpl _$$TicketDtoImplFromJson(Map<String, dynamic> json) =>
       attendanceId: (json['attendanceId'] as num).toInt(),
       verificationId: json['verificationId'] as String,
       gameAt: json['gameAt'] as String,
-      stadium: json['stadium'] as String,
-      homeTeam: json['homeTeam'] as String,
-      awayTeam: json['awayTeam'] as String,
+      stadium: json['stadium'] as String?,
+      homeTeam: json['homeTeam'] as String?,
+      awayTeam: json['awayTeam'] as String?,
       seat: json['seat'] as String,
     );
 

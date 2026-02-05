@@ -1,18 +1,20 @@
+import '../dto/indoor_landmarks_response_dto.dart';
 import '../dto/indoor_localize_response_dto.dart';
 import '../dto/indoor_pois_response_dto.dart';
 import '../dto/indoor_route_response_dto.dart';
+import '../../domain/entity/indoor_landmark_entity.dart';
 import '../../domain/entity/indoor_localize_entity.dart';
 import '../../domain/entity/indoor_poi_entity.dart';
 import '../../domain/entity/indoor_route_entity.dart';
 
 class IndoorArMapper {
-  static const int _maxRenderWaypoints = 10;
-
   static IndoorLocalizeEntity toLocalizeEntity(IndoorLocalizeResponseDto dto) {
     return IndoorLocalizeEntity(
       status: dto.status,
       best: dto.best == null ? null : _toLocalizeBest(dto.best!),
-      candidates: dto.candidates.map(_toLocalizeCandidate).toList(),
+      candidates: _dedupeCandidates(
+        dto.candidates.map(_toLocalizeCandidate).toList(),
+      ),
       reason: dto.reason,
     );
   }
@@ -26,7 +28,6 @@ class IndoorArMapper {
               kind: w.kind,
             ))
         .toList();
-    final limitedWaypoints = _limitWaypoints(rawWaypoints, _maxRenderWaypoints);
 
     return IndoorRouteEntity(
       routeId: dto.routeId,
@@ -42,7 +43,7 @@ class IndoorArMapper {
       polyline: dto.polyline
           .map((p) => IndoorPointEntity(x: p.x, y: p.y))
           .toList(),
-      waypoints: limitedWaypoints,
+      waypoints: rawWaypoints,
       turns: dto.turns
           .map((t) => IndoorTurnEntity(
                 waypointIdx: t.waypointIdx,
@@ -62,6 +63,25 @@ class IndoorArMapper {
             category: p.category,
             x: p.x,
             y: p.y,
+          ),
+        )
+        .toList();
+  }
+
+  static List<IndoorLandmarkEntity> toLandmarkEntities(
+      IndoorLandmarksResponseDto dto) {
+    return dto.landmarks
+        .map(
+          (l) => IndoorLandmarkEntity(
+            landmarkId: l.landmarkId,
+            canonicalText: l.canonicalText,
+            aliases: l.aliases,
+            type: l.type,
+            imageKey: l.imageKey,
+            x: l.x,
+            y: l.y,
+            yawDeg: l.yawDeg,
+            priority: l.priority,
           ),
         )
         .toList();
@@ -93,45 +113,24 @@ class IndoorArMapper {
     );
   }
 
-  static List<IndoorWaypointEntity> _limitWaypoints(
-    List<IndoorWaypointEntity> waypoints,
-    int maxCount,
-  ) {
-    if (waypoints.length <= maxCount) return waypoints;
-
-    final fixed = waypoints
-        .where((w) => w.kind != 'PATH')
-        .toList(growable: false);
-    final paths = waypoints
-        .where((w) => w.kind == 'PATH')
-        .toList(growable: false);
-
-    final remaining = maxCount - fixed.length;
-    if (remaining <= 0) {
-      final sortedFixed = [...fixed]..sort((a, b) => a.idx.compareTo(b.idx));
-      return sortedFixed.take(maxCount).toList(growable: false);
+  static List<IndoorLocalizeItemEntity> _dedupeCandidates(
+      List<IndoorLocalizeItemEntity> items) {
+    final Map<String, IndoorLocalizeItemEntity> bestByText = {};
+    for (final item in items) {
+      final key = item.canonicalText.trim().toUpperCase();
+      final existing = bestByText[key];
+      if (existing == null) {
+        bestByText[key] = item;
+        continue;
+      }
+      final existingScore = existing.score ?? 0;
+      final nextScore = item.score ?? 0;
+      if (nextScore > existingScore) {
+        bestByText[key] = item;
+      }
     }
-
-    final sampledPaths = _sampleEvenly(paths, remaining);
-    final merged = [...fixed, ...sampledPaths]
-      ..sort((a, b) => a.idx.compareTo(b.idx));
-    return merged;
+    return bestByText.values.toList(growable: false);
   }
 
-  static List<IndoorWaypointEntity> _sampleEvenly(
-    List<IndoorWaypointEntity> items,
-    int count,
-  ) {
-    if (items.length <= count) return items;
-    if (count <= 0) return const [];
-    if (count == 1) return [items.first];
-
-    final lastIndex = items.length - 1;
-    final result = <IndoorWaypointEntity>[];
-    for (var i = 0; i < count; i++) {
-      final idx = (i * lastIndex) ~/ (count - 1);
-      result.add(items[idx]);
-    }
-    return result;
-  }
+  // Rendering limits are handled in the AR view. Keep full waypoints here.
 }

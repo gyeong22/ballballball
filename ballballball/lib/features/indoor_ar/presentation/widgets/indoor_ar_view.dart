@@ -3,16 +3,22 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:vector_math/vector_math_64.dart' show Vector3;
 import 'package:ar_flutter_plugin_plus/widgets/ar_view.dart';
 import 'package:ar_flutter_plugin_plus/managers/ar_anchor_manager.dart';
 import 'package:ar_flutter_plugin_plus/managers/ar_location_manager.dart';
 import 'package:ar_flutter_plugin_plus/managers/ar_object_manager.dart';
 import 'package:ar_flutter_plugin_plus/managers/ar_session_manager.dart';
 import 'package:ar_flutter_plugin_plus/datatypes/config_planedetection.dart';
+import 'package:ar_flutter_plugin_plus/datatypes/node_types.dart';
+import 'package:ar_flutter_plugin_plus/models/ar_node.dart';
 import '../../data/dto/indoor_localize_request_dto.dart';
 import '../../data/dto/indoor_route_request_dto.dart';
+import '../../domain/entity/indoor_landmark_entity.dart';
 import '../../domain/entity/indoor_poi_entity.dart';
 import '../../domain/entity/indoor_localize_entity.dart';
+import '../../domain/entity/indoor_route_entity.dart';
 import '../ocr/indoor_ocr_service.dart';
 import '../provider/indoor_ar_provider.dart';
 
@@ -32,11 +38,40 @@ class IndoorArView extends ConsumerStatefulWidget {
   ConsumerState<IndoorArView> createState() => _IndoorArViewState();
 }
 
-class _IndoorArViewState extends ConsumerState<IndoorArView> {
+class _IndoorArViewState extends ConsumerState<IndoorArView>
+    with WidgetsBindingObserver {
+  static const String _arrowModelUrl =
+      'assets/models/source/carArrow.glb';
   ARSessionManager? _sessionManager;
   ARObjectManager? _objectManager;
   ARAnchorManager? _anchorManager;
   ARLocationManager? _locationManager;
+  Key _arViewKey = UniqueKey();
+  final List<ARNode> _routeNodes = [];
+  IndoorRouteEntity? _pendingRoute;
+  String? _renderedRouteId;
+  bool _assetChecked = false;
+  Timer? _arPoseTimer;
+  Vector3? _cameraStart;
+  Vector3? _lastPose;
+  Vector3? _lastPoseForDist;
+  double _accumulatedDist = 0.0;
+  double _cameraYawRad = 0.0;
+  double _lastRenderYawRad = 0.0;
+  double _calibratedYawOffsetRad = 0.0;
+  Vector3? _mapAnchorWorld;
+  IndoorPointDto? _mapAnchorMap;
+  double _mapAnchorYawRad = 0.0;
+  double _lastProjectedMeters = 0.0;
+  int _poseStaleCount = 0;
+  int _lastStartIdx = -1;
+  bool _renderInFlight = false;
+  int? _pendingStartIdx;
+  double _waypointSpacingMeters = 3.0;
+  double _mapToArScale = 1.0;
+  IndoorWaypointEntity? _routeOrigin;
+  String _trackingState = 'UNKNOWN';
+  static const bool _requireTracking = false;
   bool _requested = false;
   _ArFlowStep _step = _ArFlowStep.selectDestination;
   _DestinationOption? _selectedDestination;
@@ -50,15 +85,24 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
   late final IndoorOcrService _ocrService;
   bool _ambiguousDialogOpen = false;
   String? _lastAmbiguousKey;
+  bool _needsInitialTurn = false;
+  bool _pendingAnchorInit = false;
 
   @override
   void initState() {
     super.initState();
     _ocrService = IndoorOcrService();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_step == _ArFlowStep.selectDestination) {
         ref.read(indoorArNotifierProvider.notifier).fetchPois(
               mapId: widget.mapId ?? 1,
+            );
+        ref.read(indoorArNotifierProvider.notifier).fetchLandmarks(
+              mapId: widget.mapId ?? 1,
+              type: 'OCR',
+              limit: 200,
+              offset: 0,
             );
       }
     });
@@ -67,9 +111,50 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
   @override
   void dispose() {
     _localizeTimer?.cancel();
+    _arPoseTimer?.cancel();
     _ocrService.dispose();
     _sessionManager?.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _restartArView();
+    }
+  }
+
+  void _restartArView() {
+    setState(() {
+    _sessionManager?.dispose();
+    _sessionManager = null;
+    _objectManager = null;
+    _anchorManager = null;
+    _locationManager = null;
+      _routeNodes.clear();
+      _renderedRouteId = null;
+      _pendingRoute = null;
+      _assetChecked = false;
+      _arPoseTimer?.cancel();
+      _arPoseTimer = null;
+      _cameraStart = null;
+      _lastPose = null;
+      _lastPoseForDist = null;
+      _accumulatedDist = 0.0;
+      _cameraYawRad = 0.0;
+      _lastRenderYawRad = 0.0;
+      _calibratedYawOffsetRad = 0.0;
+      _mapAnchorWorld = null;
+      _mapAnchorMap = null;
+      _mapAnchorYawRad = 0.0;
+      _lastProjectedMeters = 0.0;
+      _needsInitialTurn = false;
+      _pendingAnchorInit = false;
+      _poseStaleCount = 0;
+      _lastStartIdx = -1;
+      _arViewKey = UniqueKey();
+    });
   }
 
   @override
@@ -78,6 +163,10 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
     final pois = state.maybeMap(
       loaded: (s) => s.pois,
       orElse: () => const <IndoorPoiEntity>[],
+    );
+    final landmarks = state.maybeMap(
+      loaded: (s) => s.landmarks,
+      orElse: () => const <IndoorLandmarkEntity>[],
     );
     final mapId = state.maybeMap(
       loaded: (s) => s.mapId,
@@ -96,7 +185,10 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
 
           if (route != null) {
             setState(() => _step = _ArFlowStep.navigating);
+            _localizeTimer?.cancel();
             _localizeInFlight = false;
+            _renderRouteAr(route);
+            _startPoseTracking(route);
             return;
           }
 
@@ -115,6 +207,14 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
 
           if (localize.status == 'SUCCESS' && localize.best != null) {
             setState(() => _step = _ArFlowStep.confirmLocation);
+            debugPrint('[ANCHOR] localize success best=${localize.best!.canonicalText}');
+            final yawDeg = localize.best!.yawDeg;
+            if (yawDeg != null) {
+              _calibratedYawOffsetRad = yawDeg * pi / 180.0;
+              _lastRenderYawRad = 0.0;
+            }
+            _pendingAnchorInit = true;
+            _tryInitAnchor();
             _handleAutoRelocalize(mapId, localize.best!);
             _localizeInFlight = false;
           } else {
@@ -132,10 +232,15 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
 
     return Stack(
       children: [
-        ARView(
-          onARViewCreated: _onARViewCreated,
-          planeDetectionConfig: PlaneDetectionConfig.horizontalAndVertical,
-        ),
+        if (_step == _ArFlowStep.navigating ||
+            _step == _ArFlowStep.arrived ||
+            _step == _ArFlowStep.confirmLocation ||
+            _step == _ArFlowStep.localizing)
+          ARView(
+            key: _arViewKey,
+            onARViewCreated: _onARViewCreated,
+            planeDetectionConfig: PlaneDetectionConfig.horizontalAndVertical,
+          ),
         Positioned(
           top: 12,
           left: 16,
@@ -143,6 +248,16 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
             onPressed: () => Navigator.of(context).maybePop(),
           ),
         ),
+        if (_step == _ArFlowStep.navigating ||
+            _step == _ArFlowStep.confirmLocation ||
+            _step == _ArFlowStep.localizing)
+          Positioned(
+            top: 12,
+            right: 16,
+            child: _AnchorResetButton(
+              onPressed: _resetMapAnchor,
+            ),
+          ),
         if (_step == _ArFlowStep.selectDestination)
           _DestinationSelector(
             items: pois,
@@ -150,9 +265,8 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
             onSelect: _onDestinationSelected,
           ),
         if (_step == _ArFlowStep.localizing)
-          _GuideBanner(
+          const _GuideBanner(
             text: '가까운 표지판을 카메라에 보여주세요.',
-            onManualInput: () => _openManualInput(pois),
           ),
         if (_step == _ArFlowStep.confirmLocation)
           _ConfirmPanel(
@@ -165,12 +279,15 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
             selectedName: _selectedDestination?.name ?? '선택한 목적지',
             onConfirm: () => _onConfirmLocation(mapId),
             onRetry: _onRetryLocalize,
-            onManualInput: () => _openManualInput(pois),
           ),
         if (_step == _ArFlowStep.navigating)
           _NavigationPanel(
             destinationName: _selectedDestination?.name ?? '목적지',
             onArrived: _onArrived,
+          ),
+        if (_step == _ArFlowStep.navigating && _needsInitialTurn)
+          const _GuideBanner(
+            text: '회전하세요.',
           ),
         if (_step == _ArFlowStep.arrived)
           _ArrivedPanel(
@@ -186,6 +303,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
     ARAnchorManager anchorManager,
     ARLocationManager locationManager,
   ) {
+    debugPrint('[AR] onARViewCreated step=$_step key=$_arViewKey');
     _sessionManager = sessionManager;
     _objectManager = objectManager;
     _anchorManager = anchorManager;
@@ -198,9 +316,391 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
       handleTaps: false,
     );
     _objectManager?.onInitialize();
+    _sessionManager?.onTrackingStateChanged = (state, reason) {
+      _trackingState = state;
+      debugPrint('[AR] tracking state=$state reason=$reason');
+      if (_requireTracking && state != 'TRACKING') {
+        _cameraStart = null;
+      }
+      if (state == 'TRACKING' && _mapAnchorWorld == null) {
+        _tryInitAnchor();
+      }
+    };
+
+    final state = ref.read(indoorArNotifierProvider);
+    final route = state.mapOrNull(loaded: (s) => s.route);
+    if (route != null) {
+      _renderRouteAr(route);
+    } else if (_pendingRoute != null) {
+      _renderRouteAr(_pendingRoute!);
+      _pendingRoute = null;
+    }
 
     if (_step == _ArFlowStep.localizing) {
       _runAutoLocalize(forceCapture: true);
+    }
+
+    final localize = state.mapOrNull(loaded: (s) => s.localize);
+    final best = localize?.best;
+    if (best != null && _mapAnchorWorld == null) {
+      _initMapAnchorFromPose(best);
+    }
+  }
+
+  Future<void> _renderRouteAr(IndoorRouteEntity route) async {
+    debugPrint('[AR] renderRoute routeId=${route.routeId} waypoints=${route.waypoints.length}');
+    if (_objectManager == null) {
+      debugPrint('[AR] objectManager null, pending route');
+      _pendingRoute = route;
+      return;
+    }
+    if (_renderedRouteId == route.routeId) return;
+    _renderedRouteId = route.routeId;
+    _routeOrigin = route.waypoints.isNotEmpty ? route.waypoints.first : null;
+    _lastPoseForDist = null;
+    _accumulatedDist = 0.0;
+    _cameraYawRad = 0.0;
+    _lastRenderYawRad = 0.0;
+    _calibratedYawOffsetRad = 0.0;
+    _mapAnchorWorld = null;
+    _mapAnchorMap = null;
+    _mapAnchorYawRad = 0.0;
+    _lastProjectedMeters = 0.0;
+    _needsInitialTurn = false;
+    _pendingAnchorInit = false;
+
+    if (!_assetChecked) {
+      _assetChecked = true;
+      try {
+        final bytes = await rootBundle.load(_arrowModelUrl);
+        debugPrint('[AR] asset load ok bytes=${bytes.lengthInBytes}');
+      } catch (e) {
+        debugPrint('[AR] asset load failed: $e');
+        return;
+      }
+    }
+
+    _waypointSpacingMeters = 1.8;
+    _mapToArScale = _estimateMapScale(route.waypoints, _waypointSpacingMeters);
+    await _renderRouteWindow(route, 0);
+  }
+
+  double _estimateMapScale(
+      List<IndoorWaypointEntity> waypoints, double desiredSpacingMeters) {
+    if (waypoints.length < 2) return 1.0;
+    final a = waypoints[0];
+    final b = waypoints[1];
+    final dx = b.x - a.x;
+    final dy = b.y - a.y;
+    final dist = sqrt(dx * dx + dy * dy);
+    if (dist <= 1e-6) return 1.0;
+    return desiredSpacingMeters / dist;
+  }
+
+  Future<void> _renderRouteWindow(
+    IndoorRouteEntity route,
+    int startIdx, {
+    bool force = false,
+  }
+  ) async {
+    if (_objectManager == null) return;
+    if (!force && startIdx == _lastStartIdx) return;
+    if (_renderInFlight) {
+      _pendingStartIdx = startIdx;
+      return;
+    }
+    _renderInFlight = true;
+
+    await Future.delayed(const Duration(milliseconds: 300));
+
+    for (final node in _routeNodes) {
+      _objectManager?.removeNode(node);
+    }
+    _routeNodes.clear();
+
+    final waypoints = route.waypoints;
+    if (waypoints.isEmpty) return;
+
+    final clampedStart = startIdx
+        .clamp(0, max(0, waypoints.length - 1))
+        .toInt();
+    final window = waypoints.skip(clampedStart).take(5).toList(growable: false);
+    final originX = _mapAnchorMap?.x ?? (_routeOrigin?.x ?? waypoints.first.x);
+    final originY = _mapAnchorMap?.y ?? (_routeOrigin?.y ?? waypoints.first.y);
+    final baseOffset = _mapAnchorWorld == null
+        ? Vector3(0, -0.2, -1.0)
+        : Vector3(0, -0.2, 0);
+
+    // Model orientation: adjust pitch so arrows lie flat on the floor.
+    const modelPitchRad = -pi / 2;
+    const modelYawOffsetRad = 0.0;
+    double lastYawRad = 0.0;
+    for (var i = 0; i < window.length; i++) {
+      final wp = window[i];
+      final dx = (wp.x - originX) * _mapToArScale;
+      final dz = (wp.y - originY) * _mapToArScale;
+      final local = _mapVectorToAr(dx, dz);
+      final rotated = _mapAnchorWorld == null
+          ? _rotateByYaw(local, _cameraYawRad - _calibratedYawOffsetRad)
+          : _rotateByYaw(local, _mapAnchorYawRad);
+      final position = _mapAnchorWorld == null
+          ? rotated + baseOffset
+          : (_mapAnchorWorld! + rotated + baseOffset);
+
+      // Orient arrow to face next waypoint direction
+      final nextWp = i + 1 < window.length ? window[i + 1] : wp;
+      final ndx = (nextWp.x - wp.x) * _mapToArScale;
+      final ndz = (nextWp.y - wp.y) * _mapToArScale;
+      final dirLocal = _mapVectorToAr(ndx, ndz);
+      final dirRotated = _mapAnchorWorld == null
+          ? _rotateByYaw(dirLocal, _cameraYawRad - _calibratedYawOffsetRad)
+          : _rotateByYaw(dirLocal, _mapAnchorYawRad);
+      final dirLenSq = dirRotated.length2;
+      final yawRad = dirLenSq < 1e-6 ? lastYawRad : atan2(dirRotated.x, -dirRotated.z);
+      lastYawRad = yawRad;
+      final node = ARNode(
+        type: NodeType.localGLB,
+        uri: _arrowModelUrl,
+        position: position,
+        eulerAngles: Vector3(modelPitchRad, yawRad + modelYawOffsetRad, 0),
+        scale: Vector3.all(0.28),
+      );
+      final added = await _objectManager?.addNode(node);
+      debugPrint('[AR] addNode idx=${clampedStart + i} success=$added uri=$_arrowModelUrl pos=${node.position}');
+      if (added == true) {
+        _routeNodes.add(node);
+      }
+    }
+
+    _lastStartIdx = startIdx;
+    _renderInFlight = false;
+    if (_pendingStartIdx != null && _pendingStartIdx != _lastStartIdx) {
+      final nextIdx = _pendingStartIdx!;
+      _pendingStartIdx = null;
+      await _renderRouteWindow(route, nextIdx);
+      return;
+    }
+    _pendingStartIdx = null;
+  }
+
+  Vector3 _rotateByYaw(Vector3 v, double yawRad) {
+    final cosY = cos(yawRad);
+    final sinY = sin(yawRad);
+    final x = v.x * cosY - v.z * sinY;
+    final z = v.x * sinY + v.z * cosY;
+    return Vector3(x, v.y, z);
+  }
+
+  Vector3 _mapVectorToAr(double dx, double dz) {
+    // Map (x,y) -> AR (x,z). Flip to align map-right with AR-left and map-up with AR-forward.
+    return Vector3(-dx, 0, -dz);
+  }
+
+  double _extractYawFromPose(Matrix4 pose) {
+    final rot = pose.getRotation();
+    return atan2(rot.entry(0, 2), rot.entry(0, 0));
+  }
+
+  double _headingYawForRoute(IndoorRouteEntity route) {
+    final poly = route.polyline;
+    if (poly.length < 2) return 0.0;
+    final a = poly[0];
+    final b = poly[1];
+    final dx = b.x - a.x;
+    final dy = b.y - a.y;
+    final v = _mapVectorToAr(dx, dy);
+    return atan2(v.x, -v.z);
+  }
+
+  double _angleDiffRad(double a, double b) {
+    double d = a - b;
+    while (d > pi) d -= 2 * pi;
+    while (d < -pi) d += 2 * pi;
+    return d;
+  }
+
+  double _projectedMetersOnRoute(IndoorRouteEntity route, IndoorPointDto currentMap) {
+    final poly = route.polyline;
+    if (poly.length < 2) return _lastProjectedMeters;
+
+    double bestDistSq = double.infinity;
+    double bestMeters = _lastProjectedMeters;
+    double accum = 0.0;
+
+    for (var i = 0; i < poly.length - 1; i++) {
+      final a = poly[i];
+      final b = poly[i + 1];
+      final ax = a.x;
+      final ay = a.y;
+      final bx = b.x;
+      final by = b.y;
+      final vx = bx - ax;
+      final vy = by - ay;
+      final segLenSq = vx * vx + vy * vy;
+      if (segLenSq <= 1e-9) continue;
+
+      final wx = currentMap.x - ax;
+      final wy = currentMap.y - ay;
+      double t = (wx * vx + wy * vy) / segLenSq;
+      if (t < 0.0) t = 0.0;
+      if (t > 1.0) t = 1.0;
+
+      final px = ax + t * vx;
+      final py = ay + t * vy;
+      final dx = currentMap.x - px;
+      final dy = currentMap.y - py;
+      final distSq = dx * dx + dy * dy;
+
+      if (distSq < bestDistSq) {
+        bestDistSq = distSq;
+        bestMeters = accum + sqrt(segLenSq) * t;
+      }
+
+      accum += sqrt(segLenSq);
+    }
+
+    _lastProjectedMeters = bestMeters;
+    return bestMeters;
+  }
+
+  Future<void> _initMapAnchorFromPose(IndoorLocalizeItemEntity best) async {
+    debugPrint('[ANCHOR] init start best=${best.canonicalText}');
+    if (_mapAnchorWorld != null) {
+      debugPrint('[ANCHOR] skip: already set');
+      return;
+    }
+    if (_trackingState != 'TRACKING') {
+      debugPrint('[ANCHOR] skip: tracking=$_trackingState');
+      return;
+    }
+    if (_sessionManager == null) return;
+    final pose = await _sessionManager!.getCameraPose();
+    if (pose == null) {
+      debugPrint('[ANCHOR] skip: pose=null');
+      return;
+    }
+    final world = pose.getTranslation();
+    if (world == null) {
+      debugPrint('[ANCHOR] skip: world=null');
+      return;
+    }
+    final cameraYaw = _extractYawFromPose(pose);
+    final yawDeg = best.yawDeg ?? 0.0;
+    _mapAnchorWorld = world;
+    _mapAnchorMap = IndoorPointDto(x: best.x, y: best.y);
+    _mapAnchorYawRad = cameraYaw - (yawDeg * pi / 180.0);
+    _lastRenderYawRad = 0.0;
+    _lastProjectedMeters = 0.0;
+    debugPrint('[ANCHOR] set world=$world map=(${best.x},${best.y}) yawDeg=$yawDeg cameraYaw=${cameraYaw * 180 / pi}');
+
+    final state = ref.read(indoorArNotifierProvider);
+    final route = state.mapOrNull(loaded: (s) => s.route);
+    if (route != null) {
+      _renderedRouteId = null;
+      _renderRouteAr(route);
+    }
+  }
+
+  void _tryInitAnchor() {
+    if (!_pendingAnchorInit) return;
+    debugPrint('[ANCHOR] try step=$_step tracking=$_trackingState');
+    if (_mapAnchorWorld != null) {
+      debugPrint('[ANCHOR] skip: already set');
+      _pendingAnchorInit = false;
+      return;
+    }
+    if (_trackingState != 'TRACKING') {
+      debugPrint('[ANCHOR] pending: tracking=$_trackingState');
+      return;
+    }
+    if (_sessionManager == null) {
+      debugPrint('[ANCHOR] pending: sessionManager null');
+      return;
+    }
+    final localize = ref.read(indoorArNotifierProvider).mapOrNull(
+          loaded: (s) => s.localize,
+        );
+    final best = localize?.best;
+    debugPrint('[ANCHOR] try best=${best?.canonicalText}');
+    if (best == null) {
+      debugPrint('[ANCHOR] pending: best null');
+      return;
+    }
+    _pendingAnchorInit = false;
+    _initMapAnchorFromPose(best);
+  }
+
+  void _startPoseTracking(IndoorRouteEntity route) {
+    _arPoseTimer?.cancel();
+    _arPoseTimer = Timer.periodic(const Duration(milliseconds: 500), (_) async {
+      if (_step != _ArFlowStep.navigating) return;
+      if (_sessionManager == null) return;
+      if (_requireTracking && _trackingState != 'TRACKING') return;
+
+      if (_pendingAnchorInit && _trackingState == 'TRACKING') {
+        _tryInitAnchor();
+      }
+
+      final pose = await _sessionManager!.getCameraPose();
+      final current = pose?.getTranslation();
+      if (current == null) {
+        debugPrint('[AR] pose=null tracking=$_trackingState');
+        return;
+      }
+      if (pose != null) {
+        _cameraYawRad = _extractYawFromPose(pose);
+      }
+
+      final routeYaw = _headingYawForRoute(route);
+      final yawDelta = _angleDiffRad(_cameraYawRad, routeYaw).abs();
+      _needsInitialTurn = yawDelta > (45 * pi / 180.0);
+
+      double? delta;
+      if (_lastPose != null) {
+        delta = (current - _lastPose!).length;
+        if (delta < 1e-4) {
+          _poseStaleCount += 1;
+        } else {
+          _poseStaleCount = 0;
+        }
+      }
+      _lastPose = current;
+
+      if (_lastPoseForDist != null) {
+        _accumulatedDist += (current - _lastPoseForDist!).length;
+      }
+      _lastPoseForDist = current;
+      int idx;
+      if (_mapAnchorWorld != null && _mapAnchorMap != null) {
+        final local = _rotateByYaw(current - _mapAnchorWorld!, -_mapAnchorYawRad);
+        final mapX = _mapAnchorMap!.x + (-local.x) / _mapToArScale;
+        final mapY = _mapAnchorMap!.y + (-local.z) / _mapToArScale;
+        final meters = _projectedMetersOnRoute(route, IndoorPointDto(x: mapX, y: mapY));
+        idx = (meters / _waypointSpacingMeters).floor();
+      } else {
+        idx = (_accumulatedDist / _waypointSpacingMeters).floor();
+      }
+      debugPrint(
+        '[AR] pose tracking=$_trackingState dist=${_accumulatedDist.toStringAsFixed(2)} '
+        'idx=$idx startIdx=$_lastStartIdx delta=${delta?.toStringAsFixed(4)} '
+        'stale=$_poseStaleCount pos=$current',
+      );
+      if (!_needsInitialTurn) {
+        await _renderRouteWindow(route, idx);
+      }
+    });
+  }
+
+  void _resetMapAnchor() {
+    _mapAnchorWorld = null;
+    _mapAnchorMap = null;
+    _mapAnchorYawRad = 0.0;
+    _lastProjectedMeters = 0.0;
+    _needsInitialTurn = false;
+    final state = ref.read(indoorArNotifierProvider);
+    final best = state.mapOrNull(loaded: (s) => s.localize)?.best;
+    if (best != null) {
+      _initMapAnchorFromPose(best);
     }
   }
 
@@ -221,10 +721,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
       return;
     }
     if (forceCapture) {
-      ocrResult = await _captureOcrFromAr();
-      if (_isEmptyOcr(ocrResult)) {
-        ocrResult = await _ocrService.captureAndRecognize();
-      }
+      ocrResult = await _ocrService.captureAndRecognize();
       if (ocrResult == null) {
         _localizeInFlight = false;
         return;
@@ -310,6 +807,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
       _step = _ArFlowStep.arrived;
     });
     _localizeTimer?.cancel();
+    _arPoseTimer?.cancel();
   }
 
   Future<void> _handleAmbiguous(
@@ -347,16 +845,16 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
     return null;
   }
 
-  Future<void> _openManualInput(List<IndoorPoiEntity> pois) async {
-    final result = await showDialog<IndoorPoiEntity>(
+  Future<void> _openManualInput(List<IndoorLandmarkEntity> landmarks) async {
+    final result = await showDialog<IndoorLandmarkEntity>(
       context: context,
-      builder: (context) => _ManualLocationDialog(pois: pois),
+      builder: (context) => _ManualLandmarkDialog(landmarks: landmarks),
     );
     if (result == null) return;
 
     setState(() {
       _manualStart = IndoorPointDto(x: result.x, y: result.y);
-      _manualStartLabel = result.name;
+      _manualStartLabel = result.canonicalText;
       _step = _ArFlowStep.confirmLocation;
     });
   }
@@ -364,8 +862,8 @@ class _IndoorArViewState extends ConsumerState<IndoorArView> {
   void _startLocalizePolling() {
     _localizeTimer?.cancel();
     _localizeTimer = Timer.periodic(const Duration(seconds: 3), (_) {
-      if (_step == _ArFlowStep.arrived ||
-          _step == _ArFlowStep.selectDestination) {
+      if (_step != _ArFlowStep.localizing &&
+          _step != _ArFlowStep.confirmLocation) {
         return;
       }
       _runAutoLocalize();
@@ -449,11 +947,30 @@ class _ExitButton extends StatelessWidget {
   }
 }
 
+class _AnchorResetButton extends StatelessWidget {
+  const _AnchorResetButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Colors.black.withValues(alpha: 0.7),
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      ),
+      onPressed: onPressed,
+      child: const Text('정렬 재설정'),
+    );
+  }
+}
+
 class _GuideBanner extends StatelessWidget {
-  const _GuideBanner({required this.text, required this.onManualInput});
+  const _GuideBanner({required this.text});
 
   final String text;
-  final VoidCallback onManualInput;
 
   @override
   Widget build(BuildContext context) {
@@ -467,25 +984,10 @@ class _GuideBanner extends StatelessWidget {
           color: Colors.black.withValues(alpha: 0.65),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                text,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 14),
-              ),
-            ),
-            const SizedBox(width: 8),
-            TextButton(
-              onPressed: onManualInput,
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-              ),
-              child: const Text('직접 입력'),
-            ),
-          ],
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white, fontSize: 14),
         ),
       ),
     );
@@ -566,14 +1068,12 @@ class _ConfirmPanel extends StatelessWidget {
     required this.selectedName,
     required this.onConfirm,
     required this.onRetry,
-    required this.onManualInput,
   });
 
   final String currentLocationName;
   final String selectedName;
   final VoidCallback onConfirm;
   final VoidCallback onRetry;
-  final VoidCallback onManualInput;
 
   @override
   Widget build(BuildContext context) {
@@ -629,14 +1129,6 @@ class _ConfirmPanel extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: onManualInput,
-                child: const Text('현재 위치 직접 입력'),
-              ),
-            ),
           ],
         ),
       ),
@@ -644,10 +1136,10 @@ class _ConfirmPanel extends StatelessWidget {
   }
 }
 
-class _ManualLocationDialog extends StatelessWidget {
-  const _ManualLocationDialog({required this.pois});
+class _ManualLandmarkDialog extends StatelessWidget {
+  const _ManualLandmarkDialog({required this.landmarks});
 
-  final List<IndoorPoiEntity> pois;
+  final List<IndoorLandmarkEntity> landmarks;
 
   @override
   Widget build(BuildContext context) {
@@ -655,17 +1147,19 @@ class _ManualLocationDialog extends StatelessWidget {
       title: const Text('현재 위치 선택'),
       content: SizedBox(
         width: double.maxFinite,
-        child: pois.isEmpty
+        child: landmarks.isEmpty
             ? const Text('선택 가능한 위치가 없습니다.')
             : ListView.separated(
                 shrinkWrap: true,
-                itemCount: pois.length,
+                itemCount: landmarks.length,
                 separatorBuilder: (_, __) => const Divider(height: 1),
                 itemBuilder: (context, index) {
-                  final item = pois[index];
+                  final item = landmarks[index];
                   return ListTile(
-                    title: Text(item.name),
-                    subtitle: Text(item.category),
+                    title: Text(item.canonicalText),
+                    subtitle: item.aliases.isEmpty
+                        ? null
+                        : Text(item.aliases.take(3).join(', ')),
                     onTap: () => Navigator.of(context).pop(item),
                   );
                 },

@@ -6,7 +6,7 @@ import 'news_state.dart';
 
 part 'news_provider.g.dart';
 
-/// 홈 화면 뉴스 Notifier (3개)
+/// 홈 화면 뉴스 Notifier (5개)
 @riverpod
 class HomeNewsNotifier extends _$HomeNewsNotifier {
   @override
@@ -21,7 +21,7 @@ class HomeNewsNotifier extends _$HomeNewsNotifier {
 
     try {
       final dataSource = ref.read(newsDataSourceProvider);
-      final response = await dataSource.fetchNews(size: 3);
+      final response = await dataSource.fetchNews(size: 5);
       final newsList = NewsMapper.toEntityList(response.items);
 
       if (newsList.isEmpty) {

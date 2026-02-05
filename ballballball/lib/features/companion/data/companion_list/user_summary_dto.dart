@@ -8,9 +8,9 @@ class UserSummaryDto with _$UserSummaryDto {
   const factory UserSummaryDto({
     int? userId,
     String? profileImg,
-    required String nickname,
-    required String ageRange,
-    required String gender,
+    String? nickname,
+    String? ageRange,
+    String? gender,
   }) = _UserSummaryDto;
 
   factory UserSummaryDto.fromJson(Map<String, dynamic> json) =>

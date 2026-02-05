@@ -3,18 +3,18 @@ class TicketEntity {
   final int attendanceId;
   final String verificationId;
   final DateTime gameAt;
-  final String stadium;
-  final String homeTeam;
-  final String awayTeam;
+  final String? stadium;
+  final String? homeTeam;
+  final String? awayTeam;
   final String seat;
 
   const TicketEntity({
     required this.attendanceId,
     required this.verificationId,
     required this.gameAt,
-    required this.stadium,
-    required this.homeTeam,
-    required this.awayTeam,
+    this.stadium,
+    this.homeTeam,
+    this.awayTeam,
     required this.seat,
   });
 
@@ -29,7 +29,11 @@ class TicketEntity {
   }
 
   /// 경기 정보 (예: KIA vs LG)
-  String get matchInfo => '$homeTeam vs $awayTeam';
+  String get matchInfo {
+    final home = homeTeam ?? '미정';
+    final away = awayTeam ?? '미정';
+    return '$home vs $away';
+  }
 
   /// 요일
   String get dayOfWeek {

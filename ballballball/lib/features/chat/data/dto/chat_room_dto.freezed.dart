@@ -1179,7 +1179,7 @@ class _$ChatRoomMemberItemDtoImpl implements _ChatRoomMemberItemDto {
       required this.status,
       this.lastReadMessageId,
       this.nickname,
-      this.profileImageUrl});
+      @JsonKey(name: 'profileImageUrl') this.profileImageUrl});
 
   factory _$ChatRoomMemberItemDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$ChatRoomMemberItemDtoImplFromJson(json);
@@ -1242,13 +1242,13 @@ class _$ChatRoomMemberItemDtoImpl implements _ChatRoomMemberItemDto {
 
 abstract class _ChatRoomMemberItemDto implements ChatRoomMemberItemDto {
   const factory _ChatRoomMemberItemDto(
-      {required final int userId,
-      required final String role,
-      required final String status,
-      final int? lastReadMessageId,
-      final String? nickname,
-      @JsonKey(name: 'profileImageUrl') final String? profileImageUrl}) =
-  _$ChatRoomMemberItemDtoImpl;
+          {required final int userId,
+          required final String role,
+          required final String status,
+          final int? lastReadMessageId,
+          final String? nickname,
+          @JsonKey(name: 'profileImageUrl') final String? profileImageUrl}) =
+      _$ChatRoomMemberItemDtoImpl;
 
   factory _ChatRoomMemberItemDto.fromJson(Map<String, dynamic> json) =
       _$ChatRoomMemberItemDtoImpl.fromJson;

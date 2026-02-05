@@ -1,21 +1,18 @@
 package com.mandarin.backend.community.service;
 
-import com.mandarin.backend.common.ai.embedding.dto.EmbeddingResult;
-import com.mandarin.backend.common.ai.embedding.service.EmbeddingService;
 import com.mandarin.backend.common.media.MediaAttachmentService;
 import com.mandarin.backend.common.s3.S3UrlResolver;
 import com.mandarin.backend.community.dto.*;
 import com.mandarin.backend.community.entity.*;
 import com.mandarin.backend.community.repository.*;
 import com.mandarin.backend.companion.dto.UserSummaryResponse;
-import com.mandarin.backend.recommendation.repository.PostEmbeddingJdbcRepository;
+import com.mandarin.backend.outbox.service.EventOutboxService;
 import com.mandarin.backend.user.entity.User;
 import com.mandarin.backend.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
 @Service
@@ -30,10 +27,9 @@ public class PostServiceImpl implements PostService {
     private final PostMediaRepository postMediaRepository;
     private final PostReactionRepository postReactionRepository;
     private final UserRepository userRepository;
-    private final PostEmbeddingJdbcRepository postEmbeddingJdbcRepository;
-    private final EmbeddingService embeddingService;
     private final MediaAttachmentService mediaAttachmentService;
     private final S3UrlResolver s3UrlResolver;
+    private final EventOutboxService eventOutboxService;
 
     public PostServiceImpl(
             PostRepository postRepository,
@@ -42,10 +38,9 @@ public class PostServiceImpl implements PostService {
             PostMediaRepository postMediaRepository,
             PostReactionRepository postReactionRepository,
             UserRepository userRepository,
-            PostEmbeddingJdbcRepository postEmbeddingJdbcRepository,
-            EmbeddingService embeddingService,
             MediaAttachmentService mediaAttachmentService,
-            S3UrlResolver s3UrlResolver
+            S3UrlResolver s3UrlResolver,
+            EventOutboxService eventOutboxService
     ) {
         this.postRepository = postRepository;
         this.categoryRepository = categoryRepository;
@@ -53,10 +48,9 @@ public class PostServiceImpl implements PostService {
         this.postMediaRepository = postMediaRepository;
         this.postReactionRepository = postReactionRepository;
         this.userRepository = userRepository;
-        this.postEmbeddingJdbcRepository = postEmbeddingJdbcRepository;
-        this.embeddingService = embeddingService;
         this.mediaAttachmentService = mediaAttachmentService;
         this.s3UrlResolver = s3UrlResolver;
+        this.eventOutboxService = eventOutboxService;
     }
 
     @Override
@@ -77,16 +71,13 @@ public class PostServiceImpl implements PostService {
                 postMediaRepository.findByPostIdOrderByIdAsc(saved.getId())
         );
 
-        // TODO: embedding 저장
-        // 1. embedding 생성
+        // TODO: embedding 저장 (outbox)
         String text = makeEmebeddingContent(request.getTitle(), request.getContent());
-        try {
-            EmbeddingResult embeddingResult = embeddingService.embed(text);
-            // 2. embedding 저장
-            postEmbeddingJdbcRepository.upsertEmbedding(post.getId(), embeddingResult.embedding(), embeddingResult.contentHash());
-        } catch (NoSuchAlgorithmException e) {
-            log.error("post embedding error: {}", e.getMessage());
-        }
+        var payload = eventOutboxService.newPayload()
+                .put("type", "POST")
+                .put("targetId", post.getId())
+                .put("text", text);
+        eventOutboxService.enqueue("POST", post.getId(), "EMBEDDING_REQUESTED", payload);
 
         return PostDetailResponse.of(saved, author, media, stats, null);
     }
@@ -191,16 +182,13 @@ public class PostServiceImpl implements PostService {
         List<PostMediaResponse> media = toMediaResponses(
                 postMediaRepository.findByPostIdOrderByIdAsc(postId)
         );
-        // TODO: embedding 저장
-        // 1. embedding 생성
+        // TODO: embedding 저장 (outbox)
         String text = makeEmebeddingContent(request.getTitle(), request.getContent());
-        try {
-            EmbeddingResult embeddingResult = embeddingService.embed(text);
-            // 2. embedding 저장
-            postEmbeddingJdbcRepository.upsertEmbedding(postId, embeddingResult.embedding(), embeddingResult.contentHash());
-        } catch (NoSuchAlgorithmException e) {
-            log.error("post embedding error: {}", e.getMessage());
-        }
+        var payload = eventOutboxService.newPayload()
+                .put("type", "POST")
+                .put("targetId", postId)
+                .put("text", text);
+        eventOutboxService.enqueue("POST", postId, "EMBEDDING_REQUESTED", payload);
 
         return PostDetailResponse.of(post, author, media, stats, null);
     }
