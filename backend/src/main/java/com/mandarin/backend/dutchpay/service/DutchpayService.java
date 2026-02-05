@@ -2,6 +2,7 @@ package com.mandarin.backend.dutchpay.service;
 
 import com.mandarin.backend.dutchpay.dto.request.DutchpayCancelRequest;
 import com.mandarin.backend.dutchpay.dto.request.DutchpayCreateRequest;
+import com.mandarin.backend.dutchpay.dto.request.DutchpayNotiRequest;
 import com.mandarin.backend.dutchpay.dto.request.DutchpayPaymentConfirmRequest;
 import com.mandarin.backend.dutchpay.dto.response.*;
 import jakarta.validation.Valid;
@@ -22,4 +23,6 @@ public interface DutchpayService {
     List<DutchpaySummaryItem> getMyDutchpays(Long userId);
 
     DutchpayCreateResponse create(Long companionId, Long userId, DutchpayCreateRequest request);
+
+    DutchpayNotiResponse sendNotification(Long dutchpayId, Long userId, DutchpayNotiRequest request);
 }
