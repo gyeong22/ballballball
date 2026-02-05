@@ -153,7 +153,7 @@ class _TicketCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              ticket.stadium,
+                              ticket.stadium ?? '경기장 미정',
                               style: PretendardTextStyle.regular(
                                 fontSize: 12,
                                 color: AppColorStyles.gray2,
