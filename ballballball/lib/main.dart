@@ -13,6 +13,9 @@ import 'features/community/presentation/community_list/community_list_screen.dar
 import 'features/companion/presentation/companion_list/companion_list_screen.dart';
 import 'features/home/presentation/screen/home_screen.dart';
 import 'features/indoor_ar/presentation/screen/indoor_ar_screen.dart';
+import 'features/ticket/presentation/screen/ticket_list_screen.dart';
+import 'features/notification/presentation/provider/notification_list_provider.dart';
+import 'features/notification/presentation/screen/notification_list_screen.dart';
 import 'features/menu/presentation/menu/menu_screen.dart';
 import 'shared/widgets/navigation/main_scaffold.dart';
 
@@ -56,24 +59,156 @@ class App extends ConsumerStatefulWidget {
 }
 
 class _AppState extends ConsumerState<App> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+
   @override
   void initState() {
     super.initState();
 
     // ✅ 포그라운드 알림 수신
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      // TODO: 인앱 알림 UI (스낵바/다이얼로그 등)
+      _handleForegroundMessage(message);
     });
 
     // ✅ 알림 탭 처리 (백그라운드 상태 → 앱 열기)
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      // TODO: message.data 기반 네비게이션 처리
+      _handleNotificationTap(message);
     });
 
     // ✅ 토큰 갱신 대응
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
       await ref.read(fcmServiceProvider).registerFcmToken(newToken);
     });
+
+    // ✅ 앱이 종료 상태에서 알림 탭으로 열린 경우 처리
+    _checkInitialMessage();
+  }
+
+  /// 앱 종료 상태에서 알림으로 열린 경우
+  Future<void> _checkInitialMessage() async {
+    final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    if (initialMessage != null) {
+      _handleNotificationTap(initialMessage);
+    }
+  }
+
+  /// 포그라운드 메시지 처리 (인앱 알림)
+  void _handleForegroundMessage(RemoteMessage message) {
+    // 알림 목록 및 읽지 않은 알림 수 강제 새로고침
+    ref.invalidate(unreadNotificationCountProvider);
+    // notifier가 존재하면 refresh 호출
+    try {
+      ref.read(notificationListNotifierProvider.notifier).refresh();
+    } catch (_) {
+      // provider가 아직 초기화되지 않은 경우 무시
+      ref.invalidate(notificationListNotifierProvider);
+    }
+
+    // 인앱 알림 스낵바 표시
+    final notification = message.notification;
+    if (notification != null) {
+      final context = _navigatorKey.currentContext;
+      if (context != null) {
+        _showInAppNotification(context, message);
+      }
+    }
+  }
+
+  /// 인앱 알림 스낵바 표시
+  void _showInAppNotification(BuildContext context, RemoteMessage message) {
+    final notification = message.notification;
+    if (notification == null) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              notification.title ?? '새 알림',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            if (notification.body != null)
+              Text(
+                notification.body!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+          ],
+        ),
+        action: SnackBarAction(
+          label: '보기',
+          onPressed: () {
+            _navigateToNotificationList(context);
+          },
+        ),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 4),
+      ),
+    );
+  }
+
+  /// 알림 탭 처리 (네비게이션)
+  void _handleNotificationTap(RemoteMessage message) {
+    // 알림 목록 갱신
+    ref.invalidate(unreadNotificationCountProvider);
+    ref.invalidate(notificationListNotifierProvider);
+
+    final context = _navigatorKey.currentContext;
+    if (context == null) return;
+
+    final data = message.data;
+    final type = data['type'] as String?;
+    final referenceId = data['referenceId'] as String?;
+
+    // 타입에 따라 해당 화면으로 이동
+    if (type != null && referenceId != null) {
+      _navigateByNotificationType(context, type, int.tryParse(referenceId));
+    } else {
+      // 기본: 알림 목록으로 이동
+      _navigateToNotificationList(context);
+    }
+  }
+
+  /// 타입별 화면 이동
+  void _navigateByNotificationType(BuildContext context, String type, int? referenceId) {
+    switch (type) {
+      case 'CHAT_MESSAGE':
+        // TODO: 채팅 화면으로 이동
+        debugPrint('채팅 화면으로 이동: $referenceId');
+        _navigateToNotificationList(context);
+        break;
+      case 'COMPANION_APPLY':
+      case 'COMPANION_APPROVED':
+      case 'COMPANION_ENDED':
+        // TODO: 동행 상세 화면으로 이동
+        debugPrint('동행 상세 화면으로 이동: $referenceId');
+        _navigateToNotificationList(context);
+        break;
+      case 'COMMUNITY_COMMENT':
+      case 'COMMUNITY_REACTION':
+        // TODO: 게시글 상세 화면으로 이동
+        debugPrint('게시글 상세 화면으로 이동: $referenceId');
+        _navigateToNotificationList(context);
+        break;
+      case 'BALANCE_RESULT':
+        // TODO: 밸런스 결과 화면으로 이동
+        debugPrint('밸런스 결과 화면으로 이동: $referenceId');
+        _navigateToNotificationList(context);
+        break;
+      default:
+        _navigateToNotificationList(context);
+    }
+  }
+
+  /// 알림 목록 화면으로 이동
+  void _navigateToNotificationList(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const NotificationListScreen(),
+      ),
+    );
   }
 
   @override
@@ -82,6 +217,7 @@ class _AppState extends ConsumerState<App> {
     final bool isLoggedIn = _isLoggedInFromAuthState(authState);
 
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       title: 'BallBallBall',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
@@ -123,7 +259,7 @@ class _MyAppState extends ConsumerState<MyApp> {
   final List<Widget> pages = const [
     HomeScreen(),
     CompanionListScreen(),
-    Center(child: Text('Ticket Screen')),
+    TicketListScreen(),
     CommunityListScreen(),
     MenuScreen(),
   ];

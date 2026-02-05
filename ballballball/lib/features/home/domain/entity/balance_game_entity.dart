@@ -1,0 +1,72 @@
+/// 밸런스 게임 엔티티
+class BalanceGameEntity {
+  final int postId;
+  final String question;
+  final String optionA;
+  final String optionB;
+  final int countA;
+  final int countB;
+  final String? myChoice;
+
+  const BalanceGameEntity({
+    required this.postId,
+    required this.question,
+    required this.optionA,
+    required this.optionB,
+    required this.countA,
+    required this.countB,
+    this.myChoice,
+  });
+
+  /// 총 투표 수
+  int get totalCount => countA + countB;
+
+  /// A 선택 비율 (0~100)
+  double get percentA => totalCount > 0 ? (countA / totalCount) * 100 : 50;
+
+  /// B 선택 비율 (0~100)
+  double get percentB => totalCount > 0 ? (countB / totalCount) * 100 : 50;
+
+  /// 이미 투표했는지 여부
+  bool get hasVoted => myChoice != null;
+
+  /// 선택지 업데이트
+  BalanceGameEntity copyWith({
+    int? postId,
+    String? question,
+    String? optionA,
+    String? optionB,
+    int? countA,
+    int? countB,
+    String? myChoice,
+  }) {
+    return BalanceGameEntity(
+      postId: postId ?? this.postId,
+      question: question ?? this.question,
+      optionA: optionA ?? this.optionA,
+      optionB: optionB ?? this.optionB,
+      countA: countA ?? this.countA,
+      countB: countB ?? this.countB,
+      myChoice: myChoice ?? this.myChoice,
+    );
+  }
+}
+
+/// 밸런스 게임 댓글 엔티티 (목 데이터용)
+class BalanceGameCommentEntity {
+  final int id;
+  final String nickname;
+  final String content;
+  final String? profileImage;
+  final DateTime createdAt;
+  final String? choice;
+
+  const BalanceGameCommentEntity({
+    required this.id,
+    required this.nickname,
+    required this.content,
+    this.profileImage,
+    required this.createdAt,
+    this.choice,
+  });
+}
