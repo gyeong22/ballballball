@@ -13,6 +13,7 @@ import 'features/community/presentation/community_list/community_list_screen.dar
 import 'features/companion/presentation/companion_list/companion_list_screen.dart';
 import 'features/home/presentation/screen/home_screen.dart';
 import 'features/indoor_ar/presentation/screen/indoor_ar_screen.dart';
+import 'features/ticket/presentation/screen/ticket_list_screen.dart';
 import 'features/notification/presentation/provider/notification_list_provider.dart';
 import 'features/notification/presentation/screen/notification_list_screen.dart';
 import 'shared/widgets/navigation/main_scaffold.dart';
@@ -257,7 +258,7 @@ class _MyAppState extends ConsumerState<MyApp> {
   final List<Widget> pages = const [
     HomeScreen(),
     CompanionListScreen(),
-    Center(child: Text('Ticket Screen')),
+    TicketListScreen(),
     CommunityListScreen(),
     Center(child: Text('My Page Screen')),
   ];

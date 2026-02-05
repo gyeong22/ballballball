@@ -255,6 +255,12 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                                       (route) => false,
                                     );
                                   },
+                                  onSkipLater: () {
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(builder: (_) => const MyApp()),
+                                      (route) => false,
+                                    );
+                                  },
                                 ),
                               ),
                               (route) => false,
