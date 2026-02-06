@@ -93,7 +93,7 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
       context: context,
       builder: (context) => AlertDialog(
         content: const Text(
-          '사진 업로드는 한번에 5개까지 가능합니다.',
+          '이미지 업로드는 한 번에 5개까지 가능합니다.',
           textAlign: TextAlign.center,
         ),
         actions: [
