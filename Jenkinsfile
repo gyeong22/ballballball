@@ -30,6 +30,7 @@ pipeline {
         AWS_S3_BUCKET             = credentials('AWS_S3_BUCKET')
 
         FIREBASE_SA               = credentials('FIREBASE_SERVICE_ACCOUNT')
+        ML_SCORING_URL            = credentials('ML_SCORING_URL')
     }
 
     stages {
@@ -114,6 +115,8 @@ AWS_S3_BUCKET=${AWS_S3_BUCKET}
 MATTERMOST_WEBHOOK=${MATTERMOST_WEBHOOK}
 
 JWT_SECRET=${JWT_SECRET}
+
+ML_SCORING_URL=${ML_SCORING_URL}
 EOF
 
 """
