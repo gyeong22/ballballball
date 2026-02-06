@@ -1,0 +1,7 @@
+package com.mandarin.backend.outbox.repository;
+
+import com.mandarin.backend.outbox.entity.EventOutbox;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface EventOutboxRepository extends JpaRepository<EventOutbox, Long> {
+}
