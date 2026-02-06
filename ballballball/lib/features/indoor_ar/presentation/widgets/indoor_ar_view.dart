@@ -710,7 +710,6 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
     _mapAnchorWorld = world;
     _mapAnchorMap = anchorMapPoint;
     _mapAnchorYawRad = cameraYaw - mapYawRad;
-    _lastAnchorYawDeg = yawDeg;
     _lastAnchorYawDeg = best.yawDeg;
     _cameraYawAtRender = null;
     _lastRenderYawRad = 0.0;
