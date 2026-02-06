@@ -7,7 +7,7 @@ part of 'balance_game_provider.dart';
 // **************************************************************************
 
 String _$balanceGameNotifierHash() =>
-    r'21399b60e2386f4e12586c4af10ffe237472e531';
+    r'445abd9e370c19d0611ff533f9bd06ccad37acc8';
 
 /// 홈 화면 밸런스 게임 Notifier
 ///

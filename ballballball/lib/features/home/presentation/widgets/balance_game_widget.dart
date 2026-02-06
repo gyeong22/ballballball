@@ -53,7 +53,8 @@ class BalanceGameWidget extends ConsumerWidget {
           final success = await ref
               .read(balanceGameNotifierProvider.notifier)
               .submitVote();
-          if (success && context.mounted) {
+          if (!context.mounted) return;
+          if (success) {
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) => BalanceGameDetailScreen(
@@ -61,6 +62,10 @@ class BalanceGameWidget extends ConsumerWidget {
                   myChoice: choice,
                 ),
               ),
+            );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('만료된 게임입니다.')),
             );
           }
         },

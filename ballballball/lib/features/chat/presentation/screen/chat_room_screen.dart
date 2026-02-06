@@ -326,7 +326,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     // S3 key를 전체 URL로 변환
     final fullUrl = imageUrl.startsWith('http')
         ? imageUrl
-        : 'https://ball-bucket.s3.ap-northeast-2.amazonaws.com/$imageUrl';
+        : 'https://ballball3-s3-bucket.s3.ap-northeast-2.amazonaws.com/$imageUrl';
 
     return GestureDetector(
       onTap: () => _showImagePreview(fullUrl),

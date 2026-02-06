@@ -49,6 +49,9 @@ class CompanionDetailNotifier extends _$CompanionDetailNotifier {
           isJoining,
           isCanceling,
           ) async {
+        // 이미 신청 중이면 중복 요청 방지
+        if (isJoining) return false;
+
         state = CompanionDetailState.loaded(
           companion: companion,
           isHost: isHost,
