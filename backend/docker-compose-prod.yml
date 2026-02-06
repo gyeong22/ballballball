@@ -51,6 +51,8 @@ services:
 
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
 
+      ML_SCORING_URL: ${ML_SCORING_URL}
+
     networks:
       - ball3-net
 

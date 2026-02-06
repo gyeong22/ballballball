@@ -88,13 +88,55 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
     return _blockFocusNodes[index]!;
   }
 
+  void _showImageLimitDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: const Text(
+          '이미지 업로드는 한 번에 5개까지 가능합니다.',
+          textAlign: TextAlign.center,
+        ),
+        actions: [
+          Center(
+            child: TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('확인'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _pickImage() async {
-    final XFile? image = await _imagePicker.pickImage(
-      source: ImageSource.gallery,
+    final currentCount = ref.read(communityCreateNotifierProvider).images.length;
+    final remaining = 5 - currentCount;
+
+    if (remaining <= 0) {
+      if (mounted) _showImageLimitDialog();
+      return;
+    }
+
+    final List<XFile> images = await _imagePicker.pickMultiImage(
       imageQuality: 80,
+      limit: remaining,
     );
 
-    if (image != null) {
+    if (images.isEmpty) return;
+
+    // 선택한 이미지가 남은 개수보다 많으면 에러
+    if (images.length > remaining) {
+      if (mounted) _showImageLimitDialog();
+      return;
+    }
+
+    // 총 개수가 5개 초과하면 에러
+    if (currentCount + images.length > 5) {
+      if (mounted) _showImageLimitDialog();
+      return;
+    }
+
+    for (final image in images) {
       try {
         final bytes = await image.readAsBytes();
         final mimeType = image.mimeType ?? 'image/jpeg';
