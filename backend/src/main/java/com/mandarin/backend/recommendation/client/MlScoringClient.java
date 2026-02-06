@@ -16,7 +16,7 @@ import org.springframework.web.client.RestTemplate;
 public class MlScoringClient {
     private final RestTemplate restTemplate;
 
-    @Value("${ml.scoring.url:http://host.docker.internal:5000/score}")
+    @Value("${ml.scoring.url:http://172.26.11.65:5000/score}")
     private String scoreUrl;
 
     public ScoreResponse score(ScoreRequest request) {

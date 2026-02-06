@@ -78,7 +78,7 @@ public class BalanceGameServiceImpl implements BalanceGameService {
 
             balanceGameRedisRepository.saveGame(
                     game.getPostId(), game.getQuestion(),
-                    game.getOptionA(), game.getOptionB()
+                    game.getOptionA(), game.getOptionB(), expiredAt
             );
         }
         log.info("[BALANCE-GAME] Generated {} new balance games", parsedGames.size());
@@ -104,12 +104,18 @@ public class BalanceGameServiceImpl implements BalanceGameService {
                     myChoice = balanceGameRedisRepository.getUserChoice(postId, userId);
                 }
 
+                OffsetDateTime expiredAt = null;
+                String expiredAtStr = (String) info.get("expiredAt");
+                if (expiredAtStr != null) {
+                    expiredAt = OffsetDateTime.parse(expiredAtStr);
+                }
+
                 responses.add(new BalanceGameResponse(
                         postId,
                         (String) info.get("question"),
                         (String) info.get("optionA"),
                         (String) info.get("optionB"),
-                        countA, countB, myChoice, null
+                        countA, countB, myChoice, expiredAt
                 ));
             }
         } else {
@@ -136,7 +142,7 @@ public class BalanceGameServiceImpl implements BalanceGameService {
 
                 balanceGameRedisRepository.saveGame(
                         game.getPostId(), game.getQuestion(),
-                        game.getOptionA(), game.getOptionB()
+                        game.getOptionA(), game.getOptionB(), game.getExpiredAt()
                 );
             }
         }
