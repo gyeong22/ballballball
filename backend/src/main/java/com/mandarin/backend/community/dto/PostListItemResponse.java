@@ -1,6 +1,7 @@
 package com.mandarin.backend.community.dto;
 
 import com.mandarin.backend.community.entity.Post;
+import com.mandarin.backend.community.entity.ReactionType;
 
 import java.time.OffsetDateTime;
 
@@ -12,6 +13,7 @@ public class PostListItemResponse {
     private final String thumbnailUrl;
     private final AuthorSummaryResponse author;
     private final PostStatsResponse stats;
+    private final ReactionType myReaction;
     private final OffsetDateTime createdAt;
     private final OffsetDateTime updatedAt;
 
@@ -23,6 +25,7 @@ public class PostListItemResponse {
             String thumbnailUrl,
             AuthorSummaryResponse author,
             PostStatsResponse stats,
+            ReactionType myReaction,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt
     ) {
@@ -33,6 +36,7 @@ public class PostListItemResponse {
         this.thumbnailUrl = thumbnailUrl;
         this.author = author;
         this.stats = stats;
+        this.myReaction = myReaction;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -42,7 +46,8 @@ public class PostListItemResponse {
             String preview,
             String thumbnailUrl,
             AuthorSummaryResponse author,
-            PostStatsResponse stats
+            PostStatsResponse stats,
+            ReactionType myReaction
     ) {
         return new PostListItemResponse(
                 post.getId(),
@@ -52,6 +57,7 @@ public class PostListItemResponse {
                 thumbnailUrl,
                 author,
                 stats,
+                myReaction,
                 post.getCreatedAt(),
                 post.getUpdatedAt()
         );
@@ -64,6 +70,7 @@ public class PostListItemResponse {
     public String getThumbnailUrl() { return thumbnailUrl; }
     public AuthorSummaryResponse getAuthor() { return author; }
     public PostStatsResponse getStats() { return stats; }
+    public ReactionType getMyReaction() { return myReaction; }
     public OffsetDateTime getCreatedAt() { return createdAt; }
     public OffsetDateTime getUpdatedAt() { return updatedAt; }
 }
