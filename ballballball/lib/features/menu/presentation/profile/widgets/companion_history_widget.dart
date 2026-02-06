@@ -8,6 +8,7 @@ class CompanionHistoryWidget extends StatelessWidget {
   final List<CompanionHistoryItem> items;
   final VoidCallback? onTap;
   final bool showError;
+  final bool hideEmptyMessage;
 
   const CompanionHistoryWidget({
     super.key,
@@ -15,6 +16,7 @@ class CompanionHistoryWidget extends StatelessWidget {
     required this.items,
     this.onTap,
     this.showError = false,
+    this.hideEmptyMessage = false,
   });
 
   @override
@@ -77,7 +79,7 @@ class CompanionHistoryWidget extends StatelessWidget {
               ),
             ),
           )
-        else if (items.isEmpty)
+        else if (items.isEmpty && !hideEmptyMessage)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Center(
@@ -92,7 +94,7 @@ class CompanionHistoryWidget extends StatelessWidget {
               ),
             ),
           )
-        else
+        else if (items.isNotEmpty)
           ...items.map((item) => _HistoryItem(item: item)),
       ],
     );

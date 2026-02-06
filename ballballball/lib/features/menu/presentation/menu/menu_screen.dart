@@ -23,16 +23,6 @@ class MenuScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back_ios, color: AppColorStyles.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          '메뉴',
-          style: TextStyle(
-            fontFamily: 'KBO Dia Gothic',
-            fontWeight: FontWeight.w500,
-            fontSize: 18,
-            color: AppColorStyles.black,
-          ),
-        ),
-        centerTitle: true,
       ),
       body: SafeArea(
         child: menuState.when(

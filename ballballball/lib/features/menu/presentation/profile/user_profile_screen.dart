@@ -83,14 +83,13 @@ class UserProfileScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              // 동행기록
+              // 동행기록 (개수만 표시)
               ProfileSectionCard(
                 child: CompanionHistoryWidget(
                   totalCount: user.companionCount ?? 0,
-                  items: const [],
-                  onTap: () {
-                    // TODO: 동행기록 전체보기
-                  },
+                  items: const [], // 남이 보는 프로필에서는 목록 표시 안함
+                  onTap: null,
+                  hideEmptyMessage: true, // 빈 메시지 숨김
                 ),
               ),
               const SizedBox(height: 100),
