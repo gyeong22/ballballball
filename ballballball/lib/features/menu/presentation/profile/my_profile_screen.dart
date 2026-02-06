@@ -16,17 +16,13 @@ import 'widgets/profile_stats_widget.dart';
 /// 내 참여 동행 목록 조회 Provider
 final myParticipatedCompanionsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
   final dio = ref.watch(dioProvider);
-  try {
-    final response = await dio.get(
-      '/api/v1/companions/my',
-      queryParameters: {'type': 'participated'},
-    );
-    final data = response.data['data'] as Map<String, dynamic>;
-    final companions = data['companions'] as List<dynamic>;
-    return companions.cast<Map<String, dynamic>>();
-  } catch (e) {
-    return [];
-  }
+  final response = await dio.get(
+    '/api/v1/companions/my',
+    queryParameters: {'type': 'participated'},
+  );
+  final data = response.data['data'] as Map<String, dynamic>;
+  final companions = data['companions'] as List<dynamic>;
+  return companions.cast<Map<String, dynamic>>();
 });
 
 /// 내가 보는 프로필 화면
@@ -127,29 +123,38 @@ class MyProfileScreen extends ConsumerWidget {
                   builder: (context, ref, child) {
                     final companionsAsync = ref.watch(myParticipatedCompanionsProvider);
 
-                    final companions = companionsAsync.whenOrNull(
-                      data: (data) => data,
-                    ) ?? [];
+                    return companionsAsync.when(
+                      loading: () => CompanionHistoryWidget(
+                        totalCount: user.companionCount ?? 0,
+                        items: const [],
+                        onTap: null,
+                      ),
+                      error: (error, stack) => CompanionHistoryWidget(
+                        totalCount: user.companionCount ?? 0,
+                        items: const [],
+                        onTap: null,
+                        showError: true,
+                      ),
+                      data: (companions) => CompanionHistoryWidget(
+                        totalCount: user.companionCount ?? 0,
+                        items: companions.map((companion) {
+                          final id = companion['companionId'] as int;
+                          final title = companion['title'] as String? ?? '제목 없음';
 
-                    return CompanionHistoryWidget(
-                      totalCount: user.companionCount ?? 0,
-                      items: companions.map((companion) {
-                        final id = companion['companionId'] as int;
-                        final title = companion['title'] as String? ?? '제목 없음';
-
-                        return CompanionHistoryItem(
-                          title: title,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => CompanionDetailScreen(companionId: id),
-                              ),
-                            );
-                          },
-                        );
-                      }).toList(),
-                      onTap: null,
+                          return CompanionHistoryItem(
+                            title: title,
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => CompanionDetailScreen(companionId: id),
+                                ),
+                              );
+                            },
+                          );
+                        }).toList(),
+                        onTap: null,
+                      ),
                     );
                   },
                 ),

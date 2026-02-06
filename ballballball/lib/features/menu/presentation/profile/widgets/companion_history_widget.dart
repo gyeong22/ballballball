@@ -7,12 +7,14 @@ class CompanionHistoryWidget extends StatelessWidget {
   final int totalCount;
   final List<CompanionHistoryItem> items;
   final VoidCallback? onTap;
+  final bool showError;
 
   const CompanionHistoryWidget({
     super.key,
     required this.totalCount,
     required this.items,
     this.onTap,
+    this.showError = false,
   });
 
   @override
@@ -60,16 +62,33 @@ class CompanionHistoryWidget extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         // 아이템 리스트
-        if (items.isEmpty)
+        if (showError)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
-            child: Text(
-              '동행 기록이 존재하지 않습니다.',
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontWeight: FontWeight.w400,
-                fontSize: 14,
-                color: Color(0xFF7F7F7F),
+            child: Center(
+              child: Text(
+                '동행 기록을 가져오지 못했습니다.',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                  color: Color(0xFF7F7F7F),
+                ),
+              ),
+            ),
+          )
+        else if (items.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Center(
+              child: Text(
+                '동행 기록이 존재하지 않습니다.',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                  color: Color(0xFF7F7F7F),
+                ),
               ),
             ),
           )
