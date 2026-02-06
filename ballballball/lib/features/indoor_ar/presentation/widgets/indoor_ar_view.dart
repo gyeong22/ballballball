@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:vector_math/vector_math_64.dart' show Vector3;
+import 'package:vector_math/vector_math_64.dart' show Matrix4, Vector3;
 import 'package:ar_flutter_plugin_plus/widgets/ar_view.dart';
 import 'package:ar_flutter_plugin_plus/managers/ar_anchor_manager.dart';
 import 'package:ar_flutter_plugin_plus/managers/ar_location_manager.dart';
@@ -55,6 +55,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
   Vector3? _cameraStart;
   Vector3? _lastPose;
   Vector3? _lastPoseForDist;
+  double? _cameraYawAtRender;
   double _accumulatedDist = 0.0;
   double _cameraYawRad = 0.0;
   double _lastRenderYawRad = 0.0;
@@ -63,6 +64,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
   IndoorPointDto? _mapAnchorMap;
   double _mapAnchorYawRad = 0.0;
   double _lastProjectedMeters = 0.0;
+  double? _lastAnchorYawDeg;
   int _poseStaleCount = 0;
   int _lastStartIdx = -1;
   bool _renderInFlight = false;
@@ -82,11 +84,15 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
   Timer? _localizeTimer;
   bool _localizeInFlight = false;
   OcrResultDto? _lastOcrResult;
+  Matrix4? _lastOcrPose;
   late final IndoorOcrService _ocrService;
   bool _ambiguousDialogOpen = false;
   String? _lastAmbiguousKey;
   bool _needsInitialTurn = false;
   bool _pendingAnchorInit = false;
+  static const bool _logRoutePoints = true;
+  static const bool _renderAllWaypoints = false;
+  static const double _anchorForwardOffsetMeters = 1.0;
 
   @override
   void initState() {
@@ -143,11 +149,13 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       _lastPoseForDist = null;
       _accumulatedDist = 0.0;
       _cameraYawRad = 0.0;
+      _cameraYawAtRender = null;
       _lastRenderYawRad = 0.0;
       _calibratedYawOffsetRad = 0.0;
       _mapAnchorWorld = null;
       _mapAnchorMap = null;
       _mapAnchorYawRad = 0.0;
+      _lastAnchorYawDeg = null;
       _lastProjectedMeters = 0.0;
       _needsInitialTurn = false;
       _pendingAnchorInit = false;
@@ -187,6 +195,8 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
             setState(() => _step = _ArFlowStep.navigating);
             _localizeTimer?.cancel();
             _localizeInFlight = false;
+            _pendingAnchorInit = true;
+            _tryInitAnchor();
             _renderRouteAr(route);
             _startPoseTracking(route);
             return;
@@ -258,6 +268,11 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
               onPressed: _resetMapAnchor,
             ),
           ),
+        Positioned(
+          top: 56,
+          right: 16,
+          child: _TrackingBadge(status: _trackingState),
+        ),
         if (_step == _ArFlowStep.selectDestination)
           _DestinationSelector(
             items: pois,
@@ -360,14 +375,16 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
     _lastPoseForDist = null;
     _accumulatedDist = 0.0;
     _cameraYawRad = 0.0;
+    _cameraYawAtRender = null;
     _lastRenderYawRad = 0.0;
     _calibratedYawOffsetRad = 0.0;
     _mapAnchorWorld = null;
     _mapAnchorMap = null;
     _mapAnchorYawRad = 0.0;
+    _lastAnchorYawDeg = null;
+    _cameraYawAtRender = null;
     _lastProjectedMeters = 0.0;
     _needsInitialTurn = false;
-    _pendingAnchorInit = false;
 
     if (!_assetChecked) {
       _assetChecked = true;
@@ -380,9 +397,16 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       }
     }
 
-    _waypointSpacingMeters = 1.8;
+    _waypointSpacingMeters = _inferWaypointSpacing(route.waypoints, fallback: 3.0);
     _mapToArScale = _estimateMapScale(route.waypoints, _waypointSpacingMeters);
-    await _renderRouteWindow(route, 0);
+    if (_logRoutePoints) {
+      _logRoute(route);
+    }
+    if (_renderAllWaypoints) {
+      await _renderRouteWindow(route, 0, force: true);
+    } else {
+      await _renderRouteWindow(route, 0);
+    }
   }
 
   double _estimateMapScale(
@@ -397,6 +421,81 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
     return desiredSpacingMeters / dist;
   }
 
+  double _inferWaypointSpacing(
+    List<IndoorWaypointEntity> waypoints, {
+    required double fallback,
+  }) {
+    if (waypoints.length < 2) return fallback;
+    double sum = 0.0;
+    int count = 0;
+    for (var i = 1; i < waypoints.length; i++) {
+      final a = waypoints[i - 1];
+      final b = waypoints[i];
+      final dx = b.x - a.x;
+      final dy = b.y - a.y;
+      final d = sqrt(dx * dx + dy * dy);
+      if (d <= 1e-6) continue;
+      sum += d;
+      count += 1;
+      if (count >= 5) break;
+    }
+    if (count == 0) return fallback;
+    return sum / count;
+  }
+
+  IndoorPointDto _applyAnchorOffset(IndoorPointDto point, {double? yawRad}) {
+    if (_anchorForwardOffsetMeters == 0.0 || yawRad == null) {
+      return point;
+    }
+    final ox = cos(yawRad) * _anchorForwardOffsetMeters;
+    final oy = sin(yawRad) * _anchorForwardOffsetMeters;
+    return IndoorPointDto(x: point.x + ox, y: point.y + oy);
+  }
+
+  double _resolveMapYawRad({double? yawDeg, IndoorRouteEntity? route}) {
+    if (yawDeg != null) {
+      return yawDeg * pi / 180.0;
+    }
+    if (route != null && route.polyline.length >= 2) {
+      return _mapYawFromRoute(route);
+    }
+    return 0.0;
+  }
+
+  double _mapYawFromRoute(IndoorRouteEntity route) {
+    final poly = route.polyline;
+    if (poly.length < 2) return 0.0;
+    final a = poly[0];
+    final b = poly[1];
+    final dx = b.x - a.x;
+    final dy = b.y - a.y;
+    // Map convention: 0 rad = +Y axis (up). Positive rotates toward +X (right).
+    return atan2(dx, dy);
+  }
+
+  void _logRoute(IndoorRouteEntity route) {
+    debugPrint('[AR] route polyline count=${route.polyline.length}');
+    for (var i = 0; i < route.polyline.length; i++) {
+      final p = route.polyline[i];
+      debugPrint('[AR] poly[$i] x=${p.x.toStringAsFixed(3)} y=${p.y.toStringAsFixed(3)}');
+    }
+    debugPrint('[AR] route waypoints count=${route.waypoints.length}');
+    for (var i = 0; i < route.waypoints.length; i++) {
+      final w = route.waypoints[i];
+      debugPrint('[AR] wp[$i] idx=${w.idx} kind=${w.kind} x=${w.x.toStringAsFixed(3)} y=${w.y.toStringAsFixed(3)}');
+    }
+  }
+
+  Future<Matrix4?> _getAnchorPose() async {
+    if (_lastOcrPose != null) {
+      final pose = _lastOcrPose;
+      _lastOcrPose = null;
+      debugPrint('[ANCHOR] use ocr pose');
+      return pose;
+    }
+    return _sessionManager?.getCameraPose();
+  }
+
   Future<void> _renderRouteWindow(
     IndoorRouteEntity route,
     int startIdx, {
@@ -404,9 +503,13 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
   }
   ) async {
     if (_objectManager == null) return;
-    if (!force && startIdx == _lastStartIdx) return;
+    if (!force && startIdx == _lastStartIdx) {
+      debugPrint('[AR] render skip: startIdx unchanged ($startIdx)');
+      return;
+    }
     if (_renderInFlight) {
       _pendingStartIdx = startIdx;
+      debugPrint('[AR] render queued: startIdx=$startIdx inFlight=true');
       return;
     }
     _renderInFlight = true;
@@ -424,7 +527,9 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
     final clampedStart = startIdx
         .clamp(0, max(0, waypoints.length - 1))
         .toInt();
-    final window = waypoints.skip(clampedStart).take(5).toList(growable: false);
+    final window = _renderAllWaypoints
+        ? waypoints.toList(growable: false)
+        : waypoints.skip(clampedStart).take(5).toList(growable: false);
     final originX = _mapAnchorMap?.x ?? (_routeOrigin?.x ?? waypoints.first.x);
     final originY = _mapAnchorMap?.y ?? (_routeOrigin?.y ?? waypoints.first.y);
     final baseOffset = _mapAnchorWorld == null
@@ -433,16 +538,23 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
 
     // Model orientation: adjust pitch so arrows lie flat on the floor.
     const modelPitchRad = -pi / 2;
-    const modelYawOffsetRad = 0.0;
+    const modelYawOffsetRad = -pi / 2;
     double lastYawRad = 0.0;
     for (var i = 0; i < window.length; i++) {
       final wp = window[i];
       final dx = (wp.x - originX) * _mapToArScale;
       final dz = (wp.y - originY) * _mapToArScale;
       final local = _mapVectorToAr(dx, dz);
+      final yawForRender = _mapAnchorWorld == null
+          ? (_cameraYawAtRender ?? _cameraYawRad)
+          : _mapAnchorYawRad;
+      if (_mapAnchorWorld == null && _cameraYawAtRender == null) {
+        _cameraYawAtRender = _cameraYawRad;
+        debugPrint('[AR] lock yaw for render=${_cameraYawAtRender! * 180 / pi}');
+      }
       final rotated = _mapAnchorWorld == null
-          ? _rotateByYaw(local, _cameraYawRad - _calibratedYawOffsetRad)
-          : _rotateByYaw(local, _mapAnchorYawRad);
+          ? _rotateByYaw(local, yawForRender - _calibratedYawOffsetRad)
+          : _rotateByYaw(local, yawForRender);
       final position = _mapAnchorWorld == null
           ? rotated + baseOffset
           : (_mapAnchorWorld! + rotated + baseOffset);
@@ -453,8 +565,8 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       final ndz = (nextWp.y - wp.y) * _mapToArScale;
       final dirLocal = _mapVectorToAr(ndx, ndz);
       final dirRotated = _mapAnchorWorld == null
-          ? _rotateByYaw(dirLocal, _cameraYawRad - _calibratedYawOffsetRad)
-          : _rotateByYaw(dirLocal, _mapAnchorYawRad);
+          ? _rotateByYaw(dirLocal, yawForRender - _calibratedYawOffsetRad)
+          : _rotateByYaw(dirLocal, yawForRender);
       final dirLenSq = dirRotated.length2;
       final yawRad = dirLenSq < 1e-6 ? lastYawRad : atan2(dirRotated.x, -dirRotated.z);
       lastYawRad = yawRad;
@@ -492,8 +604,10 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
   }
 
   Vector3 _mapVectorToAr(double dx, double dz) {
-    // Map (x,y) -> AR (x,z). Flip to align map-right with AR-left and map-up with AR-forward.
-    return Vector3(-dx, 0, -dz);
+    // Map (x,y) -> AR (x,z). If yawDeg==0 landmarks are used, flip X only for that case.
+    final flipX = _lastAnchorYawDeg != null && _lastAnchorYawDeg!.abs() < 1e-3;
+    final mappedX = flipX ? -dx : dx;
+    return Vector3(mappedX, 0, -dz);
   }
 
   double _extractYawFromPose(Matrix4 pose) {
@@ -585,16 +699,64 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       return;
     }
     final cameraYaw = _extractYawFromPose(pose);
-    final yawDeg = best.yawDeg ?? 0.0;
+    final route = ref.read(indoorArNotifierProvider).mapOrNull(
+          loaded: (s) => s.route,
+        );
+    final mapYawRad = _resolveMapYawRad(yawDeg: best.yawDeg, route: route);
+    final anchorMapPoint = _applyAnchorOffset(
+      IndoorPointDto(x: best.x, y: best.y),
+      yawRad: mapYawRad,
+    );
     _mapAnchorWorld = world;
-    _mapAnchorMap = IndoorPointDto(x: best.x, y: best.y);
-    _mapAnchorYawRad = cameraYaw - (yawDeg * pi / 180.0);
+    _mapAnchorMap = anchorMapPoint;
+    _mapAnchorYawRad = cameraYaw - mapYawRad;
+    _lastAnchorYawDeg = best.yawDeg;
+    _cameraYawAtRender = null;
     _lastRenderYawRad = 0.0;
     _lastProjectedMeters = 0.0;
-    debugPrint('[ANCHOR] set world=$world map=(${best.x},${best.y}) yawDeg=$yawDeg cameraYaw=${cameraYaw * 180 / pi}');
+    debugPrint('[ANCHOR] set world=$world map=(${anchorMapPoint.x},${anchorMapPoint.y}) yawDeg=${best.yawDeg} cameraYaw=${cameraYaw * 180 / pi}');
 
-    final state = ref.read(indoorArNotifierProvider);
-    final route = state.mapOrNull(loaded: (s) => s.route);
+    if (route != null) {
+      _renderedRouteId = null;
+      _renderRouteAr(route);
+    }
+  }
+
+  Future<void> _initMapAnchorFromPoint(IndoorPointDto point, {double? yawDeg}) async {
+    debugPrint('[ANCHOR] init start mapPoint=(${point.x},${point.y}) yawDeg=$yawDeg');
+    if (_mapAnchorWorld != null) {
+      debugPrint('[ANCHOR] skip: already set');
+      return;
+    }
+    if (_trackingState != 'TRACKING') {
+      debugPrint('[ANCHOR] skip: tracking=$_trackingState');
+      return;
+    }
+    if (_sessionManager == null) return;
+    final pose = await _getAnchorPose();
+    if (pose == null) {
+      debugPrint('[ANCHOR] skip: pose=null');
+      return;
+    }
+    final world = pose.getTranslation();
+    if (world == null) {
+      debugPrint('[ANCHOR] skip: world=null');
+      return;
+    }
+    final cameraYaw = _extractYawFromPose(pose);
+    final route = ref.read(indoorArNotifierProvider).mapOrNull(
+          loaded: (s) => s.route,
+        );
+    final mapYawRad = _resolveMapYawRad(yawDeg: yawDeg, route: route);
+    final anchorMapPoint = _applyAnchorOffset(point, yawRad: mapYawRad);
+    _mapAnchorWorld = world;
+    _mapAnchorMap = anchorMapPoint;
+    _mapAnchorYawRad = cameraYaw - mapYawRad;
+    _cameraYawAtRender = null;
+    _lastRenderYawRad = 0.0;
+    _lastProjectedMeters = 0.0;
+    debugPrint('[ANCHOR] set world=$world map=(${anchorMapPoint.x},${anchorMapPoint.y}) yawDeg=$yawDeg cameraYaw=${cameraYaw * 180 / pi}');
+
     if (route != null) {
       _renderedRouteId = null;
       _renderRouteAr(route);
@@ -623,7 +785,13 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
     final best = localize?.best;
     debugPrint('[ANCHOR] try best=${best?.canonicalText}');
     if (best == null) {
-      debugPrint('[ANCHOR] pending: best null');
+      final fallback = _lastConfirmedPoint ?? _manualStart;
+      if (fallback == null) {
+        debugPrint('[ANCHOR] pending: best null');
+        return;
+      }
+      _pendingAnchorInit = false;
+      _initMapAnchorFromPoint(fallback);
       return;
     }
     _pendingAnchorInit = false;
@@ -641,7 +809,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
         _tryInitAnchor();
       }
 
-      final pose = await _sessionManager!.getCameraPose();
+    final pose = await _getAnchorPose();
       final current = pose?.getTranslation();
       if (current == null) {
         debugPrint('[AR] pose=null tracking=$_trackingState');
@@ -685,9 +853,11 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
         'idx=$idx startIdx=$_lastStartIdx delta=${delta?.toStringAsFixed(4)} '
         'stale=$_poseStaleCount pos=$current',
       );
-      if (!_needsInitialTurn) {
-        await _renderRouteWindow(route, idx);
+      if (idx != _lastStartIdx) {
+        debugPrint('[AR] idx advanced: $idx (prev=$_lastStartIdx)');
       }
+      if (_renderAllWaypoints) return;
+      await _renderRouteWindow(route, idx);
     });
   }
 
@@ -695,6 +865,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
     _mapAnchorWorld = null;
     _mapAnchorMap = null;
     _mapAnchorYawRad = 0.0;
+    _lastAnchorYawDeg = null;
     _lastProjectedMeters = 0.0;
     _needsInitialTurn = false;
     final state = ref.read(indoorArNotifierProvider);
@@ -721,6 +892,10 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       return;
     }
     if (forceCapture) {
+      if (_sessionManager != null) {
+        _lastOcrPose = await _sessionManager!.getCameraPose();
+        debugPrint('[ANCHOR] captured ocr pose=${_lastOcrPose != null}');
+      }
       ocrResult = await _ocrService.captureAndRecognize();
       if (ocrResult == null) {
         _localizeInFlight = false;
@@ -785,6 +960,8 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
         (best == null ? null : IndoorPointDto(x: best.x, y: best.y));
     if (start == null) return;
     _lastConfirmedPoint = start;
+    _pendingAnchorInit = true;
+    _tryInitAnchor();
 
     ref.read(indoorArNotifierProvider.notifier).createRoute(
           IndoorRouteRequestDto(
@@ -967,6 +1144,55 @@ class _AnchorResetButton extends StatelessWidget {
   }
 }
 
+class _TrackingBadge extends StatelessWidget {
+  const _TrackingBadge({required this.status});
+
+  final String status;
+
+  Color _colorForStatus(String value) {
+    switch (value) {
+      case 'TRACKING':
+        return Colors.green;
+      case 'PAUSED':
+        return Colors.orange;
+      case 'STOPPED':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _colorForStatus(status);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color, width: 1.2),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            margin: const EdgeInsets.only(right: 6),
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+            ),
+          ),
+          Text(
+            status,
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
 class _GuideBanner extends StatelessWidget {
   const _GuideBanner({required this.text});
 

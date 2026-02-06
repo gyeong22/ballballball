@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
-import '../../../home/presentation/screen/news_list_screen.dart';
-import '../profile/my_profile_screen.dart';
+import '../../../auth/presentation/login/login_screen.dart';
 import 'menu_provider.dart';
-import 'widgets/menu_section_widget.dart';
-import 'widgets/profile_card_widget.dart';
+import 'widgets/menu_item_tile.dart';
 
 class MenuScreen extends ConsumerWidget {
   const MenuScreen({super.key});
@@ -16,7 +15,15 @@ class MenuScreen extends ConsumerWidget {
     final menuState = ref.watch(menuNotifierProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F3F3),
+      backgroundColor: AppColorStyles.white,
+      appBar: AppBar(
+        backgroundColor: AppColorStyles.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: AppColorStyles.black),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
       body: SafeArea(
         child: menuState.when(
           initial: () => const SizedBox.shrink(),
@@ -40,43 +47,6 @@ class MenuScreen extends ConsumerWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               child: Column(
                 children: [
-                  const SizedBox(height: 10),
-                  // 프로필 카드
-                  ProfileCardWidget(
-                    user: user,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const MyProfileScreen(),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  // 서비스 섹션
-                  MenuSectionWidget(
-                    title: '서비스',
-                    items: [
-                      MenuItemData(
-                        title: '밸런스 게임',
-                        onTap: () {
-                          // TODO: 밸런스 게임 화면으로 이동
-                        },
-                      ),
-                      MenuItemData(
-                        title: '야구 뉴스',
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const NewsListScreen(),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
                   const SizedBox(height: 10),
                   // 약관 및 정책 + 앱 정보 섹션
                   Container(
@@ -102,14 +72,20 @@ class MenuScreen extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        _buildMenuItem('약관 및 이용동의', () {}),
-                        _buildMenuItem('오픈소스 라이선스', () {
-                          showLicensePage(
-                            context: context,
-                            applicationName: '뽈뽈뽈',
-                            applicationVersion: '1.0.0',
-                          );
-                        }),
+                        MenuItemTile(
+                          title: '약관 및 이용동의',
+                          onTap: () {},
+                        ),
+                        MenuItemTile(
+                          title: '오픈소스 라이선스',
+                          onTap: () {
+                            showLicensePage(
+                              context: context,
+                              applicationName: '뽈뽈뽈',
+                              applicationVersion: '1.0.0',
+                            );
+                          },
+                        ),
                         const SizedBox(height: 16),
                         // 앱 정보
                         const Padding(
@@ -124,44 +100,59 @@ class MenuScreen extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        _buildMenuItem('버전 정보(1.0.0)', null),
+                        const MenuItemTile(
+                          title: '버전 정보(1.0.0)',
+                        ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 100), // 하단 여백
+                  const SizedBox(height: 20),
+                  // 로그아웃 버튼
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    child: InkWell(
+                      onTap: () async {
+                        // 로그아웃 처리
+                        await ref.read(authNotifierProvider.notifier).logout();
+
+                        if (context.mounted) {
+                          // 화면 전환 (모든 route 제거)
+                          Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                            MaterialPageRoute(builder: (context) => const LoginScreen()),
+                            (route) => false,
+                          );
+                        }
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Icon(
+                              Icons.logout,
+                              color: AppColorStyles.gray2,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '로그아웃',
+                              style: TextStyle(
+                                fontFamily: 'Pretendard',
+                                fontWeight: FontWeight.w400,
+                                fontSize: 20,
+                                color: AppColorStyles.gray2,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 100),
                 ],
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMenuItem(String title, VoidCallback? onTap) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontFamily: 'Pretendard',
-                fontWeight: FontWeight.w400,
-                fontSize: 20,
-                color: AppColorStyles.black,
-              ),
-            ),
-            const Spacer(),
-            if (onTap != null)
-              const Icon(
-                Icons.chevron_right,
-                color: Color(0xFF7F7F7F),
-                size: 20,
-              ),
-          ],
         ),
       ),
     );

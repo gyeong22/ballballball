@@ -7,12 +7,15 @@ import com.mandarin.backend.community.entity.ReactionType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
 import java.util.Optional;
 
 
 public interface PostReactionRepository extends JpaRepository<PostReaction, Long> {
 
     Optional<PostReaction> findByPostIdAndUserId(Long postId, Long userId);
+
+    List<PostReaction> findByPostIdInAndUserId(List<Long> postIds, Long userId);
 
     @Query("""
         select count(r)

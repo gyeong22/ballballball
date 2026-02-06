@@ -54,4 +54,9 @@ class UserRepositoryImpl implements UserRepository {
     );
     return UserMapper.toPresignedUrlEntity(response.data);
   }
+
+  @override
+  Future<bool> checkNicknameAvailability(String nickname) async {
+    return _dataSource.fetchNicknameAvailability(nickname);
+  }
 }
