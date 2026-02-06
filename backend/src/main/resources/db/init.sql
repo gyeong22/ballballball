@@ -98,3 +98,10 @@ SELECT
     FROM "user"
     WHERE nickname = 'dohyun'
 );
+
+-- 초보자 오픈채팅방
+INSERT INTO chat_room (room_type, title, description, status, created_at, updated_at)
+SELECT 'OPEN', '초보자 채팅', NULL, 'ACTIVE', now(), now()
+WHERE NOT EXISTS (
+    SELECT 1 FROM chat_room WHERE title = '초보자 채팅' AND room_type = 'OPEN'
+);
