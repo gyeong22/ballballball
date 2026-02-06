@@ -481,7 +481,7 @@ class CommunityDetailNotifier
       viewCount: post.viewCount,
       commentCount: listPost.commentCount,
       likeCount: listPost.likeCount,
-      myReaction: listPost.myReaction,
+      myReaction: post.myReaction ?? listPost.myReaction,
       status: post.status,
       createdAt: post.createdAt,
       updatedAt: post.updatedAt,

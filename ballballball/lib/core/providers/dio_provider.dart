@@ -13,7 +13,7 @@ Dio dio(DioRef ref) {
     BaseOptions(
       baseUrl:  'http://10.0.2.2:8080',
       // baseUrl: 'https://i14c107.p.ssafy.io',
-      baseUrl: 'http://192.168.185.188:8080',
+      // baseUrl: 'http://192.168.185.188:8080',
 
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 10),
