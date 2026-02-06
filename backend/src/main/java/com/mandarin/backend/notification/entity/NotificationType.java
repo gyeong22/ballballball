@@ -7,5 +7,6 @@ public enum NotificationType {
     COMPANION_ENDED,
     COMMUNITY_COMMENT,
     COMMUNITY_REACTION,
-    BALANCE_RESULT
+    BALANCE_RESULT,
+    DUTCHPAY
 }
