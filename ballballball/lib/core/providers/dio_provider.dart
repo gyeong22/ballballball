@@ -12,8 +12,8 @@ Dio dio(DioRef ref) {
   final dio = Dio(
     BaseOptions(
 //       baseUrl:  'http://10.0.2.2:8080',
-      baseUrl: 'https://i14c107.p.ssafy.io',
-//       baseUrl: 'http://10.29.75.42:8080',
+//       baseUrl: 'https://i14c107.p.ssafy.io',
+      baseUrl: 'http://192.168.100.125:8080',
 
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 10),

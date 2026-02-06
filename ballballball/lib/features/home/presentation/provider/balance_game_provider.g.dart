@@ -26,7 +26,7 @@ final balanceGameNotifierProvider =
 
 typedef _$BalanceGameNotifier = AutoDisposeNotifier<BalanceGameState>;
 String _$balanceGameListNotifierHash() =>
-    r'48065e6d33755dc1602fa8341267cf8557e4f864';
+    r'cbc1f02249c1ce3b98df17ed3db8b2969719b8aa';
 
 /// 밸런스 게임 목록 Notifier (전체보기용)
 ///
@@ -45,7 +45,7 @@ final balanceGameListNotifierProvider = AutoDisposeNotifierProvider<
 
 typedef _$BalanceGameListNotifier = AutoDisposeNotifier<BalanceGameListState>;
 String _$balanceGameDetailNotifierHash() =>
-    r'8e4982a1794d6149a02c9ddfbd4c23e0962bbd60';
+    r'4a7b9fae95c7dd6561c070fc5be595b6ffd200bd';
 
 /// Copied from Dart SDK
 class _SystemHash {

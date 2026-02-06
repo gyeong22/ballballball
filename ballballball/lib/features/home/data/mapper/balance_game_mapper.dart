@@ -13,6 +13,7 @@ class BalanceGameMapper {
       countA: dto.countA,
       countB: dto.countB,
       myChoice: dto.myChoice,
+      expiredAt: dto.expiredAt != null ? DateTime.parse(dto.expiredAt!) : null,
     );
   }
 

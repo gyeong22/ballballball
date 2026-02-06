@@ -27,6 +27,15 @@ class BalanceGameDataSourceImpl implements BalanceGameDataSource {
   }
 
   @override
+  Future<BalanceGameListResponseDto> fetchAllGames() async {
+    // 백엔드 전체 목록 API 준비 전까지 /active 사용
+    final response = await _dio.get('/api/v1/balance-games/active');
+
+    final data = response.data['data'] as Map<String, dynamic>;
+    return BalanceGameListResponseDto.fromJson(data);
+  }
+
+  @override
   Future<BalanceVoteResponseDto> vote({
     required int postId,
     required String choice,

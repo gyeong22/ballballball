@@ -1,5 +1,4 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../community/data/data_source/community_data_source.dart';
 import '../../../community/data/mapper/community_post_mapper.dart';
 import '../../../community/domain/entity/community_post_entity.dart';
 import '../../../../core/providers/dio_provider.dart';
@@ -71,7 +70,8 @@ class PopularPostsNotifier extends _$PopularPostsNotifier {
 
       // 최근 게시글 30개 가져오기
       final response = await dataSource.fetchPosts(size: 30);
-      final posts = CommunityPostMapper.toEntityList(response);
+      final postListEntity = CommunityPostMapper.toListEntity(response);
+      final posts = postListEntity.posts;
 
       if (posts.isEmpty) {
         state = const PopularPostsEmpty();

@@ -7,7 +7,7 @@ part of 'popular_posts_provider.dart';
 // **************************************************************************
 
 String _$popularPostsNotifierHash() =>
-    r'61fd152543ccc807db9acd2e7bf501435eb519d8';
+    r'36bb1f86f2f4372383c544505604649c10c459db';
 
 /// 홈 화면 인기 게시글 Provider
 ///

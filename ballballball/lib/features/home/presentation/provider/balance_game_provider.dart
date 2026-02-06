@@ -106,7 +106,7 @@ class BalanceGameListNotifier extends _$BalanceGameListNotifier {
 
     try {
       final dataSource = ref.read(balanceGameDataSourceProvider);
-      final response = await dataSource.fetchActiveGames();
+      final response = await dataSource.fetchAllGames();
       final games = BalanceGameMapper.toEntityList(response.games);
 
       if (games.isEmpty) {
@@ -140,7 +140,7 @@ class BalanceGameDetailNotifier extends _$BalanceGameDetailNotifier {
 
     try {
       final dataSource = ref.read(balanceGameDataSourceProvider);
-      final response = await dataSource.fetchActiveGames();
+      final response = await dataSource.fetchAllGames();
       final games = BalanceGameMapper.toEntityList(response.games);
 
       final game = games.firstWhere(

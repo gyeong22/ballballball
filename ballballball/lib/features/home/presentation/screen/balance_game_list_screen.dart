@@ -39,24 +39,32 @@ class BalanceGameListScreen extends ConsumerWidget {
             color: AppColorStyles.primary100,
           ),
         ),
-        loaded: (games) => RefreshIndicator(
-          onRefresh: () async {
-            await ref.read(balanceGameListNotifierProvider.notifier).refresh();
-          },
-          color: AppColorStyles.primary100,
-          child: ListView.separated(
-            padding: const EdgeInsets.all(20),
-            itemCount: games.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 16),
-            itemBuilder: (context, index) {
-              final game = games[index];
-              return _BalanceGameListItem(
-                game: game,
-                onTap: () => _onGameTap(context, game),
-              );
+        loaded: (games) {
+          // 활성 게임이 위, 만료 게임이 아래
+          final sortedGames = List<BalanceGameEntity>.from(games)
+            ..sort((a, b) {
+              if (a.isExpired == b.isExpired) return 0;
+              return a.isExpired ? 1 : -1;
+            });
+          return RefreshIndicator(
+            onRefresh: () async {
+              await ref.read(balanceGameListNotifierProvider.notifier).refresh();
             },
-          ),
-        ),
+            color: AppColorStyles.primary100,
+            child: ListView.separated(
+              padding: const EdgeInsets.all(20),
+              itemCount: sortedGames.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 16),
+              itemBuilder: (context, index) {
+                final game = sortedGames[index];
+                return _BalanceGameListItem(
+                  game: game,
+                  onTap: () => _onGameTap(context, game),
+                );
+              },
+            ),
+          );
+        },
         error: (message) => _buildErrorWidget(context, ref, message),
         empty: () => _buildEmptyWidget(),
       ),
@@ -146,96 +154,140 @@ class _BalanceGameListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final expired = game.isExpired;
+
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColorStyles.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: AppColorStyles.black.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 질문
-            Text(
-              game.question,
-              style: PretendardTextStyle.semiBold(
-                fontSize: 16,
-                color: AppColorStyles.black,
-                height: 1.4,
+      child: Opacity(
+        opacity: expired ? 0.6 : 1.0,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColorStyles.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: AppColorStyles.black.withValues(alpha: 0.08),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 12),
-            // 선택지
-            Row(
-              children: [
-                Expanded(
-                  child: _OptionChip(
-                    label: 'A',
-                    text: game.optionA,
-                    color: AppColorStyles.primary100,
-                    isSelected: game.myChoice == 'A',
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'VS',
-                  style: PretendardTextStyle.bold(
-                    fontSize: 12,
-                    color: AppColorStyles.gray2,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _OptionChip(
-                    label: 'B',
-                    text: game.optionB,
-                    color: AppColorStyles.secondaryOrange100,
-                    isSelected: game.myChoice == 'B',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            // 투표 현황
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '총 ${game.totalVotes}명 참여',
-                  style: PretendardTextStyle.regular(
-                    fontSize: 12,
-                    color: AppColorStyles.gray2,
-                  ),
-                ),
-                if (game.hasVoted)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColorStyles.primary100.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 질문 + 만료 뱃지
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
                     child: Text(
-                      '투표완료',
-                      style: PretendardTextStyle.medium(
-                        fontSize: 11,
-                        color: AppColorStyles.primary100,
+                      game.question,
+                      style: PretendardTextStyle.semiBold(
+                        fontSize: 16,
+                        color: AppColorStyles.black,
+                        height: 1.4,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (expired) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColorStyles.gray2.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '만료',
+                        style: PretendardTextStyle.medium(
+                          fontSize: 11,
+                          color: AppColorStyles.gray1,
+                        ),
                       ),
                     ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 12),
+              // 선택지
+              Row(
+                children: [
+                  Expanded(
+                    child: _OptionChip(
+                      label: 'A',
+                      text: game.optionA,
+                      color: AppColorStyles.primary100,
+                      isSelected: game.myChoice == 'A',
+                    ),
                   ),
-              ],
-            ),
-          ],
+                  const SizedBox(width: 8),
+                  Text(
+                    'VS',
+                    style: PretendardTextStyle.bold(
+                      fontSize: 12,
+                      color: AppColorStyles.gray2,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _OptionChip(
+                      label: 'B',
+                      text: game.optionB,
+                      color: AppColorStyles.secondaryOrange100,
+                      isSelected: game.myChoice == 'B',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // 투표 현황
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '총 ${game.totalCount}명 참여',
+                    style: PretendardTextStyle.regular(
+                      fontSize: 12,
+                      color: AppColorStyles.gray2,
+                    ),
+                  ),
+                  if (expired)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColorStyles.gray2.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '결과 보기',
+                        style: PretendardTextStyle.medium(
+                          fontSize: 11,
+                          color: AppColorStyles.gray1,
+                        ),
+                      ),
+                    )
+                  else if (game.hasVoted)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColorStyles.primary100.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '투표완료',
+                        style: PretendardTextStyle.medium(
+                          fontSize: 11,
+                          color: AppColorStyles.primary100,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
