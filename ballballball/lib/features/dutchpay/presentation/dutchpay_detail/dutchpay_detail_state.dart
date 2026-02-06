@@ -18,6 +18,7 @@ class DutchpayDetailState with _$DutchpayDetailState {
     DutchpayRefundSummaryEntity? refundSummary,
     int? currentUserId,
     @Default({}) Map<int, String> nicknameCache,
+    @Default({}) Map<int, String> profileImageCache,
   }) = _DutchpayDetailState;
 
   /// 환불 실패 건 존재 여부
@@ -72,6 +73,11 @@ class DutchpayDetailState with _$DutchpayDetailState {
   String getNickname(int userId) {
     if (currentUserId != null && userId == currentUserId) return '나';
     return nicknameCache[userId] ?? '멤버 $userId';
+  }
+
+  /// 사용자 프로필 이미지 조회
+  String? getProfileImageUrl(int userId) {
+    return profileImageCache[userId];
   }
 
   /// 해당 유저가 현재 사용자인지

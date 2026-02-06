@@ -17,6 +17,7 @@ class DutchpayMemberListCard extends StatelessWidget {
   final ValueChanged<int> onTabChanged;
   final Future<void> Function() onRefresh;
   final String Function(int userId) nicknameResolver;
+  final String? Function(int userId) profileImageUrlResolver;
   final Widget? Function(DutchpayPaymentEntity payment, int amount) trailingBuilder;
 
   const DutchpayMemberListCard({
@@ -30,6 +31,7 @@ class DutchpayMemberListCard extends StatelessWidget {
     required this.onTabChanged,
     required this.onRefresh,
     required this.nicknameResolver,
+    required this.profileImageUrlResolver,
     required this.trailingBuilder,
   });
 
@@ -107,8 +109,10 @@ class DutchpayMemberListCard extends StatelessWidget {
                             orElse: () => const DutchpaySplitEntity(userId: 0, amount: 0),
                           );
                           final nickname = nicknameResolver(payment.userId);
+                          final profileImageUrl = profileImageUrlResolver(payment.userId);
                           return DutchpayPaymentTile(
                             nickname: nickname,
+                            profileImageUrl: profileImageUrl,
                             amount: '${_formatAmount(split.amount)}원',
                             dateLabel: payment.paymentStatus.isPaid && payment.paidAt != null
                                 ? _formatShortDate(payment.paidAt!)

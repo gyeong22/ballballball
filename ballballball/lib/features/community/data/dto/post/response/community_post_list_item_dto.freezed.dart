@@ -28,6 +28,7 @@ mixin _$CommunityPostListItemDto {
   CommunityUserDto get author => throw _privateConstructorUsedError;
   String? get thumbnailUrl => throw _privateConstructorUsedError;
   CommunityPostStatsDto get stats => throw _privateConstructorUsedError;
+  String? get myReaction => throw _privateConstructorUsedError;
   String get createdAt => throw _privateConstructorUsedError;
   String get updatedAt => throw _privateConstructorUsedError;
 
@@ -51,6 +52,7 @@ abstract class $CommunityPostListItemDtoCopyWith<$Res> {
       CommunityUserDto author,
       String? thumbnailUrl,
       CommunityPostStatsDto stats,
+      String? myReaction,
       String createdAt,
       String updatedAt});
 
@@ -80,6 +82,7 @@ class _$CommunityPostListItemDtoCopyWithImpl<$Res,
     Object? author = null,
     Object? thumbnailUrl = freezed,
     Object? stats = null,
+    Object? myReaction = freezed,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -112,6 +115,10 @@ class _$CommunityPostListItemDtoCopyWithImpl<$Res,
           ? _value.stats
           : stats // ignore: cast_nullable_to_non_nullable
               as CommunityPostStatsDto,
+      myReaction: freezed == myReaction
+          ? _value.myReaction
+          : myReaction // ignore: cast_nullable_to_non_nullable
+              as String?,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -165,6 +172,7 @@ abstract class _$$CommunityPostListItemDtoImplCopyWith<$Res>
       CommunityUserDto author,
       String? thumbnailUrl,
       CommunityPostStatsDto stats,
+      String? myReaction,
       String createdAt,
       String updatedAt});
 
@@ -196,6 +204,7 @@ class __$$CommunityPostListItemDtoImplCopyWithImpl<$Res>
     Object? author = null,
     Object? thumbnailUrl = freezed,
     Object? stats = null,
+    Object? myReaction = freezed,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -228,6 +237,10 @@ class __$$CommunityPostListItemDtoImplCopyWithImpl<$Res>
           ? _value.stats
           : stats // ignore: cast_nullable_to_non_nullable
               as CommunityPostStatsDto,
+      myReaction: freezed == myReaction
+          ? _value.myReaction
+          : myReaction // ignore: cast_nullable_to_non_nullable
+              as String?,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -251,6 +264,7 @@ class _$CommunityPostListItemDtoImpl implements _CommunityPostListItemDto {
       this.author = const CommunityUserDto(),
       this.thumbnailUrl,
       this.stats = const CommunityPostStatsDto(),
+      this.myReaction,
       this.createdAt = '',
       this.updatedAt = ''});
 
@@ -278,6 +292,8 @@ class _$CommunityPostListItemDtoImpl implements _CommunityPostListItemDto {
   @JsonKey()
   final CommunityPostStatsDto stats;
   @override
+  final String? myReaction;
+  @override
   @JsonKey()
   final String createdAt;
   @override
@@ -286,7 +302,7 @@ class _$CommunityPostListItemDtoImpl implements _CommunityPostListItemDto {
 
   @override
   String toString() {
-    return 'CommunityPostListItemDto(postId: $postId, category: $category, title: $title, preview: $preview, author: $author, thumbnailUrl: $thumbnailUrl, stats: $stats, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'CommunityPostListItemDto(postId: $postId, category: $category, title: $title, preview: $preview, author: $author, thumbnailUrl: $thumbnailUrl, stats: $stats, myReaction: $myReaction, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -303,6 +319,8 @@ class _$CommunityPostListItemDtoImpl implements _CommunityPostListItemDto {
             (identical(other.thumbnailUrl, thumbnailUrl) ||
                 other.thumbnailUrl == thumbnailUrl) &&
             (identical(other.stats, stats) || other.stats == stats) &&
+            (identical(other.myReaction, myReaction) ||
+                other.myReaction == myReaction) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -312,7 +330,7 @@ class _$CommunityPostListItemDtoImpl implements _CommunityPostListItemDto {
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, postId, category, title, preview,
-      author, thumbnailUrl, stats, createdAt, updatedAt);
+      author, thumbnailUrl, stats, myReaction, createdAt, updatedAt);
 
   @JsonKey(ignore: true)
   @override
@@ -338,6 +356,7 @@ abstract class _CommunityPostListItemDto implements CommunityPostListItemDto {
       final CommunityUserDto author,
       final String? thumbnailUrl,
       final CommunityPostStatsDto stats,
+      final String? myReaction,
       final String createdAt,
       final String updatedAt}) = _$CommunityPostListItemDtoImpl;
 
@@ -358,6 +377,8 @@ abstract class _CommunityPostListItemDto implements CommunityPostListItemDto {
   String? get thumbnailUrl;
   @override
   CommunityPostStatsDto get stats;
+  @override
+  String? get myReaction;
   @override
   String get createdAt;
   @override
