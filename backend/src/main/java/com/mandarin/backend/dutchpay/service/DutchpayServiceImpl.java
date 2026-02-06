@@ -15,6 +15,9 @@ import com.mandarin.backend.dutchpay.entity.DutchpayStatus;
 import com.mandarin.backend.dutchpay.repository.CompanionParticipantRepository;
 import com.mandarin.backend.dutchpay.repository.DutchpayPaymentRepository;
 import com.mandarin.backend.dutchpay.repository.DutchpayRepository;
+import com.mandarin.backend.notification.dto.NotificationEvent;
+import com.mandarin.backend.notification.entity.NotificationType;
+import com.mandarin.backend.notification.producer.NotificationProducer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,19 +39,22 @@ public class DutchpayServiceImpl implements DutchpayService {
     private final CompanionParticipantRepository companionParticipantRepository;
 
     private final ChatMessageService chatMessageService;
+    private final NotificationProducer notificationProducer;
 
     public DutchpayServiceImpl(
             DutchpayRepository dutchpayRepository,
             DutchpayPaymentRepository paymentRepository,
             TossPaymentsClient tossPaymentsClient,
             CompanionParticipantRepository companionParticipantRepository,
-            ChatMessageService chatMessageService) {
+            ChatMessageService chatMessageService,
+            NotificationProducer notificationProducer) {
         this.dutchpayRepository = dutchpayRepository;
         this.paymentRepository = paymentRepository;
         this.tossPaymentsClient = tossPaymentsClient;
         this.companionParticipantRepository = companionParticipantRepository;
 
         this.chatMessageService = chatMessageService;
+        this.notificationProducer = notificationProducer;
     }
     @Transactional
     @Override
@@ -208,8 +214,19 @@ public class DutchpayServiceImpl implements DutchpayService {
 
         paymentRepository.saveAll(payments);
 
-        // 알림 보내기
+        // 알림 보내기 - 채팅 메시지 + 알림 목록에도 저장
         chatMessageService.save(companionId, userId, "새로운 더치페이가 생성되었습니다. 지금 바로 확인하세요!");
+
+        for (DutchpayCreateRequest.PaymentTarget p : request.getPayments()) {
+            if (p.getUserId().equals(userId)) continue; // 생성자 본인 제외
+            notificationProducer.send(new NotificationEvent(
+                    p.getUserId(),
+                    userId,
+                    NotificationType.DUTCHPAY,
+                    saved.getId(),
+                    "새로운 더치페이가 생성되었습니다. 지금 바로 확인하세요!"
+            ));
+        }
 
         // 4) Response 만들기
         return DutchpayCreateResponse.builder()
@@ -245,6 +262,22 @@ public class DutchpayServiceImpl implements DutchpayService {
                 : "정산이 완료되지 않은 더치페이가 있습니다. 확인해보세요!";
 
         ChatMessage chatMessage = chatMessageService.save(companionId, userId, content);
+
+        // 미결제 참여자들에게 알림 발송
+        List<DutchpayPayment> unpaidPayments = paymentRepository.findByDutchpayId(dutchpayId).stream()
+                .filter(p -> !p.getStatus().isAlreadyPaid())
+                .filter(p -> !p.getUserId().equals(userId))
+                .toList();
+
+        for (DutchpayPayment p : unpaidPayments) {
+            notificationProducer.send(new NotificationEvent(
+                    p.getUserId(),
+                    userId,
+                    NotificationType.DUTCHPAY,
+                    dutchpayId,
+                    content
+            ));
+        }
 
         // return 만들기
         return DutchpayNotiResponse.builder()

@@ -20,7 +20,7 @@ public class BaseballAiServiceImpl implements BaseballAiService {
     @Override
     public String answer(String question) {
         if (question == null || question.isBlank()) {
-            return "질문을 조금만 더 자세히 적어줄래?";
+            return "질문을 조금 더 자세하게 적어줄래?";
         }
 
         List<ChatMessageDto> messages =
@@ -31,11 +31,11 @@ public class BaseballAiServiceImpl implements BaseballAiService {
             answer = llmService.chat(messages);
         } catch (Exception e) {
             log.warn("[BASEBALL-AI] LLM call failed", e);
-            return "지금은 답변을 준비하지 못했어. 잠시 후 다시 물어봐!";
+            return "지금은 답변을 준비하지 못했어. 잠시 후 다시 물어줘.";
         }
 
         if (answer == null || answer.isBlank()) {
-            return "이 질문에 대해서는 아직 정확한 정보를 찾지 못했어.";
+            return "이 질문에 대한 정확한 답을 찾지 못했어.";
         }
 
         return answer.trim();
@@ -49,7 +49,7 @@ public class BaseballAiServiceImpl implements BaseballAiService {
             return answer(question);
         }
         if (question == null || question.isBlank()) {
-            return "Please ask a clear question so I can help.";
+            return "질문을 조금 더 자세하게 적어줄래?";
         }
 
         List<ChatMessageDto> messages =
@@ -60,11 +60,32 @@ public class BaseballAiServiceImpl implements BaseballAiService {
             answer = llmService.chat(messages);
         } catch (Exception e) {
             log.warn("[BASEBALL-AI] LLM call failed", e);
-            return "I'm having trouble responding right now. Please try again shortly.";
+            return "지금은 답변을 준비하지 못했어. 잠시 후 다시 물어줘.";
         }
 
         if (answer == null || answer.isBlank()) {
-            return "I couldn't find a solid answer to that question.";
+            return "이 질문에 대한 정확한 답을 찾지 못했어.";
+        }
+
+        return answer.trim();
+    }
+
+    @Override
+    public String answerWithHistory(List<ChatMessageDto> history, String botNickname) {
+        String developerPromptOverride = ChatbotProfile.developerPromptOverrideFor(botNickname);
+
+        List<ChatMessageDto> messages = BaseballPromptFactory.buildWithHistory(history, developerPromptOverride);
+
+        String answer;
+        try {
+            answer = llmService.chat(messages);
+        } catch (Exception e) {
+            log.warn("[BASEBALL-AI] LLM call failed", e);
+            return "지금은 답변을 준비하지 못했어. 잠시 후 다시 물어줘.";
+        }
+
+        if (answer == null || answer.isBlank()) {
+            return "이 질문에 대한 정확한 답을 찾지 못했어.";
         }
 
         return answer.trim();
