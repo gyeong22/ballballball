@@ -49,7 +49,7 @@ class CommunityPostMapper {
       viewCount: dto.stats.viewCount,
       commentCount: dto.stats.commentCount,
       likeCount: dto.stats.likeCount,
-      myReaction: null,
+      myReaction: dto.myReaction,
       status: 'ACTIVE',
       createdAt: _parseDate(dto.createdAt),
       updatedAt: _parseDate(

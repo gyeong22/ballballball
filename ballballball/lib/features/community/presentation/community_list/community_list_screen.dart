@@ -25,9 +25,7 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
   void initState() {
     super.initState();
     _scrollController = ScrollController()..addListener(_onScroll);
-    Future.microtask(() {
-      ref.read(communityListNotifierProvider.notifier).loadPosts();
-    });
+    // Provider의 build()에서 자동으로 로드하므로 여기서 호출하지 않음
   }
 
   @override

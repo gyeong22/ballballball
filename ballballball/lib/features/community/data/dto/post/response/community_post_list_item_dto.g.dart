@@ -24,6 +24,7 @@ _$CommunityPostListItemDtoImpl _$$CommunityPostListItemDtoImplFromJson(
           ? const CommunityPostStatsDto()
           : CommunityPostStatsDto.fromJson(
               json['stats'] as Map<String, dynamic>),
+      myReaction: json['myReaction'] as String?,
       createdAt: json['createdAt'] as String? ?? '',
       updatedAt: json['updatedAt'] as String? ?? '',
     );
@@ -38,6 +39,7 @@ Map<String, dynamic> _$$CommunityPostListItemDtoImplToJson(
       'author': instance.author,
       'thumbnailUrl': instance.thumbnailUrl,
       'stats': instance.stats,
+      'myReaction': instance.myReaction,
       'createdAt': instance.createdAt,
       'updatedAt': instance.updatedAt,
     };
