@@ -27,4 +27,7 @@ abstract interface class UserRepository {
     required String contentType,
     required String folder,
   });
+
+  /// 닉네임 사용 가능 여부 확인
+  Future<bool> checkNicknameAvailability(String nickname);
 }

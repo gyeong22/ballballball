@@ -17,6 +17,7 @@ import 'features/ticket/presentation/screen/ticket_list_screen.dart';
 import 'features/notification/presentation/provider/notification_list_provider.dart';
 import 'features/notification/presentation/screen/notification_list_screen.dart';
 import 'features/menu/presentation/menu/menu_screen.dart';
+import 'features/menu/presentation/profile/my_profile_screen.dart';
 import 'features/companion/presentation/detail/screen/companion_detail_screen.dart';
 import 'features/community/presentation/community_detail/community_detail_screen.dart';
 import 'features/home/presentation/screen/balance_game_detail_screen.dart';
@@ -278,7 +279,7 @@ class _MyAppState extends ConsumerState<MyApp> {
     CompanionListScreen(),
     TicketListScreen(),
     CommunityListScreen(),
-    MenuScreen(),
+    MyProfileScreen(),
   ];
 
   @override

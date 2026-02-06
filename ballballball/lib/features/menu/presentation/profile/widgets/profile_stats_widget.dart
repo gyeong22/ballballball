@@ -52,10 +52,14 @@ class _StatCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       decoration: BoxDecoration(
         color: AppColorStyles.white,
-        borderRadius: BorderRadius.circular(7),
-        border: const Border(
-          bottom: BorderSide(color: Color(0xFFD9D9D9), width: 1),
-        ),
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,8 +69,8 @@ class _StatCard extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'KBO Dia Gothic',
               fontWeight: FontWeight.w500,
-              fontSize: 15,
-              color: AppColorStyles.black,
+              fontSize: 12,
+              color: Color(0xFF7F7F7F),
             ),
           ),
           const SizedBox(height: 8),
@@ -75,8 +79,8 @@ class _StatCard extends StatelessWidget {
               value,
               style: const TextStyle(
                 fontFamily: 'KBO Dia Gothic',
-                fontWeight: FontWeight.w500,
-                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
                 color: AppColorStyles.black,
               ),
             ),

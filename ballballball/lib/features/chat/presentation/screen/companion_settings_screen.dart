@@ -5,7 +5,6 @@ import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../dutchpay/presentation/dutchpay_list/dutchpay_list_screen.dart';
 import '../../../menu/presentation/profile/user_profile_screen.dart';
-import '../../../menu/presentation/profile/my_profile_screen.dart';
 import '../../domain/entity/chat_room_entity.dart';
 import '../provider/chat_room_provider.dart';
 import 'join_requests_screen.dart';
@@ -221,12 +220,6 @@ class CompanionSettingsScreen extends ConsumerWidget {
     return GestureDetector(
       onTap: () {
         if (participant.id == currentUserId) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const MyProfileScreen(),
-            ),
-          );
           return;
         }
         Navigator.push(

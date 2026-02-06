@@ -5,8 +5,7 @@ import '../../../../core/theme/app_color_styles.dart';
 import '../menu/menu_provider.dart';
 import 'widgets/companion_history_widget.dart';
 import 'widgets/companion_temperature_widget.dart';
-import 'widgets/profile_description_widget.dart';
-import 'widgets/profile_header_widget.dart';
+import 'widgets/profile_card_with_edit_widget.dart';
 import 'widgets/profile_section_card.dart';
 import 'widgets/profile_stats_widget.dart';
 
@@ -29,7 +28,7 @@ class UserProfileScreen extends ConsumerWidget {
     final profileState = ref.watch(userProfileByIdProvider(userId));
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F3F3),
+      backgroundColor: AppColorStyles.white,
       appBar: AppBar(
         backgroundColor: AppColorStyles.white,
         elevation: 0,
@@ -54,35 +53,27 @@ class UserProfileScreen extends ConsumerWidget {
         data: (user) => SingleChildScrollView(
           child: Column(
             children: [
-              const SizedBox(height: 10),
-              // 프로필 정보 카드
-              ProfileSectionCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 헤더 (프로필 이미지 + 닉네임) - 이메일 표시 안함
-                    ProfileHeaderWidget(
-                      profileImageUrl: user.profileImageUrl,
-                      nickname: user.displayNickname,
-                      showEmail: false,
-                    ),
-                    const SizedBox(height: 16),
-                    // 본인설명
-                    ProfileDescriptionWidget(
-                      description: user.comment,
-                    ),
-                    // 프로필 수정 버튼 없음
-                  ],
+              const SizedBox(height: 16),
+              // 프로필 카드 (프로필 이미지 + 닉네임 + 자기소개) - 이메일, 수정버튼 표시 안함
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: ProfileCardWithEditWidget(
+                  profileImageUrl: user.profileImageUrl,
+                  nickname: user.displayNickname,
+                  email: null, // 남이 보는 프로필에서는 이메일 숨김
+                  description: user.comment,
+                  onEdit: null, // 남이 보는 프로필에서는 수정 불가
+                  showDescriptionPlaceholder: true, // 자기소개 없을 때 플레이스홀더 표시
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 16),
               // 동행온도
               ProfileSectionCard(
                 child: CompanionTemperatureWidget(
                   temperature: user.displayTemperature,
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 16),
               // MY TEAM | 내 직관기록
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -91,15 +82,14 @@ class UserProfileScreen extends ConsumerWidget {
                   gameCount: user.gameCount ?? 0,
                 ),
               ),
-              const SizedBox(height: 10),
-              // 동행기록
+              const SizedBox(height: 16),
+              // 동행기록 (개수만 표시)
               ProfileSectionCard(
                 child: CompanionHistoryWidget(
                   totalCount: user.companionCount ?? 0,
-                  items: const [],
-                  onTap: () {
-                    // TODO: 동행기록 전체보기
-                  },
+                  items: const [], // 남이 보는 프로필에서는 목록 표시 안함
+                  onTap: null,
+                  hideEmptyMessage: true, // 빈 메시지 숨김
                 ),
               ),
               const SizedBox(height: 100),

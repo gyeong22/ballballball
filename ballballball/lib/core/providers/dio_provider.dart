@@ -11,7 +11,7 @@ part 'dio_provider.g.dart';
 Dio dio(DioRef ref) {
   final dio = Dio(
     BaseOptions(
-      // baseUrl:  'http://10.0.2.2:8080',
+      baseUrl:  'http://10.0.2.2:8080',
       // baseUrl: 'https://i14c107.p.ssafy.io',
       baseUrl: 'http://192.168.185.188:8080',
 

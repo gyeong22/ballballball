@@ -14,7 +14,7 @@ abstract interface class UserDataSource {
   Future<ApiResponseDto<UserDto>> fetchUserProfile(int userId);
 
   /// 프로필 수정
-  /// PATCH /api/v1/users/me-edit
+  /// PATCH /api/v1/users/me
   Future<ApiResponseDto<ProfileEditResponseDto>> editProfile({
     String? nickname,
     String? comment,
@@ -32,4 +32,8 @@ abstract interface class UserDataSource {
     required String contentType,
     required String folder,
   });
+
+  /// 닉네임 사용 가능 여부 확인
+  /// GET /api/v1/users/check-nickname
+  Future<bool> fetchNicknameAvailability(String nickname);
 }

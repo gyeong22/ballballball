@@ -2,6 +2,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod/riverpod.dart';
 
+import '../providers/dio_provider.dart';
 import '../services/fcm_service.dart';
 import 'auth_state.dart';
 import 'auth_storage.dart';
@@ -40,6 +41,20 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
         refreshToken: refreshToken,
       ).withParsedUserId(),
     );
+  }
+
+  /// 로그아웃 (API 호출 + 토큰 삭제)
+  Future<void> logout() async {
+    // 백엔드 로그아웃 API 호출
+    try {
+      final dio = ref.read(dioProvider);
+      await dio.post('/api/v1/logout');
+    } catch (_) {
+      // API 호출 실패해도 로컬 토큰은 삭제
+    }
+
+    // 로컬 토큰 삭제
+    await clear();
   }
 
   Future<void> clear() async {

@@ -44,7 +44,7 @@ class UserDataSourceImpl implements UserDataSource {
     );
     return ApiResponseDto.fromJson(
       response.data as Map<String, dynamic>,
-      (data) => ProfileEditResponseDto.fromJson(data as Map<String, dynamic>),
+      (data) => ProfileEditResponseDto.fromJson(data as Map<String, dynamic>? ?? {}),
     );
   }
 
@@ -78,5 +78,18 @@ class UserDataSourceImpl implements UserDataSource {
       response.data as Map<String, dynamic>,
       (data) => PresignedUrlResponseDto.fromJson(data as Map<String, dynamic>),
     );
+  }
+
+  @override
+  Future<bool> fetchNicknameAvailability(String nickname) async {
+    final response = await _dio.get(
+      '/api/v1/users/check-nickname',
+      queryParameters: {'nickname': nickname},
+    );
+    final data = response.data as Map<String, dynamic>;
+    final payload = data['data'];
+    if (payload is bool) return payload;
+    if (payload is Map<String, dynamic>) return payload['available'] as bool? ?? false;
+    return false;
   }
 }
