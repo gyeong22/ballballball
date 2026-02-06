@@ -7,12 +7,16 @@ class CompanionHistoryWidget extends StatelessWidget {
   final int totalCount;
   final List<CompanionHistoryItem> items;
   final VoidCallback? onTap;
+  final bool showError;
+  final bool hideEmptyMessage;
 
   const CompanionHistoryWidget({
     super.key,
     required this.totalCount,
     required this.items,
     this.onTap,
+    this.showError = false,
+    this.hideEmptyMessage = false,
   });
 
   @override
@@ -49,17 +53,49 @@ class CompanionHistoryWidget extends StatelessWidget {
                   ),
                 ],
               ),
-              const Icon(
-                Icons.chevron_right,
-                color: Color(0xFF7F7F7F),
-                size: 20,
-              ),
+              if (onTap != null)
+                const Icon(
+                  Icons.chevron_right,
+                  color: Color(0xFF7F7F7F),
+                  size: 20,
+                ),
             ],
           ),
         ),
         const SizedBox(height: 8),
         // 아이템 리스트
-        ...items.map((item) => _HistoryItem(item: item)),
+        if (showError)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Center(
+              child: Text(
+                '동행 기록을 가져오지 못했습니다.',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                  color: Color(0xFF7F7F7F),
+                ),
+              ),
+            ),
+          )
+        else if (items.isEmpty && !hideEmptyMessage)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Center(
+              child: Text(
+                '동행 기록이 존재하지 않습니다.',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                  color: Color(0xFF7F7F7F),
+                ),
+              ),
+            ),
+          )
+        else if (items.isNotEmpty)
+          ...items.map((item) => _HistoryItem(item: item)),
       ],
     );
   }
@@ -75,7 +111,7 @@ class _HistoryItem extends StatelessWidget {
     return InkWell(
       onTap: item.onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [

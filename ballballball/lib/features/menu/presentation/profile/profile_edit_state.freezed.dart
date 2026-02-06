@@ -22,6 +22,8 @@ mixin _$ProfileEditState {
   String? get localImagePath => throw _privateConstructorUsedError;
   bool get isUploadingImage => throw _privateConstructorUsedError;
   bool get isSaving => throw _privateConstructorUsedError;
+  bool get isCheckingNickname => throw _privateConstructorUsedError;
+  bool get isNicknameChecked => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
   bool get saveSuccess => throw _privateConstructorUsedError;
 
@@ -43,6 +45,8 @@ abstract class $ProfileEditStateCopyWith<$Res> {
       String? localImagePath,
       bool isUploadingImage,
       bool isSaving,
+      bool isCheckingNickname,
+      bool isNicknameChecked,
       String? errorMessage,
       bool saveSuccess});
 }
@@ -66,6 +70,8 @@ class _$ProfileEditStateCopyWithImpl<$Res, $Val extends ProfileEditState>
     Object? localImagePath = freezed,
     Object? isUploadingImage = null,
     Object? isSaving = null,
+    Object? isCheckingNickname = null,
+    Object? isNicknameChecked = null,
     Object? errorMessage = freezed,
     Object? saveSuccess = null,
   }) {
@@ -94,6 +100,14 @@ class _$ProfileEditStateCopyWithImpl<$Res, $Val extends ProfileEditState>
           ? _value.isSaving
           : isSaving // ignore: cast_nullable_to_non_nullable
               as bool,
+      isCheckingNickname: null == isCheckingNickname
+          ? _value.isCheckingNickname
+          : isCheckingNickname // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isNicknameChecked: null == isNicknameChecked
+          ? _value.isNicknameChecked
+          : isNicknameChecked // ignore: cast_nullable_to_non_nullable
+              as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -121,6 +135,8 @@ abstract class _$$ProfileEditStateImplCopyWith<$Res>
       String? localImagePath,
       bool isUploadingImage,
       bool isSaving,
+      bool isCheckingNickname,
+      bool isNicknameChecked,
       String? errorMessage,
       bool saveSuccess});
 }
@@ -142,6 +158,8 @@ class __$$ProfileEditStateImplCopyWithImpl<$Res>
     Object? localImagePath = freezed,
     Object? isUploadingImage = null,
     Object? isSaving = null,
+    Object? isCheckingNickname = null,
+    Object? isNicknameChecked = null,
     Object? errorMessage = freezed,
     Object? saveSuccess = null,
   }) {
@@ -170,6 +188,14 @@ class __$$ProfileEditStateImplCopyWithImpl<$Res>
           ? _value.isSaving
           : isSaving // ignore: cast_nullable_to_non_nullable
               as bool,
+      isCheckingNickname: null == isCheckingNickname
+          ? _value.isCheckingNickname
+          : isCheckingNickname // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isNicknameChecked: null == isNicknameChecked
+          ? _value.isNicknameChecked
+          : isNicknameChecked // ignore: cast_nullable_to_non_nullable
+              as bool,
       errorMessage: freezed == errorMessage
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -192,6 +218,8 @@ class _$ProfileEditStateImpl implements _ProfileEditState {
       this.localImagePath,
       this.isUploadingImage = false,
       this.isSaving = false,
+      this.isCheckingNickname = false,
+      this.isNicknameChecked = false,
       this.errorMessage,
       this.saveSuccess = false});
 
@@ -212,6 +240,12 @@ class _$ProfileEditStateImpl implements _ProfileEditState {
   @JsonKey()
   final bool isSaving;
   @override
+  @JsonKey()
+  final bool isCheckingNickname;
+  @override
+  @JsonKey()
+  final bool isNicknameChecked;
+  @override
   final String? errorMessage;
   @override
   @JsonKey()
@@ -219,7 +253,7 @@ class _$ProfileEditStateImpl implements _ProfileEditState {
 
   @override
   String toString() {
-    return 'ProfileEditState(nickname: $nickname, comment: $comment, profileImageUrl: $profileImageUrl, localImagePath: $localImagePath, isUploadingImage: $isUploadingImage, isSaving: $isSaving, errorMessage: $errorMessage, saveSuccess: $saveSuccess)';
+    return 'ProfileEditState(nickname: $nickname, comment: $comment, profileImageUrl: $profileImageUrl, localImagePath: $localImagePath, isUploadingImage: $isUploadingImage, isSaving: $isSaving, isCheckingNickname: $isCheckingNickname, isNicknameChecked: $isNicknameChecked, errorMessage: $errorMessage, saveSuccess: $saveSuccess)';
   }
 
   @override
@@ -238,6 +272,10 @@ class _$ProfileEditStateImpl implements _ProfileEditState {
                 other.isUploadingImage == isUploadingImage) &&
             (identical(other.isSaving, isSaving) ||
                 other.isSaving == isSaving) &&
+            (identical(other.isCheckingNickname, isCheckingNickname) ||
+                other.isCheckingNickname == isCheckingNickname) &&
+            (identical(other.isNicknameChecked, isNicknameChecked) ||
+                other.isNicknameChecked == isNicknameChecked) &&
             (identical(other.errorMessage, errorMessage) ||
                 other.errorMessage == errorMessage) &&
             (identical(other.saveSuccess, saveSuccess) ||
@@ -253,6 +291,8 @@ class _$ProfileEditStateImpl implements _ProfileEditState {
       localImagePath,
       isUploadingImage,
       isSaving,
+      isCheckingNickname,
+      isNicknameChecked,
       errorMessage,
       saveSuccess);
 
@@ -272,6 +312,8 @@ abstract class _ProfileEditState implements ProfileEditState {
       final String? localImagePath,
       final bool isUploadingImage,
       final bool isSaving,
+      final bool isCheckingNickname,
+      final bool isNicknameChecked,
       final String? errorMessage,
       final bool saveSuccess}) = _$ProfileEditStateImpl;
 
@@ -287,6 +329,10 @@ abstract class _ProfileEditState implements ProfileEditState {
   bool get isUploadingImage;
   @override
   bool get isSaving;
+  @override
+  bool get isCheckingNickname;
+  @override
+  bool get isNicknameChecked;
   @override
   String? get errorMessage;
   @override
