@@ -109,4 +109,10 @@ public class User {
         this.phoneVerifiedAt = OffsetDateTime.now();
     }
 
+    public void updateCompanionTemperature(BigDecimal delta) {
+        BigDecimal newTemp = this.companionTemperature.add(delta);
+        newTemp = newTemp.max(BigDecimal.ZERO).min(new BigDecimal("99.0"));
+        this.companionTemperature = newTemp;
+    }
+
 }
