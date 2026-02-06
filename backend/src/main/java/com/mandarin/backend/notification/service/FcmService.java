@@ -39,7 +39,7 @@ public class FcmService {
         try {
             String response = FirebaseMessaging.getInstance().send(message);
             log.info("FCM sent: userId={}, response={}", event.getReceiverId(), response);
-        } catch (FirebaseMessagingException e) {
+        } catch (Exception e) {
             log.error("FCM send failed: userId={}", event.getReceiverId(), e);
         }
     }

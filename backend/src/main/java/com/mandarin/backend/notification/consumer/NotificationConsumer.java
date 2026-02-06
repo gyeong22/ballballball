@@ -22,11 +22,16 @@ public class NotificationConsumer {
     public void consume(NotificationEvent event) {
         log.info("Notification event received: type={}, receiver={}", event.getType(), event.getReceiverId());
 
-        // 1. DB 저장
-        notificationService.save(event);
+        try {
+            // 1. DB 저장
+            notificationService.save(event);
 
-        // 2. FCM 푸시 전송
-        fcmService.send(event);
+            // 2. FCM 푸시 전송
+            fcmService.send(event);
+        } catch (Exception e) {
+            // 예외를 밖으로 던지면 Spring Kafka가 재시도하여 중복 알림이 발생하므로 여기서 처리
+            log.error("Notification processing failed: type={}, receiver={}", event.getType(), event.getReceiverId(), e);
+        }
     }
 
 }
