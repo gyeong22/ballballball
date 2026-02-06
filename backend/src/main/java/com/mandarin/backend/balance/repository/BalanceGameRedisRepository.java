@@ -4,6 +4,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Set;
 
@@ -23,12 +24,13 @@ public class BalanceGameRedisRepository {
         this.redisTemplate = redisTemplate;
     }
 
-    public void saveGame(Long postId, String question, String optionA, String optionB) {
+    public void saveGame(Long postId, String question, String optionA, String optionB, OffsetDateTime expiredAt) {
         String key = KEY_GAME + postId;
         Map<String, String> fields = Map.of(
                 "question", question,
                 "optionA", optionA,
-                "optionB", optionB
+                "optionB", optionB,
+                "expiredAt", expiredAt.toString()
         );
         redisTemplate.opsForHash().putAll(key, fields);
         redisTemplate.expire(key, DEFAULT_TTL);
