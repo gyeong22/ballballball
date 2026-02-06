@@ -234,4 +234,24 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
   void clearRefundSummary() {
     state = state.copyWith(refundSummary: null);
   }
+
+  /// 결제 알림 전송
+  Future<bool> sendNotification({String? message}) async {
+    final detail = state.detail;
+    if (detail == null) return false;
+
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    try {
+      await ref.read(dutchpayRepositoryProvider).sendNotification(
+            dutchpayId: detail.dutchpayId,
+            message: message,
+          );
+
+      state = state.copyWith(isLoading: false);
+      return true;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      return false;
+    }
+  }
 }

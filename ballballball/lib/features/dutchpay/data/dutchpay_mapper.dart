@@ -1,12 +1,14 @@
 import '../domain/entity/dutchpay_cancel_entity.dart';
 import '../domain/entity/dutchpay_create_entity.dart';
 import '../domain/entity/dutchpay_detail_entity.dart';
+import '../domain/entity/dutchpay_notification_entity.dart';
 import '../domain/entity/dutchpay_payment_entity.dart';
 import '../domain/entity/dutchpay_summary_entity.dart';
 import 'dto/response/cancel/dutchpay_cancel_response_dto.dart';
 import 'dto/response/confirm/dutchpay_confirm_response_dto.dart';
 import 'dto/response/create/dutchpay_create_response_dto.dart';
 import 'dto/response/detail/dutchpay_detail_response_dto.dart';
+import 'dto/response/notification/dutchpay_notification_response_dto.dart';
 import 'dto/response/prepare/dutchpay_prepare_response_dto.dart';
 import 'dto/response/summary/dutchpay_summary_response_dto.dart';
 
@@ -129,6 +131,18 @@ class DutchpayMapper {
       targetCount: dto.targetCount,
       canceledCount: dto.canceledCount,
       failedCount: dto.failedCount,
+    );
+  }
+
+  /// 알림 전송 응답 → Entity
+  static DutchpayNotificationEntity toNotificationEntity(
+    DutchpayNotificationResponseDto dto,
+  ) {
+    return DutchpayNotificationEntity(
+      chatMessageId: dto.chatMessageId,
+      companionId: dto.companionId,
+      content: dto.content,
+      sentAt: dto.sentAt,
     );
   }
 }

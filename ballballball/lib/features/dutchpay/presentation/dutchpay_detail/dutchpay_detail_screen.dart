@@ -1,11 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../shared/widgets/app_bar/custom_app_bar.dart';
-import '../../../chat/presentation/provider/chat_room_provider.dart';
 import '../../domain/entity/dutchpay_detail_entity.dart';
 import '../../domain/entity/dutchpay_status.dart';
 import '../../widgets/dutchpay_back_button.dart';
@@ -35,8 +32,6 @@ class DutchpayDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
-  Timer? _refreshTimer;
-
   @override
   void initState() {
     super.initState();
@@ -49,57 +44,13 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
       notifier.initFromAmountInput(members: widget.membersFromInput!);
     } else if (widget.dutchpayId != null) {
       notifier.loadDetail(widget.dutchpayId!, companionId: widget.companionId);
-      _startAutoRefresh();
     }
-  }
-
-  void _startAutoRefresh() {
-    _refreshTimer?.cancel();
-    _refreshTimer = Timer.periodic(const Duration(seconds: 3), (_) {
-      if (widget.dutchpayId != null && mounted) {
-        final state = ref.read(dutchpayDetailNotifierProvider);
-        final status = state.detail?.dutchpayStatus;
-        if (status == null || status == DutchpayStatus.proceeding) {
-          ref.read(dutchpayDetailNotifierProvider.notifier).loadDetail(
-                widget.dutchpayId!,
-                companionId: widget.companionId,
-              );
-        }
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _refreshTimer?.cancel();
-    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(dutchpayDetailNotifierProvider);
     final detail = state.detail;
-
-    // 채팅방 로드 시 닉네임 캐시 업데이트
-    final companionId = widget.companionId ?? detail?.companionId;
-    if (companionId != null) {
-      final chatRoomState = ref.watch(chatRoomNotifierProvider(companionId));
-      chatRoomState.maybeWhen(
-        loaded: (room, messages, isLoading) {
-          final nicknames = <int, String>{};
-          for (final p in room.participants) {
-            final id = int.tryParse(p.id);
-            if (id != null) nicknames[id] = p.nickname;
-          }
-          if (nicknames.isNotEmpty) {
-            Future.microtask(() {
-              ref.read(dutchpayDetailNotifierProvider.notifier).updateNicknameCache(nicknames);
-            });
-          }
-        },
-        orElse: () {},
-      );
-    }
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
@@ -202,7 +153,26 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
     if (state.isCurrentUser(payment.userId)) {
       return DutchpayPayButton(onPressed: () => _handlePayment(detail.dutchpayId, amount));
     }
-    return DutchpayNotifyButton(onPressed: () {});
+    return DutchpayNotifyButton(onPressed: () => _handleNotification());
+  }
+
+  Future<void> _handleNotification() async {
+    final success = await ref
+        .read(dutchpayDetailNotifierProvider.notifier)
+        .sendNotification();
+
+    if (!mounted) return;
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('알림을 전송했습니다.')),
+      );
+    } else {
+      final state = ref.read(dutchpayDetailNotifierProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('알림 전송 실패: ${state.errorMessage ?? "알 수 없는 오류"}')),
+      );
+    }
   }
 
   Future<void> _handlePayment(int dutchpayId, int amount) async {

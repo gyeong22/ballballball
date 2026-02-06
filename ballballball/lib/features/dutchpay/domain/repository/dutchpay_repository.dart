@@ -1,6 +1,7 @@
 import '../entity/dutchpay_cancel_entity.dart';
 import '../entity/dutchpay_create_entity.dart';
 import '../entity/dutchpay_detail_entity.dart';
+import '../entity/dutchpay_notification_entity.dart';
 import '../entity/dutchpay_payment_entity.dart';
 import '../entity/dutchpay_summary_entity.dart';
 
@@ -45,5 +46,11 @@ abstract interface class DutchpayRepository {
   Future<DutchpayRefundSummaryEntity> retryRefund({
     required int dutchpayId,
     required String cancelReason,
+  });
+
+  /// 결제 알림 전송
+  Future<DutchpayNotificationEntity> sendNotification({
+    required int dutchpayId,
+    String? message,
   });
 }
