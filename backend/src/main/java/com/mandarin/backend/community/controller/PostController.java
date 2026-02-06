@@ -35,9 +35,11 @@ public class PostController {
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) Long cursor,
             @RequestParam(defaultValue = "30") int size,
-            @RequestParam(defaultValue = "LATEST") String sort
+            @RequestParam(defaultValue = "LATEST") String sort,
+            @AuthenticationPrincipal UserPrincipal principal
     ) {
-        return ApiResponse.success(postService.listPosts(categoryId, cursor, size, sort));
+        Long viewerId = principal != null ? principal.getUserId() : null;
+        return ApiResponse.success(postService.listPosts(categoryId, cursor, size, sort, viewerId));
     }
 
     @GetMapping("/{postId}")

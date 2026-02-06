@@ -84,7 +84,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional(readOnly = true)
-    public PostListResponse listPosts(Long categoryId, Long cursor, int size, String sort) {
+    public PostListResponse listPosts(Long categoryId, Long cursor, int size, String sort, Long viewerId) {
         if (sort != null && !SORT_LATEST.equalsIgnoreCase(sort)) {
             throw new IllegalArgumentException("UNSUPPORTED_SORT");
         }
@@ -113,6 +113,13 @@ public class PostServiceImpl implements PostService {
 
         Map<Long, AuthorSummaryResponse> authors = loadAuthors(authorIds);
         Map<Long, String> thumbnailMap = loadThumbnailMap(postIds);
+        Map<Long, ReactionType> reactionMap = new HashMap<>();
+        if (viewerId != null && !postIds.isEmpty()) {
+            List<PostReaction> reactions = postReactionRepository.findByPostIdInAndUserId(postIds, viewerId);
+            for (PostReaction reaction : reactions) {
+                reactionMap.put(reaction.getPostId(), reaction.getReactionType());
+            }
+        }
 
         List<PostListItemResponse> items = new ArrayList<>();
         for (Post post : posts) {
@@ -120,7 +127,8 @@ public class PostServiceImpl implements PostService {
             PostStatsResponse stats = statsForRead(post);
             String thumbnailUrl = thumbnailMap.get(post.getId());
             AuthorSummaryResponse author = authors.get(post.getAuthorId());
-            items.add(PostListItemResponse.of(post, preview, thumbnailUrl, author, stats));
+            ReactionType myReaction = reactionMap.get(post.getId());
+            items.add(PostListItemResponse.of(post, preview, thumbnailUrl, author, stats, myReaction));
         }
 
         Long nextCursor = posts.isEmpty() ? null : posts.get(posts.size() - 1).getId();
