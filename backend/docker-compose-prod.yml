@@ -51,7 +51,7 @@ services:
 
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
 
-      ML_SCORING_URL: ${ML_SCORING_URL}
+      ML_SCORING_URL: http://host.docker.internal:5000/score
 
     networks:
       - ball3-net
