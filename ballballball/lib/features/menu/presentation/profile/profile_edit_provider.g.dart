@@ -7,7 +7,7 @@ part of 'profile_edit_provider.dart';
 // **************************************************************************
 
 String _$profileEditNotifierHash() =>
-    r'58b11598100b5c1390bfb95988e3045c3e75d4fd';
+    r'2dc541010ff7a66ee7a50b0e40ca799e9558dc94';
 
 /// Copied from Dart SDK
 class _SystemHash {
