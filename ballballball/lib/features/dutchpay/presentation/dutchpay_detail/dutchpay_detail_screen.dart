@@ -52,34 +52,6 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
     final state = ref.watch(dutchpayDetailNotifierProvider);
     final detail = state.detail;
 
-    // 채팅방 로드 시 닉네임 및 프로필 이미지 캐시 업데이트
-    final companionId = widget.companionId ?? detail?.companionId;
-    if (companionId != null) {
-      final chatRoomState = ref.watch(chatRoomNotifierProvider(companionId));
-      chatRoomState.maybeWhen(
-        loaded: (room, messages, isLoading) {
-          final nicknames = <int, String>{};
-          final profileImages = <int, String>{};
-          for (final p in room.participants) {
-            final id = int.tryParse(p.id);
-            if (id != null) {
-              nicknames[id] = p.nickname;
-              if (p.profileImg.isNotEmpty) {
-                profileImages[id] = p.profileImg;
-              }
-            }
-          }
-          if (nicknames.isNotEmpty) {
-            Future.microtask(() {
-              ref.read(dutchpayDetailNotifierProvider.notifier).updateNicknameCache(nicknames);
-              ref.read(dutchpayDetailNotifierProvider.notifier).updateProfileImageCache(profileImages);
-            });
-          }
-        },
-        orElse: () {},
-      );
-    }
-
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: _buildAppBar(state),
@@ -182,7 +154,11 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
     if (state.isCurrentUser(payment.userId)) {
       return DutchpayPayButton(onPressed: () => _handlePayment(detail.dutchpayId, amount));
     }
-    return DutchpayNotifyButton(onPressed: () => _handleNotification());
+    // 더치페이 생성자만 알리기 가능
+    if (state.isCurrentUser(detail.createdBy)) {
+      return DutchpayNotifyButton(onPressed: () => _handleNotification());
+    }
+    return null;
   }
 
   Future<void> _handleNotification() async {
