@@ -69,8 +69,8 @@ class _StatCard extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'KBO Dia Gothic',
               fontWeight: FontWeight.w500,
-              fontSize: 15,
-              color: AppColorStyles.black,
+              fontSize: 12,
+              color: Color(0xFF7F7F7F),
             ),
           ),
           const SizedBox(height: 8),
@@ -79,8 +79,8 @@ class _StatCard extends StatelessWidget {
               value,
               style: const TextStyle(
                 fontFamily: 'KBO Dia Gothic',
-                fontWeight: FontWeight.w500,
-                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
                 color: AppColorStyles.black,
               ),
             ),
