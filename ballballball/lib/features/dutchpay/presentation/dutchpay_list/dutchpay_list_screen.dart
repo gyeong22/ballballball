@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,8 +27,6 @@ class DutchpayListScreen extends ConsumerStatefulWidget {
 }
 
 class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
-  Timer? _refreshTimer;
-
   @override
   void initState() {
     super.initState();
@@ -39,20 +35,6 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
 
   void _initializeList() {
     ref.read(dutchpayListNotifierProvider.notifier).loadDutchpays(companionId: widget.companionId);
-    _startAutoRefresh();
-  }
-
-  void _startAutoRefresh() {
-    _refreshTimer?.cancel();
-    _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      ref.read(dutchpayListNotifierProvider.notifier).loadDutchpays(companionId: widget.companionId);
-    });
-  }
-
-  @override
-  void dispose() {
-    _refreshTimer?.cancel();
-    super.dispose();
   }
 
   @override

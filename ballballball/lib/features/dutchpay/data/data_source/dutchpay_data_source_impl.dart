@@ -3,10 +3,12 @@ import 'package:dio/dio.dart';
 import '../dto/request/cancel/dutchpay_cancel_request_dto.dart';
 import '../dto/request/confirm/dutchpay_confirm_request_dto.dart';
 import '../dto/request/create/dutchpay_create_request_dto.dart';
+import '../dto/request/notification/dutchpay_notification_request_dto.dart';
 import '../dto/response/cancel/dutchpay_cancel_response_dto.dart';
 import '../dto/response/confirm/dutchpay_confirm_response_dto.dart';
 import '../dto/response/create/dutchpay_create_response_dto.dart';
 import '../dto/response/detail/dutchpay_detail_response_dto.dart';
+import '../dto/response/notification/dutchpay_notification_response_dto.dart';
 import '../dto/response/prepare/dutchpay_prepare_response_dto.dart';
 import '../dto/response/summary/dutchpay_summary_response_dto.dart';
 import 'dutchpay_data_source.dart';
@@ -106,6 +108,19 @@ class DutchpayDataSourceImpl implements DutchpayDataSource {
     );
     final data = _extractData(response.data);
     return DutchpayRefundSummaryDto.fromJson(data);
+  }
+
+  @override
+  Future<DutchpayNotificationResponseDto> sendNotification({
+    required int dutchpayId,
+    required DutchpayNotificationRequestDto request,
+  }) async {
+    final response = await _dio.post(
+      '/api/v1/dutchpays/$dutchpayId/notification',
+      data: request.toJson(),
+    );
+    final data = _extractData(response.data);
+    return DutchpayNotificationResponseDto.fromJson(data);
   }
 
   /// API 응답에서 data 필드 추출
