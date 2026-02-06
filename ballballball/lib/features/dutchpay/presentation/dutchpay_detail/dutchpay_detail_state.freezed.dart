@@ -24,6 +24,7 @@ mixin _$DutchpayDetailState {
       throw _privateConstructorUsedError;
   int? get currentUserId => throw _privateConstructorUsedError;
   Map<int, String> get nicknameCache => throw _privateConstructorUsedError;
+  Map<int, String> get profileImageCache => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $DutchpayDetailStateCopyWith<DutchpayDetailState> get copyWith =>
@@ -43,7 +44,8 @@ abstract class $DutchpayDetailStateCopyWith<$Res> {
       String? errorMessage,
       DutchpayRefundSummaryEntity? refundSummary,
       int? currentUserId,
-      Map<int, String> nicknameCache});
+      Map<int, String> nicknameCache,
+      Map<int, String> profileImageCache});
 }
 
 /// @nodoc
@@ -66,6 +68,7 @@ class _$DutchpayDetailStateCopyWithImpl<$Res, $Val extends DutchpayDetailState>
     Object? refundSummary = freezed,
     Object? currentUserId = freezed,
     Object? nicknameCache = null,
+    Object? profileImageCache = null,
   }) {
     return _then(_value.copyWith(
       isLoading: null == isLoading
@@ -96,6 +99,10 @@ class _$DutchpayDetailStateCopyWithImpl<$Res, $Val extends DutchpayDetailState>
           ? _value.nicknameCache
           : nicknameCache // ignore: cast_nullable_to_non_nullable
               as Map<int, String>,
+      profileImageCache: null == profileImageCache
+          ? _value.profileImageCache
+          : profileImageCache // ignore: cast_nullable_to_non_nullable
+              as Map<int, String>,
     ) as $Val);
   }
 }
@@ -115,7 +122,8 @@ abstract class _$$DutchpayDetailStateImplCopyWith<$Res>
       String? errorMessage,
       DutchpayRefundSummaryEntity? refundSummary,
       int? currentUserId,
-      Map<int, String> nicknameCache});
+      Map<int, String> nicknameCache,
+      Map<int, String> profileImageCache});
 }
 
 /// @nodoc
@@ -136,6 +144,7 @@ class __$$DutchpayDetailStateImplCopyWithImpl<$Res>
     Object? refundSummary = freezed,
     Object? currentUserId = freezed,
     Object? nicknameCache = null,
+    Object? profileImageCache = null,
   }) {
     return _then(_$DutchpayDetailStateImpl(
       isLoading: null == isLoading
@@ -166,6 +175,10 @@ class __$$DutchpayDetailStateImplCopyWithImpl<$Res>
           ? _value._nicknameCache
           : nicknameCache // ignore: cast_nullable_to_non_nullable
               as Map<int, String>,
+      profileImageCache: null == profileImageCache
+          ? _value._profileImageCache
+          : profileImageCache // ignore: cast_nullable_to_non_nullable
+              as Map<int, String>,
     ));
   }
 }
@@ -180,8 +193,10 @@ class _$DutchpayDetailStateImpl extends _DutchpayDetailState {
       this.errorMessage,
       this.refundSummary,
       this.currentUserId,
-      final Map<int, String> nicknameCache = const {}})
+      final Map<int, String> nicknameCache = const {},
+      final Map<int, String> profileImageCache = const {}})
       : _nicknameCache = nicknameCache,
+        _profileImageCache = profileImageCache,
         super._();
 
   @override
@@ -207,9 +222,19 @@ class _$DutchpayDetailStateImpl extends _DutchpayDetailState {
     return EqualUnmodifiableMapView(_nicknameCache);
   }
 
+  final Map<int, String> _profileImageCache;
+  @override
+  @JsonKey()
+  Map<int, String> get profileImageCache {
+    if (_profileImageCache is EqualUnmodifiableMapView)
+      return _profileImageCache;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(_profileImageCache);
+  }
+
   @override
   String toString() {
-    return 'DutchpayDetailState(isLoading: $isLoading, detail: $detail, selectedTabIndex: $selectedTabIndex, errorMessage: $errorMessage, refundSummary: $refundSummary, currentUserId: $currentUserId, nicknameCache: $nicknameCache)';
+    return 'DutchpayDetailState(isLoading: $isLoading, detail: $detail, selectedTabIndex: $selectedTabIndex, errorMessage: $errorMessage, refundSummary: $refundSummary, currentUserId: $currentUserId, nicknameCache: $nicknameCache, profileImageCache: $profileImageCache)';
   }
 
   @override
@@ -229,7 +254,9 @@ class _$DutchpayDetailStateImpl extends _DutchpayDetailState {
             (identical(other.currentUserId, currentUserId) ||
                 other.currentUserId == currentUserId) &&
             const DeepCollectionEquality()
-                .equals(other._nicknameCache, _nicknameCache));
+                .equals(other._nicknameCache, _nicknameCache) &&
+            const DeepCollectionEquality()
+                .equals(other._profileImageCache, _profileImageCache));
   }
 
   @override
@@ -241,7 +268,8 @@ class _$DutchpayDetailStateImpl extends _DutchpayDetailState {
       errorMessage,
       refundSummary,
       currentUserId,
-      const DeepCollectionEquality().hash(_nicknameCache));
+      const DeepCollectionEquality().hash(_nicknameCache),
+      const DeepCollectionEquality().hash(_profileImageCache));
 
   @JsonKey(ignore: true)
   @override
@@ -259,7 +287,8 @@ abstract class _DutchpayDetailState extends DutchpayDetailState {
       final String? errorMessage,
       final DutchpayRefundSummaryEntity? refundSummary,
       final int? currentUserId,
-      final Map<int, String> nicknameCache}) = _$DutchpayDetailStateImpl;
+      final Map<int, String> nicknameCache,
+      final Map<int, String> profileImageCache}) = _$DutchpayDetailStateImpl;
   const _DutchpayDetailState._() : super._();
 
   @override
@@ -276,6 +305,8 @@ abstract class _DutchpayDetailState extends DutchpayDetailState {
   int? get currentUserId;
   @override
   Map<int, String> get nicknameCache;
+  @override
+  Map<int, String> get profileImageCache;
   @override
   @JsonKey(ignore: true)
   _$$DutchpayDetailStateImplCopyWith<_$DutchpayDetailStateImpl> get copyWith =>

@@ -1,6 +1,7 @@
 import '../domain/entity/dutchpay_cancel_entity.dart';
 import '../domain/entity/dutchpay_create_entity.dart';
 import '../domain/entity/dutchpay_detail_entity.dart';
+import '../domain/entity/dutchpay_notification_entity.dart';
 import '../domain/entity/dutchpay_payment_entity.dart';
 import '../domain/entity/dutchpay_summary_entity.dart';
 import '../domain/repository/dutchpay_repository.dart';
@@ -8,6 +9,7 @@ import 'data_source/dutchpay_data_source.dart';
 import 'dto/request/cancel/dutchpay_cancel_request_dto.dart';
 import 'dto/request/confirm/dutchpay_confirm_request_dto.dart';
 import 'dto/request/create/dutchpay_create_request_dto.dart';
+import 'dto/request/notification/dutchpay_notification_request_dto.dart';
 import 'dutchpay_mapper.dart';
 
 /// 더치페이 Repository 구현체
@@ -109,5 +111,18 @@ class DutchpayRepositoryImpl implements DutchpayRepository {
       request: request,
     );
     return DutchpayMapper.toRefundSummaryEntity(response);
+  }
+
+  @override
+  Future<DutchpayNotificationEntity> sendNotification({
+    required int dutchpayId,
+    String? message,
+  }) async {
+    final request = DutchpayNotificationRequestDto(message: message);
+    final response = await _dataSource.sendNotification(
+      dutchpayId: dutchpayId,
+      request: request,
+    );
+    return DutchpayMapper.toNotificationEntity(response);
   }
 }
