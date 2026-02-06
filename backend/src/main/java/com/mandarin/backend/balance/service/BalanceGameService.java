@@ -11,4 +11,6 @@ public interface BalanceGameService {
     BalanceGameActiveResponse getActiveGames(Long userId);
 
     BalanceVoteResponse vote(Long userId, Long postId, BalanceVoteRequest request);
+
+    BalanceGameActiveResponse getAllGames(Long userId);
 }

@@ -10,4 +10,7 @@ public interface BalanceGameRepository extends JpaRepository<BalanceGame, Long> 
 
     @Query("SELECT g FROM BalanceGame g JOIN FETCH g.post WHERE g.expiredAt > CURRENT_TIMESTAMP ORDER BY g.post.createdAt DESC")
     List<BalanceGame> findActiveGames();
+
+    @Query("SELECT g FROM BalanceGame g JOIN FETCH g.post ORDER BY g.post.createdAt DESC")
+    List<BalanceGame> findRecentGames();
 }

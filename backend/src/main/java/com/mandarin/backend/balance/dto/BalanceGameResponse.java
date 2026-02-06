@@ -4,6 +4,8 @@ import com.mandarin.backend.balance.entity.BalanceGame;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.time.OffsetDateTime;
+
 @Getter
 @AllArgsConstructor
 public class BalanceGameResponse {
@@ -15,6 +17,7 @@ public class BalanceGameResponse {
     private long countA;
     private long countB;
     private String myChoice;
+    private OffsetDateTime expiredAt;
 
     public static BalanceGameResponse of(BalanceGame game, long countA, long countB, String myChoice) {
         return new BalanceGameResponse(
@@ -24,7 +27,8 @@ public class BalanceGameResponse {
                 game.getOptionB(),
                 countA,
                 countB,
-                myChoice
+                myChoice,
+                game.getExpiredAt()
         );
     }
 }

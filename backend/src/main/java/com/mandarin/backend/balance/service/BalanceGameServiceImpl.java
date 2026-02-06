@@ -109,7 +109,7 @@ public class BalanceGameServiceImpl implements BalanceGameService {
                         (String) info.get("question"),
                         (String) info.get("optionA"),
                         (String) info.get("optionB"),
-                        countA, countB, myChoice
+                        countA, countB, myChoice, null
                 ));
             }
         } else {
@@ -194,6 +194,36 @@ public class BalanceGameServiceImpl implements BalanceGameService {
             notificationProducer.send(event);
         }
         log.info("[BALANCE-GAME] Sent result notifications to {} voters for postId={}", voterIds.size(), game.getPostId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BalanceGameActiveResponse getAllGames(Long userId) {
+        List<BalanceGame> games = balanceGameRepository.findRecentGames();
+        List<BalanceGameResponse> responses = new ArrayList<>();
+
+        for (BalanceGame game : games) {
+            long countA = 0;
+            long countB = 0;
+            List<Object[]> counts = balanceVoteRepository.countByPostIdGroupByChoice(game.getPostId());
+            for (Object[] row : counts) {
+                String choice = (String) row[0];
+                Long cnt = (Long) row[1];
+                if ("A".equals(choice)) countA = cnt;
+                else if ("B".equals(choice)) countB = cnt;
+            }
+
+            String myChoice = null;
+            if (userId != null) {
+                myChoice = balanceVoteRepository.findByPostIdAndUserId(game.getPostId(), userId)
+                        .map(BalanceVote::getChoice)
+                        .orElse(null);
+            }
+
+            responses.add(BalanceGameResponse.of(game, countA, countB, myChoice));
+        }
+
+        return BalanceGameActiveResponse.of(responses);
     }
 
     private record ParsedGame(String question, String optionA, String optionB) {}
