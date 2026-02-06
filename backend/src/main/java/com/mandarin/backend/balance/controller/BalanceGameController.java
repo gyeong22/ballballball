@@ -17,6 +17,14 @@ public class BalanceGameController {
 
     private final BalanceGameService balanceGameService;
 
+    @GetMapping
+    public ApiResponse<BalanceGameActiveResponse> getAllGames(
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        Long userId = principal != null ? principal.getUserId() : null;
+        return ApiResponse.success(balanceGameService.getAllGames(userId));
+    }
+
     @GetMapping("/active")
     public ApiResponse<BalanceGameActiveResponse> getActiveGames(
             @AuthenticationPrincipal UserPrincipal principal
