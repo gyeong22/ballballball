@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:vector_math/vector_math_64.dart' show Vector3;
+import 'package:vector_math/vector_math_64.dart' show Matrix4, Vector3;
 import 'package:ar_flutter_plugin_plus/widgets/ar_view.dart';
 import 'package:ar_flutter_plugin_plus/managers/ar_anchor_manager.dart';
 import 'package:ar_flutter_plugin_plus/managers/ar_location_manager.dart';
@@ -64,6 +64,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
   IndoorPointDto? _mapAnchorMap;
   double _mapAnchorYawRad = 0.0;
   double _lastProjectedMeters = 0.0;
+  double? _lastAnchorYawDeg;
   int _poseStaleCount = 0;
   int _lastStartIdx = -1;
   bool _renderInFlight = false;
@@ -83,6 +84,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
   Timer? _localizeTimer;
   bool _localizeInFlight = false;
   OcrResultDto? _lastOcrResult;
+  Matrix4? _lastOcrPose;
   late final IndoorOcrService _ocrService;
   bool _ambiguousDialogOpen = false;
   String? _lastAmbiguousKey;
@@ -153,6 +155,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       _mapAnchorWorld = null;
       _mapAnchorMap = null;
       _mapAnchorYawRad = 0.0;
+      _lastAnchorYawDeg = null;
       _lastProjectedMeters = 0.0;
       _needsInitialTurn = false;
       _pendingAnchorInit = false;
@@ -378,6 +381,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
     _mapAnchorWorld = null;
     _mapAnchorMap = null;
     _mapAnchorYawRad = 0.0;
+    _lastAnchorYawDeg = null;
     _cameraYawAtRender = null;
     _lastProjectedMeters = 0.0;
     _needsInitialTurn = false;
@@ -449,7 +453,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
   }
 
   double _resolveMapYawRad({double? yawDeg, IndoorRouteEntity? route}) {
-    if (yawDeg != null && yawDeg.abs() > 1e-3) {
+    if (yawDeg != null) {
       return yawDeg * pi / 180.0;
     }
     if (route != null && route.polyline.length >= 2) {
@@ -480,6 +484,16 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       final w = route.waypoints[i];
       debugPrint('[AR] wp[$i] idx=${w.idx} kind=${w.kind} x=${w.x.toStringAsFixed(3)} y=${w.y.toStringAsFixed(3)}');
     }
+  }
+
+  Future<Matrix4?> _getAnchorPose() async {
+    if (_lastOcrPose != null) {
+      final pose = _lastOcrPose;
+      _lastOcrPose = null;
+      debugPrint('[ANCHOR] use ocr pose');
+      return pose;
+    }
+    return _sessionManager?.getCameraPose();
   }
 
   Future<void> _renderRouteWindow(
@@ -590,8 +604,10 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
   }
 
   Vector3 _mapVectorToAr(double dx, double dz) {
-    // Map (x,y) -> AR (x,z). Flip to align map-right with AR-left and map-up with AR-forward.
-    return Vector3(-dx, 0, -dz);
+    // Map (x,y) -> AR (x,z). If yawDeg==0 landmarks are used, flip X only for that case.
+    final flipX = _lastAnchorYawDeg != null && _lastAnchorYawDeg!.abs() < 1e-3;
+    final mappedX = flipX ? -dx : dx;
+    return Vector3(mappedX, 0, -dz);
   }
 
   double _extractYawFromPose(Matrix4 pose) {
@@ -694,6 +710,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
     _mapAnchorWorld = world;
     _mapAnchorMap = anchorMapPoint;
     _mapAnchorYawRad = cameraYaw - mapYawRad;
+    _lastAnchorYawDeg = best.yawDeg;
     _cameraYawAtRender = null;
     _lastRenderYawRad = 0.0;
     _lastProjectedMeters = 0.0;
@@ -716,7 +733,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       return;
     }
     if (_sessionManager == null) return;
-    final pose = await _sessionManager!.getCameraPose();
+    final pose = await _getAnchorPose();
     if (pose == null) {
       debugPrint('[ANCHOR] skip: pose=null');
       return;
@@ -792,7 +809,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
         _tryInitAnchor();
       }
 
-      final pose = await _sessionManager!.getCameraPose();
+    final pose = await _getAnchorPose();
       final current = pose?.getTranslation();
       if (current == null) {
         debugPrint('[AR] pose=null tracking=$_trackingState');
@@ -848,6 +865,7 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
     _mapAnchorWorld = null;
     _mapAnchorMap = null;
     _mapAnchorYawRad = 0.0;
+    _lastAnchorYawDeg = null;
     _lastProjectedMeters = 0.0;
     _needsInitialTurn = false;
     final state = ref.read(indoorArNotifierProvider);
@@ -874,6 +892,10 @@ class _IndoorArViewState extends ConsumerState<IndoorArView>
       return;
     }
     if (forceCapture) {
+      if (_sessionManager != null) {
+        _lastOcrPose = await _sessionManager!.getCameraPose();
+        debugPrint('[ANCHOR] captured ocr pose=${_lastOcrPose != null}');
+      }
       ocrResult = await _ocrService.captureAndRecognize();
       if (ocrResult == null) {
         _localizeInFlight = false;

@@ -8,4 +8,7 @@ public interface BaseballAiService {
     String answer(String question);
 
     String answer(String question, String botNickname);
+
+    String answerWithHistory(java.util.List<com.mandarin.backend.common.ai.llm.dto.ChatMessageDto> history,
+                             String botNickname);
 }
