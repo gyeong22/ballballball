@@ -9,7 +9,7 @@ class DutchpayNotificationResponseDto with _$DutchpayNotificationResponseDto {
     required int chatMessageId,
     required int companionId,
     required String content,
-    required String sentAt,
+    required String sendAt,
   }) = _DutchpayNotificationResponseDto;
 
   factory DutchpayNotificationResponseDto.fromJson(Map<String, dynamic> json) =>

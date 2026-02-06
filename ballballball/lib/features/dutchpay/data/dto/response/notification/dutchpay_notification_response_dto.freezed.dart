@@ -24,7 +24,7 @@ mixin _$DutchpayNotificationResponseDto {
   int get chatMessageId => throw _privateConstructorUsedError;
   int get companionId => throw _privateConstructorUsedError;
   String get content => throw _privateConstructorUsedError;
-  String get sentAt => throw _privateConstructorUsedError;
+  String get sendAt => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -41,7 +41,7 @@ abstract class $DutchpayNotificationResponseDtoCopyWith<$Res> {
           DutchpayNotificationResponseDto>;
   @useResult
   $Res call(
-      {int chatMessageId, int companionId, String content, String sentAt});
+      {int chatMessageId, int companionId, String content, String sendAt});
 }
 
 /// @nodoc
@@ -61,7 +61,7 @@ class _$DutchpayNotificationResponseDtoCopyWithImpl<$Res,
     Object? chatMessageId = null,
     Object? companionId = null,
     Object? content = null,
-    Object? sentAt = null,
+    Object? sendAt = null,
   }) {
     return _then(_value.copyWith(
       chatMessageId: null == chatMessageId
@@ -76,9 +76,9 @@ class _$DutchpayNotificationResponseDtoCopyWithImpl<$Res,
           ? _value.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
-      sentAt: null == sentAt
-          ? _value.sentAt
-          : sentAt // ignore: cast_nullable_to_non_nullable
+      sendAt: null == sendAt
+          ? _value.sendAt
+          : sendAt // ignore: cast_nullable_to_non_nullable
               as String,
     ) as $Val);
   }
@@ -94,7 +94,7 @@ abstract class _$$DutchpayNotificationResponseDtoImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {int chatMessageId, int companionId, String content, String sentAt});
+      {int chatMessageId, int companionId, String content, String sendAt});
 }
 
 /// @nodoc
@@ -113,7 +113,7 @@ class __$$DutchpayNotificationResponseDtoImplCopyWithImpl<$Res>
     Object? chatMessageId = null,
     Object? companionId = null,
     Object? content = null,
-    Object? sentAt = null,
+    Object? sendAt = null,
   }) {
     return _then(_$DutchpayNotificationResponseDtoImpl(
       chatMessageId: null == chatMessageId
@@ -128,9 +128,9 @@ class __$$DutchpayNotificationResponseDtoImplCopyWithImpl<$Res>
           ? _value.content
           : content // ignore: cast_nullable_to_non_nullable
               as String,
-      sentAt: null == sentAt
-          ? _value.sentAt
-          : sentAt // ignore: cast_nullable_to_non_nullable
+      sendAt: null == sendAt
+          ? _value.sendAt
+          : sendAt // ignore: cast_nullable_to_non_nullable
               as String,
     ));
   }
@@ -144,7 +144,7 @@ class _$DutchpayNotificationResponseDtoImpl
       {required this.chatMessageId,
       required this.companionId,
       required this.content,
-      required this.sentAt});
+      required this.sendAt});
 
   factory _$DutchpayNotificationResponseDtoImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -157,11 +157,11 @@ class _$DutchpayNotificationResponseDtoImpl
   @override
   final String content;
   @override
-  final String sentAt;
+  final String sendAt;
 
   @override
   String toString() {
-    return 'DutchpayNotificationResponseDto(chatMessageId: $chatMessageId, companionId: $companionId, content: $content, sentAt: $sentAt)';
+    return 'DutchpayNotificationResponseDto(chatMessageId: $chatMessageId, companionId: $companionId, content: $content, sendAt: $sendAt)';
   }
 
   @override
@@ -174,13 +174,13 @@ class _$DutchpayNotificationResponseDtoImpl
             (identical(other.companionId, companionId) ||
                 other.companionId == companionId) &&
             (identical(other.content, content) || other.content == content) &&
-            (identical(other.sentAt, sentAt) || other.sentAt == sentAt));
+            (identical(other.sendAt, sendAt) || other.sendAt == sendAt));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode =>
-      Object.hash(runtimeType, chatMessageId, companionId, content, sentAt);
+      Object.hash(runtimeType, chatMessageId, companionId, content, sendAt);
 
   @JsonKey(ignore: true)
   @override
@@ -204,7 +204,7 @@ abstract class _DutchpayNotificationResponseDto
       {required final int chatMessageId,
       required final int companionId,
       required final String content,
-      required final String sentAt}) = _$DutchpayNotificationResponseDtoImpl;
+      required final String sendAt}) = _$DutchpayNotificationResponseDtoImpl;
 
   factory _DutchpayNotificationResponseDto.fromJson(Map<String, dynamic> json) =
       _$DutchpayNotificationResponseDtoImpl.fromJson;
@@ -216,7 +216,7 @@ abstract class _DutchpayNotificationResponseDto
   @override
   String get content;
   @override
-  String get sentAt;
+  String get sendAt;
   @override
   @JsonKey(ignore: true)
   _$$DutchpayNotificationResponseDtoImplCopyWith<

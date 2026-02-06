@@ -272,7 +272,7 @@ class MockDutchpayDataSource implements DutchpayDataSource {
       chatMessageId: 999,
       companionId: 55,
       content: request.message ?? '정산 해주세요',
-      sentAt: DateTime.now().toIso8601String(),
+      sendAt: DateTime.now().toIso8601String(),
     );
   }
 

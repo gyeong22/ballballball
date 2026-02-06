@@ -12,7 +12,7 @@ _$DutchpayNotificationResponseDtoImpl
           chatMessageId: (json['chatMessageId'] as num).toInt(),
           companionId: (json['companionId'] as num).toInt(),
           content: json['content'] as String,
-          sentAt: json['sentAt'] as String,
+          sendAt: json['sendAt'] as String,
         );
 
 Map<String, dynamic> _$$DutchpayNotificationResponseDtoImplToJson(
@@ -21,5 +21,5 @@ Map<String, dynamic> _$$DutchpayNotificationResponseDtoImplToJson(
       'chatMessageId': instance.chatMessageId,
       'companionId': instance.companionId,
       'content': instance.content,
-      'sentAt': instance.sentAt,
+      'sendAt': instance.sendAt,
     };

@@ -142,7 +142,7 @@ class DutchpayMapper {
       chatMessageId: dto.chatMessageId,
       companionId: dto.companionId,
       content: dto.content,
-      sentAt: dto.sentAt,
+      sendAt: dto.sendAt,
     );
   }
 }
