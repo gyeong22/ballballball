@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/providers/dio_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
+import '../../../companion/presentation/detail/screen/companion_detail_screen.dart';
 import '../menu/menu_provider.dart';
 import '../menu/menu_screen.dart';
 import 'widgets/companion_history_widget.dart';
@@ -10,6 +12,22 @@ import 'widgets/profile_card_with_edit_widget.dart';
 import 'widgets/profile_section_card.dart';
 import 'profile_edit_screen.dart';
 import 'widgets/profile_stats_widget.dart';
+
+/// 내 참여 동행 목록 조회 Provider
+final myParticipatedCompanionsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  final dio = ref.watch(dioProvider);
+  try {
+    final response = await dio.get(
+      '/api/v1/companions/my',
+      queryParameters: {'type': 'participated'},
+    );
+    final data = response.data['data'] as Map<String, dynamic>;
+    final companions = data['companions'] as List<dynamic>;
+    return companions.cast<Map<String, dynamic>>();
+  } catch (e) {
+    return [];
+  }
+});
 
 /// 내가 보는 프로필 화면
 class MyProfileScreen extends ConsumerWidget {
@@ -105,11 +123,34 @@ class MyProfileScreen extends ConsumerWidget {
               const SizedBox(height: 16),
               // 동행기록
               ProfileSectionCard(
-                child: CompanionHistoryWidget(
-                  totalCount: user.companionCount ?? 0,
-                  items: const [],
-                  onTap: () {
-                    // TODO: 동행기록 전체보기
+                child: Consumer(
+                  builder: (context, ref, child) {
+                    final companionsAsync = ref.watch(myParticipatedCompanionsProvider);
+
+                    final companions = companionsAsync.whenOrNull(
+                      data: (data) => data,
+                    ) ?? [];
+
+                    return CompanionHistoryWidget(
+                      totalCount: user.companionCount ?? 0,
+                      items: companions.map((companion) {
+                        final id = companion['companionId'] as int;
+                        final title = companion['title'] as String? ?? '제목 없음';
+
+                        return CompanionHistoryItem(
+                          title: title,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => CompanionDetailScreen(companionId: id),
+                              ),
+                            );
+                          },
+                        );
+                      }).toList(),
+                      onTap: null,
+                    );
                   },
                 ),
               ),

@@ -49,17 +49,32 @@ class CompanionHistoryWidget extends StatelessWidget {
                   ),
                 ],
               ),
-              const Icon(
-                Icons.chevron_right,
-                color: Color(0xFF7F7F7F),
-                size: 20,
-              ),
+              if (onTap != null)
+                const Icon(
+                  Icons.chevron_right,
+                  color: Color(0xFF7F7F7F),
+                  size: 20,
+                ),
             ],
           ),
         ),
         const SizedBox(height: 8),
         // 아이템 리스트
-        ...items.map((item) => _HistoryItem(item: item)),
+        if (items.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Text(
+              '동행 기록이 존재하지 않습니다.',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontWeight: FontWeight.w400,
+                fontSize: 14,
+                color: Color(0xFF7F7F7F),
+              ),
+            ),
+          )
+        else
+          ...items.map((item) => _HistoryItem(item: item)),
       ],
     );
   }
