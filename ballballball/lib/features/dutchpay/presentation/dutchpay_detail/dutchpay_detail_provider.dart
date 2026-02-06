@@ -29,6 +29,13 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
       for (final m in members) m.userId: m.nickname,
     };
 
+    // 프로필 이미지 캐시 생성
+    final profileImageCache = <int, String>{
+      for (final m in members)
+        if (m.profileImageUrl != null && m.profileImageUrl!.isNotEmpty)
+          m.userId: m.profileImageUrl!,
+    };
+
     final detail = DutchpayDetailEntity(
       dutchpayId: 101,
       companionId: 0,
@@ -55,7 +62,11 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
       ),
     );
 
-    state = state.copyWith(detail: detail, nicknameCache: nicknameCache);
+    state = state.copyWith(
+      detail: detail,
+      nicknameCache: nicknameCache,
+      profileImageCache: profileImageCache,
+    );
   }
 
   /// 상세 조회
@@ -65,19 +76,27 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
           .read(dutchpayRepositoryProvider)
           .fetchDutchpayDetail(dutchpayId: dutchpayId);
 
-      // companionId가 있으면 닉네임 캐시 업데이트
+      // companionId가 있으면 닉네임 및 프로필 이미지 캐시 업데이트
       final effectiveCompanionId = companionId ?? detail.companionId;
-      final nicknameCache = await _buildNicknameCache(effectiveCompanionId, detail);
+      final caches = await _buildUserCache(effectiveCompanionId, detail);
 
-      state = state.copyWith(detail: detail, nicknameCache: nicknameCache);
+      state = state.copyWith(
+        detail: detail,
+        nicknameCache: caches.nicknameCache,
+        profileImageCache: caches.profileImageCache,
+      );
     } catch (e) {
       state = state.copyWith(errorMessage: e.toString());
     }
   }
 
-  /// 채팅방 참가자에서 닉네임 캐시 생성
-  Future<Map<int, String>> _buildNicknameCache(int companionId, DutchpayDetailEntity detail) async {
-    final cache = Map<int, String>.from(state.nicknameCache);
+  /// 채팅방 참가자에서 닉네임 및 프로필 이미지 캐시 생성
+  Future<({Map<int, String> nicknameCache, Map<int, String> profileImageCache})> _buildUserCache(
+    int companionId,
+    DutchpayDetailEntity detail,
+  ) async {
+    final nicknameCache = Map<int, String>.from(state.nicknameCache);
+    final profileImageCache = Map<int, String>.from(state.profileImageCache);
 
     try {
       final chatRoomState = ref.read(chatRoomNotifierProvider(companionId));
@@ -86,7 +105,10 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
           for (final participant in room.participants) {
             final participantId = int.tryParse(participant.id);
             if (participantId != null) {
-              cache[participantId] = participant.nickname;
+              nicknameCache[participantId] = participant.nickname;
+              if (participant.profileImg.isNotEmpty) {
+                profileImageCache[participantId] = participant.profileImg;
+              }
             }
           }
         },
@@ -96,13 +118,19 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
       // 채팅방 로드 실패 시 무시
     }
 
-    return cache;
+    return (nicknameCache: nicknameCache, profileImageCache: profileImageCache);
   }
 
   /// 닉네임 캐시 업데이트 (외부에서 호출용)
   void updateNicknameCache(Map<int, String> nicknames) {
     final updatedCache = Map<int, String>.from(state.nicknameCache)..addAll(nicknames);
     state = state.copyWith(nicknameCache: updatedCache);
+  }
+
+  /// 프로필 이미지 캐시 업데이트 (외부에서 호출용)
+  void updateProfileImageCache(Map<int, String> profileImages) {
+    final updatedCache = Map<int, String>.from(state.profileImageCache)..addAll(profileImages);
+    state = state.copyWith(profileImageCache: updatedCache);
   }
 
   /// 결제 완료 후 로컬 상태 업데이트 (mock - 미정산→정산완료)
