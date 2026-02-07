@@ -198,47 +198,77 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final loginState = ref.watch(loginNotifierProvider);
 
     return Scaffold(
-      backgroundColor: AppColorStyles.white,
+      backgroundColor: const Color(0xFFF5F5F5),
       body: SafeArea(
+        bottom: false,
         child: Stack(
           children: [
-            SizedBox.expand(
-              child: Column(
-                children: [
-                  const SizedBox(height: 190),
-                  Text(
-                    '뽈뽈뽈',
-                    textAlign: TextAlign.center,
-                    style: KBODiaGothicTextStyle.bold(
-                      fontSize: 40,
-                      color: AppColorStyles.black,
-                      height: 1.0,
-                    ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 200,
+              bottom: 0,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(32),
                   ),
-                  const SizedBox(height: 54),
-                  Text(
-                    '소셜로그인',
-                    style: KBODiaGothicTextStyle.light(
-                      fontSize: 14,
-                      color: const Color(0xFFC7C7CC),
-                      height: 1.5,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x1A000000),
+                      blurRadius: 16,
+                      offset: Offset(0, -4),
                     ),
-                  ),
-                  const SizedBox(height: 39),
-                  _SocialCircle(
-                    backgroundColor: AppColorStyles.white,
-                    borderColor: const Color(0xFFF5F5F5),
-                    onTap: _handleNaverLogin,
-                    child: const Text(
-                      'N',
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF03C75A),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 40),
+                    Text(
+                      '뽈뽈뽈',
+                      textAlign: TextAlign.center,
+                      style: KBODiaGothicTextStyle.bold(
+                        fontSize: 40,
+                        color: AppColorStyles.black,
+                        height: 1.0,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 54),
+                    Text(
+                      '소셜로그인',
+                      style: KBODiaGothicTextStyle.light(
+                        fontSize: 14,
+                        color: const Color(0xFFC7C7CC),
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 39),
+                    _SocialCircle(
+                      backgroundColor: AppColorStyles.white,
+                      borderColor: const Color(0xFFF5F5F5),
+                      onTap: _handleNaverLogin,
+                      child: const Text(
+                        'N',
+                        style: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF03C75A),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Align(
+              alignment: Alignment.topCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Image.asset(
+                  'assets/images/ball_login.png',
+                  width: 280,
+                ),
               ),
             ),
             if (loginState.maybeWhen(loading: () => true, orElse: () => false))
