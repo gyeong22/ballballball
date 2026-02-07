@@ -26,7 +26,6 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   StreamSubscription<NaverAuthCallback>? _naverDeepLinkSubscription;
-  StreamSubscription<KakaoAuthCallback>? _kakaoDeepLinkSubscription;
 
   @override
   void initState() {
@@ -46,18 +45,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           callback.signupCompleted,
           callback.isNewUser,
           'naver',
-        );
-      },
-    );
-
-    _kakaoDeepLinkSubscription = handler.kakaoAuthCallbackStream.listen(
-      (callback) {
-        _handleAuthCallback(
-          callback.accessToken,
-          callback.refreshToken,
-          callback.signupCompleted,
-          callback.isNewUser,
-          'kakao',
         );
       },
     );
@@ -175,7 +162,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void dispose() {
     _naverDeepLinkSubscription?.cancel();
-    _kakaoDeepLinkSubscription?.cancel();
     super.dispose();
   }
 
@@ -207,37 +193,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
-  Future<void> _handleKakaoLogin() async {
-    final url = await ref
-        .read(loginNotifierProvider.notifier)
-        .fetchKakaoAuthorizeUrl();
-    if (!mounted) {
-      return;
-    }
-    if (url == null || url.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('카카오 로그인 URL을 불러오지 못했습니다.')),
-      );
-      return;
-    }
-    final uri = Uri.tryParse(url);
-    if (uri == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('유효하지 않은 URL입니다.')),
-      );
-      return;
-    }
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('브라우저를 열 수 없습니다.')),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    // 로딩 상태 (네이버/카카오 URL 가져올 때)
     final loginState = ref.watch(loginNotifierProvider);
 
     return Scaffold(
@@ -245,82 +202,45 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: SafeArea(
         child: Stack(
           children: [
-            Center(
-              child: SizedBox(
-                width: 412,
-                height: 917,
-                child: Stack(
-                  children: [
-                    Positioned(
-                      left: 94,
-                      top: 190,
-                      child: SizedBox(
-                        width: 219,
-                        height: 76,
-                        child: Text(
-                          '뽈뽈뽈',
-                          textAlign: TextAlign.center,
-                          style: KBODiaGothicTextStyle.bold(
-                            fontSize: 40,
-                            color: AppColorStyles.black,
-                            height: 1.0,
-                          ),
-                        ),
+            SizedBox.expand(
+              child: Column(
+                children: [
+                  const SizedBox(height: 190),
+                  Text(
+                    '뽈뽈뽈',
+                    textAlign: TextAlign.center,
+                    style: KBODiaGothicTextStyle.bold(
+                      fontSize: 40,
+                      color: AppColorStyles.black,
+                      height: 1.0,
+                    ),
+                  ),
+                  const SizedBox(height: 54),
+                  Text(
+                    '소셜로그인',
+                    style: KBODiaGothicTextStyle.light(
+                      fontSize: 14,
+                      color: const Color(0xFFC7C7CC),
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 39),
+                  _SocialCircle(
+                    backgroundColor: AppColorStyles.white,
+                    borderColor: const Color(0xFFF5F5F5),
+                    onTap: _handleNaverLogin,
+                    child: const Text(
+                      'N',
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF03C75A),
                       ),
                     ),
-                    Positioned(
-                      left: 170,
-                      top: 320,
-                      child: Text(
-                        '소셜로그인',
-                        style: KBODiaGothicTextStyle.light(
-                          fontSize: 14,
-                          color: const Color(0xFFC7C7CC),
-                          height: 1.5,
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 380,
-                      child: Center(
-                        child: SizedBox(
-                          width: 180,
-                          height: 71,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _SocialCircle(
-                                backgroundColor: AppColorStyles.white,
-                                borderColor: const Color(0xFFF5F5F5),
-                                onTap: _handleNaverLogin,
-                                child: const Text(
-                                  'N',
-                                  style: TextStyle(
-                                    fontSize: 30,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF03C75A),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 20),
-                              _SocialCircle(
-                                backgroundColor: AppColorStyles.white,
-                                borderColor: const Color(0xFFF7F7F7),
-                                onTap: _handleKakaoLogin,
-                                child: const _KakaoBubbleIcon(size: 30),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            // 로딩 인디케이터
             if (loginState.maybeWhen(loading: () => true, orElse: () => false))
               Container(
                 color: Colors.black.withValues(alpha: 0.3),
@@ -365,56 +285,4 @@ class _SocialCircle extends StatelessWidget {
       ),
     );
   }
-}
-
-class _KakaoBubbleIcon extends StatelessWidget {
-  final double size;
-
-  const _KakaoBubbleIcon({required this.size});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _KakaoBubblePainter(),
-      ),
-    );
-  }
-}
-
-class _KakaoBubblePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final bubblePaint = Paint()..color = AppColorStyles.black;
-    final bubbleWidth = size.width * 0.92;
-    final bubbleHeight = size.height * 0.78;
-    final bubbleRect = Rect.fromCenter(
-      center: Offset(size.width * 0.5, size.height * 0.45),
-      width: bubbleWidth,
-      height: bubbleHeight,
-    );
-
-    canvas.drawOval(bubbleRect, bubblePaint);
-
-    final tailPath = Path()
-      ..moveTo(
-        bubbleRect.left + bubbleWidth * 0.28,
-        bubbleRect.bottom - bubbleHeight * 0.02,
-      )
-      ..lineTo(
-        bubbleRect.left + bubbleWidth * 0.16,
-        bubbleRect.bottom + bubbleHeight * 0.3,
-      )
-      ..lineTo(
-        bubbleRect.left + bubbleWidth * 0.44,
-        bubbleRect.bottom - bubbleHeight * 0.02,
-      )
-      ..close();
-    canvas.drawPath(tailPath, bubblePaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
