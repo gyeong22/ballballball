@@ -33,7 +33,7 @@ class ChatMapper {
       senderProfileImg: dto.senderProfileImage ?? member?.profileImageUrl ?? '',
       content: dto.content,
       type: _parseMessageType(dto.type),
-      createdAt: DateTime.parse(dto.createdAt),
+      createdAt: DateTime.parse(dto.createdAt).toLocal(),
       isMe: currentUserId != null && dto.senderId == currentUserId,
     );
   }
@@ -52,7 +52,7 @@ class ChatMapper {
       senderProfileImg: member?.profileImageUrl ?? '',
       content: dto.content,
       type: _parseMessageType(dto.type),
-      createdAt: DateTime.parse(dto.createdAt),
+      createdAt: DateTime.parse(dto.createdAt).toLocal(),
       isMe: currentUserId != null && dto.userId == currentUserId,
     );
   }
@@ -73,7 +73,7 @@ class ChatMapper {
       content: json['content'] as String? ?? '',
       type: _parseMessageType(json['type'] as String?),
       createdAt: json['createdAt'] != null
-          ? DateTime.parse(json['createdAt'] as String)
+          ? DateTime.parse(json['createdAt'] as String).toLocal()
           : DateTime.now(),
       isMe: currentUserId != null && userId == currentUserId,
     );

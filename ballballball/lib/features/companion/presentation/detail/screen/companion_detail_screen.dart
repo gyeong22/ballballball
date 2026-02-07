@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/app_small_button_styles.dart';
 import '../../../../../temporary_user/current_user_provider.dart';
+import '../../../../chat/data/data_source/chat_data_source_provider.dart';
 import '../../../../chat/presentation/screen/chat_room_screen.dart';
 import '../../create/screen/companion_create_screen.dart';
 import '../provider/companion_detail_provider.dart';
@@ -36,7 +37,7 @@ class CompanionDetailScreen extends ConsumerWidget {
                 icon: const Icon(Icons.chat_bubble_outline),
                 color: canChat ? null : Colors.grey,
                 onPressed: canChat
-                    ? () => _navigateToChatRoom(context, companion.title)
+                    ? () => _navigateToChatRoom(context, ref, companion.title)
                     : () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
@@ -388,14 +389,27 @@ class CompanionDetailScreen extends ConsumerWidget {
   }
 
   /// 채팅방으로 이동
-  void _navigateToChatRoom(BuildContext context, String companionTitle) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => ChatRoomScreen(
-          companionId: companionId,
-          companionTitle: companionTitle,
-        ),
-      ),
-    );
+  Future<void> _navigateToChatRoom(BuildContext context, WidgetRef ref, String companionTitle) async {
+    try {
+      final dataSource = ref.read(chatDataSourceProvider);
+      final room = await dataSource.getChatRoomByCompanionId(companionId);
+
+      if (context.mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => ChatRoomScreen(
+              roomId: room.id,
+              companionTitle: companionTitle,
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('채팅방을 불러올 수 없습니다: $e')),
+        );
+      }
+    }
   }
 }

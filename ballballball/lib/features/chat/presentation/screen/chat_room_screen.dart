@@ -11,12 +11,12 @@ import 'companion_settings_screen.dart';
 
 /// 채팅방 화면
 class ChatRoomScreen extends ConsumerStatefulWidget {
-  final int companionId;
+  final int roomId;
   final String companionTitle;
 
   const ChatRoomScreen({
     super.key,
-    required this.companionId,
+    required this.roomId,
     required this.companionTitle,
   });
 
@@ -39,7 +39,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(chatRoomNotifierProvider(widget.companionId));
+    final state = ref.watch(chatRoomNotifierProvider(widget.roomId));
 
     return Scaffold(
       backgroundColor: AppColorStyles.gray5,
@@ -100,7 +100,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () => ref
-                    .read(chatRoomNotifierProvider(widget.companionId).notifier)
+                    .read(chatRoomNotifierProvider(widget.roomId).notifier)
                     .refresh(),
                 child: const Text('다시 시도'),
               ),
@@ -592,7 +592,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
 
       // 3. 이미지 메시지 전송
       final success = await ref
-          .read(chatRoomNotifierProvider(widget.companionId).notifier)
+          .read(chatRoomNotifierProvider(widget.roomId).notifier)
           .sendImageMessage(key);
 
       if (success) {
@@ -624,7 +624,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     if (content.trim().isEmpty) return;
 
     final success = await ref
-        .read(chatRoomNotifierProvider(widget.companionId).notifier)
+        .read(chatRoomNotifierProvider(widget.roomId).notifier)
         .sendMessage(content);
 
     if (success) {
@@ -651,7 +651,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => CompanionSettingsScreen(
-          companionId: widget.companionId,
+          roomId: widget.roomId,
           companionTitle: widget.companionTitle,
         ),
       ),

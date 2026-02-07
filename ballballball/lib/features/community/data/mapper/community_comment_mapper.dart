@@ -23,7 +23,7 @@ class CommunityCommentMapper {
       isLiked: dto.isLiked,
       createdAt: _parseDate(dto.createdAt),
       updatedAt: _parseDate(dto.updatedAt),
-      editedAt: dto.editedAt != null ? DateTime.tryParse(dto.editedAt!) : null,
+      editedAt: dto.editedAt != null ? DateTime.tryParse(dto.editedAt!)?.toLocal() : null,
     );
   }
 
@@ -61,6 +61,6 @@ class CommunityCommentMapper {
   }
 
   static DateTime _parseDate(String value) {
-    return DateTime.tryParse(value) ?? DateTime.fromMillisecondsSinceEpoch(0);
+    return DateTime.tryParse(value)?.toLocal() ?? DateTime.fromMillisecondsSinceEpoch(0);
   }
 }

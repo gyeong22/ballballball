@@ -136,7 +136,7 @@ class ChatDataSourceImpl implements ChatDataSource {
         senderProfileImg: memberMap[currentUserId]?.profileImageUrl ?? '',
         content: content,
         createdAt: messageData['createdAt'] != null
-            ? DateTime.parse(messageData['createdAt'] as String)
+            ? DateTime.parse(messageData['createdAt'] as String).toLocal()
             : DateTime.now(),
         isMe: true,
       );
@@ -190,7 +190,8 @@ class ChatDataSourceImpl implements ChatDataSource {
     );
 
     final data = ChatRoomListResponseDto.fromJson(response.data);
-    return data.data.rooms;
+    // 동행(GROUP) 채팅방만 반환 (CHATBOT 등 제외)
+    return data.data.rooms.where((r) => r.roomType == 'GROUP').toList();
   }
 
   /// 멤버 맵 가져오기 (캐시 사용)

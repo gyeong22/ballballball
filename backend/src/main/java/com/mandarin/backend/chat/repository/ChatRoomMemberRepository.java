@@ -57,10 +57,22 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
           lm.content AS lastMessageContent,
           lm.created_at AS lastMessageCreatedAt,
 
-          uc.unread_count AS unreadCount
+          uc.unread_count AS unreadCount,
+
+          c.title AS companionTitle,
+          mc.member_count AS memberCount,
+          c.max_participants AS maxParticipants
       FROM chat_room_member crm
       JOIN chat_room cr
         ON cr.id = crm.room_id
+      LEFT JOIN companions c
+        ON c.companion_id = cr.companion_id
+      LEFT JOIN LATERAL (
+          SELECT COUNT(*)::int AS member_count
+          FROM companion_participant cp
+          WHERE cp.companion_id = cr.companion_id
+            AND cp.status = 'ACTIVE'
+      ) mc ON TRUE
       LEFT JOIN LATERAL (
           SELECT m.id, m.user_id, m.type, m.content, m.created_at
           FROM chat_message m
@@ -111,10 +123,22 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
           lm.content AS lastMessageContent,
           lm.created_at AS lastMessageCreatedAt,
 
-          uc.unread_count AS unreadCount
+          uc.unread_count AS unreadCount,
+
+          c.title AS companionTitle,
+          mc.member_count AS memberCount,
+          c.max_participants AS maxParticipants
       FROM chat_room_member crm
       JOIN chat_room cr
         ON cr.id = crm.room_id
+      LEFT JOIN companions c
+        ON c.companion_id = cr.companion_id
+      LEFT JOIN LATERAL (
+          SELECT COUNT(*)::int AS member_count
+          FROM companion_participant cp
+          WHERE cp.companion_id = cr.companion_id
+            AND cp.status = 'ACTIVE'
+      ) mc ON TRUE
       LEFT JOIN LATERAL (
           SELECT m.id, m.user_id, m.type, m.content, m.created_at
           FROM chat_message m

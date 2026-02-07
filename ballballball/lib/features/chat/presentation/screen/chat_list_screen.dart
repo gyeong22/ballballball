@@ -158,8 +158,8 @@ class _CompanionChatRoomCard extends StatelessWidget {
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (context) => ChatRoomScreen(
-              companionId: room.roomId,
-              companionTitle: room.title,
+              roomId: room.roomId,
+              companionTitle: room.companionTitle ?? room.title,
             ),
           ),
         );
@@ -200,15 +200,42 @@ class _CompanionChatRoomCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    room.title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColorStyles.textPrimary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          room.companionTitle ?? room.title,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AppColorStyles.textPrimary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (room.maxParticipants > 0) ...[
+                        const SizedBox(width: 8),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.people_outline,
+                              size: 14,
+                              color: AppColorStyles.gray2,
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              '${room.memberCount}/${room.maxParticipants}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColorStyles.gray2,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 4),
                   Text(

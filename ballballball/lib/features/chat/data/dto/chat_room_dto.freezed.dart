@@ -177,6 +177,7 @@ ChatRoomListDataDto _$ChatRoomListDataDtoFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$ChatRoomListDataDto {
+  @JsonKey(name: 'items')
   List<ChatRoomListItemDto> get rooms => throw _privateConstructorUsedError;
   int? get nextCursor => throw _privateConstructorUsedError;
   bool get hasNext => throw _privateConstructorUsedError;
@@ -193,7 +194,10 @@ abstract class $ChatRoomListDataDtoCopyWith<$Res> {
           ChatRoomListDataDto value, $Res Function(ChatRoomListDataDto) then) =
       _$ChatRoomListDataDtoCopyWithImpl<$Res, ChatRoomListDataDto>;
   @useResult
-  $Res call({List<ChatRoomListItemDto> rooms, int? nextCursor, bool hasNext});
+  $Res call(
+      {@JsonKey(name: 'items') List<ChatRoomListItemDto> rooms,
+      int? nextCursor,
+      bool hasNext});
 }
 
 /// @nodoc
@@ -238,7 +242,10 @@ abstract class _$$ChatRoomListDataDtoImplCopyWith<$Res>
       __$$ChatRoomListDataDtoImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({List<ChatRoomListItemDto> rooms, int? nextCursor, bool hasNext});
+  $Res call(
+      {@JsonKey(name: 'items') List<ChatRoomListItemDto> rooms,
+      int? nextCursor,
+      bool hasNext});
 }
 
 /// @nodoc
@@ -277,7 +284,7 @@ class __$$ChatRoomListDataDtoImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$ChatRoomListDataDtoImpl implements _ChatRoomListDataDto {
   const _$ChatRoomListDataDtoImpl(
-      {final List<ChatRoomListItemDto> rooms = const [],
+      {@JsonKey(name: 'items') final List<ChatRoomListItemDto> rooms = const [],
       this.nextCursor,
       this.hasNext = false})
       : _rooms = rooms;
@@ -287,7 +294,7 @@ class _$ChatRoomListDataDtoImpl implements _ChatRoomListDataDto {
 
   final List<ChatRoomListItemDto> _rooms;
   @override
-  @JsonKey()
+  @JsonKey(name: 'items')
   List<ChatRoomListItemDto> get rooms {
     if (_rooms is EqualUnmodifiableListView) return _rooms;
     // ignore: implicit_dynamic_type
@@ -338,7 +345,7 @@ class _$ChatRoomListDataDtoImpl implements _ChatRoomListDataDto {
 
 abstract class _ChatRoomListDataDto implements ChatRoomListDataDto {
   const factory _ChatRoomListDataDto(
-      {final List<ChatRoomListItemDto> rooms,
+      {@JsonKey(name: 'items') final List<ChatRoomListItemDto> rooms,
       final int? nextCursor,
       final bool hasNext}) = _$ChatRoomListDataDtoImpl;
 
@@ -346,6 +353,7 @@ abstract class _ChatRoomListDataDto implements ChatRoomListDataDto {
       _$ChatRoomListDataDtoImpl.fromJson;
 
   @override
+  @JsonKey(name: 'items')
   List<ChatRoomListItemDto> get rooms;
   @override
   int? get nextCursor;
@@ -373,6 +381,9 @@ mixin _$ChatRoomListItemDto {
   String? get lastMessageContent => throw _privateConstructorUsedError;
   String? get lastMessageCreatedAt => throw _privateConstructorUsedError;
   int get unreadCount => throw _privateConstructorUsedError;
+  String? get companionTitle => throw _privateConstructorUsedError;
+  int get memberCount => throw _privateConstructorUsedError;
+  int get maxParticipants => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -396,7 +407,10 @@ abstract class $ChatRoomListItemDtoCopyWith<$Res> {
       String? lastMessageType,
       String? lastMessageContent,
       String? lastMessageCreatedAt,
-      int unreadCount});
+      int unreadCount,
+      String? companionTitle,
+      int memberCount,
+      int maxParticipants});
 }
 
 /// @nodoc
@@ -422,6 +436,9 @@ class _$ChatRoomListItemDtoCopyWithImpl<$Res, $Val extends ChatRoomListItemDto>
     Object? lastMessageContent = freezed,
     Object? lastMessageCreatedAt = freezed,
     Object? unreadCount = null,
+    Object? companionTitle = freezed,
+    Object? memberCount = null,
+    Object? maxParticipants = null,
   }) {
     return _then(_value.copyWith(
       roomId: null == roomId
@@ -464,6 +481,18 @@ class _$ChatRoomListItemDtoCopyWithImpl<$Res, $Val extends ChatRoomListItemDto>
           ? _value.unreadCount
           : unreadCount // ignore: cast_nullable_to_non_nullable
               as int,
+      companionTitle: freezed == companionTitle
+          ? _value.companionTitle
+          : companionTitle // ignore: cast_nullable_to_non_nullable
+              as String?,
+      memberCount: null == memberCount
+          ? _value.memberCount
+          : memberCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      maxParticipants: null == maxParticipants
+          ? _value.maxParticipants
+          : maxParticipants // ignore: cast_nullable_to_non_nullable
+              as int,
     ) as $Val);
   }
 }
@@ -486,7 +515,10 @@ abstract class _$$ChatRoomListItemDtoImplCopyWith<$Res>
       String? lastMessageType,
       String? lastMessageContent,
       String? lastMessageCreatedAt,
-      int unreadCount});
+      int unreadCount,
+      String? companionTitle,
+      int memberCount,
+      int maxParticipants});
 }
 
 /// @nodoc
@@ -510,6 +542,9 @@ class __$$ChatRoomListItemDtoImplCopyWithImpl<$Res>
     Object? lastMessageContent = freezed,
     Object? lastMessageCreatedAt = freezed,
     Object? unreadCount = null,
+    Object? companionTitle = freezed,
+    Object? memberCount = null,
+    Object? maxParticipants = null,
   }) {
     return _then(_$ChatRoomListItemDtoImpl(
       roomId: null == roomId
@@ -552,6 +587,18 @@ class __$$ChatRoomListItemDtoImplCopyWithImpl<$Res>
           ? _value.unreadCount
           : unreadCount // ignore: cast_nullable_to_non_nullable
               as int,
+      companionTitle: freezed == companionTitle
+          ? _value.companionTitle
+          : companionTitle // ignore: cast_nullable_to_non_nullable
+              as String?,
+      memberCount: null == memberCount
+          ? _value.memberCount
+          : memberCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      maxParticipants: null == maxParticipants
+          ? _value.maxParticipants
+          : maxParticipants // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
@@ -562,14 +609,17 @@ class _$ChatRoomListItemDtoImpl implements _ChatRoomListItemDto {
   const _$ChatRoomListItemDtoImpl(
       {required this.roomId,
       required this.roomType,
-      required this.title,
+      this.title = '',
       required this.roomStatus,
       this.lastMessageId,
       this.lastMessageUserId,
       this.lastMessageType,
       this.lastMessageContent,
       this.lastMessageCreatedAt,
-      this.unreadCount = 0});
+      this.unreadCount = 0,
+      this.companionTitle,
+      this.memberCount = 0,
+      this.maxParticipants = 0});
 
   factory _$ChatRoomListItemDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$ChatRoomListItemDtoImplFromJson(json);
@@ -579,6 +629,7 @@ class _$ChatRoomListItemDtoImpl implements _ChatRoomListItemDto {
   @override
   final String roomType;
   @override
+  @JsonKey()
   final String title;
   @override
   final String roomStatus;
@@ -595,10 +646,18 @@ class _$ChatRoomListItemDtoImpl implements _ChatRoomListItemDto {
   @override
   @JsonKey()
   final int unreadCount;
+  @override
+  final String? companionTitle;
+  @override
+  @JsonKey()
+  final int memberCount;
+  @override
+  @JsonKey()
+  final int maxParticipants;
 
   @override
   String toString() {
-    return 'ChatRoomListItemDto(roomId: $roomId, roomType: $roomType, title: $title, roomStatus: $roomStatus, lastMessageId: $lastMessageId, lastMessageUserId: $lastMessageUserId, lastMessageType: $lastMessageType, lastMessageContent: $lastMessageContent, lastMessageCreatedAt: $lastMessageCreatedAt, unreadCount: $unreadCount)';
+    return 'ChatRoomListItemDto(roomId: $roomId, roomType: $roomType, title: $title, roomStatus: $roomStatus, lastMessageId: $lastMessageId, lastMessageUserId: $lastMessageUserId, lastMessageType: $lastMessageType, lastMessageContent: $lastMessageContent, lastMessageCreatedAt: $lastMessageCreatedAt, unreadCount: $unreadCount, companionTitle: $companionTitle, memberCount: $memberCount, maxParticipants: $maxParticipants)';
   }
 
   @override
@@ -623,7 +682,13 @@ class _$ChatRoomListItemDtoImpl implements _ChatRoomListItemDto {
             (identical(other.lastMessageCreatedAt, lastMessageCreatedAt) ||
                 other.lastMessageCreatedAt == lastMessageCreatedAt) &&
             (identical(other.unreadCount, unreadCount) ||
-                other.unreadCount == unreadCount));
+                other.unreadCount == unreadCount) &&
+            (identical(other.companionTitle, companionTitle) ||
+                other.companionTitle == companionTitle) &&
+            (identical(other.memberCount, memberCount) ||
+                other.memberCount == memberCount) &&
+            (identical(other.maxParticipants, maxParticipants) ||
+                other.maxParticipants == maxParticipants));
   }
 
   @JsonKey(ignore: true)
@@ -639,7 +704,10 @@ class _$ChatRoomListItemDtoImpl implements _ChatRoomListItemDto {
       lastMessageType,
       lastMessageContent,
       lastMessageCreatedAt,
-      unreadCount);
+      unreadCount,
+      companionTitle,
+      memberCount,
+      maxParticipants);
 
   @JsonKey(ignore: true)
   @override
@@ -660,14 +728,17 @@ abstract class _ChatRoomListItemDto implements ChatRoomListItemDto {
   const factory _ChatRoomListItemDto(
       {required final int roomId,
       required final String roomType,
-      required final String title,
+      final String title,
       required final String roomStatus,
       final int? lastMessageId,
       final int? lastMessageUserId,
       final String? lastMessageType,
       final String? lastMessageContent,
       final String? lastMessageCreatedAt,
-      final int unreadCount}) = _$ChatRoomListItemDtoImpl;
+      final int unreadCount,
+      final String? companionTitle,
+      final int memberCount,
+      final int maxParticipants}) = _$ChatRoomListItemDtoImpl;
 
   factory _ChatRoomListItemDto.fromJson(Map<String, dynamic> json) =
       _$ChatRoomListItemDtoImpl.fromJson;
@@ -692,6 +763,12 @@ abstract class _ChatRoomListItemDto implements ChatRoomListItemDto {
   String? get lastMessageCreatedAt;
   @override
   int get unreadCount;
+  @override
+  String? get companionTitle;
+  @override
+  int get memberCount;
+  @override
+  int get maxParticipants;
   @override
   @JsonKey(ignore: true)
   _$$ChatRoomListItemDtoImplCopyWith<_$ChatRoomListItemDtoImpl> get copyWith =>

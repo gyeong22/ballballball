@@ -20,7 +20,7 @@ class CompanionMapper {
       ageRange: dto.user.ageRange ?? '미공개',
       gender: dto.user.gender ?? '미공개',
       status: CompanionStatus.fromApiString(dto.status),
-      createdAt: dto.createdAt,
+      createdAt: dto.createdAt?.toLocal(),
     );
   }
 
