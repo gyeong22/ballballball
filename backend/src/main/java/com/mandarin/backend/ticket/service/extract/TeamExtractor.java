@@ -39,7 +39,9 @@ public class TeamExtractor {
         if (ocr == null) return ExtractResult.empty();
 
         String allRaw = buildAllText(ocr);
-        String allNorm = normalize(allRaw);
+        String allNorm = normalize(allRaw)
+                // OCR에서 "VSNC"처럼 붙는 케이스 분리
+                .replaceAll("(?i)\\bvs(?=[a-z0-9가-힣])", "vs ");
 
         boolean hasVs = VS_PATTERN.matcher(allNorm).find();
 
@@ -72,8 +74,19 @@ public class TeamExtractor {
             );
         }
 
-        // 2️⃣ VS 없는 티켓(콘서트/기타)만 fallback 허용
+        // 2️⃣ VS 없는 티켓만 fallback 허용
         List<String> teams = findTeams(allNorm, false);
+
+        // ✅ [PATCH] VS 감지 실패(=hasVs=false)인데 야구티켓일 수 있는 케이스 보완
+        // - strictTwoLetter=false에서는 LG/KT/NC/SSG 같은 2~3글자 팀코드를 의도적으로 제외함
+        // - 따라서 2팀이 안 나오면 한 번 더 strictTwoLetter=true로 탐색해서 2팀을 완성 시도
+        if (teams.size() < 2) {
+            List<String> withShort = findTeams(allNorm, true);
+            // withShort가 더 많은 후보를 포함하므로, 2개 이상이면 그걸 채택
+            if (withShort.size() >= 2) {
+                teams = withShort;
+            }
+        }
 
         if (teams.isEmpty()) return ExtractResult.empty();
 

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
-import '../../../../shared/widgets/app_bar/custom_app_bar.dart';
 import '../../domain/entity/community_post_entity.dart';
 import '../community_create/community_create_screen.dart';
 import '../community_detail/community_detail_screen.dart';
@@ -49,61 +48,19 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
     final state = ref.watch(communityListNotifierProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F3F3),
-      appBar: CustomAppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
         centerTitle: false,
-        titleWidget: const Padding(
-          padding: EdgeInsets.only(left: 9),
-          child: Text(
-            '뽈뽈뽈',
-            style: TextStyle(
-              fontFamily: AppFonts.kboDiaGothic,
-              fontSize: 30,
-              fontWeight: FontWeight.w700,
-              height: 1.5,
-              color: AppColorStyles.black,
-            ),
+        title: Text(
+          '커뮤니티',
+          style: PretendardTextStyle.bold(
+            fontSize: 20,
+            color: AppColorStyles.black,
           ),
         ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Row(
-              children: [
-                IconButton(
-                  onPressed: () {},
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(
-                    minWidth: 28,
-                    minHeight: 28,
-                  ),
-                  icon: const Icon(
-                    Icons.notifications_none,
-                    size: 28,
-                  ),
-                  color: AppColorStyles.black,
-                ),
-                const SizedBox(width: 7),
-                IconButton(
-                  onPressed: () {},
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(
-                    minWidth: 28,
-                    minHeight: 28,
-                  ),
-                  icon: const Icon(
-                    Icons.chat_bubble_outline,
-                    size: 28,
-                  ),
-                  color: AppColorStyles.black,
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
       body: SafeArea(
         child: Padding(
@@ -237,29 +194,34 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
   }
 
   Widget _buildCreateButton(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6, right: 6),
-      child: SizedBox(
-        width: 72,
-        height: 72,
-        child: FloatingActionButton(
-          heroTag: 'community_fab',
-          backgroundColor: AppColorStyles.primary20,
-          elevation: 4,
-          shape: const CircleBorder(),
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => const CommunityCreateScreen(),
-              ),
-            );
-          },
-          child: const Icon(
-            Icons.add,
-            color: AppColorStyles.primary100,
-            size: 40,
-          ),
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          colors: [Color(0xFFBFE6FF), Color(0xFFE9D9FF)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFBFE6FF).withAlpha(100),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: FloatingActionButton(
+        heroTag: 'community_fab',
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const CommunityCreateScreen(),
+            ),
+          );
+        },
+        child: const Icon(Icons.edit_outlined, color: Colors.white, size: 20),
       ),
     );
   }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_color_styles.dart';
 import '../../../../temporary_user/current_user_provider.dart';
 import '../../domain/entity/community_post_entity.dart';
 import 'community_detail_provider.dart';
@@ -42,7 +41,6 @@ class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
         bottom: false,
         child: Column(
           children: [
-            const Divider(height: 1, color: AppColorStyles.gray4),
             Expanded(
               child: _buildBody(
                 state: state,

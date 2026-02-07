@@ -12,6 +12,13 @@ Future<List<ChatRoomListItemDto>> myChatRooms(MyChatRoomsRef ref) async {
   return dataSource.getMyChatRooms();
 }
 
+/// 읽지 않은 채팅 메시지 총 수 Provider
+@riverpod
+Future<int> unreadChatCount(UnreadChatCountRef ref) async {
+  final rooms = await ref.watch(myChatRoomsProvider.future);
+  return rooms.fold<int>(0, (sum, room) => sum + room.unreadCount);
+}
+
 /// 오픈 채팅방 목록 Provider (AsyncNotifier로 생성/참여 기능 포함)
 @riverpod
 class OpenChatRooms extends _$OpenChatRooms {
