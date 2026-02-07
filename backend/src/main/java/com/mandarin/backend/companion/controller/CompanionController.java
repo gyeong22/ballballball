@@ -7,6 +7,7 @@ import com.mandarin.backend.companion.dto.CompanionTagRequest;
 import com.mandarin.backend.companion.dto.CompanionUpdateRequest;
 import com.mandarin.backend.companion.embedding.service.CompanionEmbService;
 import com.mandarin.backend.companion.service.CompanionService;
+import com.mandarin.backend.chat.service.ChatRoomService;
 import com.mandarin.backend.dutchpay.dto.request.DutchpayCreateRequest;
 import com.mandarin.backend.dutchpay.dto.response.DutchpayCreateResponse;
 import com.mandarin.backend.dutchpay.service.DutchpayService;
@@ -34,6 +35,7 @@ public class CompanionController {
     private final CompanionEmbService companionEmbService;
     private final UserEmbeddingService userEmbeddingService;
     private final DutchpayService dutchpayService;
+    private final ChatRoomService chatRoomService;
 
     @PostMapping
     public ResponseEntity<?> createCompanion(@AuthenticationPrincipal UserPrincipal principal, @RequestBody CompanionCreateRequest request){
@@ -52,6 +54,9 @@ public class CompanionController {
 
         // 동행 프로필 임베딩 저장 (호스트 유저 벡터로 초기화)
         companionEmbService.createProfileEmb(companionId, userId, 1, "v1");
+
+        // 동행 생성 시 채팅방 자동 생성 (호스트 자동 참여)
+        chatRoomService.createCompanionChatRoom(companionId, userId);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(Map.of("companionId", companionId)));
     }
