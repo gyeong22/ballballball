@@ -180,8 +180,16 @@ public class CompanionServiceImpl implements CompanionService {
         Companion companion = companionRepository.findById(companionId)
                 .orElseThrow(() -> new IllegalArgumentException("동행이 존재하지 않습니다."));
 
-        // TODO(민경): 이미 신청했다면?
-
+        // 이미 신청한 경우 (REQUESTED 또는 APPROVED 상태)
+        applicationRepository.findByCompanionIdAndApplicantId(companionId, applicantId)
+                .ifPresent(existing -> {
+                    if (existing.getStatus() == ApplicationStatus.REQUESTED) {
+                        throw new IllegalStateException("이미 신청한 동행입니다.");
+                    }
+                    if (existing.getStatus() == ApplicationStatus.APPROVED) {
+                        throw new IllegalStateException("이미 참여중인 동행입니다.");
+                    }
+                });
 
         CompanionApplication application =
                 CompanionApplication.create(req, companionId, applicantId);

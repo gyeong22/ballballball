@@ -7,7 +7,7 @@ part of 'companion_list_provider.dart';
 // **************************************************************************
 
 String _$companionListNotifierHash() =>
-    r'df5f79171758fbe04df6add320aa7bfdba9dc379';
+    r'3bdd28c1e97fc914b1dc4fdda59161b961f68e45';
 
 /// 동행 목록 Notifier
 ///

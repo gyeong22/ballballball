@@ -27,6 +27,7 @@ mixin _$BalanceGameDto {
   int get countA => throw _privateConstructorUsedError;
   int get countB => throw _privateConstructorUsedError;
   String? get myChoice => throw _privateConstructorUsedError;
+  String? get expiredAt => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -47,7 +48,8 @@ abstract class $BalanceGameDtoCopyWith<$Res> {
       String optionB,
       int countA,
       int countB,
-      String? myChoice});
+      String? myChoice,
+      String? expiredAt});
 }
 
 /// @nodoc
@@ -70,6 +72,7 @@ class _$BalanceGameDtoCopyWithImpl<$Res, $Val extends BalanceGameDto>
     Object? countA = null,
     Object? countB = null,
     Object? myChoice = freezed,
+    Object? expiredAt = freezed,
   }) {
     return _then(_value.copyWith(
       postId: null == postId
@@ -100,6 +103,10 @@ class _$BalanceGameDtoCopyWithImpl<$Res, $Val extends BalanceGameDto>
           ? _value.myChoice
           : myChoice // ignore: cast_nullable_to_non_nullable
               as String?,
+      expiredAt: freezed == expiredAt
+          ? _value.expiredAt
+          : expiredAt // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -119,7 +126,8 @@ abstract class _$$BalanceGameDtoImplCopyWith<$Res>
       String optionB,
       int countA,
       int countB,
-      String? myChoice});
+      String? myChoice,
+      String? expiredAt});
 }
 
 /// @nodoc
@@ -140,6 +148,7 @@ class __$$BalanceGameDtoImplCopyWithImpl<$Res>
     Object? countA = null,
     Object? countB = null,
     Object? myChoice = freezed,
+    Object? expiredAt = freezed,
   }) {
     return _then(_$BalanceGameDtoImpl(
       postId: null == postId
@@ -170,6 +179,10 @@ class __$$BalanceGameDtoImplCopyWithImpl<$Res>
           ? _value.myChoice
           : myChoice // ignore: cast_nullable_to_non_nullable
               as String?,
+      expiredAt: freezed == expiredAt
+          ? _value.expiredAt
+          : expiredAt // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -184,7 +197,8 @@ class _$BalanceGameDtoImpl implements _BalanceGameDto {
       required this.optionB,
       required this.countA,
       required this.countB,
-      this.myChoice});
+      this.myChoice,
+      this.expiredAt});
 
   factory _$BalanceGameDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$BalanceGameDtoImplFromJson(json);
@@ -203,10 +217,12 @@ class _$BalanceGameDtoImpl implements _BalanceGameDto {
   final int countB;
   @override
   final String? myChoice;
+  @override
+  final String? expiredAt;
 
   @override
   String toString() {
-    return 'BalanceGameDto(postId: $postId, question: $question, optionA: $optionA, optionB: $optionB, countA: $countA, countB: $countB, myChoice: $myChoice)';
+    return 'BalanceGameDto(postId: $postId, question: $question, optionA: $optionA, optionB: $optionB, countA: $countA, countB: $countB, myChoice: $myChoice, expiredAt: $expiredAt)';
   }
 
   @override
@@ -222,13 +238,15 @@ class _$BalanceGameDtoImpl implements _BalanceGameDto {
             (identical(other.countA, countA) || other.countA == countA) &&
             (identical(other.countB, countB) || other.countB == countB) &&
             (identical(other.myChoice, myChoice) ||
-                other.myChoice == myChoice));
+                other.myChoice == myChoice) &&
+            (identical(other.expiredAt, expiredAt) ||
+                other.expiredAt == expiredAt));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, postId, question, optionA,
-      optionB, countA, countB, myChoice);
+      optionB, countA, countB, myChoice, expiredAt);
 
   @JsonKey(ignore: true)
   @override
@@ -253,7 +271,8 @@ abstract class _BalanceGameDto implements BalanceGameDto {
       required final String optionB,
       required final int countA,
       required final int countB,
-      final String? myChoice}) = _$BalanceGameDtoImpl;
+      final String? myChoice,
+      final String? expiredAt}) = _$BalanceGameDtoImpl;
 
   factory _BalanceGameDto.fromJson(Map<String, dynamic> json) =
       _$BalanceGameDtoImpl.fromJson;
@@ -272,6 +291,8 @@ abstract class _BalanceGameDto implements BalanceGameDto {
   int get countB;
   @override
   String? get myChoice;
+  @override
+  String? get expiredAt;
   @override
   @JsonKey(ignore: true)
   _$$BalanceGameDtoImplCopyWith<_$BalanceGameDtoImpl> get copyWith =>

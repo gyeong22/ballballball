@@ -27,6 +27,29 @@ class BalanceGameState with _$BalanceGameState {
   const factory BalanceGameState.empty() = BalanceGameStateEmpty;
 }
 
+/// 밸런스 게임 목록 상태 (전체보기용)
+@freezed
+class BalanceGameListState with _$BalanceGameListState {
+  /// 초기 상태
+  const factory BalanceGameListState.initial() = BalanceGameListStateInitial;
+
+  /// 로딩 중
+  const factory BalanceGameListState.loading() = BalanceGameListStateLoading;
+
+  /// 로드 완료
+  const factory BalanceGameListState.loaded({
+    required List<BalanceGameEntity> games,
+  }) = BalanceGameListStateLoaded;
+
+  /// 에러
+  const factory BalanceGameListState.error({
+    required String message,
+  }) = BalanceGameListStateError;
+
+  /// 빈 상태
+  const factory BalanceGameListState.empty() = BalanceGameListStateEmpty;
+}
+
 /// 밸런스 게임 상세 상태
 @freezed
 class BalanceGameDetailState with _$BalanceGameDetailState {

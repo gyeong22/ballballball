@@ -40,6 +40,9 @@ class CompanionEntity {
   /// 모집 상태
   final CompanionStatus status;
 
+  /// 생성일시
+  final DateTime? createdAt;
+
   CompanionEntity({
     required this.id,
     required this.title,
@@ -53,6 +56,7 @@ class CompanionEntity {
     required this.ageRange,
     required this.gender,
     required this.status,
+    this.createdAt,
   });
 
   // ============= 계산된 필드 (Computed Properties) =============
@@ -101,6 +105,7 @@ class CompanionEntity {
     String? ageRange,
     String? gender,
     CompanionStatus? status,
+    DateTime? createdAt,
   }) {
     return CompanionEntity(
       id: id ?? this.id,
@@ -115,6 +120,7 @@ class CompanionEntity {
       ageRange: ageRange ?? this.ageRange,
       gender: gender ?? this.gender,
       status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
     );
   }
 

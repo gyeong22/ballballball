@@ -166,39 +166,41 @@ class _SurveyContent extends ConsumerWidget {
         ),
 
         // 다음 버튼
-        Padding(
-          padding: const EdgeInsets.all(20),
-          child: SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: ElevatedButton(
-              onPressed: selectedOptions.isEmpty || isSubmitting
-                  ? null
-                  : () => notifier.next(),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColorStyles.primary100,
-                disabledBackgroundColor: AppColorStyles.gray4,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: ElevatedButton(
+                onPressed: selectedOptions.isEmpty || isSubmitting
+                    ? null
+                    : () => notifier.next(),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColorStyles.primary100,
+                  disabledBackgroundColor: AppColorStyles.gray4,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 0,
                 ),
-                elevation: 0,
+                child: isSubmitting
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          color: AppColorStyles.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Text(
+                        currentIndex < questions.length - 1 ? '다음' : '완료',
+                        style: PretendardTextStyle.semiBold(
+                          fontSize: 16,
+                          color: AppColorStyles.white,
+                        ),
+                      ),
               ),
-              child: isSubmitting
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        color: AppColorStyles.white,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : Text(
-                      currentIndex < questions.length - 1 ? '다음' : '완료',
-                      style: PretendardTextStyle.semiBold(
-                        fontSize: 16,
-                        color: AppColorStyles.white,
-                      ),
-                    ),
             ),
           ),
         ),
@@ -389,68 +391,79 @@ class _CompletedContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const Spacer(),
-          Container(
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(
-              color: AppColorStyles.primary100.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.check_circle_outline,
-              size: 60,
-              color: AppColorStyles.primary100,
-            ),
-          ),
-          const SizedBox(height: 32),
-          Text(
-            '분석 완료!',
-            style: PretendardTextStyle.bold(
-              fontSize: 28,
-              color: AppColorStyles.black,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            '뽈뽈이가 추천하는\n동행을 만나볼까요?',
-            textAlign: TextAlign.center,
-            style: PretendardTextStyle.regular(
-              fontSize: 16,
-              color: AppColorStyles.gray2,
-              height: 1.5,
-            ),
-          ),
-          const Spacer(),
-          SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: ElevatedButton(
-              onPressed: onFinish,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColorStyles.primary100,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+    return Column(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const Spacer(),
+                Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: AppColorStyles.primary100.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.check_circle_outline,
+                    size: 60,
+                    color: AppColorStyles.primary100,
+                  ),
                 ),
-                elevation: 0,
-              ),
-              child: Text(
-                '추천 동행 보러가기',
-                style: PretendardTextStyle.semiBold(
-                  fontSize: 16,
-                  color: AppColorStyles.white,
+                const SizedBox(height: 32),
+                Text(
+                  '분석 완료!',
+                  style: PretendardTextStyle.bold(
+                    fontSize: 28,
+                    color: AppColorStyles.black,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '뽈뽈이가 추천하는\n동행을 만나볼까요?',
+                  textAlign: TextAlign.center,
+                  style: PretendardTextStyle.regular(
+                    fontSize: 16,
+                    color: AppColorStyles.gray2,
+                    height: 1.5,
+                  ),
+                ),
+                const Spacer(),
+              ],
+            ),
+          ),
+        ),
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: ElevatedButton(
+                onPressed: onFinish,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColorStyles.primary100,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 0,
+                ),
+                child: Text(
+                  '추천 동행 보러가기',
+                  style: PretendardTextStyle.semiBold(
+                    fontSize: 16,
+                    color: AppColorStyles.white,
+                  ),
                 ),
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

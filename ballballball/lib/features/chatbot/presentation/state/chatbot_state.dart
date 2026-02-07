@@ -2,6 +2,61 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'chatbot_state.freezed.dart';
 
+/// 챗봇 모드
+enum ChatbotMode {
+  bolbol,  // 뽈뽈이 (기본)
+  dohyun,  // 도현이
+}
+
+/// 챗봇 모드 확장
+extension ChatbotModeExtension on ChatbotMode {
+  String get displayName {
+    switch (this) {
+      case ChatbotMode.bolbol:
+        return '뽈뽈이';
+      case ChatbotMode.dohyun:
+        return '도현이';
+    }
+  }
+
+  /// 백엔드 API에서 사용하는 봇 이름
+  String get botName {
+    switch (this) {
+      case ChatbotMode.bolbol:
+        return '뽈뽈이';
+      case ChatbotMode.dohyun:
+        return 'dohyun';
+    }
+  }
+
+  String get imagePath {
+    switch (this) {
+      case ChatbotMode.bolbol:
+        return 'assets/images/ballball_bet_front.png';
+      case ChatbotMode.dohyun:
+        return 'assets/images/dohyun_chatbot.png';
+    }
+  }
+
+  String get hintText {
+    switch (this) {
+      case ChatbotMode.bolbol:
+        return '야구에 대해 물어보세요';
+      case ChatbotMode.dohyun:
+        return '도현이에게 물어보세요';
+    }
+  }
+
+  String get emptyMessage {
+    switch (this) {
+      case ChatbotMode.bolbol:
+        return '안녕! 나는 뽈뽈이야!\n야구에 대해 궁금한 거 물어봐~';
+      case ChatbotMode.dohyun:
+        return '안녕! 나는 도현이야!\n무엇이든 물어봐~';
+    }
+  }
+}
+
 /// 챗봇 메시지 타입
 enum ChatbotMessageType {
   text,    // 일반 텍스트

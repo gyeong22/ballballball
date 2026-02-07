@@ -100,7 +100,7 @@ class CommunityPostMapper {
   }
 
   static DateTime _parseDate(String value) {
-    return DateTime.tryParse(value) ?? DateTime.fromMillisecondsSinceEpoch(0);
+    return DateTime.tryParse(value)?.toLocal() ?? DateTime.fromMillisecondsSinceEpoch(0);
   }
 
   static List<String> _mediaUrls(List<CommunityPostMediaDto> media) {

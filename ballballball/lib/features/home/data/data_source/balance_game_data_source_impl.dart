@@ -10,17 +10,17 @@ class BalanceGameDataSourceImpl implements BalanceGameDataSource {
 
   @override
   Future<BalanceGameListResponseDto> fetchActiveGames() async {
-    final response = await _dio.get('/api/v1/balance-games/active');
+    // /active는 Redis 캐시에서 expiredAt=null로 내려오므로
+    // 전체 목록 API를 사용하여 expiredAt 확보
+    final response = await _dio.get('/api/v1/balance-games');
 
-    // API 응답 구조:
-    // {
-    //   "success": true,
-    //   "code": "SUCCESS",
-    //   "message": null,
-    //   "data": {
-    //     "games": [...]
-    //   }
-    // }
+    final data = response.data['data'] as Map<String, dynamic>;
+    return BalanceGameListResponseDto.fromJson(data);
+  }
+
+  @override
+  Future<BalanceGameListResponseDto> fetchAllGames() async {
+    final response = await _dio.get('/api/v1/balance-games');
 
     final data = response.data['data'] as Map<String, dynamic>;
     return BalanceGameListResponseDto.fromJson(data);

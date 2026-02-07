@@ -10,7 +10,7 @@ JoinRequestEntity mapApplicationListItemToEntity(ApplicationListItemDto dto) {
     userId: dto.userId,
     userNickname: dto.nickname,
     profileImageKey: dto.profileImageKey,
-    createdAt: dto.createdAt ?? DateTime.now(),
+    createdAt: dto.createdAt?.toLocal() ?? DateTime.now(),
   );
 }
 
@@ -25,7 +25,7 @@ List<JoinRequestEntity> mapApplicationListToEntities(
 ApplicationDetailEntity mapApplicationDetailToEntity(ApplicationDetailDto dto) {
   return ApplicationDetailEntity(
     applicationId: dto.applicationId,
-    createdAt: dto.createdAt,
+    createdAt: dto.createdAt.toLocal(),
     message: dto.message,
     companionId: dto.companion.companionId,
     companionTitle: dto.companion.title,

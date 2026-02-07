@@ -9,6 +9,9 @@ part 'balance_game_provider.g.dart';
 /// 홈 화면 밸런스 게임 Notifier
 @riverpod
 class BalanceGameNotifier extends _$BalanceGameNotifier {
+  /// 투표 실패로 만료 확인된 게임 ID (백엔드에서 expiredAt 안 내려줄 때 대비)
+  final Set<int> _failedGameIds = {};
+
   @override
   BalanceGameState build() {
     loadGame();
@@ -22,7 +25,11 @@ class BalanceGameNotifier extends _$BalanceGameNotifier {
     try {
       final dataSource = ref.read(balanceGameDataSourceProvider);
       final response = await dataSource.fetchActiveGames();
-      final games = BalanceGameMapper.toEntityList(response.games);
+      final allGames = BalanceGameMapper.toEntityList(response.games);
+      // 홈화면에는 만료되지 않은 게임 + 투표 실패한 게임 제외
+      final games = allGames
+          .where((g) => !g.isExpired && !_failedGameIds.contains(g.postId))
+          .toList();
 
       if (games.isEmpty) {
         state = const BalanceGameState.empty();
@@ -52,12 +59,14 @@ class BalanceGameNotifier extends _$BalanceGameNotifier {
     );
   }
 
-  /// 투표 제출
+  /// 투표 제출. 성공 시 true, 실패 시 false 반환.
+  /// 만료된 게임으로 실패하면 자동으로 다음 게임으로 전환.
   Future<bool> submitVote() async {
     return await state.maybeWhen(
       loaded: (game, selectedChoice) async {
         if (selectedChoice == null) return false;
         if (game.hasVoted) return false;
+        if (game.isExpired) return false;
 
         try {
           final dataSource = ref.read(balanceGameDataSourceProvider);
@@ -78,6 +87,10 @@ class BalanceGameNotifier extends _$BalanceGameNotifier {
 
           return true;
         } catch (e) {
+          // 투표 실패 → 만료된 게임일 가능성 높음
+          // 해당 게임을 제외하고 다음 게임 로드
+          _failedGameIds.add(game.postId);
+          await loadGame();
           return false;
         }
       },
@@ -88,6 +101,40 @@ class BalanceGameNotifier extends _$BalanceGameNotifier {
   /// 새로고침
   Future<void> refresh() async {
     await loadGame();
+  }
+}
+
+/// 밸런스 게임 목록 Notifier (전체보기용)
+@riverpod
+class BalanceGameListNotifier extends _$BalanceGameListNotifier {
+  @override
+  BalanceGameListState build() {
+    loadGames();
+    return const BalanceGameListState.initial();
+  }
+
+  /// 밸런스 게임 목록 로드
+  Future<void> loadGames() async {
+    state = const BalanceGameListState.loading();
+
+    try {
+      final dataSource = ref.read(balanceGameDataSourceProvider);
+      final response = await dataSource.fetchAllGames();
+      final games = BalanceGameMapper.toEntityList(response.games);
+
+      if (games.isEmpty) {
+        state = const BalanceGameListState.empty();
+      } else {
+        state = BalanceGameListState.loaded(games: games);
+      }
+    } catch (e) {
+      state = BalanceGameListState.error(message: e.toString());
+    }
+  }
+
+  /// 새로고침
+  Future<void> refresh() async {
+    await loadGames();
   }
 }
 
@@ -106,7 +153,7 @@ class BalanceGameDetailNotifier extends _$BalanceGameDetailNotifier {
 
     try {
       final dataSource = ref.read(balanceGameDataSourceProvider);
-      final response = await dataSource.fetchActiveGames();
+      final response = await dataSource.fetchAllGames();
       final games = BalanceGameMapper.toEntityList(response.games);
 
       final game = games.firstWhere(
