@@ -39,7 +39,9 @@ public class TeamExtractor {
         if (ocr == null) return ExtractResult.empty();
 
         String allRaw = buildAllText(ocr);
-        String allNorm = normalize(allRaw);
+        String allNorm = normalize(allRaw)
+                // OCR에서 "VSNC"처럼 붙는 케이스 분리
+                .replaceAll("(?i)\\bvs(?=[a-z0-9가-힣])", "vs ");
 
         boolean hasVs = VS_PATTERN.matcher(allNorm).find();
 
