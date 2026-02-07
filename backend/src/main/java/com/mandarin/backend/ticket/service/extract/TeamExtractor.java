@@ -195,7 +195,8 @@ public class TeamExtractor {
     private static String normalize(String s) {
         if (s == null) return "";
         String lower = s.toLowerCase(Locale.ROOT);
-        lower = lower.replaceAll("[^0-9a-z가-힣]+", " ");
+        // Keep Korean characters intact; replace everything else with spaces.
+        lower = lower.replaceAll("[^0-9a-z\uAC00-\uD7A3]+", " ");
         lower = lower.replaceAll("\\s+", " ").trim();
         return lower;
     }
