@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/auth/auth_provider.dart';
-import '../../../chat/presentation/provider/chat_room_provider.dart';
+import '../../../chat/data/repository/chat_repository_provider.dart';
 import '../../domain/entity/dutchpay_detail_entity.dart';
 import '../dutchpay_list/dutchpay_list_provider.dart';
 import 'dutchpay_detail_state.dart';
@@ -76,9 +76,9 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
           .read(dutchpayRepositoryProvider)
           .fetchDutchpayDetail(dutchpayId: dutchpayId);
 
-      // companionId가 있으면 닉네임 및 프로필 이미지 캐시 업데이트
+      // companionId로 채팅방 조회하여 닉네임/프로필 캐시 업데이트
       final effectiveCompanionId = companionId ?? detail.companionId;
-      final caches = await _buildUserCache(effectiveCompanionId, detail);
+      final caches = await _buildUserCache(effectiveCompanionId);
 
       state = state.copyWith(
         detail: detail,
@@ -90,32 +90,27 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
     }
   }
 
-  /// 채팅방 참가자에서 닉네임 및 프로필 이미지 캐시 생성
+  /// companionId로 채팅방을 조회하여 닉네임 및 프로필 이미지 캐시 생성
   Future<({Map<int, String> nicknameCache, Map<int, String> profileImageCache})> _buildUserCache(
     int companionId,
-    DutchpayDetailEntity detail,
   ) async {
     final nicknameCache = Map<int, String>.from(state.nicknameCache);
     final profileImageCache = Map<int, String>.from(state.profileImageCache);
 
     try {
-      final chatRoomState = ref.read(chatRoomNotifierProvider(companionId));
-      chatRoomState.maybeWhen(
-        loaded: (room, messages, isLoading) {
-          for (final participant in room.participants) {
-            final participantId = int.tryParse(participant.id);
-            if (participantId != null) {
-              nicknameCache[participantId] = participant.nickname;
-              if (participant.profileImg.isNotEmpty) {
-                profileImageCache[participantId] = participant.profileImg;
-              }
-            }
+      final chatRepository = ref.read(chatRepositoryProvider);
+      final room = await chatRepository.getChatRoomByCompanionId(companionId);
+      for (final participant in room.participants) {
+        final participantId = int.tryParse(participant.id);
+        if (participantId != null) {
+          nicknameCache[participantId] = participant.nickname;
+          if (participant.profileImg.isNotEmpty) {
+            profileImageCache[participantId] = participant.profileImg;
           }
-        },
-        orElse: () {},
-      );
+        }
+      }
     } catch (_) {
-      // 채팅방 로드 실패 시 무시
+      // 채팅방 조회 실패 시 무시
     }
 
     return (nicknameCache: nicknameCache, profileImageCache: profileImageCache);
