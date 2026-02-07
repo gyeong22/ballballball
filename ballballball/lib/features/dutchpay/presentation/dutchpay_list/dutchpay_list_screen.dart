@@ -42,10 +42,13 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
     final state = ref.watch(dutchpayListNotifierProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: Colors.white,
       appBar: _buildAppBar(),
       body: _buildBody(state),
-      floatingActionButton: DutchpayFab(onPressed: _navigateToCreate),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 50),
+        child: DutchpayFab(onPressed: _navigateToCreate),
+      ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
@@ -102,9 +105,12 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
           .loadDutchpays(refresh: true, companionId: widget.companionId),
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(top: 16, bottom: 100),
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 80),
         itemCount: dutchpays.length,
-        itemBuilder: (context, index) => _buildListItem(dutchpays[index]),
+        itemBuilder: (context, index) => Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: _buildListItem(dutchpays[index]),
+        ),
       ),
     );
   }

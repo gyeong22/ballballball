@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_color_styles.dart';
-
 /// 더치페이 FAB (Floating Action Button)
 class DutchpayFab extends StatelessWidget {
   final VoidCallback onPressed;
@@ -15,23 +13,28 @@ class DutchpayFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6, right: 6),
-      child: SizedBox(
-        width: 72,
-        height: 72,
-        child: FloatingActionButton(
-          heroTag: heroTag,
-          backgroundColor: AppColorStyles.primary20,
-          elevation: 4,
-          shape: const CircleBorder(),
-          onPressed: onPressed,
-          child: const Icon(
-            Icons.add,
-            color: AppColorStyles.primary100,
-            size: 40,
-          ),
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          colors: [Color(0xFFBFE6FF), Color(0xFFE9D9FF)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFBFE6FF).withAlpha(100),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: FloatingActionButton(
+        heroTag: heroTag,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        onPressed: onPressed,
+        child: const Icon(Icons.add, color: Colors.white, size: 20),
       ),
     );
   }

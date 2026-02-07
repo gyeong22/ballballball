@@ -27,21 +27,16 @@ class DutchpaySettlementCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColorStyles.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: AppColorStyles.black.withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
+      child: Card(
+        margin: EdgeInsets.zero,
+        elevation: 2,
+        color: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
         ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
         child: Row(
           children: [
             // 왼쪽 아이콘
@@ -132,6 +127,7 @@ class DutchpaySettlementCard extends StatelessWidget {
               size: 24,
             ),
           ],
+        ),
         ),
       ),
     );
