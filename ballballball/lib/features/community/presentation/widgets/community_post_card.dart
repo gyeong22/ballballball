@@ -25,20 +25,17 @@ class CommunityPostCard extends StatelessWidget {
     final isEdited =
         post.updatedAt.isAfter(post.createdAt.add(const Duration(seconds: 1)));
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      decoration: BoxDecoration(
-        color: AppColorStyles.white,
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 2,
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: Column(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           PostHeaderRow(
@@ -119,6 +116,7 @@ class CommunityPostCard extends StatelessWidget {
             onNotInterested: onNotInterested,
           ),
         ],
+      ),
       ),
     );
   }
