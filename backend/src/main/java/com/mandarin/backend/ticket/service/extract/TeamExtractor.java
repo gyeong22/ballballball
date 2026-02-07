@@ -188,6 +188,17 @@ public class TeamExtractor {
             }
         }
 
+        // 삭제할 임시 로그
+        var sorted = score.entrySet().stream()
+                .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
+                .toList();
+
+        System.out.println("[TEAM_DEBUG] score top:");
+        for (int i = 0; i < Math.min(10, sorted.size()); i++) {
+            System.out.println("  " + (i+1) + ") " + sorted.get(i).getKey() + " = " + sorted.get(i).getValue());
+        } // 여기까지 삭제
+
+
         return score.entrySet().stream()
                 .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
                 .map(Map.Entry::getKey)
