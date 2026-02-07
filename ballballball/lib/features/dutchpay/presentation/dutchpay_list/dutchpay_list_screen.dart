@@ -93,7 +93,7 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
       child: Padding(
         padding: const EdgeInsets.only(top: 87),
         child: DutchpayEmptyState(
-          message: '아직 진행중인 더치페이가 없어요',
+          message: '아직 진행중인 더치페이가 없습니다',
         ),
       ),
     );

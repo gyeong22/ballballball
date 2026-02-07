@@ -25,7 +25,7 @@ class DutchpayEmptyState extends StatelessWidget {
           message,
           style: KBODiaGothicTextStyle.medium(
             fontSize: 20,
-            color: AppColorStyles.black,
+            color: AppColorStyles.gray1,
           ),
           textAlign: TextAlign.center,
         ),
