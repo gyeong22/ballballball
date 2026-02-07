@@ -18,6 +18,7 @@ import '../widgets/popular_posts_widget.dart';
 import '../widgets/recommendation_companion_card.dart';
 import '../../../onboarding/presentation/screen/onboarding_survey_screen.dart';
 import '../../../chatbot/presentation/screen/ai_chatbot_screen.dart';
+import '../../../chat/presentation/provider/chat_list_provider.dart';
 import '../../../chat/presentation/screen/chat_list_screen.dart';
 import '../../../ocr/presentation/screen/ocr_screen.dart';
 import 'news_detail_screen.dart';
@@ -58,19 +59,75 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final unreadCountAsync = ref.watch(unreadNotificationCountProvider);
     final notificationCount = unreadCountAsync.valueOrNull ?? 0;
 
+    // 읽지 않은 채팅 수 조회
+    final unreadChatAsync = ref.watch(unreadChatCountProvider);
+    final chatCount = unreadChatAsync.valueOrNull ?? 0;
+
     return Scaffold(
       backgroundColor: AppColorStyles.white,
       appBar: HomeAppBar(
         onNotificationTap: _onNotificationTap,
         onChatTap: _onChatTap,
         notificationCount: notificationCount,
-        chatCount: 1,
+        chatCount: chatCount,
       ),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 10),
+
+            // AR 길찾기 배너
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: GestureDetector(
+                onTap: _onIndoorArTap,
+                child: Container(
+                  width: double.infinity,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        Color(0xFFBFE6FF),
+                        Color(0xFFE9D9FF),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: const [
+                      BoxShadow(
+                        blurRadius: 8,
+                        offset: Offset(0, 3),
+                        color: Color(0x18000000),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.view_in_ar_rounded,
+                        size: 22,
+                        color: Color(0xFF2A2A2A),
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'AR 길찾기',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2A2A2A),
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
 
             // 뉴스 캐러셀
             Padding(
@@ -110,17 +167,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ),
                 ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _onIndoorArTap,
-                  child: const Text('AR 테스트 (임시)'),
-                ),
               ),
             ),
 
@@ -180,7 +226,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       MaterialPageRoute(
         builder: (context) => const ChatListScreen(),
       ),
-    );
+    ).then((_) {
+      ref.invalidate(unreadChatCountProvider);
+    });
   }
 
   void _onNewsItemTap(int index, NewsEntity news) {

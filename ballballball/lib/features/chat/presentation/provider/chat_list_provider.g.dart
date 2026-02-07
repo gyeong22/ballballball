@@ -24,6 +24,23 @@ final myChatRoomsProvider =
 
 typedef MyChatRoomsRef
     = AutoDisposeFutureProviderRef<List<ChatRoomListItemDto>>;
+String _$unreadChatCountHash() => r'0d5dadcb69735ea7521b4b68cb0e62e1e24ceae7';
+
+/// 읽지 않은 채팅 메시지 총 수 Provider
+///
+/// Copied from [unreadChatCount].
+@ProviderFor(unreadChatCount)
+final unreadChatCountProvider = AutoDisposeFutureProvider<int>.internal(
+  unreadChatCount,
+  name: r'unreadChatCountProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$unreadChatCountHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef UnreadChatCountRef = AutoDisposeFutureProviderRef<int>;
 String _$openChatRoomsHash() => r'69bc7f847a6e9927b052d94dc5aec5ec2ae013e1';
 
 /// 오픈 채팅방 목록 Provider (AsyncNotifier로 생성/참여 기능 포함)
