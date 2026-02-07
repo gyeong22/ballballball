@@ -1,17 +1,15 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../../core/providers/dio_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../data/data_source/mock_community_data_source.dart';
+import '../../data/repository/image_upload_repository.dart';
 import '../../domain/entity/community_post_entity.dart';
 import 'community_create_provider.dart';
-import 'widgets/content_blocks_editor.dart';
 import 'widgets/create_app_bar.dart';
-import 'widgets/photo_section.dart';
-import 'widgets/title_field.dart';
+import 'widgets/create_body.dart';
+import 'widgets/image_limit_dialog.dart';
 
 class CommunityCreateScreen extends ConsumerStatefulWidget {
   const CommunityCreateScreen({
@@ -88,32 +86,13 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
     return _blockFocusNodes[index]!;
   }
 
-  void _showImageLimitDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: const Text(
-          '이미지 업로드는 한 번에 5개까지 가능합니다.',
-          textAlign: TextAlign.center,
-        ),
-        actions: [
-          Center(
-            child: TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('확인'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Future<void> _pickImage() async {
     final currentCount = ref.read(communityCreateNotifierProvider).images.length;
     final remaining = 5 - currentCount;
 
     if (remaining <= 0) {
-      if (mounted) _showImageLimitDialog();
+      if (mounted) ImageLimitDialog.show(context);
       return;
     }
 
@@ -124,51 +103,21 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
 
     if (images.isEmpty) return;
 
-    // 선택한 이미지가 남은 개수보다 많으면 에러
     if (images.length > remaining) {
-      if (mounted) _showImageLimitDialog();
+      if (mounted) ImageLimitDialog.show(context);
       return;
     }
 
-    // 총 개수가 5개 초과하면 에러
     if (currentCount + images.length > 5) {
-      if (mounted) _showImageLimitDialog();
+      if (mounted) ImageLimitDialog.show(context);
       return;
     }
 
     for (final image in images) {
       try {
-        final bytes = await image.readAsBytes();
-        final mimeType = image.mimeType ?? 'image/jpeg';
-
-        // 1. Presigned URL 발급
-        final dio = ref.read(dioProvider);
-        final presignResponse = await dio.post(
-          '/api/v1/files/presign-put',
-          data: {
-            'contentType': mimeType,
-            'folder': 'post',
-          },
-        );
-
-        final presignData = presignResponse.data['data'];
-        final String key = presignData['key'];
-        final String uploadUrl = presignData['uploadUrl'];
-
-        // 2. S3에 직접 업로드
-        final uploadDio = Dio();
-        await uploadDio.put(
-          uploadUrl,
-          data: Stream.fromIterable([bytes]),
-          options: Options(
-            headers: {
-              'Content-Type': mimeType,
-              'Content-Length': bytes.length,
-            },
-          ),
-        );
-
-        // 3. S3 key로 이미지 삽입
+        final key = await ref
+            .read(imageUploadRepositoryProvider)
+            .uploadImage(image, folder: 'post');
         _insertImage(key);
       } catch (e) {
         if (mounted) {
@@ -253,43 +202,17 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
         state: state,
         onSubmit: _handleSubmit,
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 21),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 12),
-              TitleField(
-                controller: _titleController,
-                onChanged: ref
-                    .read(communityCreateNotifierProvider.notifier)
-                    .updateTitle,
-              ),
-              const Divider(color: AppColorStyles.gray4, height: 1),
-              const SizedBox(height: 10),
-              ContentBlocksEditor(
-                blocks: state.blocks,
-                getController: _getController,
-                getFocusNode: _getFocusNode,
-                onBlockTextChanged: ref
-                    .read(communityCreateNotifierProvider.notifier)
-                    .updateBlockText,
-                onBlockTapped: (index) => _activeBlockIndex = index,
-              ),
-              const SizedBox(height: 36),
-              const Divider(color: AppColorStyles.gray4, height: 1),
-              const SizedBox(height: 8),
-              PhotoSection(
-                state: state,
-                onAddPhoto: _pickImage,
-                onAddMockPhoto: _addMockImage,
-                onRemovePhoto: _handleRemovePhoto,
-              ),
-              const SizedBox(height: 40),
-            ],
-          ),
-        ),
+      body: CreateBody(
+        titleController: _titleController,
+        onTitleChanged: ref
+            .read(communityCreateNotifierProvider.notifier)
+            .updateTitle,
+        onAddPhoto: _pickImage,
+        onAddMockPhoto: _addMockImage,
+        onRemovePhoto: _handleRemovePhoto,
+        getController: _getController,
+        getFocusNode: _getFocusNode,
+        onBlockTapped: (index) => _activeBlockIndex = index,
       ),
     );
   }
