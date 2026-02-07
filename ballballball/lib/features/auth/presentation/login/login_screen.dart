@@ -225,14 +225,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   children: [
                     const SizedBox(height: 40),
-                    Text(
-                      '뽈뽈뽈',
-                      textAlign: TextAlign.center,
-                      style: KBODiaGothicTextStyle.bold(
-                        fontSize: 40,
-                        color: AppColorStyles.black,
-                        height: 1.0,
-                      ),
+                    Image.asset(
+                      'assets/images/app_logo.png',
+                      width: 280,
                     ),
                     const SizedBox(height: 54),
                     Text(
@@ -243,7 +238,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         height: 1.5,
                       ),
                     ),
-                    const SizedBox(height: 39),
+                    const SizedBox(height: 20),
                     _SocialCircle(
                       backgroundColor: AppColorStyles.white,
                       borderColor: const Color(0xFFF5F5F5),
