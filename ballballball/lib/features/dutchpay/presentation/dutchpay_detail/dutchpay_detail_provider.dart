@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/auth/auth_provider.dart';
 import '../../../chat/data/repository/chat_repository_provider.dart';
 import '../../domain/entity/dutchpay_detail_entity.dart';
+import '../../domain/services/dutchpay_entity_factory.dart';
 import '../dutchpay_list/dutchpay_list_provider.dart';
 import 'dutchpay_detail_state.dart';
 
@@ -20,47 +21,13 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
   void initFromAmountInput({
     required List<({int userId, String nickname, String? profileImageUrl, int amount})> members,
   }) {
-    final totalAmount = members.fold<int>(0, (sum, m) => sum + m.amount);
-    final now = DateTime.now();
-    final myMember = members.first;
-
-    // 닉네임 캐시 생성
-    final nicknameCache = <int, String>{
-      for (final m in members) m.userId: m.nickname,
-    };
-
-    // 프로필 이미지 캐시 생성
-    final profileImageCache = <int, String>{
-      for (final m in members)
-        if (m.profileImageUrl != null && m.profileImageUrl!.isNotEmpty)
-          m.userId: m.profileImageUrl!,
-    };
-
-    final detail = DutchpayDetailEntity(
-      dutchpayId: 101,
-      companionId: 0,
-      createdBy: state.currentUserId ?? 0,
-      title: '더치페이',
-      totalAmount: totalAmount,
-      status: 'PROCEEDING',
-      createdAt: now.toIso8601String(),
-      progress: DutchpayProgressEntity(
-        paidCount: 0,
-        totalCount: members.length,
-        paidAmount: 0,
-      ),
-      splits: members
-          .map((m) => DutchpaySplitEntity(userId: m.userId, amount: m.amount))
-          .toList(),
-      payments: members
-          .map((m) => DutchpayPaymentEntity(userId: m.userId, status: 'READY'))
-          .toList(),
-      me: DutchpayMeEntity(
-        userId: myMember.userId,
-        amount: myMember.amount,
-        status: 'READY',
-      ),
+    final detail = DutchpayEntityFactory.createFromAmountInput(
+      members: members,
+      currentUserId: state.currentUserId ?? 0,
     );
+
+    final nicknameCache = DutchpayEntityFactory.createNicknameCache(members);
+    final profileImageCache = DutchpayEntityFactory.createProfileImageCache(members);
 
     state = state.copyWith(
       detail: detail,
@@ -135,52 +102,13 @@ class DutchpayDetailNotifier extends _$DutchpayDetailNotifier {
 
     final currentUserId = state.currentUserId;
     final myUserId = detail.me.userId != 0 ? detail.me.userId : (currentUserId ?? 0);
+    if (myUserId == 0) return;
 
-    final now = DateTime.now().toIso8601String();
-    final updatedPayments = detail.payments.map((p) {
-      if (myUserId != 0 && p.userId == myUserId) {
-        return DutchpayPaymentEntity(
-          userId: p.userId,
-          status: 'DONE',
-          paidAt: now,
-        );
-      }
-      return p;
-    }).toList();
-
-    final paidCount = updatedPayments.where((p) => p.status == 'DONE').length;
-    final paidAmount = updatedPayments
-        .where((p) => p.status == 'DONE')
-        .fold<int>(0, (sum, p) {
-      final split = detail.splits.firstWhere(
-        (s) => s.userId == p.userId,
-        orElse: () => const DutchpaySplitEntity(userId: 0, amount: 0),
-      );
-      return sum + split.amount;
-    });
-
-    final updatedDetail = DutchpayDetailEntity(
-      dutchpayId: detail.dutchpayId,
-      companionId: detail.companionId,
-      createdBy: detail.createdBy,
-      title: detail.title,
-      totalAmount: detail.totalAmount,
-      status: paidCount == detail.payments.length ? 'PAID' : detail.status,
-      expiresAt: detail.expiresAt,
-      createdAt: detail.createdAt,
-      progress: DutchpayProgressEntity(
-        paidCount: paidCount,
-        totalCount: detail.progress.totalCount,
-        paidAmount: paidAmount,
-      ),
-      splits: detail.splits,
-      payments: updatedPayments,
-      me: DutchpayMeEntity(
-        userId: myUserId != 0 ? myUserId : detail.me.userId,
-        amount: detail.me.amount,
-        status: 'DONE',
-      ),
+    final updatedDetail = DutchpayEntityFactory.updatePaymentStatus(
+      detail: detail,
+      userId: myUserId,
     );
+
     state = state.copyWith(detail: updatedDetail);
   }
 

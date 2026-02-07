@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
+import '../../../../core/utils/formatters/amount_formatter.dart';
+import '../../../../core/utils/formatters/date_formatter.dart';
 import '../../../../shared/widgets/app_bar/custom_app_bar.dart';
 import '../../domain/entity/dutchpay_summary_entity.dart';
 import '../../widgets/dutchpay_back_button.dart';
@@ -119,8 +121,8 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
     final statusLabel = item.dutchpayStatus.isProceeding ? null : item.dutchpayStatus.displayName;
 
     return DutchpaySettlementCard(
-      amount: '${_formatAmount(item.totalAmount)}원',
-      dateLabel: '요청일 ${_formatDate(item.createdAt)}',
+      amount: '${AmountFormatter.format(item.totalAmount)}원',
+      dateLabel: '요청일 ${DateFormatter.formatFull(item.createdAt)}',
       statusLabel: statusLabel,
       onTap: () => _navigateToDetail(item.dutchpayId),
     );
@@ -148,37 +150,5 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
         ),
       ),
     );
-  }
-
-  String _formatAmount(int amount) {
-    final str = amount.toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < str.length; i++) {
-      if (i > 0 && (str.length - i) % 3 == 0) buffer.write(',');
-      buffer.write(str[i]);
-    }
-    return buffer.toString();
-  }
-
-  String _formatDate(String isoDate) {
-    try {
-      DateTime dt;
-      // +09:00 같은 오프셋이 있으면 해당 시간을 그대로 표시 (이미 KST)
-      final offsetMatch = RegExp(r'[+-]\d{2}:\d{2}$').firstMatch(isoDate);
-      if (offsetMatch != null) {
-        dt = DateTime.parse(isoDate.substring(0, offsetMatch.start));
-      } else if (isoDate.endsWith('Z')) {
-        // UTC → 로컬 변환
-        dt = DateTime.parse(isoDate).toLocal();
-      } else {
-        // 타임존 정보 없으면 UTC로 간주
-        dt = DateTime.parse('${isoDate}Z').toLocal();
-      }
-      const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
-      final wd = weekdays[dt.weekday - 1];
-      return '${dt.year}.${dt.month.toString().padLeft(2, '0')}.${dt.day.toString().padLeft(2, '0')}($wd) ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-    } catch (_) {
-      return isoDate;
-    }
   }
 }
