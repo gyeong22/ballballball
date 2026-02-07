@@ -31,7 +31,7 @@ class DutchpayStatusTab extends StatelessWidget {
               border: Border(
                 bottom: BorderSide(
                   color: isSelected
-                      ? AppColorStyles.black
+                      ? AppColorStyles.primary100
                       : Colors.transparent,
                   width: 2,
                 ),

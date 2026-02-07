@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_fonts.dart';
+import '../../../../core/utils/formatters/amount_formatter.dart';
+import '../../../../core/utils/formatters/date_formatter.dart';
 import '../../../../shared/widgets/app_bar/custom_app_bar.dart';
 import '../../domain/entity/dutchpay_detail_entity.dart';
 import '../../domain/entity/dutchpay_status.dart';
@@ -68,7 +70,7 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
       titleWidget: () {
         if (state.isSettled && state.settledDate != null) {
           return Text(
-            '결제완료 ${_formatDate(state.settledDate!)}',
+            '결제완료 ${DateFormatter.formatFull(state.settledDate!)}',
             style: PretendardTextStyle.medium(
               fontSize: 13,
               color: const Color(0xFF7D7D7D),
@@ -77,7 +79,7 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
         }
         if (detail?.dutchpayStatus == DutchpayStatus.canceled && detail != null) {
           return Text(
-            '환불완료 ${_formatDate(detail.createdAt)}',
+            '환불완료 ${DateFormatter.formatFull(detail.createdAt)}',
             style: PretendardTextStyle.medium(
               fontSize: 13,
               color: const Color(0xFF7D7D7D),
@@ -112,8 +114,8 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
     return Column(
       children: [
         DutchpayAmountHeader(
-          amount: '${_formatAmount(detail.totalAmount)}원',
-          dateLabel: '요청일 ${_formatDate(detail.createdAt)}',
+          amount: '${AmountFormatter.format(detail.totalAmount)}원',
+          dateLabel: '요청일 ${DateFormatter.formatFull(detail.createdAt)}',
           trailing: Image.asset('assets/images/ball_money.png', width: 160, height: 160),
         ),
         DutchpayMemberListCard(
@@ -256,38 +258,6 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
     } else {
       final newState = ref.read(dutchpayDetailNotifierProvider);
       if (newState.hasFailedRefunds) _handleRefundRetry();
-    }
-  }
-
-  String _formatAmount(int amount) {
-    final str = amount.toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < str.length; i++) {
-      if (i > 0 && (str.length - i) % 3 == 0) buffer.write(',');
-      buffer.write(str[i]);
-    }
-    return buffer.toString();
-  }
-
-  String _formatDate(String isoDate) {
-    try {
-      DateTime dt;
-      // +09:00 같은 오프셋이 있으면 해당 시간을 그대로 표시 (이미 KST)
-      final offsetMatch = RegExp(r'[+-]\d{2}:\d{2}$').firstMatch(isoDate);
-      if (offsetMatch != null) {
-        dt = DateTime.parse(isoDate.substring(0, offsetMatch.start));
-      } else if (isoDate.endsWith('Z')) {
-        // UTC → 로컬 변환
-        dt = DateTime.parse(isoDate).toLocal();
-      } else {
-        // 타임존 정보 없으면 UTC로 간주
-        dt = DateTime.parse('${isoDate}Z').toLocal();
-      }
-      const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
-      final wd = weekdays[dt.weekday - 1];
-      return '${dt.year}.${dt.month.toString().padLeft(2, '0')}.${dt.day.toString().padLeft(2, '0')}($wd) ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-    } catch (_) {
-      return isoDate;
     }
   }
 }

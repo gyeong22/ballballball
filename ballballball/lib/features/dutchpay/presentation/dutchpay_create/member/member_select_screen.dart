@@ -29,7 +29,7 @@ class MemberSelectScreen extends ConsumerWidget {
         titleWidget: Text(
           '인원선택',
           style: const TextStyle(
-            fontSize: 18,
+            fontSize: 20,
             fontWeight: FontWeight.w600,
             color: AppColorStyles.textPrimary,
           ),
@@ -92,17 +92,27 @@ class MemberSelectScreen extends ConsumerWidget {
                   Expanded(
                     child: ListView.builder(
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      itemCount: state.members.length,
+                      itemCount: state.allMembers.length,
                       itemBuilder: (context, index) {
-                        final member = state.members[index];
+                        final member = state.allMembers[index];
+                        final isSelected = state.selectedUserIds.contains(member.userId);
                         return DutchpayMemberTile(
                           nickname: member.nickname,
                           profileImageUrl: member.profileImageUrl,
-                          trailing: MemberRemoveButton(
-                            onPressed: () => ref
-                                .read(memberSelectNotifierProvider(companionId).notifier)
-                                .removeMember(member.userId),
-                          ),
+                          onTap: () => ref
+                              .read(memberSelectNotifierProvider(companionId).notifier)
+                              .toggleMember(member.userId),
+                          trailing: isSelected
+                              ? const Icon(
+                                  Icons.check,
+                                  color: Colors.blue,
+                                  size: 24,
+                                )
+                              : Icon(
+                                  Icons.radio_button_unchecked,
+                                  color: Colors.grey[400],
+                                  size: 24,
+                                ),
                         );
                       },
                     ),

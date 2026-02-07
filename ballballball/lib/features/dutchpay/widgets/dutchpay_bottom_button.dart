@@ -27,34 +27,36 @@ class DutchpayBottomButton extends StatelessWidget {
       child: SizedBox(
         width: double.infinity,
         height: 54,
-        child: ElevatedButton(
+        child: OutlinedButton(
           onPressed: (isLoading || !enabled) ? null : onPressed,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColorStyles.primary100,
-            foregroundColor: AppColorStyles.white,
-            disabledBackgroundColor: AppColorStyles.gray3,
-            disabledForegroundColor: AppColorStyles.white,
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            foregroundColor: AppColorStyles.primary100,
+            disabledForegroundColor: AppColorStyles.gray3,
             elevation: 0,
-            shadowColor: Colors.transparent,
+            side: BorderSide(
+              color: enabled ? AppColorStyles.primary100 : AppColorStyles.gray3,
+              width: 1.5,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
           ),
           child: isLoading
-              ? const SizedBox(
+              ? SizedBox(
                   width: 24,
                   height: 24,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
                     valueColor:
-                        AlwaysStoppedAnimation<Color>(AppColorStyles.white),
+                        AlwaysStoppedAnimation<Color>(AppColorStyles.primary100),
                   ),
                 )
               : Text(
                   text,
                   style: KBODiaGothicTextStyle.medium(
                     fontSize: 16,
-                    color: AppColorStyles.white,
+                    color: enabled ? AppColorStyles.primary100 : AppColorStyles.gray3,
                   ),
                 ),
         ),

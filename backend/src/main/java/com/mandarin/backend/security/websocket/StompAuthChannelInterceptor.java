@@ -12,11 +12,13 @@ import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class StompAuthChannelInterceptor implements ChannelInterceptor {
 
     private final JwtTokenProvider jwtTokenProvider;
@@ -30,6 +32,7 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
 
         // CONNECT 때만 토큰 검증/주입
         if (StompCommand.CONNECT.equals(accessor.getCommand())) {
+            log.info("[WS] CONNECT headers={}", accessor.getNativeHeader("Authorization"));
             String authHeader = accessor.getFirstNativeHeader("Authorization");
             if (authHeader == null || !authHeader.startsWith("Bearer ")) {
                 throw new IllegalArgumentException("Missing Authorization header");
@@ -46,6 +49,7 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
 
             // STOMP 세션에 Principal 주입
             accessor.setUser(authentication);
+            log.info("[WS] CONNECT user={}", authentication != null ? authentication.getName() : null);
         }
 
         return message;

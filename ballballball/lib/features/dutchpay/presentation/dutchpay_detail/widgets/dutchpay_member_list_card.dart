@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_color_styles.dart';
 import '../../../../../core/theme/app_fonts.dart';
+import '../../../../../core/utils/formatters/amount_formatter.dart';
+import '../../../../../core/utils/formatters/date_formatter.dart';
 import '../../../domain/entity/dutchpay_detail_entity.dart';
 import 'dutchpay_payment_tile.dart';
 import 'dutchpay_status_tab.dart';
@@ -72,7 +74,7 @@ class DutchpayMemberListCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      '총 ${_formatAmount(totalAmount)}원',
+                      '총 ${AmountFormatter.format(totalAmount)}원',
                       style: PretendardTextStyle.medium(
                         fontSize: 13,
                         color: AppColorStyles.primary100,
@@ -113,9 +115,9 @@ class DutchpayMemberListCard extends StatelessWidget {
                           return DutchpayPaymentTile(
                             nickname: nickname,
                             profileImageUrl: profileImageUrl,
-                            amount: '${_formatAmount(split.amount)}원',
+                            amount: '${AmountFormatter.format(split.amount)}원',
                             dateLabel: payment.paymentStatus.isPaid && payment.paidAt != null
-                                ? _formatShortDate(payment.paidAt!)
+                                ? DateFormatter.formatShort(payment.paidAt!)
                                 : null,
                             trailing: trailingBuilder(payment, split.amount),
                           );
@@ -127,37 +129,5 @@ class DutchpayMemberListCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _formatAmount(int amount) {
-    final str = amount.toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < str.length; i++) {
-      if (i > 0 && (str.length - i) % 3 == 0) buffer.write(',');
-      buffer.write(str[i]);
-    }
-    return buffer.toString();
-  }
-
-  String _formatShortDate(String isoDate) {
-    try {
-      DateTime dt;
-      // +09:00 같은 오프셋이 있으면 해당 시간을 그대로 표시 (이미 KST)
-      final offsetMatch = RegExp(r'[+-]\d{2}:\d{2}$').firstMatch(isoDate);
-      if (offsetMatch != null) {
-        dt = DateTime.parse(isoDate.substring(0, offsetMatch.start));
-      } else if (isoDate.endsWith('Z')) {
-        // UTC → 로컬 변환
-        dt = DateTime.parse(isoDate).toLocal();
-      } else {
-        // 타임존 정보 없으면 UTC로 간주
-        dt = DateTime.parse('${isoDate}Z').toLocal();
-      }
-      const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
-      final wd = weekdays[dt.weekday - 1];
-      return '${dt.year.toString().substring(2)}. ${dt.month.toString().padLeft(2, '0')}. ${dt.day.toString().padLeft(2, '0')}.($wd) ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-    } catch (_) {
-      return isoDate;
-    }
   }
 }
