@@ -26,7 +26,7 @@ enum DutchpayStatus {
   /// 표시명
   String get displayName => switch (this) {
         DutchpayStatus.proceeding => '진행중',
-        DutchpayStatus.paid => '정산완료',
+        DutchpayStatus.paid => '결제완료',
         DutchpayStatus.canceled => '취소됨',
         DutchpayStatus.expired => '만료됨',
       };

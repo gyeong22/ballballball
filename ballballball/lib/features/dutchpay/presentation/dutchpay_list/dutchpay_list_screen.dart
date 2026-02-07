@@ -59,7 +59,7 @@ class _DutchpayListScreenState extends ConsumerState<DutchpayListScreen> {
       titleWidget: const Text(
         '더치페이',
         style: TextStyle(
-          fontSize: 18,
+          fontSize: 20,
           fontWeight: FontWeight.w600,
           color: AppColorStyles.textPrimary,
         ),

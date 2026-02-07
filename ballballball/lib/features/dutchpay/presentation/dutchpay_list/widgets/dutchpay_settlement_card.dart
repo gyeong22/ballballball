@@ -23,7 +23,7 @@ class DutchpaySettlementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCanceled = statusLabel == '취소됨';
-    final isPaid = statusLabel == '정산완료';
+    final isPaid = statusLabel == '결제완료';
 
     return GestureDetector(
       onTap: onTap,

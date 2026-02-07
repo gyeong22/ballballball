@@ -61,7 +61,7 @@ class _AmountInputScreenState extends ConsumerState<AmountInputScreen> {
         titleWidget: Text(
           '금액입력',
           style: const TextStyle(
-            fontSize: 18,
+            fontSize: 20,
             fontWeight: FontWeight.w600,
             color: AppColorStyles.textPrimary,
           ),
