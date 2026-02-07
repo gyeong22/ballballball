@@ -1,10 +1,7 @@
 package com.mandarin.backend.chat.controller;
 
 import com.mandarin.backend.chat.dto.*;
-import com.mandarin.backend.chat.service.ChatAuthorizationService;
-import com.mandarin.backend.chat.service.ChatMessageQueryService;
-import com.mandarin.backend.chat.service.ChatRoomMemberQueryService;
-import com.mandarin.backend.chat.service.ChatRoomService;
+import com.mandarin.backend.chat.service.*;
 import com.mandarin.backend.common.response.ApiResponse;
 import com.mandarin.backend.security.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +21,7 @@ public class ChatRoomController {
     private final ChatMessageQueryService chatMessageQueryService;
     private final ChatAuthorizationService chatAuthorizationService;
     private final ChatRoomMemberQueryService chatRoomMemberQueryService;
+    private final ChatRoomQueryService chatRoomQueryService;
 
     /**
      * 내 채팅방 목록 조회 (커서 페이징)
@@ -39,6 +37,20 @@ public class ChatRoomController {
         Long userId = principal.getUserId();
 
         return ApiResponse.success(chatRoomService.getMyChatRooms(userId, cursor, size));
+    }
+
+    /**
+     * 동행 id로 채팅방 id 조회
+     */
+    @GetMapping("/companion/{companionId}")
+    public ApiResponse<ChatRoomIdResponse> getRoomIdByCompanionId(
+            @PathVariable Long companionId,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        Long userId = principal.getUserId();
+
+        Long roomId = chatRoomQueryService.getRoomIdByCompanionId(companionId, userId);
+        return ApiResponse.success(new ChatRoomIdResponse(roomId));
     }
 
     /**
