@@ -23,7 +23,11 @@ class CommunityCommentMapper {
       isLiked: dto.isLiked,
       createdAt: _parseDate(dto.createdAt),
       updatedAt: _parseDate(dto.updatedAt),
-      editedAt: dto.editedAt != null ? _parseDate(dto.editedAt!) : null,
+      editedAt: dto.editedAt != null
+          ? _parseDate(dto.editedAt!)
+          : dto.edited
+              ? _parseDate(dto.updatedAt)
+              : null,
     );
   }
 
