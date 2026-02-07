@@ -145,6 +145,15 @@ public class TeamExtractor {
      * @param strictTwoLetter true면 2글자 영문 팀 허용(VS 문맥)
      */
     private List<String> findTeams(String normalizedText, boolean strictTwoLetter) {
+
+        // 임시 로그 시작 : TeamExtractor.findTeams() 맨 위에 임시로 추가
+        if (normalizedText.contains("lg")) {
+            System.out.println("[TEAM_DEBUG] text contains 'lg': " + normalizedText);
+        }
+        boolean hasLgAlias = dict.snapshot().stream().anyMatch(e -> "LG".equals(e.code()) && "lg".equals(e.alias()));
+        System.out.println("[TEAM_DEBUG] dict has LG/lg alias? " + hasLgAlias + " | snapshot size=" + dict.snapshot().size());
+        // 여기까지 삭제해야함
+
         Map<String, Integer> score = new HashMap<>();
         List<String> tokens = Arrays.stream(normalizedText.split("\\s+"))
                 .filter(t -> t != null && !t.isBlank())
