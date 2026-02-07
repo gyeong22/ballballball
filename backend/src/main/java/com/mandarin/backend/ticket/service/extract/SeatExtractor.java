@@ -245,6 +245,14 @@ public class SeatExtractor {
         String row = group1(ROW.matcher(normalized));
         String number = group1(NUMBER.matcher(normalized));
 
+        // 2-1) "일"이 날짜(日)로 오인식된 경우 보정
+        //      - 블록/구역이 없고, 날짜 문맥(년/월)이 있으면 row를 버린다.
+        if (row != null && block == null && !hasZoneKeyword(normalized)) {
+            if (normalized.contains(row + "일") && (normalized.contains("년") || normalized.contains("월"))) {
+                row = null;
+            }
+        }
+
         // 3) "번" 키워드가 없어서 NUMBER가 안 잡히는 케이스 보완:
         //    block+row가 있을 때만, 그리고 "열" 문맥에서만 보완 (row/number 영문 문맥 배제)
         if (number == null && block != null && row != null) {
@@ -261,13 +269,9 @@ public class SeatExtractor {
             number = findNumberInText(contextText);
         }
 
-        // 4) zone? '구역' ???? ?? ?? ?? (OCR ?? ?? ??)
+        // 4) zone? '구역' 키워드가 있을 때만 추출
         String zone = null;
-        String rawNoSpace = raw.replaceAll("\\s+", "");
-            boolean hasZoneKeyword = rawNoSpace.contains("\uAD6C\uC5ED")
-                || rawNoSpace.contains("구엿")
-                || rawNoSpace.contains("구엯");
-        if (hasZoneKeyword) {
+        if (hasZoneKeyword(normalized)) {
             String z = group1(ZONE.matcher(normalized));
             if (z != null) zone = z;
         }
@@ -358,6 +362,11 @@ public class SeatExtractor {
     private static boolean containsKoSeatKeyword(String s) {
         if (s == null) return false;
         return s.contains("블록") || s.contains("블") || s.contains("구역") || s.contains("열")|| s.contains("일") || s.contains("번") || s.contains("좌석");
+    }
+
+    private static boolean hasZoneKeyword(String normalized) {
+        if (normalized == null) return false;
+        return normalized.contains("구역") || normalized.contains("구엿") || normalized.contains("구엯");
     }
 
     private static String shorten(String s, int max) {
