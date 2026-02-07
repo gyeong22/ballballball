@@ -123,7 +123,7 @@ class ProfileEditNotifier extends _$ProfileEditNotifier {
       final repository = ref.read(userRepositoryProvider);
       await repository.editProfile(
         nickname: state.nickname.isEmpty ? null : state.nickname,
-        comment: state.comment.isEmpty ? null : state.comment,
+        comment: state.comment,
       );
 
       await ref.read(menuNotifierProvider.notifier).refresh();

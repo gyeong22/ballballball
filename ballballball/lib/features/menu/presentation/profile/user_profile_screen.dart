@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
+import '../../../../core/theme/app_fonts.dart';
 import '../menu/menu_provider.dart';
 import 'widgets/companion_history_widget.dart';
 import 'widgets/companion_temperature_widget.dart';
@@ -31,21 +32,19 @@ class UserProfileScreen extends ConsumerWidget {
       backgroundColor: AppColorStyles.white,
       appBar: AppBar(
         backgroundColor: AppColorStyles.white,
-        elevation: 0,
+        forceMaterialTransparency: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: AppColorStyles.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           '프로필',
-          style: TextStyle(
-            fontFamily: 'KBO Dia Gothic',
-            fontWeight: FontWeight.w500,
-            fontSize: 18,
+          style: PretendardTextStyle.bold(
+            fontSize: 20,
             color: AppColorStyles.black,
           ),
         ),
-        centerTitle: true,
+        centerTitle: false,
       ),
       body: profileState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
