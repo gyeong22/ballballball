@@ -135,14 +135,14 @@ class CompanionDetailScreen extends ConsumerWidget {
       );
     }
 
-    // 3. 모집 마감된 경우 (참가 중도 아니고 정원도 찬 경우)
-    if (companion.isFull) {
+    // 3. 모집 마감된 경우 (정원 마감 또는 모집 종료)
+    if (companion.isFull || companion.isClosed) {
       return _actionButtonWrapper(
         child: ElevatedButton(
           onPressed: null,
           style: AppButtonStyles.filledDisabled(),
           child: const Text(
-            '모집 마감',
+            '마감',
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w600,

@@ -47,26 +47,7 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // 도현이 모드일 때 이미지가 없으면 아이콘으로 대체
-            _currentMode == ChatbotMode.bolbol
-                ? Image.asset(
-                    'assets/images/ballball_bet_front.png',
-                    width: 32,
-                    height: 32,
-                  )
-                : Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: Colors.purple.withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.smart_toy,
-                      size: 20,
-                      color: Colors.purple,
-                    ),
-                  ),
+            _currentMode.appBarIcon(),
             const SizedBox(width: 8),
             Text(
               _currentMode.displayName,
@@ -126,25 +107,7 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _currentMode == ChatbotMode.bolbol
-                ? Image.asset(
-                    'assets/images/ballball_bet_front.png',
-                    width: 100,
-                    height: 100,
-                  )
-                : Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      color: Colors.purple.withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.smart_toy,
-                      size: 50,
-                      color: Colors.purple,
-                    ),
-                  ),
+            _currentMode.botAvatar(size: 100),
             const SizedBox(height: 16),
             Text(
               _currentMode.emptyMessage,
@@ -229,29 +192,7 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!isMe) ...[
-            // 챗봇 프로필 이미지
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: _currentMode == ChatbotMode.bolbol
-                    ? AppColorStyles.primary100.withValues(alpha: 0.1)
-                    : Colors.purple.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: _currentMode == ChatbotMode.bolbol
-                  ? ClipOval(
-                      child: Image.asset(
-                        'assets/images/ballball_bet_front.png',
-                        fit: BoxFit.cover,
-                      ),
-                    )
-                  : const Icon(
-                      Icons.smart_toy,
-                      size: 24,
-                      color: Colors.purple,
-                    ),
-            ),
+            _currentMode.botAvatar(),
             const SizedBox(width: 8),
           ],
           if (!isMe)
@@ -310,7 +251,7 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: isMe ? AppColorStyles.primary100 : AppColorStyles.white,
+        color: isMe ? _currentMode.meBubbleColor : _currentMode.botBubbleColor,
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(16),
           topRight: const Radius.circular(16),
@@ -329,7 +270,7 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
         content,
         style: TextStyle(
           fontSize: 15,
-          color: isMe ? AppColorStyles.white : AppColorStyles.textPrimary,
+          color: isMe ? _currentMode.meTextColor : _currentMode.botTextColor,
           height: 1.4,
         ),
       ),
@@ -410,7 +351,7 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: isSending ? AppColorStyles.gray4 : AppColorStyles.primary100,
+                color: isSending ? AppColorStyles.gray4 : _currentMode.accentColor,
                 shape: BoxShape.circle,
               ),
               child: isSending
@@ -457,35 +398,10 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            // 뽈뽈이
-            _buildModeOption(
-              mode: ChatbotMode.bolbol,
-              icon: Image.asset(
-                'assets/images/ballball_bet_front.png',
-                width: 40,
-                height: 40,
-              ),
-              description: '야구에 대해 물어보세요',
-            ),
-            const SizedBox(height: 12),
-            // 도현이
-            _buildModeOption(
-              mode: ChatbotMode.dohyun,
-              icon: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.purple.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.smart_toy,
-                  size: 24,
-                  color: Colors.purple,
-                ),
-              ),
-              description: '도현이에게 무엇이든 물어보세요',
-            ),
+            ...ChatbotMode.values.map((mode) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _buildModeOption(mode: mode),
+            )),
             SizedBox(height: MediaQuery.of(context).viewPadding.bottom + 8),
           ],
         ),
@@ -494,11 +410,7 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
   }
 
   /// 모드 선택 옵션
-  Widget _buildModeOption({
-    required ChatbotMode mode,
-    required Widget icon,
-    required String description,
-  }) {
+  Widget _buildModeOption({required ChatbotMode mode}) {
     final isSelected = _currentMode == mode;
 
     return GestureDetector(
@@ -515,16 +427,16 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColorStyles.primary100.withValues(alpha: 0.1)
+              ? mode.accentColor.withValues(alpha: 0.1)
               : AppColorStyles.gray5,
           borderRadius: BorderRadius.circular(12),
           border: isSelected
-              ? Border.all(color: AppColorStyles.primary100, width: 2)
+              ? Border.all(color: mode.accentColor, width: 2)
               : null,
         ),
         child: Row(
           children: [
-            icon,
+            mode.selectorIcon(),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -536,13 +448,13 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: isSelected
-                          ? AppColorStyles.primary100
+                          ? mode.accentColor
                           : AppColorStyles.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    description,
+                    mode.modeDescription,
                     style: TextStyle(
                       fontSize: 13,
                       color: AppColorStyles.gray2,
@@ -554,7 +466,7 @@ class _AiChatbotScreenState extends ConsumerState<AiChatbotScreen> {
             if (isSelected)
               Icon(
                 Icons.check_circle,
-                color: AppColorStyles.primary100,
+                color: mode.accentColor,
                 size: 24,
               ),
           ],
