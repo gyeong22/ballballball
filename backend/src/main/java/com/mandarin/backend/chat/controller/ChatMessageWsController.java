@@ -14,6 +14,7 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
+import lombok.extern.slf4j.Slf4j;
 
 import java.security.Principal;
 
@@ -21,6 +22,7 @@ import static reactor.netty.http.HttpConnectionLiveness.log;
 
 @Controller
 @RequiredArgsConstructor
+@Slf4j
 public class ChatMessageWsController {
 
     private final SimpMessagingTemplate messagingTemplate;
@@ -35,6 +37,7 @@ public class ChatMessageWsController {
             @Payload ChatSendRequest request,
             Principal principal
     ) {
+        log.info("[WS] SEND roomId={}, principal={}", roomId, principal);
         Long userId = PrincipalUtils.requireUserPrincipal(principal).getUserId();
 
         ChatMessageBroadcastResponse response =
