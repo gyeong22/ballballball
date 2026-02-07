@@ -29,8 +29,10 @@ class DutchpayEmptyState extends StatelessWidget {
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 24),
-        DutchpayAddButton(onPressed: onAddPressed),
+        if (onAddPressed != null) ...[
+          const SizedBox(height: 24),
+          DutchpayAddButton(onPressed: onAddPressed),
+        ],
       ],
     );
   }
