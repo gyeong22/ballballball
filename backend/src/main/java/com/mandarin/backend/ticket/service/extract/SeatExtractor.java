@@ -201,7 +201,15 @@ public class SeatExtractor {
             String block = m1.group(1);
             String row = m1.group(3);
             String number = m1.group(4);
-            String zone = inferZoneFromText(normalized);
+            String zone = null;
+            String rawNoSpace = raw.replaceAll("\s+", "");
+            boolean hasZoneKeyword = rawNoSpace.contains("\uAD6C\uC5ED")
+                    || rawNoSpace.contains("\uAD6C\uC5FF")
+                    || rawNoSpace.contains("\uAD6C\uC5EF");
+            if (hasZoneKeyword) {
+                String z = group1(ZONE.matcher(normalized));
+                if (z != null) zone = z;
+            }
 
             SeatExtract value = new SeatExtract(
                     buildLabel(zone, block, row, number, normalized),
@@ -244,13 +252,15 @@ public class SeatExtractor {
             number = findNumberInText(contextText);
         }
 
-        // 4) 구역 보완
-        String zone = inferZoneFromText(normalized);
-        if (zone == null) {
+        // 4) zone? '구역' ???? ?? ?? ?? (OCR ?? ?? ??)
+        String zone = null;
+        String rawNoSpace = raw.replaceAll("\s+", "");
+            boolean hasZoneKeyword = rawNoSpace.contains("\uAD6C\uC5ED")
+                || rawNoSpace.contains("구엿")
+                || rawNoSpace.contains("구엯");
+        if (hasZoneKeyword) {
             String z = group1(ZONE.matcher(normalized));
-            if (z != null && (normalized.contains("구역") || z.startsWith("T") || z.contains("-") || z.length() == 3)) {
-                zone = z;
-            }
+            if (z != null) zone = z;
         }
 
         String seatLabel = buildLabel(zone, block, row, number, normalized);
@@ -287,7 +297,17 @@ public class SeatExtractor {
     private static String inferZone(List<OcrLineDto> lines) {
         StringBuilder sb = new StringBuilder();
         for (OcrLineDto l : lines) sb.append(" ").append(nvl(l.text()));
-        return inferZoneFromText(normalize(sb.toString()));
+        String raw = sb.toString();
+        String normalized = normalize(raw);
+
+        String rawNoSpace = raw.replaceAll("\s+", "");
+            boolean hasZoneKeyword = rawNoSpace.contains("\uAD6C\uC5ED")
+                || rawNoSpace.contains("구엿")
+                || rawNoSpace.contains("구엯");
+        if (!hasZoneKeyword) return null;
+
+        String z = group1(ZONE.matcher(normalized));
+        return z;
     }
 
     private static String inferZoneFromText(String normalized) {
