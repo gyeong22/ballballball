@@ -16,6 +16,13 @@ class DutchpayMember with _$DutchpayMember {
 @freezed
 class MemberSelectState with _$MemberSelectState {
   const factory MemberSelectState({
-    @Default([]) List<DutchpayMember> members,
+    @Default([]) List<DutchpayMember> allMembers,
+    @Default([]) List<int> selectedUserIds,
   }) = _MemberSelectState;
+
+  const MemberSelectState._();
+
+  /// 선택된 멤버 리스트
+  List<DutchpayMember> get members =>
+      allMembers.where((m) => selectedUserIds.contains(m.userId)).toList();
 }

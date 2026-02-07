@@ -25,12 +25,14 @@ class DutchpayEmptyState extends StatelessWidget {
           message,
           style: KBODiaGothicTextStyle.medium(
             fontSize: 20,
-            color: AppColorStyles.black,
+            color: AppColorStyles.gray1,
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 24),
-        DutchpayAddButton(onPressed: onAddPressed),
+        if (onAddPressed != null) ...[
+          const SizedBox(height: 24),
+          DutchpayAddButton(onPressed: onAddPressed),
+        ],
       ],
     );
   }

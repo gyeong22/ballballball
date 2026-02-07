@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/theme/app_color_styles.dart';
 import '../../../../../core/theme/app_fonts.dart';
+import '../../../../../core/utils/formatters/amount_formatter.dart';
 import '../../../../../shared/widgets/app_bar/custom_app_bar.dart';
 import '../../../widgets/dutchpay_back_button.dart';
 import '../../../widgets/dutchpay_bottom_button.dart';
@@ -61,7 +62,7 @@ class _AmountInputScreenState extends ConsumerState<AmountInputScreen> {
         titleWidget: Text(
           '금액입력',
           style: const TextStyle(
-            fontSize: 18,
+            fontSize: 20,
             fontWeight: FontWeight.w600,
             color: AppColorStyles.textPrimary,
           ),
@@ -86,7 +87,7 @@ class _AmountInputScreenState extends ConsumerState<AmountInputScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${_formatAmount(totalAmount)}원',
+                  '${AmountFormatter.format(totalAmount)}원',
                   style: KBODiaGothicTextStyle.medium(
                     fontSize: 28,
                     color: AppColorStyles.black,
@@ -223,13 +224,4 @@ class _AmountInputScreenState extends ConsumerState<AmountInputScreen> {
     );
   }
 
-  String _formatAmount(int amount) {
-    final str = amount.toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < str.length; i++) {
-      if (i > 0 && (str.length - i) % 3 == 0) buffer.write(',');
-      buffer.write(str[i]);
-    }
-    return buffer.toString();
-  }
 }

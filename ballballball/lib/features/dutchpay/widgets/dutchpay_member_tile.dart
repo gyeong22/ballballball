@@ -36,7 +36,7 @@ class DutchpayMemberTile extends StatelessWidget {
               child: Text(
                 nickname,
                 style: PretendardTextStyle.medium(
-                  fontSize: 16,
+                  fontSize: 18,
                   color: AppColorStyles.black,
                   height: 21 / 16,
                 ),
@@ -52,17 +52,17 @@ class DutchpayMemberTile extends StatelessWidget {
   Widget _buildAvatar() {
     if (profileImageUrl != null && profileImageUrl!.isNotEmpty) {
       return CircleAvatar(
-        radius: 16,
+        radius: 20,
         backgroundImage: NetworkImage(profileImageUrl!),
         backgroundColor: AppColorStyles.gray4,
       );
     }
     return CircleAvatar(
-      radius: 16,
+      radius: 20,
       backgroundColor: AppColorStyles.gray4,
       child: const Icon(
         Icons.person,
-        size: 20,
+        size: 24,
         color: AppColorStyles.gray2,
       ),
     );

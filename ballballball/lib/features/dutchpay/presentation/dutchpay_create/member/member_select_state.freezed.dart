@@ -173,7 +173,8 @@ abstract class _DutchpayMember implements DutchpayMember {
 
 /// @nodoc
 mixin _$MemberSelectState {
-  List<DutchpayMember> get members => throw _privateConstructorUsedError;
+  List<DutchpayMember> get allMembers => throw _privateConstructorUsedError;
+  List<int> get selectedUserIds => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $MemberSelectStateCopyWith<MemberSelectState> get copyWith =>
@@ -186,7 +187,7 @@ abstract class $MemberSelectStateCopyWith<$Res> {
           MemberSelectState value, $Res Function(MemberSelectState) then) =
       _$MemberSelectStateCopyWithImpl<$Res, MemberSelectState>;
   @useResult
-  $Res call({List<DutchpayMember> members});
+  $Res call({List<DutchpayMember> allMembers, List<int> selectedUserIds});
 }
 
 /// @nodoc
@@ -202,13 +203,18 @@ class _$MemberSelectStateCopyWithImpl<$Res, $Val extends MemberSelectState>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? members = null,
+    Object? allMembers = null,
+    Object? selectedUserIds = null,
   }) {
     return _then(_value.copyWith(
-      members: null == members
-          ? _value.members
-          : members // ignore: cast_nullable_to_non_nullable
+      allMembers: null == allMembers
+          ? _value.allMembers
+          : allMembers // ignore: cast_nullable_to_non_nullable
               as List<DutchpayMember>,
+      selectedUserIds: null == selectedUserIds
+          ? _value.selectedUserIds
+          : selectedUserIds // ignore: cast_nullable_to_non_nullable
+              as List<int>,
     ) as $Val);
   }
 }
@@ -221,7 +227,7 @@ abstract class _$$MemberSelectStateImplCopyWith<$Res>
       __$$MemberSelectStateImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({List<DutchpayMember> members});
+  $Res call({List<DutchpayMember> allMembers, List<int> selectedUserIds});
 }
 
 /// @nodoc
@@ -235,35 +241,53 @@ class __$$MemberSelectStateImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? members = null,
+    Object? allMembers = null,
+    Object? selectedUserIds = null,
   }) {
     return _then(_$MemberSelectStateImpl(
-      members: null == members
-          ? _value._members
-          : members // ignore: cast_nullable_to_non_nullable
+      allMembers: null == allMembers
+          ? _value._allMembers
+          : allMembers // ignore: cast_nullable_to_non_nullable
               as List<DutchpayMember>,
+      selectedUserIds: null == selectedUserIds
+          ? _value._selectedUserIds
+          : selectedUserIds // ignore: cast_nullable_to_non_nullable
+              as List<int>,
     ));
   }
 }
 
 /// @nodoc
 
-class _$MemberSelectStateImpl implements _MemberSelectState {
-  const _$MemberSelectStateImpl({final List<DutchpayMember> members = const []})
-      : _members = members;
+class _$MemberSelectStateImpl extends _MemberSelectState {
+  const _$MemberSelectStateImpl(
+      {final List<DutchpayMember> allMembers = const [],
+      final List<int> selectedUserIds = const []})
+      : _allMembers = allMembers,
+        _selectedUserIds = selectedUserIds,
+        super._();
 
-  final List<DutchpayMember> _members;
+  final List<DutchpayMember> _allMembers;
   @override
   @JsonKey()
-  List<DutchpayMember> get members {
-    if (_members is EqualUnmodifiableListView) return _members;
+  List<DutchpayMember> get allMembers {
+    if (_allMembers is EqualUnmodifiableListView) return _allMembers;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_members);
+    return EqualUnmodifiableListView(_allMembers);
+  }
+
+  final List<int> _selectedUserIds;
+  @override
+  @JsonKey()
+  List<int> get selectedUserIds {
+    if (_selectedUserIds is EqualUnmodifiableListView) return _selectedUserIds;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_selectedUserIds);
   }
 
   @override
   String toString() {
-    return 'MemberSelectState(members: $members)';
+    return 'MemberSelectState(allMembers: $allMembers, selectedUserIds: $selectedUserIds)';
   }
 
   @override
@@ -271,12 +295,17 @@ class _$MemberSelectStateImpl implements _MemberSelectState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$MemberSelectStateImpl &&
-            const DeepCollectionEquality().equals(other._members, _members));
+            const DeepCollectionEquality()
+                .equals(other._allMembers, _allMembers) &&
+            const DeepCollectionEquality()
+                .equals(other._selectedUserIds, _selectedUserIds));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(_members));
+  int get hashCode => Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_allMembers),
+      const DeepCollectionEquality().hash(_selectedUserIds));
 
   @JsonKey(ignore: true)
   @override
@@ -286,12 +315,16 @@ class _$MemberSelectStateImpl implements _MemberSelectState {
           this, _$identity);
 }
 
-abstract class _MemberSelectState implements MemberSelectState {
-  const factory _MemberSelectState({final List<DutchpayMember> members}) =
-      _$MemberSelectStateImpl;
+abstract class _MemberSelectState extends MemberSelectState {
+  const factory _MemberSelectState(
+      {final List<DutchpayMember> allMembers,
+      final List<int> selectedUserIds}) = _$MemberSelectStateImpl;
+  const _MemberSelectState._() : super._();
 
   @override
-  List<DutchpayMember> get members;
+  List<DutchpayMember> get allMembers;
+  @override
+  List<int> get selectedUserIds;
   @override
   @JsonKey(ignore: true)
   _$$MemberSelectStateImplCopyWith<_$MemberSelectStateImpl> get copyWith =>

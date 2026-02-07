@@ -26,12 +26,25 @@ class MemberSelectNotifier extends _$MemberSelectNotifier {
       orElse: () => <DutchpayMember>[],
     );
 
-    return MemberSelectState(members: members);
+    // 초기에는 모든 멤버 선택
+    final selectedIds = members.map((m) => m.userId).toList();
+
+    return MemberSelectState(
+      allMembers: members,
+      selectedUserIds: selectedIds,
+    );
   }
 
-  void removeMember(int userId) {
-    state = state.copyWith(
-      members: state.members.where((m) => m.userId != userId).toList(),
-    );
+  void toggleMember(int userId) {
+    final isSelected = state.selectedUserIds.contains(userId);
+    if (isSelected) {
+      state = state.copyWith(
+        selectedUserIds: state.selectedUserIds.where((id) => id != userId).toList(),
+      );
+    } else {
+      state = state.copyWith(
+        selectedUserIds: [...state.selectedUserIds, userId],
+      );
+    }
   }
 }
