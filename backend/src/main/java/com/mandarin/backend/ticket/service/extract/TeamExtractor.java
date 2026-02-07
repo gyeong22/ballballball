@@ -72,8 +72,19 @@ public class TeamExtractor {
             );
         }
 
-        // 2️⃣ VS 없는 티켓(콘서트/기타)만 fallback 허용
+        // 2️⃣ VS 없는 티켓만 fallback 허용
         List<String> teams = findTeams(allNorm, false);
+
+        // ✅ [PATCH] VS 감지 실패(=hasVs=false)인데 야구티켓일 수 있는 케이스 보완
+        // - strictTwoLetter=false에서는 LG/KT/NC/SSG 같은 2~3글자 팀코드를 의도적으로 제외함
+        // - 따라서 2팀이 안 나오면 한 번 더 strictTwoLetter=true로 탐색해서 2팀을 완성 시도
+        if (teams.size() < 2) {
+            List<String> withShort = findTeams(allNorm, true);
+            // withShort가 더 많은 후보를 포함하므로, 2개 이상이면 그걸 채택
+            if (withShort.size() >= 2) {
+                teams = withShort;
+            }
+        }
 
         if (teams.isEmpty()) return ExtractResult.empty();
 
@@ -187,6 +198,17 @@ public class TeamExtractor {
                 score.merge(e.code(), alias.length(), Integer::sum);
             }
         }
+
+        // 삭제할 임시 로그
+        var sorted = score.entrySet().stream()
+                .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
+                .toList();
+
+        System.out.println("[TEAM_DEBUG] score top:");
+        for (int i = 0; i < Math.min(10, sorted.size()); i++) {
+            System.out.println("  " + (i+1) + ") " + sorted.get(i).getKey() + " = " + sorted.get(i).getValue());
+        } // 여기까지 삭제
+
 
         return score.entrySet().stream()
                 .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
