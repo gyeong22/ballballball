@@ -37,7 +37,7 @@ class MyProfileScreen extends ConsumerWidget {
       backgroundColor: AppColorStyles.white,
       appBar: AppBar(
         backgroundColor: AppColorStyles.white,
-        elevation: 0,
+        forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
         title: const Text(
           '프로필',
@@ -82,6 +82,7 @@ class MyProfileScreen extends ConsumerWidget {
                     nickname: user.displayNickname,
                     email: user.email,
                     description: user.comment,
+                    showDescriptionPlaceholder: true,
                     onEdit: canEdit
                         ? () async {
                             await Navigator.push(

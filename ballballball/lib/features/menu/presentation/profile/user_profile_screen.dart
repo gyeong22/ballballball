@@ -31,7 +31,7 @@ class UserProfileScreen extends ConsumerWidget {
       backgroundColor: AppColorStyles.white,
       appBar: AppBar(
         backgroundColor: AppColorStyles.white,
-        elevation: 0,
+        forceMaterialTransparency: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: AppColorStyles.black),
           onPressed: () => Navigator.pop(context),
