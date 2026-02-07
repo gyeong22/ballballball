@@ -8,7 +8,9 @@ import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../shared/widgets/shuffle_recommendation_deck.dart';
 import '../../domain/companion_list/companion_category.dart';
+import '../../domain/companion_list/companion_list_entity.dart';
 import 'companion_list_provider.dart';
+import 'companion_recommendation_provider.dart';
 import 'widgets/companion_card.dart';
 import 'widgets/companion_empty_view.dart';
 import 'widgets/companion_loading_indicator.dart';
@@ -56,8 +58,8 @@ class _CompanionListScreenState extends ConsumerState<CompanionListScreen> {
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(
           _selectedTab == 0
-              ? kToolbarHeight + 12 + 40 + 72 // 탭 + 간격 + 카테고리 + 검색바
-              : kToolbarHeight,                // 탭만
+              ? kToolbarHeight + 12 + 40 + 72
+              : kToolbarHeight,
         ),
         child: Container(
           color: Colors.white,
@@ -319,43 +321,90 @@ class _CompanionListScreenState extends ConsumerState<CompanionListScreen> {
 
   // ── AI 추천동행 탭 ──
 
-  // TODO: 실제 API 연결 시 목데이터 교체
-  static final _mockPicks = [
-    _PickData(
-      imageAsset: 'assets/images/ballball_bet_front.png',
-      titleTop: '야구러버님을 위한',
-      titleBold: '볼볼이의 PICK!',
-      routeText: '챔필 → 송정역',
-      descText: '경기 끝나고 같이 안전하게 귀가해요!\n같은 방향 동행을 찾아봤어요.',
-      tags: ['종료 후 15분', '3명 모집', '안전 귀가'],
-      matchPercent: 98,
-      companionId: 901,
-    ),
-    _PickData(
-      imageAsset: 'assets/images/ballball_bet_front.png',
-      titleTop: '직관러님을 위한',
-      titleBold: '볼볼이의 PICK!',
-      routeText: '잠실역 → 잠실종합운동장',
-      descText: 'LG vs 두산 경기 같이 봐요!\n같은 팀 팬끼리 모여서 응원해요.',
-      tags: ['같이봐요', '잠실', 'LG'],
-      matchPercent: 92,
-      companionId: 902,
-    ),
-    _PickData(
-      imageAsset: 'assets/images/ballball_bet_front.png',
-      titleTop: '굿즈러버님을 위한',
-      titleBold: '볼볼이의 PICK!',
-      routeText: '사직야구장 앞',
-      descText: '시즌 한정 유니폼 공동구매!\n배송비 아끼고 같이 사요.',
-      tags: ['공동구매', '유니폼', '사직'],
-      matchPercent: 85,
-      companionId: 903,
-    ),
-  ];
-
   Widget _buildRecommendationTab() {
-    return TripleShuffleCarousel<_PickData>(
-      items: _mockPicks,
+    final state = ref.watch(companionRecommendationNotifierProvider);
+
+    return state.when(
+      initial: () => const Center(
+        child: CircularProgressIndicator(color: AppColorStyles.primary100),
+      ),
+      loading: () => const Center(
+        child: CircularProgressIndicator(color: AppColorStyles.primary100),
+      ),
+      loaded: (recommendations, requestId) =>
+          _buildRecommendationCarousel(recommendations),
+      empty: () => Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.search_off, size: 64, color: AppColorStyles.gray3),
+            const SizedBox(height: 16),
+            Text(
+              '추천할 동행이 없어요',
+              style: PretendardTextStyle.semiBold(
+                fontSize: 16,
+                color: AppColorStyles.gray2,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '동행 탭에서 다양한 동행을 찾아보세요',
+              style: PretendardTextStyle.regular(
+                fontSize: 14,
+                color: AppColorStyles.gray3,
+              ),
+            ),
+            const SizedBox(height: 24),
+            TextButton(
+              onPressed: () => ref
+                  .read(companionRecommendationNotifierProvider.notifier)
+                  .refresh(),
+              child: Text(
+                '다시 시도',
+                style: PretendardTextStyle.medium(
+                  fontSize: 14,
+                  color: AppColorStyles.primary100,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      error: (message) => Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, size: 48, color: Colors.red),
+            const SizedBox(height: 16),
+            Text(
+              '추천 동행을 불러오지 못했어요',
+              style: PretendardTextStyle.semiBold(
+                fontSize: 16,
+                color: AppColorStyles.gray2,
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: () => ref
+                  .read(companionRecommendationNotifierProvider.notifier)
+                  .refresh(),
+              child: Text(
+                '다시 시도',
+                style: PretendardTextStyle.medium(
+                  fontSize: 14,
+                  color: AppColorStyles.primary100,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRecommendationCarousel(List<CompanionEntity> recommendations) {
+    return TripleShuffleCarousel<CompanionEntity>(
+      items: recommendations,
       height: 580,
       autoSlideInterval: const Duration(seconds: 5),
       viewportFraction: 0.88,
@@ -364,29 +413,32 @@ class _CompanionListScreenState extends ConsumerState<CompanionListScreen> {
       sideOpacity: 0.5,
       sideYOffset: 18,
       onCenterTap: (item) {
+        ref
+            .read(companionRecommendationNotifierProvider.notifier)
+            .recordClick(item.id);
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (context) => CompanionDetailScreen(
-              companionId: item.companionId,
-            ),
+            builder: (_) => CompanionDetailScreen(companionId: item.id),
           ),
         );
       },
       itemBuilder: (context, item, isCenter) => PickBigCard(
-        imageAsset: item.imageAsset,
-        titleTop: item.titleTop,
-        titleBold: item.titleBold,
-        routeText: item.routeText,
-        descText: item.descText,
-        tags: item.tags,
-        matchPercent: item.matchPercent,
+        imageAsset: 'assets/images/ballball_bet_front.png',
+        titleTop: '${item.nickname}님과 함께하는',
+        titleBold: '볼볼이의 PICK!',
+        routeText: item.title,
+        descText: item.contentPreview,
+        tags: item.tagNames.take(3).toList(),
+        matchPercent: 95,
         onViewDetail: isCenter
             ? () {
+                ref
+                    .read(companionRecommendationNotifierProvider.notifier)
+                    .recordClick(item.id);
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (context) => CompanionDetailScreen(
-                      companionId: item.companionId,
-                    ),
+                    builder: (_) =>
+                        CompanionDetailScreen(companionId: item.id),
                   ),
                 );
               }
@@ -417,27 +469,4 @@ class _CompanionListScreenState extends ConsumerState<CompanionListScreen> {
         return null;
     }
   }
-}
-
-/// AI 추천 카드 데이터
-class _PickData {
-  final String imageAsset;
-  final String titleTop;
-  final String titleBold;
-  final String routeText;
-  final String descText;
-  final List<String> tags;
-  final int matchPercent;
-  final int companionId;
-
-  const _PickData({
-    required this.imageAsset,
-    required this.titleTop,
-    required this.titleBold,
-    required this.routeText,
-    required this.descText,
-    required this.tags,
-    required this.matchPercent,
-    required this.companionId,
-  });
 }
