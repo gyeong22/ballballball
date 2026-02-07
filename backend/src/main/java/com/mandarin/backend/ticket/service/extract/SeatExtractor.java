@@ -31,7 +31,7 @@ public class SeatExtractor {
                     "\\d{1,4}" +                 // 115, 217
                     "|" +
                     "\\d{1,2}-?ex" +             // 3-EX, 3EX
-                    ")\\s*(블록|블럭|블콕|플럭|들럭|들록|블)(?![A-Za-z0-9])",
+                    ")\\s*(블록|블럭|블콕|플럭|들럭|들록|블|를럭|블복)(?![A-Za-z0-9])",
             Pattern.CASE_INSENSITIVE
     );
 
@@ -64,7 +64,7 @@ public class SeatExtractor {
      */
     private static final Pattern LINE_BLOCK_ROW_NO = Pattern.compile(
             "(?<![A-Za-z0-9])" +
-                    "(\\d{1,4}|\\d{1,2}-?ex)\\s*(블록|블럭|블콕|플럭|들럭|들록|블)\\s*" +
+                    "(\\d{1,4}|\\d{1,2}-?ex)\\s*(블록|블럭|블콕|플럭|들럭|들록|블|를럭|블복)\\s*" +
                     "([0-9]{1,3}|[A-Z])\\s*(?:열|일)\\s*" +
                     "(\\d{1,4})\\s*(?:번\\.?)(?![A-Za-z0-9])",
             Pattern.CASE_INSENSITIVE
@@ -96,7 +96,7 @@ public class SeatExtractor {
     // --- (2) 표 형태(패턴6) 감지용 ---
     // 한국어 헤더 중심으로 제한 (영문 row/no/number로 헤더 인식 금지)
     private static final Pattern TABLE_HEADER = Pattern.compile(
-            "(블록|블럭|블)\\s*(열|일)\\s*(번)",
+            "(블록|블럭|블|를럭|블복)\\s*(열|일)\\s*(번)",
             Pattern.CASE_INSENSITIVE
     );
 
