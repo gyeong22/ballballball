@@ -195,4 +195,20 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
       LIMIT 1
       """, nativeQuery = true)
     Optional<Long> findChatbotBotUserIdByRoomId(@Param("roomId") Long roomId);
+
+
+    // 동행에 맞는 roomID return
+    @Query(value = """
+        select crm.room_id
+        from chat_room_member crm
+        join chat_room cr on cr.id = crm.room_id
+        where cr.companion_id = :companionId
+          and crm.user_id = :userId
+          and crm.status = 'APPROVED'
+        limit 1
+        """, nativeQuery = true)
+    Optional<Long> findRoomIdByCompanionIdAndUserId(
+            @Param("companionId") Long companionId,
+            @Param("userId") Long userId
+    );
 }
