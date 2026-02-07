@@ -22,10 +22,16 @@ public class SeatExtractor {
     // --- (1) 핵심 파츠 패턴들 ---
 
     /**
-     * 블록: "118블록", "118블"
+     * 블록:
+     * - 숫자 블록: "118블록", "118블", "118블럭", "115블콕"(OCR), "217플럭"(OCR)
+     * - EX 라벨: "3-EX블럭", "3-EX 블록" 등
      */
     private static final Pattern BLOCK = Pattern.compile(
-            "(?<!\\d)(\\d{1,4})\\s*(블록|블럭|들럭|들록|블)(?!\\d)",
+            "(?<![A-Za-z0-9])(" +
+                    "\\d{1,4}" +                 // 115, 217
+                    "|" +
+                    "\\d{1,2}-?ex" +             // 3-EX, 3EX
+                    ")\\s*(블록|블럭|블콕|플럭|들럭|들록|블|를럭|블복)(?![A-Za-z0-9])",
             Pattern.CASE_INSENSITIVE
     );
 
@@ -39,7 +45,7 @@ public class SeatExtractor {
 
     /** 열: "4열", "B열" (영문 row는 힌트/트리거에서 제외) */
     private static final Pattern ROW = Pattern.compile(
-            "(?<![A-Za-z0-9])([0-9]{1,3}|[A-Z])\\s*(열)(?![A-Za-z0-9])",
+            "(?<![A-Za-z0-9])([0-9]{1,3}|[A-Z])\\s*(열|일)(?![A-Za-z0-9])",
             Pattern.CASE_INSENSITIVE
     );
 
@@ -57,7 +63,10 @@ public class SeatExtractor {
      * 예: "118블 4열 48", "132블록 4열 22번", "132블 B열 22"
      */
     private static final Pattern LINE_BLOCK_ROW_NO = Pattern.compile(
-            "(?<!\\d)(\\d{1,4})\\s*(블록|블|block|blk)\\s*([0-9]{1,3}|[A-Z])\\s*열\\s*(\\d{1,4})\\s*(?:번\\.?)?(?!\\d)",
+            "(?<![A-Za-z0-9])" +
+                    "(\\d{1,4}|\\d{1,2}-?ex)\\s*(블록|블럭|블콕|플럭|들럭|들록|블|를럭|블복)\\s*" +
+                    "([0-9]{1,3}|[A-Z])\\s*(?:열|일)\\s*" +
+                    "(\\d{1,4})\\s*(?:번\\.?)(?![A-Za-z0-9])",
             Pattern.CASE_INSENSITIVE
     );
 
@@ -68,13 +77,13 @@ public class SeatExtractor {
      * 예: "132구역 4열 22번", "A-12 4열 22"
      */
     private static final Pattern LINE_ZONE_ROW_NO = Pattern.compile(
-            "([A-Z]{1,2}-\\d{1,3}|\\d{1,3}-\\d{1,3}|T\\d{2}|\\d{3})\\s*(?:구역)?\\s*([0-9]{1,3}|[A-Z])\\s*열\\s*(\\d{1,4})\\s*(?:번\\.?)?",
+            "([A-Z]{1,2}-\\d{1,3}|\\d{1,3}-\\d{1,3}|T\\d{2}|\\d{3})\\s*(?:구역)?\\s*([0-9]{1,3}|[A-Z])\\s*(?:열|일)\\s*(\\d{1,4})\\s*(?:번\\.?)?",
             Pattern.CASE_INSENSITIVE
     );
 
     // 좌석 힌트(트리거)는 KO 중심 + block/blk 정도만 (row/number/seat/zone 제거)
     private static final Pattern SEAT_HINT = Pattern.compile(
-            "(블록|블|구역|열|번|좌석|block|blk)",
+            "(블록|블|구역|열|번|좌석)",
             Pattern.CASE_INSENSITIVE
     );
 
@@ -87,7 +96,7 @@ public class SeatExtractor {
     // --- (2) 표 형태(패턴6) 감지용 ---
     // 한국어 헤더 중심으로 제한 (영문 row/no/number로 헤더 인식 금지)
     private static final Pattern TABLE_HEADER = Pattern.compile(
-            "(블록|블럭|block)\\s*(열)\\s*(번)",
+            "(블록|블럭|블|를럭|블복)\\s*(열|일)\\s*(번)",
             Pattern.CASE_INSENSITIVE
     );
 
@@ -201,7 +210,15 @@ public class SeatExtractor {
             String block = m1.group(1);
             String row = m1.group(3);
             String number = m1.group(4);
-            String zone = inferZoneFromText(normalized);
+            String zone = null;
+            String rawNoSpace = raw.replaceAll("\\s+", "");
+            boolean hasZoneKeyword = rawNoSpace.contains("구역")
+                    || rawNoSpace.contains("구엿")
+                    || rawNoSpace.contains("구엯");
+            if (hasZoneKeyword) {
+                String z = group1(ZONE.matcher(normalized));
+                if (z != null) zone = z;
+            }
 
             SeatExtract value = new SeatExtract(
                     buildLabel(zone, block, row, number, normalized),
@@ -232,7 +249,7 @@ public class SeatExtractor {
         //    block+row가 있을 때만, 그리고 "열" 문맥에서만 보완 (row/number 영문 문맥 배제)
         if (number == null && block != null && row != null) {
             Pattern afterRow = Pattern.compile(
-                    Pattern.quote(row) + "\\s*열\\s*(\\d{1,4})(?!\\d)",
+                    Pattern.quote(row) + "\\s*(?:열|일)\\s*(\\d{1,4})(?!\\d)",
                     Pattern.CASE_INSENSITIVE
             );
             number = group1(afterRow.matcher(normalized));
@@ -244,13 +261,15 @@ public class SeatExtractor {
             number = findNumberInText(contextText);
         }
 
-        // 4) 구역 보완
-        String zone = inferZoneFromText(normalized);
-        if (zone == null) {
+        // 4) zone? '구역' ???? ?? ?? ?? (OCR ?? ?? ??)
+        String zone = null;
+        String rawNoSpace = raw.replaceAll("\\s+", "");
+            boolean hasZoneKeyword = rawNoSpace.contains("\uAD6C\uC5ED")
+                || rawNoSpace.contains("구엿")
+                || rawNoSpace.contains("구엯");
+        if (hasZoneKeyword) {
             String z = group1(ZONE.matcher(normalized));
-            if (z != null && (normalized.contains("구역") || z.startsWith("T") || z.contains("-") || z.length() == 3)) {
-                zone = z;
-            }
+            if (z != null) zone = z;
         }
 
         String seatLabel = buildLabel(zone, block, row, number, normalized);
@@ -287,16 +306,19 @@ public class SeatExtractor {
     private static String inferZone(List<OcrLineDto> lines) {
         StringBuilder sb = new StringBuilder();
         for (OcrLineDto l : lines) sb.append(" ").append(nvl(l.text()));
-        return inferZoneFromText(normalize(sb.toString()));
+        String raw = sb.toString();
+        String normalized = normalize(raw);
+
+        String rawNoSpace = raw.replaceAll("\\s+", "");
+            boolean hasZoneKeyword = rawNoSpace.contains("\uAD6C\uC5ED")
+                || rawNoSpace.contains("구엿")
+                || rawNoSpace.contains("구엯");
+        if (!hasZoneKeyword) return null;
+
+        String z = group1(ZONE.matcher(normalized));
+        return z;
     }
 
-    private static String inferZoneFromText(String normalized) {
-        if (normalized.contains("1루")) return "1루";
-        if (normalized.contains("3루")) return "3루";
-        if (normalized.contains("내야")) return "내야";
-        if (normalized.contains("외야")) return "외야";
-        return null;
-    }
 
     private static String buildLabel(String zone, String block, String row, String number, String fallback) {
         StringBuilder sb = new StringBuilder();
@@ -335,7 +357,7 @@ public class SeatExtractor {
 
     private static boolean containsKoSeatKeyword(String s) {
         if (s == null) return false;
-        return s.contains("블록") || s.contains("블") || s.contains("구역") || s.contains("열") || s.contains("번") || s.contains("좌석");
+        return s.contains("블록") || s.contains("블") || s.contains("구역") || s.contains("열")|| s.contains("일") || s.contains("번") || s.contains("좌석");
     }
 
     private static String shorten(String s, int max) {
