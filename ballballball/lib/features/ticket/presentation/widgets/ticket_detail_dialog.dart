@@ -17,7 +17,7 @@ class TicketDetailDialog extends ConsumerWidget {
     return showDialog(
       context: context,
       barrierDismissible: true,
-      barrierColor: AppColorStyles.black.withValues(alpha: 0.75),
+      barrierColor: const Color(0xE6000000),
       builder: (_) => TicketDetailDialog(ticket: ticket),
     );
   }
@@ -26,32 +26,43 @@ class TicketDetailDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final size = MediaQuery.of(context).size;
     final nickname = ref.watch(userProfileProvider).whenOrNull(
-      data: (user) => user.displayNickname,
-    ) ??
-        '게스트';
+              data: (user) => user.displayNickname,
+            ) ??
+        '';
 
-    final maxWidth = (size.width * 0.88).clamp(300.0, 440.0);
-    final maxHeight = (size.height * 0.80).clamp(520.0, 760.0);
+    final maxWidth = (size.width * 0.88).clamp(300.0, 400.0);
 
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
       child: SizedBox(
         width: maxWidth,
-        height: maxHeight,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            _TopBar(
-              title: '나의 티켓',
-              onClose: () => Navigator.of(context).pop(),
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: _TicketShell(
-                ticket: ticket,
-                nickname: nickname,
+            // 닫기 버튼
+            Align(
+              alignment: Alignment.centerRight,
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withAlpha(20),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.close_rounded,
+                    color: Colors.white70,
+                    size: 20,
+                  ),
+                ),
               ),
             ),
+            const SizedBox(height: 8),
+            // 티켓 본체
+            _TicketBody(ticket: ticket, nickname: nickname),
           ],
         ),
       ),
@@ -59,199 +70,291 @@ class TicketDetailDialog extends ConsumerWidget {
   }
 }
 
-class _TopBar extends StatelessWidget {
-  final String title;
-  final VoidCallback onClose;
+/// 티켓 전체 본체
+class _TicketBody extends StatelessWidget {
+  final TicketEntity ticket;
+  final String nickname;
 
-  const _TopBar({
-    required this.title,
-    required this.onClose,
+  const _TicketBody({required this.ticket, required this.nickname});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // 상단: 그라디언트 헤더 (팀 매치업)
+        _MatchHeader(ticket: ticket),
+        // 중단: 정보 영역
+        _InfoSection(ticket: ticket, nickname: nickname),
+        // 절취선
+        const _Perforation(),
+        // 하단: 바코드
+        _BarcodeSection(ticket: ticket),
+      ],
+    );
+  }
+}
+
+/// 상단 그라디언트 매치업 헤더
+class _MatchHeader extends StatelessWidget {
+  final TicketEntity ticket;
+
+  const _MatchHeader({required this.ticket});
+
+  String _teamName(String? name) {
+    final t = (name ?? '').trim();
+    if (t.isEmpty) return '미정';
+    return t.length > 5 ? '${t.substring(0, 5)}…' : t;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF1B1B3A),
+            Color(0xFF2D2B55),
+            Color(0xFF3B2D6E),
+          ],
+        ),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(24),
+          topRight: Radius.circular(24),
+        ),
+      ),
+      child: Column(
+        children: [
+          // 날짜 칩
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(
+              color: Colors.white.withAlpha(18),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.white.withAlpha(30)),
+            ),
+            child: Text(
+              '${ticket.formattedDate} (${ticket.dayOfWeek}) ${ticket.formattedTime}',
+              style: PretendardTextStyle.medium(
+                fontSize: 12,
+                color: Colors.white70,
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          // 팀 매치업
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    Text(
+                      'HOME',
+                      style: PretendardTextStyle.medium(
+                        fontSize: 10,
+                        color: Colors.white38,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _teamName(ticket.homeTeam),
+                      style: PretendardTextStyle.bold(
+                        fontSize: 22,
+                        color: Colors.white,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+              // VS 뱃지
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF6C63FF),
+                      Color(0xFF9D4EDD),
+                    ],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF6C63FF).withAlpha(80),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: Text(
+                    'VS',
+                    style: PretendardTextStyle.bold(
+                      fontSize: 11,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  children: [
+                    Text(
+                      'AWAY',
+                      style: PretendardTextStyle.medium(
+                        fontSize: 10,
+                        color: Colors.white38,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _teamName(ticket.awayTeam),
+                      style: PretendardTextStyle.bold(
+                        fontSize: 22,
+                        color: Colors.white,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 중단 정보 섹션
+class _InfoSection extends StatelessWidget {
+  final TicketEntity ticket;
+  final String nickname;
+
+  const _InfoSection({required this.ticket, required this.nickname});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+      color: Colors.white,
+      child: Column(
+        children: [
+          // 좌석 강조
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFF6C63FF).withAlpha(14),
+                  const Color(0xFF9D4EDD).withAlpha(10),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: const Color(0xFF6C63FF).withAlpha(30),
+              ),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  'SEAT',
+                  style: PretendardTextStyle.medium(
+                    fontSize: 10,
+                    color: AppColorStyles.gray2,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    ticket.seat.isEmpty ? '-' : ticket.seat,
+                    style: PretendardTextStyle.bold(
+                      fontSize: 18,
+                      color: const Color(0xFF6C63FF),
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          // 정보 행들
+          _InfoRow(
+            icon: Icons.stadium_outlined,
+            label: '구장',
+            value: ticket.stadium ?? '-',
+          ),
+          const SizedBox(height: 12),
+          if (nickname.isNotEmpty) ...[
+            _InfoRow(
+              icon: Icons.person_outline_rounded,
+              label: '이름',
+              value: nickname,
+            ),
+            const SizedBox(height: 12),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// 정보 행 위젯
+class _InfoRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
   });
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
+        Icon(icon, size: 16, color: AppColorStyles.gray2),
         const SizedBox(width: 8),
-        Expanded(
-          child: Center(
-            child: Text(
-              title,
-              style: PretendardTextStyle.semiBold(
-                fontSize: 16,
-                color: AppColorStyles.white,
-              ),
-            ),
+        Text(
+          label,
+          style: PretendardTextStyle.medium(
+            fontSize: 13,
+            color: AppColorStyles.gray2,
           ),
         ),
-        IconButton(
-          onPressed: onClose,
-          icon: const Icon(Icons.close, color: AppColorStyles.white),
+        const Spacer(),
+        Flexible(
+          child: Text(
+            value,
+            style: PretendardTextStyle.semiBold(
+              fontSize: 14,
+              color: AppColorStyles.black,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.end,
+          ),
         ),
       ],
-    );
-  }
-}
-
-/// 티켓 본체: 상단 카드 + 절취선 + 하단 카드
-class _TicketShell extends StatelessWidget {
-  final TicketEntity ticket;
-  final String nickname;
-
-  const _TicketShell({
-    required this.ticket,
-    required this.nickname,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Flexible(child: _TopTicketCard(ticket: ticket, nickname: nickname)),
-        const _Perforation(),
-        _BottomBarcodeCard(ticket: ticket),
-      ],
-    );
-  }
-}
-
-
-class _TopTicketCard extends StatelessWidget {
-  final TicketEntity ticket;
-  final String nickname;
-
-  const _TopTicketCard({
-    required this.ticket,
-    required this.nickname,
-  });
-
-  String _shortTeam(String? name) {
-    final t = (name ?? '').trim();
-    if (t.isEmpty) return '미정';
-    // 너무 길면 4~6자 정도로 줄여서 티켓 느낌 유지
-    return t.length > 6 ? '${t.substring(0, 6)}…' : t;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final home = _shortTeam(ticket.homeTeam);
-    final away = _shortTeam(ticket.awayTeam);
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-      decoration: BoxDecoration(
-        color: AppColorStyles.white,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(26),
-          topRight: Radius.circular(26),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColorStyles.black.withValues(alpha: 0.20),
-            blurRadius: 18,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // 팀 VS 라인
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            decoration: BoxDecoration(
-              color: AppColorStyles.gray5,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColorStyles.gray4),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _TeamBlock(
-                    label: '홈',
-                    team: home,
-                    align: CrossAxisAlignment.start,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                _VsBadge(),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _TeamBlock(
-                    label: '원정',
-                    team: away,
-                    align: CrossAxisAlignment.end,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          // 정보 그리드
-          _KeyValueGrid(
-            left: [
-              _KV('이름', nickname),
-              _KV('날짜', ticket.formattedDate),
-              _KV('구장', ticket.stadium ?? '-'),
-            ],
-            right: [
-              _KV('시간', ticket.formattedTime),
-              _KV('요일', ticket.dayOfWeek),
-            ],
-          ),
-
-          const SizedBox(height: 12),
-
-          // 좌석 태그 중앙 강조
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _SeatPill(value: ticket.seat),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BottomBarcodeCard extends StatelessWidget {
-  final TicketEntity ticket;
-  const _BottomBarcodeCard({required this.ticket});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-      decoration: BoxDecoration(
-        color: AppColorStyles.white,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(26),
-          bottomRight: Radius.circular(26),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColorStyles.black.withValues(alpha: 0.20),
-            blurRadius: 18,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          _BarcodeBars(seed: ticket.verificationId),
-          const SizedBox(height: 10),
-          Text(
-            ticket.verificationId.toUpperCase(),
-            style: PretendardTextStyle.medium(
-              fontSize: 11,
-              color: AppColorStyles.gray2,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -263,25 +366,28 @@ class _Perforation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 24,
+      height: 28,
       child: Stack(
         children: [
+          // 흰 배경 연결
+          Positioned.fill(
+            child: Container(color: Colors.white),
+          ),
+          // 점선
           Align(
             alignment: Alignment.center,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 24),
               child: LayoutBuilder(
                 builder: (context, c) {
-                  final count = (c.maxWidth / 10).floor().clamp(12, 60);
+                  final dashCount = (c.maxWidth / 8).floor();
                   return Row(
-                    children: List.generate(count, (i) {
-                      final isDash = i.isEven;
-                      return Expanded(
-                        child: Container(
-                          height: 1,
-                          margin: const EdgeInsets.symmetric(horizontal: 2),
-                          color: isDash ? AppColorStyles.gray4 : Colors.transparent,
-                        ),
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: List.generate(dashCount, (_) {
+                      return Container(
+                        width: 4,
+                        height: 1,
+                        color: const Color(0xFFD0D0D0),
                       );
                     }),
                   );
@@ -289,25 +395,33 @@ class _Perforation extends StatelessWidget {
               ),
             ),
           ),
+          // 왼쪽 반원
           Align(
             alignment: Alignment.centerLeft,
-            child: Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: AppColorStyles.black.withValues(alpha: 0.75),
-                shape: BoxShape.circle,
+            child: Transform.translate(
+              offset: const Offset(-12, 0),
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: const BoxDecoration(
+                  color: Color(0xE6000000),
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
           ),
+          // 오른쪽 반원
           Align(
             alignment: Alignment.centerRight,
-            child: Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: AppColorStyles.black.withValues(alpha: 0.75),
-                shape: BoxShape.circle,
+            child: Transform.translate(
+              offset: const Offset(12, 0),
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: const BoxDecoration(
+                  color: Color(0xE6000000),
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
           ),
@@ -317,144 +431,34 @@ class _Perforation extends StatelessWidget {
   }
 }
 
-/// ===== 작은 컴포넌트들 =====
+/// 하단 바코드 섹션
+class _BarcodeSection extends StatelessWidget {
+  final TicketEntity ticket;
 
-class _Chip extends StatelessWidget {
-  final String text;
-  const _Chip({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColorStyles.gray5,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColorStyles.gray4),
-      ),
-      child: Text(
-        text,
-        style: PretendardTextStyle.semiBold(
-          fontSize: 11,
-          color: AppColorStyles.gray2,
-        ),
-      ),
-    );
-  }
-}
-
-class _TeamBlock extends StatelessWidget {
-  final String label;
-  final String team;
-  final CrossAxisAlignment align;
-
-  const _TeamBlock({
-    required this.label,
-    required this.team,
-    required this.align,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: align,
-      children: [
-        Text(
-          label,
-          style: PretendardTextStyle.medium(
-            fontSize: 12,
-            color: AppColorStyles.gray2,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          team,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: PretendardTextStyle.bold(
-            fontSize: 20,
-            color: AppColorStyles.black,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _VsBadge extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 42,
-      height: 42,
-      decoration: BoxDecoration(
-        color: AppColorStyles.white,
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColorStyles.gray4),
-        boxShadow: [
-          BoxShadow(
-            color: AppColorStyles.black.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Center(
-        child: Text(
-          'VS',
-          style: PretendardTextStyle.bold(
-            fontSize: 12,
-            color: AppColorStyles.black,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SeatPill extends StatelessWidget {
-  final String value;
-  const _SeatPill({required this.value});
+  const _BarcodeSection({required this.ticket});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(maxWidth: 320), // ✅ 너무 넓게 퍼지는 것 방지(선택)
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColorStyles.primary100.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColorStyles.primary100.withValues(alpha: 0.25),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(24),
+          bottomRight: Radius.circular(24),
         ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Column(
         children: [
-          Icon(Icons.event_seat_outlined, size: 16, color: AppColorStyles.primary100),
-          const SizedBox(width: 8),
+          _BarcodeBars(seed: ticket.verificationId),
+          const SizedBox(height: 10),
           Text(
-            '좌석 ',
+            ticket.verificationId.toUpperCase(),
             style: PretendardTextStyle.medium(
-              fontSize: 12,
-              color: AppColorStyles.gray2,
-            ),
-          ),
-
-          // ✅ 여기서부터: 좌석이 길면 "가로 스크롤"로 전체 확인 가능
-          Flexible(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              child: Text(
-                value.trim().isEmpty ? '-' : value.trim(),
-                style: PretendardTextStyle.bold(
-                  fontSize: 14,
-                  color: AppColorStyles.primary100,
-                ),
-                softWrap: false,
-                overflow: TextOverflow.visible, // ✅ 자르지 않음
-              ),
+              fontSize: 11,
+              color: AppColorStyles.gray3,
+              height: 1,
             ),
           ),
         ],
@@ -463,85 +467,7 @@ class _SeatPill extends StatelessWidget {
   }
 }
 
-/// Key/Value grid (2열)
-class _KeyValueGrid extends StatelessWidget {
-  final List<_KV> left;
-  final List<_KV> right;
-
-  const _KeyValueGrid({
-    required this.left,
-    required this.right,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: _KVColumn(items: left, alignEnd: false)),
-        const SizedBox(width: 18),
-        Expanded(child: _KVColumn(items: right, alignEnd: true)),
-      ],
-    );
-  }
-}
-
-class _KVColumn extends StatelessWidget {
-  final List<_KV> items;
-  final bool alignEnd;
-
-  const _KVColumn({
-    required this.items,
-    required this.alignEnd,
-  });
-
-  String _ellipsize(String s, {int max = 14}) {
-    final t = s.trim();
-    if (t.length <= max) return t;
-    return '${t.substring(0, max - 1)}…';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      children: items.map((e) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Column(
-            crossAxisAlignment: alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-            children: [
-              Text(
-                e.k,
-                style: PretendardTextStyle.regular(
-                  fontSize: 11,
-                  color: AppColorStyles.gray2,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                _ellipsize(e.v, max: 16),
-                style: PretendardTextStyle.semiBold(
-                  fontSize: 14,
-                  color: AppColorStyles.black,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
-
-class _KV {
-  final String k;
-  final String v;
-  const _KV(this.k, this.v);
-}
-
-/// ✅ 얇고 깔끔한 “티켓용” 바코드 (너무 뚱뚱해지지 않음)
+/// 바코드 바
 class _BarcodeBars extends StatelessWidget {
   final String seed;
   const _BarcodeBars({required this.seed});
@@ -552,16 +478,14 @@ class _BarcodeBars extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, c) {
-        final available = c.maxWidth.clamp(0.0, 240.0);
+        final available = c.maxWidth.clamp(0.0, 220.0);
 
         const gap = 1.4;
-        const barH = 34.0;
-
-        // ✅ 폭 고정(얇게) + 개수만 조절
+        const barH = 36.0;
         const thin = 1.0;
         const thick = 2.0;
 
-        final approxPerBar = (1.4 + gap);
+        final approxPerBar = 1.4 + gap;
         final barCount = (available / approxPerBar).floor().clamp(22, 36);
 
         return Center(
@@ -576,10 +500,11 @@ class _BarcodeBars extends StatelessWidget {
                 return Container(
                   width: w,
                   height: barH,
-                  margin: EdgeInsets.only(right: i == barCount - 1 ? 0 : gap),
+                  margin:
+                      EdgeInsets.only(right: i == barCount - 1 ? 0 : gap),
                   decoration: BoxDecoration(
-                    color: AppColorStyles.black,
-                    borderRadius: BorderRadius.circular(1.2),
+                    color: const Color(0xFF2D2B55),
+                    borderRadius: BorderRadius.circular(1),
                   ),
                 );
               }),

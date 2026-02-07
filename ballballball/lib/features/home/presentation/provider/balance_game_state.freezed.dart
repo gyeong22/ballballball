@@ -1567,8 +1567,8 @@ mixin _$BalanceGameDetailState {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)
+    required TResult Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)
         loaded,
     required TResult Function(String message) error,
   }) =>
@@ -1577,8 +1577,8 @@ mixin _$BalanceGameDetailState {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+    TResult? Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)?
         loaded,
     TResult? Function(String message)? error,
   }) =>
@@ -1587,8 +1587,8 @@ mixin _$BalanceGameDetailState {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+    TResult Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -1685,8 +1685,8 @@ class _$BalanceGameDetailStateInitialImpl
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)
+    required TResult Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -1698,8 +1698,8 @@ class _$BalanceGameDetailStateInitialImpl
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+    TResult? Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -1711,8 +1711,8 @@ class _$BalanceGameDetailStateInitialImpl
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+    TResult Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -1811,8 +1811,8 @@ class _$BalanceGameDetailStateLoadingImpl
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)
+    required TResult Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -1824,8 +1824,8 @@ class _$BalanceGameDetailStateLoadingImpl
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+    TResult? Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -1837,8 +1837,8 @@ class _$BalanceGameDetailStateLoadingImpl
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+    TResult Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -1899,7 +1899,10 @@ abstract class _$$BalanceGameDetailStateLoadedImplCopyWith<$Res> {
           $Res Function(_$BalanceGameDetailStateLoadedImpl) then) =
       __$$BalanceGameDetailStateLoadedImplCopyWithImpl<$Res>;
   @useResult
-  $Res call({BalanceGameEntity game, List<BalanceGameCommentEntity> comments});
+  $Res call(
+      {BalanceGameEntity game,
+      List<BalanceGameCommentEntity> comments,
+      bool isSubmittingComment});
 }
 
 /// @nodoc
@@ -1917,6 +1920,7 @@ class __$$BalanceGameDetailStateLoadedImplCopyWithImpl<$Res>
   $Res call({
     Object? game = null,
     Object? comments = null,
+    Object? isSubmittingComment = null,
   }) {
     return _then(_$BalanceGameDetailStateLoadedImpl(
       game: null == game
@@ -1927,6 +1931,10 @@ class __$$BalanceGameDetailStateLoadedImplCopyWithImpl<$Res>
           ? _value._comments
           : comments // ignore: cast_nullable_to_non_nullable
               as List<BalanceGameCommentEntity>,
+      isSubmittingComment: null == isSubmittingComment
+          ? _value.isSubmittingComment
+          : isSubmittingComment // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }
@@ -1937,7 +1945,8 @@ class _$BalanceGameDetailStateLoadedImpl
     implements BalanceGameDetailStateLoaded {
   const _$BalanceGameDetailStateLoadedImpl(
       {required this.game,
-      required final List<BalanceGameCommentEntity> comments})
+      required final List<BalanceGameCommentEntity> comments,
+      this.isSubmittingComment = false})
       : _comments = comments;
 
   @override
@@ -1951,8 +1960,12 @@ class _$BalanceGameDetailStateLoadedImpl
   }
 
   @override
+  @JsonKey()
+  final bool isSubmittingComment;
+
+  @override
   String toString() {
-    return 'BalanceGameDetailState.loaded(game: $game, comments: $comments)';
+    return 'BalanceGameDetailState.loaded(game: $game, comments: $comments, isSubmittingComment: $isSubmittingComment)';
   }
 
   @override
@@ -1961,12 +1974,14 @@ class _$BalanceGameDetailStateLoadedImpl
         (other.runtimeType == runtimeType &&
             other is _$BalanceGameDetailStateLoadedImpl &&
             (identical(other.game, game) || other.game == game) &&
-            const DeepCollectionEquality().equals(other._comments, _comments));
+            const DeepCollectionEquality().equals(other._comments, _comments) &&
+            (identical(other.isSubmittingComment, isSubmittingComment) ||
+                other.isSubmittingComment == isSubmittingComment));
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType, game, const DeepCollectionEquality().hash(_comments));
+  int get hashCode => Object.hash(runtimeType, game,
+      const DeepCollectionEquality().hash(_comments), isSubmittingComment);
 
   @JsonKey(ignore: true)
   @override
@@ -1981,12 +1996,12 @@ class _$BalanceGameDetailStateLoadedImpl
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)
+    required TResult Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)
         loaded,
     required TResult Function(String message) error,
   }) {
-    return loaded(game, comments);
+    return loaded(game, comments, isSubmittingComment);
   }
 
   @override
@@ -1994,12 +2009,12 @@ class _$BalanceGameDetailStateLoadedImpl
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+    TResult? Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)?
         loaded,
     TResult? Function(String message)? error,
   }) {
-    return loaded?.call(game, comments);
+    return loaded?.call(game, comments, isSubmittingComment);
   }
 
   @override
@@ -2007,14 +2022,14 @@ class _$BalanceGameDetailStateLoadedImpl
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+    TResult Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
   }) {
     if (loaded != null) {
-      return loaded(game, comments);
+      return loaded(game, comments, isSubmittingComment);
     }
     return orElse();
   }
@@ -2059,12 +2074,13 @@ class _$BalanceGameDetailStateLoadedImpl
 
 abstract class BalanceGameDetailStateLoaded implements BalanceGameDetailState {
   const factory BalanceGameDetailStateLoaded(
-          {required final BalanceGameEntity game,
-          required final List<BalanceGameCommentEntity> comments}) =
-      _$BalanceGameDetailStateLoadedImpl;
+      {required final BalanceGameEntity game,
+      required final List<BalanceGameCommentEntity> comments,
+      final bool isSubmittingComment}) = _$BalanceGameDetailStateLoadedImpl;
 
   BalanceGameEntity get game;
   List<BalanceGameCommentEntity> get comments;
+  bool get isSubmittingComment;
   @JsonKey(ignore: true)
   _$$BalanceGameDetailStateLoadedImplCopyWith<
           _$BalanceGameDetailStateLoadedImpl>
@@ -2141,8 +2157,8 @@ class _$BalanceGameDetailStateErrorImpl implements BalanceGameDetailStateError {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)
+    required TResult Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -2154,8 +2170,8 @@ class _$BalanceGameDetailStateErrorImpl implements BalanceGameDetailStateError {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+    TResult? Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -2167,8 +2183,8 @@ class _$BalanceGameDetailStateErrorImpl implements BalanceGameDetailStateError {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(
-            BalanceGameEntity game, List<BalanceGameCommentEntity> comments)?
+    TResult Function(BalanceGameEntity game,
+            List<BalanceGameCommentEntity> comments, bool isSubmittingComment)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),

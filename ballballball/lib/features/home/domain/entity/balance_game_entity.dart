@@ -59,21 +59,59 @@ class BalanceGameEntity {
   }
 }
 
-/// 밸런스 게임 댓글 엔티티 (목 데이터용)
+/// 밸런스 게임 댓글 엔티티
 class BalanceGameCommentEntity {
   final int id;
+  final int postId;
+  final int userId;
   final String nickname;
   final String content;
-  final String? profileImage;
+  final String? profileImageKey;
   final DateTime createdAt;
+  final int likeCount;
+  final bool isLiked;
+  final bool edited;
   final String? choice;
 
   const BalanceGameCommentEntity({
     required this.id,
+    required this.postId,
+    required this.userId,
     required this.nickname,
     required this.content,
-    this.profileImage,
+    this.profileImageKey,
     required this.createdAt,
+    this.likeCount = 0,
+    this.isLiked = false,
+    this.edited = false,
     this.choice,
   });
+
+  BalanceGameCommentEntity copyWith({
+    int? id,
+    int? postId,
+    int? userId,
+    String? nickname,
+    String? content,
+    String? profileImageKey,
+    DateTime? createdAt,
+    int? likeCount,
+    bool? isLiked,
+    bool? edited,
+    String? choice,
+  }) {
+    return BalanceGameCommentEntity(
+      id: id ?? this.id,
+      postId: postId ?? this.postId,
+      userId: userId ?? this.userId,
+      nickname: nickname ?? this.nickname,
+      content: content ?? this.content,
+      profileImageKey: profileImageKey ?? this.profileImageKey,
+      createdAt: createdAt ?? this.createdAt,
+      likeCount: likeCount ?? this.likeCount,
+      isLiked: isLiked ?? this.isLiked,
+      edited: edited ?? this.edited,
+      choice: choice ?? this.choice,
+    );
+  }
 }

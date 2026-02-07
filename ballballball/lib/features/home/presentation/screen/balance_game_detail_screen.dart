@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
+import '../../../community/presentation/widgets/community_user_avatar.dart';
 import '../../domain/entity/balance_game_entity.dart';
 import '../provider/balance_game_provider.dart';
 
 /// 밸런스 게임 상세 화면
-class BalanceGameDetailScreen extends ConsumerWidget {
+class BalanceGameDetailScreen extends ConsumerStatefulWidget {
   final int postId;
   final String? myChoice;
 
@@ -17,8 +19,43 @@ class BalanceGameDetailScreen extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(balanceGameDetailNotifierProvider(postId));
+  ConsumerState<BalanceGameDetailScreen> createState() =>
+      _BalanceGameDetailScreenState();
+}
+
+class _BalanceGameDetailScreenState
+    extends ConsumerState<BalanceGameDetailScreen> {
+  final _commentController = TextEditingController();
+  final _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _commentController.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitComment() async {
+    final text = _commentController.text.trim();
+    if (text.isEmpty) return;
+
+    final success = await ref
+        .read(balanceGameDetailNotifierProvider(widget.postId).notifier)
+        .createComment(text);
+
+    if (success && mounted) {
+      _commentController.clear();
+      _focusNode.unfocus();
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('댓글 작성에 실패했습니다')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(balanceGameDetailNotifierProvider(widget.postId));
 
     return Scaffold(
       backgroundColor: AppColorStyles.white,
@@ -45,37 +82,50 @@ class BalanceGameDetailScreen extends ConsumerWidget {
         loading: () => const Center(
           child: CircularProgressIndicator(color: AppColorStyles.primary100),
         ),
-        loaded: (game, comments) => SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-              // 질문과 내 선택
-              _QuestionSection(
-                game: game,
-                myChoice: myChoice,
+        loaded: (game, comments, isSubmitting) => Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 20),
+                    _QuestionSection(
+                      game: game,
+                      myChoice: widget.myChoice,
+                    ),
+                    const SizedBox(height: 32),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: _VoteResultBar(game: game),
+                    ),
+                    const SizedBox(height: 32),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: _CommentSection(
+                        postId: widget.postId,
+                        comments: comments,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
-              const SizedBox(height: 32),
-              // 투표 결과 막대바
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: _VoteResultBar(game: game),
-              ),
-              const SizedBox(height: 32),
-              // 댓글 섹션
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: _CommentSection(comments: comments),
-              ),
-              const SizedBox(height: 40),
-            ],
-          ),
+            ),
+            // 댓글 입력 바
+            _CommentInputBar(
+              controller: _commentController,
+              focusNode: _focusNode,
+              isSubmitting: isSubmitting,
+              onSubmit: _submitComment,
+            ),
+          ],
         ),
         error: (message) => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
+              const Icon(
                 Icons.error_outline,
                 size: 48,
                 color: AppColorStyles.gray2,
@@ -92,7 +142,8 @@ class BalanceGameDetailScreen extends ConsumerWidget {
               TextButton(
                 onPressed: () {
                   ref
-                      .read(balanceGameDetailNotifierProvider(postId).notifier)
+                      .read(balanceGameDetailNotifierProvider(widget.postId)
+                          .notifier)
                       .refresh();
                 },
                 child: Text(
@@ -106,6 +157,89 @@ class BalanceGameDetailScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 댓글 입력 바
+class _CommentInputBar extends StatelessWidget {
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final bool isSubmitting;
+  final VoidCallback onSubmit;
+
+  const _CommentInputBar({
+    required this.controller,
+    required this.focusNode,
+    required this.isSubmitting,
+    required this.onSubmit,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 8,
+        top: 8,
+        bottom: MediaQuery.of(context).padding.bottom + 8,
+      ),
+      decoration: BoxDecoration(
+        color: AppColorStyles.white,
+        border: Border(
+          top: BorderSide(color: AppColorStyles.gray4, width: 1),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: AppColorStyles.gray5,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: TextField(
+                controller: controller,
+                focusNode: focusNode,
+                decoration: InputDecoration(
+                  hintText: '의견을 남겨보세요',
+                  hintStyle: PretendardTextStyle.regular(
+                    fontSize: 14,
+                    color: AppColorStyles.gray3,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                ),
+                style: PretendardTextStyle.regular(
+                  fontSize: 14,
+                  color: AppColorStyles.black,
+                ),
+                maxLines: 1,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => onSubmit(),
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            onPressed: isSubmitting ? null : onSubmit,
+            icon: isSubmitting
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColorStyles.primary100,
+                    ),
+                  )
+                : const Icon(
+                    Icons.send_rounded,
+                    color: AppColorStyles.primary100,
+                  ),
+          ),
+        ],
       ),
     );
   }
@@ -134,7 +268,6 @@ class _QuestionSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 질문
           Text(
             game.question,
             style: PretendardTextStyle.bold(
@@ -145,7 +278,6 @@ class _QuestionSection extends StatelessWidget {
           ),
           if (hasChoice) ...[
             const SizedBox(height: 20),
-            // 내 선택
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
@@ -231,7 +363,6 @@ class _VoteResultBar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 총 참여자 수
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -252,7 +383,6 @@ class _VoteResultBar extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          // A 결과
           _ResultItem(
             label: 'A',
             text: game.optionA,
@@ -262,7 +392,6 @@ class _VoteResultBar extends StatelessWidget {
             totalCount: game.totalCount,
           ),
           const SizedBox(height: 16),
-          // B 결과
           _ResultItem(
             label: 'B',
             text: game.optionB,
@@ -300,7 +429,6 @@ class _ResultItem extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 라벨과 텍스트
         Row(
           children: [
             Container(
@@ -342,7 +470,6 @@ class _ResultItem extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        // 프로그레스 바
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: LinearProgressIndicator(
@@ -358,17 +485,20 @@ class _ResultItem extends StatelessWidget {
 }
 
 /// 댓글 섹션
-class _CommentSection extends StatelessWidget {
+class _CommentSection extends ConsumerWidget {
+  final int postId;
   final List<BalanceGameCommentEntity> comments;
 
-  const _CommentSection({required this.comments});
+  const _CommentSection({required this.postId, required this.comments});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authNotifierProvider);
+    final currentUserId = authState.valueOrNull?.userId;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 헤더
         Text(
           '의견 나누기 (${comments.length}건)',
           style: PretendardTextStyle.semiBold(
@@ -377,7 +507,6 @@ class _CommentSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        // 댓글 목록
         if (comments.isEmpty)
           Container(
             width: double.infinity,
@@ -405,7 +534,14 @@ class _CommentSection extends StatelessWidget {
             itemCount: comments.length,
             separatorBuilder: (context, index) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
-              return _CommentItem(comment: comments[index]);
+              final comment = comments[index];
+              final isMine = currentUserId != null &&
+                  currentUserId == comment.userId;
+              return _CommentItem(
+                postId: postId,
+                comment: comment,
+                isMine: isMine,
+              );
             },
           ),
       ],
@@ -414,10 +550,16 @@ class _CommentSection extends StatelessWidget {
 }
 
 /// 댓글 아이템
-class _CommentItem extends StatelessWidget {
+class _CommentItem extends ConsumerWidget {
+  final int postId;
   final BalanceGameCommentEntity comment;
+  final bool isMine;
 
-  const _CommentItem({required this.comment});
+  const _CommentItem({
+    required this.postId,
+    required this.comment,
+    required this.isMine,
+  });
 
   String _formatTime(DateTime dateTime) {
     final now = DateTime.now();
@@ -436,12 +578,65 @@ class _CommentItem extends StatelessWidget {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final choiceColor = comment.choice == 'A'
-        ? AppColorStyles.primary100
-        : AppColorStyles.secondaryOrange100;
+  void _showDeleteDialog(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          '댓글 삭제',
+          style: PretendardTextStyle.semiBold(
+            fontSize: 18,
+            color: AppColorStyles.black,
+          ),
+        ),
+        content: Text(
+          '이 댓글을 삭제하시겠습니까?',
+          style: PretendardTextStyle.regular(
+            fontSize: 14,
+            color: AppColorStyles.gray1,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(
+              '취소',
+              style: PretendardTextStyle.medium(
+                fontSize: 14,
+                color: AppColorStyles.gray2,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              final success = await ref
+                  .read(balanceGameDetailNotifierProvider(postId).notifier)
+                  .deleteComment(comment.id);
 
+              if (!success && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('댓글 삭제에 실패했습니다')),
+                );
+              }
+            },
+            child: Text(
+              '삭제',
+              style: PretendardTextStyle.medium(
+                fontSize: 14,
+                color: Colors.red,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -455,37 +650,14 @@ class _CommentItem extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 프로필 및 선택지
+          // 프로필 헤더
           Row(
             children: [
-              // 프로필 이미지
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColorStyles.gray4,
-                  shape: BoxShape.circle,
-                ),
-                child: comment.profileImage != null
-                    ? ClipOval(
-                        child: Image.network(
-                          comment.profileImage!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => const Icon(
-                            Icons.person,
-                            color: AppColorStyles.gray2,
-                            size: 20,
-                          ),
-                        ),
-                      )
-                    : const Icon(
-                        Icons.person,
-                        color: AppColorStyles.gray2,
-                        size: 20,
-                      ),
+              CommunityUserAvatar(
+                imageUrl: comment.profileImageKey,
+                radius: 18,
               ),
               const SizedBox(width: 10),
-              // 닉네임과 시간
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -507,27 +679,13 @@ class _CommentItem extends StatelessWidget {
                   ],
                 ),
               ),
-              // 선택지 배지
-              if (comment.choice != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: choiceColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: choiceColor,
-                      width: 1,
-                    ),
-                  ),
-                  child: Text(
-                    comment.choice!,
-                    style: PretendardTextStyle.semiBold(
-                      fontSize: 12,
-                      color: choiceColor,
-                    ),
+              if (isMine)
+                GestureDetector(
+                  onTap: () => _showDeleteDialog(context, ref),
+                  child: const Icon(
+                    Icons.more_vert,
+                    color: AppColorStyles.gray2,
+                    size: 20,
                   ),
                 ),
             ],
@@ -540,6 +698,39 @@ class _CommentItem extends StatelessWidget {
               fontSize: 14,
               color: AppColorStyles.gray1,
               height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 8),
+          // 좋아요 버튼
+          GestureDetector(
+            onTap: () {
+              ref
+                  .read(balanceGameDetailNotifierProvider(postId).notifier)
+                  .toggleCommentLike(comment.id);
+            },
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  comment.isLiked
+                      ? Icons.favorite
+                      : Icons.favorite_border,
+                  size: 16,
+                  color: comment.isLiked
+                      ? Colors.red
+                      : AppColorStyles.gray3,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '${comment.likeCount}',
+                  style: PretendardTextStyle.medium(
+                    fontSize: 12,
+                    color: comment.isLiked
+                        ? Colors.red
+                        : AppColorStyles.gray3,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

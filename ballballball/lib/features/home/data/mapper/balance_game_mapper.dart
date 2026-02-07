@@ -1,3 +1,4 @@
+import '../../../community/data/dto/comment/response/community_comment_dto.dart';
 import '../../domain/entity/balance_game_entity.dart';
 import '../dto/balance_game_dto.dart';
 
@@ -32,5 +33,30 @@ class BalanceGameMapper {
       countB: voteResponse.countB,
       myChoice: voteResponse.choice,
     );
+  }
+
+  /// CommunityCommentDto를 BalanceGameCommentEntity로 변환
+  static BalanceGameCommentEntity toCommentEntity(CommunityCommentDto dto) {
+    return BalanceGameCommentEntity(
+      id: dto.commentId,
+      postId: dto.postId,
+      userId: dto.author.userId,
+      nickname: dto.author.nickname,
+      content: dto.content,
+      profileImageKey: dto.author.profileImageKey,
+      createdAt: dto.createdAt.isNotEmpty
+          ? DateTime.parse(dto.createdAt).toLocal()
+          : DateTime.now(),
+      likeCount: dto.likeCount,
+      isLiked: dto.isLiked,
+      edited: dto.edited,
+    );
+  }
+
+  /// CommunityCommentDto 리스트를 BalanceGameCommentEntity 리스트로 변환
+  static List<BalanceGameCommentEntity> toCommentEntityList(
+    List<CommunityCommentDto> dtos,
+  ) {
+    return dtos.map(toCommentEntity).toList();
   }
 }

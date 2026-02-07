@@ -252,7 +252,14 @@ class OcrNotifier extends StateNotifier<OcrState> {
   }
 
   /// 상태 초기화 (다시 촬영)
-  void reset() {
+  Future<void> reset() async {
+    // 카메라 프리뷰 재개 (takePicture 후 멈출 수 있음)
+    try {
+      await state.cameraController?.resumePreview();
+    } catch (e) {
+      debugPrint('카메라 프리뷰 재개 오류: $e');
+    }
+
     state = state.copyWith(
       status: OcrStatus.ready,
       recognizedText: '',

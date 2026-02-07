@@ -28,7 +28,7 @@ class TicketListScreen extends ConsumerWidget {
         title: Text(
           '나의 직관 기록',
           style: PretendardTextStyle.bold(
-            fontSize: 18,
+            fontSize: 20,
             color: AppColorStyles.black,
           ),
         ),
