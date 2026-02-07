@@ -166,13 +166,9 @@ class CompanionDetailScreen extends ConsumerWidget {
 
   /// 공통 버튼 레이아웃 래퍼
   Widget _actionButtonWrapper({required Widget child}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: SizedBox(
-        width: double.infinity,
-        height: 52,
-        child: child,
-      ),
+    return SizedBox(
+      height: 52,
+      child: child,
     );
   }
 

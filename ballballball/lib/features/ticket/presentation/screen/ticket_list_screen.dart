@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
+import '../../../menu/presentation/menu/menu_provider.dart';
+import '../../../ocr/presentation/screen/ocr_screen.dart';
 import '../../domain/entity/ticket_entity.dart';
 import '../provider/ticket_provider.dart';
 import '../widgets/ticket_detail_dialog.dart';
@@ -13,6 +15,10 @@ class TicketListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(ticketListNotifierProvider);
+    final nickname = ref.watch(userProfileProvider).whenOrNull(
+          data: (user) => user.displayNickname,
+        ) ??
+        '';
 
     return Scaffold(
       backgroundColor: AppColorStyles.white,
@@ -21,12 +27,12 @@ class TicketListScreen extends ConsumerWidget {
         elevation: 0,
         title: Text(
           '나의 직관 기록',
-          style: PretendardTextStyle.semiBold(
+          style: PretendardTextStyle.bold(
             fontSize: 18,
             color: AppColorStyles.black,
           ),
         ),
-        centerTitle: true,
+        // centerTitle: true,
       ),
       body: state.when(
         initial: () => const Center(
@@ -42,7 +48,7 @@ class TicketListScreen extends ConsumerWidget {
             ref.read(ticketListNotifierProvider.notifier).refresh();
           },
         ),
-        empty: () => const _EmptyView(),
+        empty: () => _EmptyView(nickname: nickname),
       ),
     );
   }
@@ -56,18 +62,111 @@ class _TicketListView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final nickname = ref.watch(userProfileProvider).whenOrNull(
+          data: (user) => user.displayNickname,
+        ) ??
+        '';
+
     return RefreshIndicator(
       onRefresh: () async {
         await ref.read(ticketListNotifierProvider.notifier).refresh();
       },
       color: AppColorStyles.primary100,
-      child: ListView.separated(
+      child: ListView.builder(
         padding: const EdgeInsets.all(20),
-        itemCount: tickets.length,
-        separatorBuilder: (context, index) => const SizedBox(height: 16),
+        itemCount: tickets.length + 1, // +1 for banner
         itemBuilder: (context, index) {
-          return _TicketCard(ticket: tickets[index]);
+          if (index == 0) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: _ScanBanner(nickname: nickname),
+            );
+          }
+          final ticketIndex = index - 1;
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: ticketIndex < tickets.length - 1 ? 16 : 0,
+            ),
+            child: _TicketCard(ticket: tickets[ticketIndex]),
+          );
         },
+      ),
+    );
+  }
+}
+
+/// 스캔 배너
+class _ScanBanner extends StatelessWidget {
+  final String nickname;
+
+  const _ScanBanner({required this.nickname});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const OcrScreen()),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFFBFE6FF), Color(0xFFE9D9FF)],
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+          ),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFBFE6FF).withAlpha(80),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    nickname.isNotEmpty
+                        ? '$nickname님'
+                        : '',
+                    style: PretendardTextStyle.semiBold(
+                      fontSize: 15,
+                      color: const Color(0xFF3B3B6D),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '오늘의 티켓을 저장해볼까요?',
+                    style: PretendardTextStyle.bold(
+                      fontSize: 17,
+                      color: const Color(0xFF2B2B5E),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: Colors.white.withAlpha(180),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Icon(
+                Icons.qr_code_scanner_rounded,
+                color: Color(0xFF5B35FF),
+                size: 26,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -234,41 +333,43 @@ class _TicketCard extends StatelessWidget {
 
 /// 빈 상태 뷰
 class _EmptyView extends StatelessWidget {
-  const _EmptyView();
+  final String nickname;
+
+  const _EmptyView({required this.nickname});
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(40),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.confirmation_number_outlined,
-              size: 80,
-              color: AppColorStyles.gray3,
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        children: [
+          _ScanBanner(nickname: nickname),
+          const Spacer(),
+          Icon(
+            Icons.confirmation_number_outlined,
+            size: 80,
+            color: AppColorStyles.gray3,
+          ),
+          const SizedBox(height: 24),
+          Text(
+            '아직 직관 기록이 없어요',
+            style: PretendardTextStyle.semiBold(
+              fontSize: 18,
+              color: AppColorStyles.black,
             ),
-            const SizedBox(height: 24),
-            Text(
-              '아직 직관 기록이 없어요',
-              style: PretendardTextStyle.semiBold(
-                fontSize: 18,
-                color: AppColorStyles.black,
-              ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '경기장에서 티켓을 인증하고\n직관 기록을 남겨보세요!',
+            style: PretendardTextStyle.regular(
+              fontSize: 14,
+              color: AppColorStyles.gray2,
+              height: 1.5,
             ),
-            const SizedBox(height: 8),
-            Text(
-              '경기장에서 티켓을 인증하고\n직관 기록을 남겨보세요!',
-              style: PretendardTextStyle.regular(
-                fontSize: 14,
-                color: AppColorStyles.gray2,
-                height: 1.5,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
+            textAlign: TextAlign.center,
+          ),
+          const Spacer(),
+        ],
       ),
     );
   }
