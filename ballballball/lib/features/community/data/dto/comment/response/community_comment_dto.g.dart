@@ -21,6 +21,7 @@ _$CommunityCommentDtoImpl _$$CommunityCommentDtoImplFromJson(
       createdAt: json['createdAt'] as String? ?? '',
       updatedAt: json['updatedAt'] as String? ?? '',
       editedAt: json['editedAt'] as String?,
+      edited: json['edited'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$$CommunityCommentDtoImplToJson(
@@ -36,4 +37,5 @@ Map<String, dynamic> _$$CommunityCommentDtoImplToJson(
       'createdAt': instance.createdAt,
       'updatedAt': instance.updatedAt,
       'editedAt': instance.editedAt,
+      'edited': instance.edited,
     };
