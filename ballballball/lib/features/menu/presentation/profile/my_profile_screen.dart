@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/dio_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
+import '../../../../core/theme/app_fonts.dart';
 import '../../../companion/presentation/detail/screen/companion_detail_screen.dart';
 import '../menu/menu_provider.dart';
 import '../menu/menu_screen.dart';
@@ -37,18 +38,16 @@ class MyProfileScreen extends ConsumerWidget {
       backgroundColor: AppColorStyles.white,
       appBar: AppBar(
         backgroundColor: AppColorStyles.white,
-        elevation: 0,
+        forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
-        title: const Text(
+        title: Text(
           '프로필',
-          style: TextStyle(
-            fontFamily: 'KBO Dia Gothic',
-            fontWeight: FontWeight.w500,
-            fontSize: 18,
+          style: PretendardTextStyle.bold(
+            fontSize: 20,
             color: AppColorStyles.black,
           ),
         ),
-        centerTitle: true,
+        centerTitle: false,
         actions: [
           IconButton(
             icon: const Icon(Icons.menu, color: AppColorStyles.black),
@@ -82,6 +81,7 @@ class MyProfileScreen extends ConsumerWidget {
                     nickname: user.displayNickname,
                     email: user.email,
                     description: user.comment,
+                    showDescriptionPlaceholder: true,
                     onEdit: canEdit
                         ? () async {
                             await Navigator.push(
