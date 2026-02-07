@@ -7,6 +7,7 @@ class BalanceGameEntity {
   final int countA;
   final int countB;
   final String? myChoice;
+  final DateTime? expiredAt;
 
   const BalanceGameEntity({
     required this.postId,
@@ -16,6 +17,7 @@ class BalanceGameEntity {
     required this.countA,
     required this.countB,
     this.myChoice,
+    this.expiredAt,
   });
 
   /// 총 투표 수
@@ -30,6 +32,9 @@ class BalanceGameEntity {
   /// 이미 투표했는지 여부
   bool get hasVoted => myChoice != null;
 
+  /// 만료 여부
+  bool get isExpired => expiredAt != null && expiredAt!.isBefore(DateTime.now());
+
   /// 선택지 업데이트
   BalanceGameEntity copyWith({
     int? postId,
@@ -39,6 +44,7 @@ class BalanceGameEntity {
     int? countA,
     int? countB,
     String? myChoice,
+    DateTime? expiredAt,
   }) {
     return BalanceGameEntity(
       postId: postId ?? this.postId,
@@ -48,6 +54,7 @@ class BalanceGameEntity {
       countA: countA ?? this.countA,
       countB: countB ?? this.countB,
       myChoice: myChoice ?? this.myChoice,
+      expiredAt: expiredAt ?? this.expiredAt,
     );
   }
 }

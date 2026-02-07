@@ -5,6 +5,7 @@ import '../../../../core/theme/app_fonts.dart';
 import '../../domain/entity/balance_game_entity.dart';
 import '../provider/balance_game_provider.dart';
 import '../screen/balance_game_detail_screen.dart';
+import '../screen/balance_game_list_screen.dart';
 
 /// 밸런스 게임 위젯 (홈 화면용)
 class BalanceGameWidget extends ConsumerWidget {
@@ -52,7 +53,8 @@ class BalanceGameWidget extends ConsumerWidget {
           final success = await ref
               .read(balanceGameNotifierProvider.notifier)
               .submitVote();
-          if (success && context.mounted) {
+          if (!context.mounted) return;
+          if (success) {
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) => BalanceGameDetailScreen(
@@ -61,7 +63,18 @@ class BalanceGameWidget extends ConsumerWidget {
                 ),
               ),
             );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('만료된 게임입니다.')),
+            );
           }
+        },
+        onViewAllTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const BalanceGameListScreen(),
+            ),
+          );
         },
       ),
       error: (message) => BalanceGameError(
@@ -81,6 +94,7 @@ class BalanceGameCard extends StatelessWidget {
   final VoidCallback onSelectA;
   final VoidCallback onSelectB;
   final VoidCallback onVote;
+  final VoidCallback? onViewAllTap;
 
   const BalanceGameCard({
     super.key,
@@ -89,6 +103,7 @@ class BalanceGameCard extends StatelessWidget {
     required this.onSelectA,
     required this.onSelectB,
     required this.onVote,
+    this.onViewAllTap,
   });
 
   @override
@@ -99,12 +114,28 @@ class BalanceGameCard extends StatelessWidget {
         // 헤더
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Text(
-            '오늘의 밸런스 게임',
-            style: PretendardTextStyle.bold(
-              fontSize: 18,
-              color: AppColorStyles.black,
-            ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '오늘의 밸런스 게임',
+                style: PretendardTextStyle.bold(
+                  fontSize: 18,
+                  color: AppColorStyles.black,
+                ),
+              ),
+              if (onViewAllTap != null)
+                GestureDetector(
+                  onTap: onViewAllTap,
+                  child: Text(
+                    '전체보기',
+                    style: PretendardTextStyle.medium(
+                      fontSize: 14,
+                      color: AppColorStyles.gray2,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
         // 카드
@@ -135,29 +166,32 @@ class BalanceGameCard extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
-              // 선택지
-              Row(
-                children: [
-                  Expanded(
-                    child: _OptionButton(
-                      label: 'A',
-                      text: game.optionA,
-                      isSelected: selectedChoice == 'A',
-                      onTap: onSelectA,
-                      color: AppColorStyles.primary100,
+              // 선택지 (IntrinsicHeight로 두 선택지 높이 동기화)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _OptionButton(
+                        label: 'A',
+                        text: game.optionA,
+                        isSelected: selectedChoice == 'A',
+                        onTap: onSelectA,
+                        color: AppColorStyles.primary100,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _OptionButton(
-                      label: 'B',
-                      text: game.optionB,
-                      isSelected: selectedChoice == 'B',
-                      onTap: onSelectB,
-                      color: AppColorStyles.secondaryOrange100,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _OptionButton(
+                        label: 'B',
+                        text: game.optionB,
+                        isSelected: selectedChoice == 'B',
+                        onTap: onSelectB,
+                        color: AppColorStyles.secondaryOrange100,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 20),
               // 투표하기 버튼
@@ -225,6 +259,7 @@ class _OptionButton extends StatelessWidget {
           ),
         ),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // 라벨
             Container(
@@ -254,7 +289,7 @@ class _OptionButton extends StatelessWidget {
                 height: 1.3,
               ),
               textAlign: TextAlign.center,
-              maxLines: 2,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
             ),
           ],

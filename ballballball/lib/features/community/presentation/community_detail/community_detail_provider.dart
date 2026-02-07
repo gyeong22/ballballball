@@ -172,8 +172,24 @@ class CommunityDetailNotifier
         commentId,
         CommunityCommentUpdateEntity(content: trimmed),
       );
+      final now = DateTime.now();
       final nextComments = state.comments
-          .map((comment) => comment.id == commentId ? updated : comment)
+          .map((comment) {
+            if (comment.id != commentId) return comment;
+            return CommunityCommentEntity(
+              id: updated.id,
+              postId: updated.postId,
+              author: updated.author,
+              content: updated.content,
+              status: updated.status,
+              likeCount: updated.likeCount,
+              isLiked: updated.isLiked,
+              createdAt: updated.createdAt,
+              updatedAt: updated.updatedAt,
+              // 백엔드가 editedAt을 안 보내도 수정 시 로컬에서 설정
+              editedAt: updated.editedAt ?? now,
+            );
+          })
           .toList();
       state = state.copyWith(comments: nextComments, errorMessage: null);
     } catch (e) {

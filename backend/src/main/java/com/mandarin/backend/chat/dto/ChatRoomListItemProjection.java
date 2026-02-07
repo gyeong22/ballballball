@@ -20,4 +20,8 @@ public interface ChatRoomListItemProjection {
     Instant getLastMessageCreatedAt();
 
     Long getUnreadCount();
+
+    String getCompanionTitle();
+    Integer getMemberCount();
+    Integer getMaxParticipants();
 }

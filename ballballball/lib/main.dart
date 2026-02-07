@@ -236,6 +236,7 @@ class _AppState extends ConsumerState<App> {
 
     return MaterialApp(
       navigatorKey: _navigatorKey,
+      debugShowCheckedModeBanner: false,
       title: 'BallBallBall',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),

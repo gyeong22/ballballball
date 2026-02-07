@@ -83,7 +83,7 @@ class CompanionDetailContent extends StatelessWidget {
                 '참여 ${companion.participantsDisplay}',
                 style: TextStyle(fontSize: 13, color: Colors.grey[600]),
               ),
-              const SizedBox(width: 120),
+              const Spacer(),
               Flexible(child: actionButton),
             ],
           ),

@@ -136,7 +136,7 @@ class ChatDataSourceImpl implements ChatDataSource {
         senderProfileImg: memberMap[currentUserId]?.profileImageUrl ?? '',
         content: content,
         createdAt: messageData['createdAt'] != null
-            ? DateTime.parse(messageData['createdAt'] as String)
+            ? DateTime.parse(messageData['createdAt'] as String).toLocal()
             : DateTime.now(),
         isMe: true,
       );
@@ -190,7 +190,8 @@ class ChatDataSourceImpl implements ChatDataSource {
     );
 
     final data = ChatRoomListResponseDto.fromJson(response.data);
-    return data.data.rooms;
+    // 동행(GROUP) 채팅방만 반환 (CHATBOT 등 제외)
+    return data.data.rooms.where((r) => r.roomType == 'GROUP').toList();
   }
 
   /// 멤버 맵 가져오기 (캐시 사용)
@@ -211,5 +212,41 @@ class ChatDataSourceImpl implements ChatDataSource {
   /// 전체 캐시 초기화
   void clearAllCache() {
     _memberCache.clear();
+  }
+
+  @override
+  Future<List<OpenChatRoomDto>> getOpenChatRooms() async {
+    final response = await _dio.get('/api/v1/chat/rooms/open');
+    final data = response.data['data'] as List<dynamic>;
+    return data
+        .map((item) => OpenChatRoomDto.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
+  Future<OpenChatRoomDto> getMainOpenChatRoom() async {
+    final response = await _dio.get('/api/v1/chat/rooms/open/main');
+    final data = response.data['data'] as Map<String, dynamic>;
+    return OpenChatRoomDto.fromJson(data);
+  }
+
+  @override
+  Future<void> joinOpenChatRoom(int roomId) async {
+    await _dio.post('/api/v1/chat/rooms/open/$roomId/join');
+  }
+
+  @override
+  Future<int> createOpenChatRoom({
+    required String title,
+    String? description,
+  }) async {
+    final response = await _dio.post(
+      '/api/v1/chat/rooms/open',
+      data: {
+        'title': title,
+        'description': description,
+      },
+    );
+    return response.data['data'] as int;
   }
 }

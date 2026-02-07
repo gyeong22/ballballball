@@ -6,7 +6,7 @@ part of 'chat_room_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$chatRoomNotifierHash() => r'55a6426ca839552d1e68b0be8ab60ae9a8aaea60';
+String _$chatRoomNotifierHash() => r'2029c6598160ea7bb815a08f25ea0dc1765d2e35';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -31,10 +31,10 @@ class _SystemHash {
 
 abstract class _$ChatRoomNotifier
     extends BuildlessAutoDisposeNotifier<ChatRoomState> {
-  late final int companionId;
+  late final int roomId;
 
   ChatRoomState build(
-    int companionId,
+    int roomId,
   );
 }
 
@@ -57,10 +57,10 @@ class ChatRoomNotifierFamily extends Family<ChatRoomState> {
   ///
   /// Copied from [ChatRoomNotifier].
   ChatRoomNotifierProvider call(
-    int companionId,
+    int roomId,
   ) {
     return ChatRoomNotifierProvider(
-      companionId,
+      roomId,
     );
   }
 
@@ -69,7 +69,7 @@ class ChatRoomNotifierFamily extends Family<ChatRoomState> {
     covariant ChatRoomNotifierProvider provider,
   ) {
     return call(
-      provider.companionId,
+      provider.roomId,
     );
   }
 
@@ -97,9 +97,9 @@ class ChatRoomNotifierProvider
   ///
   /// Copied from [ChatRoomNotifier].
   ChatRoomNotifierProvider(
-    int companionId,
+    int roomId,
   ) : this._internal(
-          () => ChatRoomNotifier()..companionId = companionId,
+          () => ChatRoomNotifier()..roomId = roomId,
           from: chatRoomNotifierProvider,
           name: r'chatRoomNotifierProvider',
           debugGetCreateSourceHash:
@@ -109,7 +109,7 @@ class ChatRoomNotifierProvider
           dependencies: ChatRoomNotifierFamily._dependencies,
           allTransitiveDependencies:
               ChatRoomNotifierFamily._allTransitiveDependencies,
-          companionId: companionId,
+          roomId: roomId,
         );
 
   ChatRoomNotifierProvider._internal(
@@ -119,17 +119,17 @@ class ChatRoomNotifierProvider
     required super.allTransitiveDependencies,
     required super.debugGetCreateSourceHash,
     required super.from,
-    required this.companionId,
+    required this.roomId,
   }) : super.internal();
 
-  final int companionId;
+  final int roomId;
 
   @override
   ChatRoomState runNotifierBuild(
     covariant ChatRoomNotifier notifier,
   ) {
     return notifier.build(
-      companionId,
+      roomId,
     );
   }
 
@@ -138,13 +138,13 @@ class ChatRoomNotifierProvider
     return ProviderOverride(
       origin: this,
       override: ChatRoomNotifierProvider._internal(
-        () => create()..companionId = companionId,
+        () => create()..roomId = roomId,
         from: from,
         name: null,
         dependencies: null,
         allTransitiveDependencies: null,
         debugGetCreateSourceHash: null,
-        companionId: companionId,
+        roomId: roomId,
       ),
     );
   }
@@ -157,22 +157,21 @@ class ChatRoomNotifierProvider
 
   @override
   bool operator ==(Object other) {
-    return other is ChatRoomNotifierProvider &&
-        other.companionId == companionId;
+    return other is ChatRoomNotifierProvider && other.roomId == roomId;
   }
 
   @override
   int get hashCode {
     var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, companionId.hashCode);
+    hash = _SystemHash.combine(hash, roomId.hashCode);
 
     return _SystemHash.finish(hash);
   }
 }
 
 mixin ChatRoomNotifierRef on AutoDisposeNotifierProviderRef<ChatRoomState> {
-  /// The parameter `companionId` of this provider.
-  int get companionId;
+  /// The parameter `roomId` of this provider.
+  int get roomId;
 }
 
 class _ChatRoomNotifierProviderElement
@@ -181,7 +180,7 @@ class _ChatRoomNotifierProviderElement
   _ChatRoomNotifierProviderElement(super.provider);
 
   @override
-  int get companionId => (origin as ChatRoomNotifierProvider).companionId;
+  int get roomId => (origin as ChatRoomNotifierProvider).roomId;
 }
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member

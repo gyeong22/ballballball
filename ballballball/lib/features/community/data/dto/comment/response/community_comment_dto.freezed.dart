@@ -31,6 +31,7 @@ mixin _$CommunityCommentDto {
   String get createdAt => throw _privateConstructorUsedError;
   String get updatedAt => throw _privateConstructorUsedError;
   String? get editedAt => throw _privateConstructorUsedError;
+  bool get edited => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -54,7 +55,8 @@ abstract class $CommunityCommentDtoCopyWith<$Res> {
       @JsonKey(name: 'likedByMe') bool isLiked,
       String createdAt,
       String updatedAt,
-      String? editedAt});
+      String? editedAt,
+      bool edited});
 
   $CommunityUserDtoCopyWith<$Res> get author;
 }
@@ -82,6 +84,7 @@ class _$CommunityCommentDtoCopyWithImpl<$Res, $Val extends CommunityCommentDto>
     Object? createdAt = null,
     Object? updatedAt = null,
     Object? editedAt = freezed,
+    Object? edited = null,
   }) {
     return _then(_value.copyWith(
       commentId: null == commentId
@@ -124,6 +127,10 @@ class _$CommunityCommentDtoCopyWithImpl<$Res, $Val extends CommunityCommentDto>
           ? _value.editedAt
           : editedAt // ignore: cast_nullable_to_non_nullable
               as String?,
+      edited: null == edited
+          ? _value.edited
+          : edited // ignore: cast_nullable_to_non_nullable
+              as bool,
     ) as $Val);
   }
 
@@ -154,7 +161,8 @@ abstract class _$$CommunityCommentDtoImplCopyWith<$Res>
       @JsonKey(name: 'likedByMe') bool isLiked,
       String createdAt,
       String updatedAt,
-      String? editedAt});
+      String? editedAt,
+      bool edited});
 
   @override
   $CommunityUserDtoCopyWith<$Res> get author;
@@ -181,6 +189,7 @@ class __$$CommunityCommentDtoImplCopyWithImpl<$Res>
     Object? createdAt = null,
     Object? updatedAt = null,
     Object? editedAt = freezed,
+    Object? edited = null,
   }) {
     return _then(_$CommunityCommentDtoImpl(
       commentId: null == commentId
@@ -223,6 +232,10 @@ class __$$CommunityCommentDtoImplCopyWithImpl<$Res>
           ? _value.editedAt
           : editedAt // ignore: cast_nullable_to_non_nullable
               as String?,
+      edited: null == edited
+          ? _value.edited
+          : edited // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }
@@ -240,7 +253,8 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
       @JsonKey(name: 'likedByMe') this.isLiked = false,
       this.createdAt = '',
       this.updatedAt = '',
-      this.editedAt});
+      this.editedAt,
+      this.edited = false});
 
   factory _$CommunityCommentDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$CommunityCommentDtoImplFromJson(json);
@@ -274,10 +288,13 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
   final String updatedAt;
   @override
   final String? editedAt;
+  @override
+  @JsonKey()
+  final bool edited;
 
   @override
   String toString() {
-    return 'CommunityCommentDto(commentId: $commentId, postId: $postId, author: $author, content: $content, status: $status, likeCount: $likeCount, isLiked: $isLiked, createdAt: $createdAt, updatedAt: $updatedAt, editedAt: $editedAt)';
+    return 'CommunityCommentDto(commentId: $commentId, postId: $postId, author: $author, content: $content, status: $status, likeCount: $likeCount, isLiked: $isLiked, createdAt: $createdAt, updatedAt: $updatedAt, editedAt: $editedAt, edited: $edited)';
   }
 
   @override
@@ -299,13 +316,25 @@ class _$CommunityCommentDtoImpl implements _CommunityCommentDto {
             (identical(other.updatedAt, updatedAt) ||
                 other.updatedAt == updatedAt) &&
             (identical(other.editedAt, editedAt) ||
-                other.editedAt == editedAt));
+                other.editedAt == editedAt) &&
+            (identical(other.edited, edited) || other.edited == edited));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, commentId, postId, author,
-      content, status, likeCount, isLiked, createdAt, updatedAt, editedAt);
+  int get hashCode => Object.hash(
+      runtimeType,
+      commentId,
+      postId,
+      author,
+      content,
+      status,
+      likeCount,
+      isLiked,
+      createdAt,
+      updatedAt,
+      editedAt,
+      edited);
 
   @JsonKey(ignore: true)
   @override
@@ -333,7 +362,8 @@ abstract class _CommunityCommentDto implements CommunityCommentDto {
       @JsonKey(name: 'likedByMe') final bool isLiked,
       final String createdAt,
       final String updatedAt,
-      final String? editedAt}) = _$CommunityCommentDtoImpl;
+      final String? editedAt,
+      final bool edited}) = _$CommunityCommentDtoImpl;
 
   factory _CommunityCommentDto.fromJson(Map<String, dynamic> json) =
       _$CommunityCommentDtoImpl.fromJson;
@@ -359,6 +389,8 @@ abstract class _CommunityCommentDto implements CommunityCommentDto {
   String get updatedAt;
   @override
   String? get editedAt;
+  @override
+  bool get edited;
   @override
   @JsonKey(ignore: true)
   _$$CommunityCommentDtoImplCopyWith<_$CommunityCommentDtoImpl> get copyWith =>

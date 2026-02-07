@@ -14,6 +14,7 @@ class BalanceGameDto with _$BalanceGameDto {
     required int countA,
     required int countB,
     String? myChoice,
+    String? expiredAt,
   }) = _BalanceGameDto;
 
   factory BalanceGameDto.fromJson(Map<String, dynamic> json) =>

@@ -7,7 +7,7 @@ part of 'balance_game_provider.dart';
 // **************************************************************************
 
 String _$balanceGameNotifierHash() =>
-    r'21399b60e2386f4e12586c4af10ffe237472e531';
+    r'445abd9e370c19d0611ff533f9bd06ccad37acc8';
 
 /// 홈 화면 밸런스 게임 Notifier
 ///
@@ -25,8 +25,27 @@ final balanceGameNotifierProvider =
 );
 
 typedef _$BalanceGameNotifier = AutoDisposeNotifier<BalanceGameState>;
+String _$balanceGameListNotifierHash() =>
+    r'cbc1f02249c1ce3b98df17ed3db8b2969719b8aa';
+
+/// 밸런스 게임 목록 Notifier (전체보기용)
+///
+/// Copied from [BalanceGameListNotifier].
+@ProviderFor(BalanceGameListNotifier)
+final balanceGameListNotifierProvider = AutoDisposeNotifierProvider<
+    BalanceGameListNotifier, BalanceGameListState>.internal(
+  BalanceGameListNotifier.new,
+  name: r'balanceGameListNotifierProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$balanceGameListNotifierHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef _$BalanceGameListNotifier = AutoDisposeNotifier<BalanceGameListState>;
 String _$balanceGameDetailNotifierHash() =>
-    r'8e4982a1794d6149a02c9ddfbd4c23e0962bbd60';
+    r'4a7b9fae95c7dd6561c070fc5be595b6ffd200bd';
 
 /// Copied from Dart SDK
 class _SystemHash {

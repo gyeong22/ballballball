@@ -70,10 +70,22 @@ class CompanionListNotifier extends _$CompanionListNotifier {
             category: _selectedCategory,
           );
 
+          // 기존 ID 목록
+          final existingIds = companions.map((c) => c.id).toSet();
+
+          // 중복 제거된 새 항목만 필터링
+          final uniqueNewCompanions = newCompanions
+              .where((c) => !existingIds.contains(c.id))
+              .toList();
+
+          // 새 항목이 없으면 더 이상 로드할 데이터 없음
+          final hasMoreData = uniqueNewCompanions.isNotEmpty &&
+              newCompanions.length >= _pageSize;
+
           state = CompanionListState.loaded(
-            companions: [...companions, ...newCompanions],
+            companions: [...companions, ...uniqueNewCompanions],
             currentPage: nextPage,
-            hasMore: newCompanions.length >= _pageSize,
+            hasMore: hasMoreData,
             isLoadingMore: false,
           );
         } catch (_) {
