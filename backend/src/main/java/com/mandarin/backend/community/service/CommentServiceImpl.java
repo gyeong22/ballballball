@@ -195,7 +195,7 @@ public class CommentServiceImpl implements CommentService {
                     comment.getAuthorId(),
                     userId,
                     NotificationType.COMMUNITY_REACTION,
-                    commentId,
+                    comment.getPostId(),
                     "내 댓글에 좋아요가 눌렸습니다."
             ));
         }
