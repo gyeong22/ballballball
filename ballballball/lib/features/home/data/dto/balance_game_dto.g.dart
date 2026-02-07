@@ -15,6 +15,7 @@ _$BalanceGameDtoImpl _$$BalanceGameDtoImplFromJson(Map<String, dynamic> json) =>
       countA: (json['countA'] as num).toInt(),
       countB: (json['countB'] as num).toInt(),
       myChoice: json['myChoice'] as String?,
+      expiredAt: json['expiredAt'] as String?,
     );
 
 Map<String, dynamic> _$$BalanceGameDtoImplToJson(
@@ -27,6 +28,7 @@ Map<String, dynamic> _$$BalanceGameDtoImplToJson(
       'countA': instance.countA,
       'countB': instance.countB,
       'myChoice': instance.myChoice,
+      'expiredAt': instance.expiredAt,
     };
 
 _$BalanceGameListResponseDtoImpl _$$BalanceGameListResponseDtoImplFromJson(

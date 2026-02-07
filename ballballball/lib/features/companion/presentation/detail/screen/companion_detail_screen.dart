@@ -1,17 +1,18 @@
 import 'package:ballballball/core/theme/app_color_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../../core/theme/app_small_button_styles.dart';
-import '../../../../../temporary_user/current_user_provider.dart';
+import '../../../../chat/data/data_source/chat_data_source_provider.dart';
 import '../../../../chat/presentation/screen/chat_room_screen.dart';
 import '../../create/screen/companion_create_screen.dart';
 import '../provider/companion_detail_provider.dart';
 import '../widgets/companion_detail_content.dart';
-import '../widgets/companion_detail_header.dart';
-import '../widgets/identity_verification_dialog.dart';
 import '../widgets/join_request_dialog.dart';
+
 class CompanionDetailScreen extends ConsumerWidget {
   final int companionId;
+
   const CompanionDetailScreen({
     super.key,
     required this.companionId,
@@ -36,7 +37,7 @@ class CompanionDetailScreen extends ConsumerWidget {
                 icon: const Icon(Icons.chat_bubble_outline),
                 color: canChat ? null : Colors.grey,
                 onPressed: canChat
-                    ? () => _navigateToChatRoom(context, companion.title)
+                    ? () => _navigateToChatRoom(context, ref, companion.title)
                     : () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
@@ -52,9 +53,7 @@ class CompanionDetailScreen extends ConsumerWidget {
         orElse: () => AppBar(),
       ),
       body: state.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
         loaded: (companion, isHost, isParticipating, isJoining, isCanceling) {
           return SingleChildScrollView(
             child: CompanionDetailContent(
@@ -94,6 +93,20 @@ class CompanionDetailScreen extends ConsumerWidget {
     );
   }
 
+  /// ✅ 텍스트가 실기기에서 2줄로 깨지는 것 방지 (한 줄 고정 + 필요시 자동 축소)
+  Widget _buttonLabel(String text) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.center,
+      child: Text(
+        text,
+        maxLines: 1,
+        softWrap: false,
+        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+
   /// 액션 버튼 빌드
   Widget _buildActionButton(
       BuildContext context,
@@ -110,10 +123,7 @@ class CompanionDetailScreen extends ConsumerWidget {
         child: OutlinedButton(
           onPressed: () => _navigateToEditScreen(context, companion),
           style: AppButtonStyles.outlinePrimary(),
-          child: const Text(
-            '수정',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-          ),
+          child: _buttonLabel('수정'),
         ),
       );
     }
@@ -125,28 +135,19 @@ class CompanionDetailScreen extends ConsumerWidget {
           onPressed: isCanceling ? null : () => _handleCancel(context, ref),
           style: AppButtonStyles.outlinePrimary(),
           child: isCanceling
-              ? _loadingIndicator()
-              : const Text(
-                  '참가 취소',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-                ),
+              ? _loadingIndicator(color: AppColorStyles.primary100)
+              : _buttonLabel('참가 취소'),
         ),
       );
     }
 
-    // 3. 모집 마감된 경우 (참가 중도 아니고 정원도 찬 경우)
-    if (companion.isFull) {
+    // 3. 모집 마감된 경우 (정원 마감 또는 모집 종료)
+    if (companion.isFull || companion.isClosed) {
       return _actionButtonWrapper(
         child: ElevatedButton(
           onPressed: null,
           style: AppButtonStyles.filledDisabled(),
-          child: const Text(
-            '모집 마감',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          child: _buttonLabel('마감'),
         ),
       );
     }
@@ -157,24 +158,8 @@ class CompanionDetailScreen extends ConsumerWidget {
         onPressed: isJoining ? null : () => _showJoinDialog(context, ref, companion),
         style: AppButtonStyles.outlinePrimary(),
         child: isJoining
-            ? _loadingIndicator()
-            : const Text(
-                '참가하기',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-              ),
-      ),
-    );
-  }
-
-  /// 다이얼로그 스타일 버튼
-  ButtonStyle _dialogButtonStyle({Color? backgroundColor}) {
-    return ElevatedButton.styleFrom(
-      backgroundColor: backgroundColor ?? const Color(0xFF007AFF),
-      foregroundColor: Colors.white,
-      disabledBackgroundColor: Colors.grey[300],
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+            ? _loadingIndicator(color: AppColorStyles.primary100)
+            : _buttonLabel('참가하기'),
       ),
     );
   }
@@ -191,36 +176,20 @@ class CompanionDetailScreen extends ConsumerWidget {
     );
   }
 
-  /// 버튼 내 로딩 표시기
-  Widget _loadingIndicator() {
-    return const SizedBox(
+  /// 버튼 내 로딩 표시기 (Outlined에서도 보이게 색 지정 가능)
+  Widget _loadingIndicator({required Color color}) {
+    return SizedBox(
       width: 20,
       height: 20,
       child: CircularProgressIndicator(
         strokeWidth: 2,
-        color: Colors.white,
+        color: color,
       ),
     );
   }
 
   // 참가 신청 다이얼로그 표시
-  void _showJoinDialog(BuildContext context, WidgetRef ref, dynamic companion) async {
-    // 실명인증 체크
-    // final currentUser = ref.read(currentUserProvider);
-    // if (currentUser == null || !currentUser.isVerified) {
-    //   final shouldVerify = await IdentityVerificationDialog.show(context);
-    //   if (shouldVerify == true && context.mounted) {
-    //     // TODO: 실명인증 화면으로 이동
-    //     ScaffoldMessenger.of(context).showSnackBar(
-    //       const SnackBar(
-    //         content: Text('실명인증 화면으로 이동합니다'),
-    //         behavior: SnackBarBehavior.floating,
-    //       ),
-    //     );
-    //   }
-    //   return;
-    // }
-
+  void _showJoinDialog(BuildContext context, WidgetRef ref, dynamic companion) {
     showDialog(
       context: context,
       builder: (context) => JoinRequestDialog(
@@ -263,7 +232,6 @@ class CompanionDetailScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // 아이콘
               Container(
                 width: 56,
                 height: 56,
@@ -278,7 +246,6 @@ class CompanionDetailScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              // 제목
               const Text(
                 '참가 취소',
                 style: TextStyle(
@@ -289,7 +256,6 @@ class CompanionDetailScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              // 설명
               Text(
                 '정말 참가를 취소하시겠습니까?\n취소 후에는 다시 신청해야 합니다.',
                 textAlign: TextAlign.center,
@@ -300,7 +266,6 @@ class CompanionDetailScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              // 버튼들
               Row(
                 children: [
                   Expanded(
@@ -317,10 +282,9 @@ class CompanionDetailScreen extends ConsumerWidget {
                         ),
                         child: const Text(
                           '아니오',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),
@@ -341,10 +305,9 @@ class CompanionDetailScreen extends ConsumerWidget {
                         ),
                         child: const Text(
                           '취소하기',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),
@@ -370,32 +333,41 @@ class CompanionDetailScreen extends ConsumerWidget {
     }
   }
 
-  void _showMoreOptions(BuildContext context) {
-    // TODO: 신고, 공유 등 기능 구현
-  }
-
   /// 수정 화면으로 이동
   void _navigateToEditScreen(BuildContext context, dynamic companion) async {
-    final result = await Navigator.of(context).push<bool>(
+    await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (context) => CompanionCreateScreen(
-          editData: companion,
-        ),
+        builder: (context) => CompanionCreateScreen(editData: companion),
       ),
     );
-
-    // 수정 완료 시 상세 화면 새로고침 (이미 provider에서 invalidate 처리됨)
   }
 
   /// 채팅방으로 이동
-  void _navigateToChatRoom(BuildContext context, String companionTitle) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => ChatRoomScreen(
-          companionId: companionId,
-          companionTitle: companionTitle,
-        ),
-      ),
-    );
+  Future<void> _navigateToChatRoom(
+      BuildContext context,
+      WidgetRef ref,
+      String companionTitle,
+      ) async {
+    try {
+      final dataSource = ref.read(chatDataSourceProvider);
+      final room = await dataSource.getChatRoomByCompanionId(companionId);
+
+      if (context.mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => ChatRoomScreen(
+              roomId: room.id,
+              companionTitle: companionTitle,
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('채팅방을 불러올 수 없습니다: $e')),
+        );
+      }
+    }
   }
 }

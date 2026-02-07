@@ -39,8 +39,12 @@ class ChatbotDataSource {
   ChatbotDataSource(this._dio);
 
   /// 챗봇 채팅방 ID 조회 또는 생성
-  Future<int> getChatbotRoomId() async {
-    final response = await _dio.get('/api/v1/chatbot/room');
+  /// [botName] - 봇 이름 (뽈뽈이, dohyun 등). null이면 기본값(뽈뽈이)
+  Future<int> getChatbotRoomId({String? botName}) async {
+    final response = await _dio.get(
+      '/api/v1/chatbot/room',
+      queryParameters: botName != null ? {'bot': botName} : null,
+    );
     final data = response.data['data'];
 
     if (data is int) {

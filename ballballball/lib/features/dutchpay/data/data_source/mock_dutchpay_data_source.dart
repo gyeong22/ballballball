@@ -1,10 +1,12 @@
 import '../dto/request/cancel/dutchpay_cancel_request_dto.dart';
 import '../dto/request/confirm/dutchpay_confirm_request_dto.dart';
 import '../dto/request/create/dutchpay_create_request_dto.dart';
+import '../dto/request/notification/dutchpay_notification_request_dto.dart';
 import '../dto/response/cancel/dutchpay_cancel_response_dto.dart';
 import '../dto/response/confirm/dutchpay_confirm_response_dto.dart';
 import '../dto/response/create/dutchpay_create_response_dto.dart';
 import '../dto/response/detail/dutchpay_detail_response_dto.dart';
+import '../dto/response/notification/dutchpay_notification_response_dto.dart';
 import '../dto/response/prepare/dutchpay_prepare_response_dto.dart';
 import '../dto/response/summary/dutchpay_summary_response_dto.dart';
 import 'dutchpay_data_source.dart';
@@ -255,6 +257,22 @@ class MockDutchpayDataSource implements DutchpayDataSource {
       targetCount: 1,
       canceledCount: 1,
       failedCount: 0,
+    );
+  }
+
+  @override
+  Future<DutchpayNotificationResponseDto> sendNotification({
+    required int dutchpayId,
+    required DutchpayNotificationRequestDto request,
+  }) async {
+    await _simulateDelay();
+
+    // Mock 응답 생성
+    return DutchpayNotificationResponseDto(
+      chatMessageId: 999,
+      companionId: 55,
+      content: request.message ?? '정산 해주세요',
+      sendAt: DateTime.now().toIso8601String(),
     );
   }
 

@@ -39,7 +39,9 @@ public class TeamExtractor {
         if (ocr == null) return ExtractResult.empty();
 
         String allRaw = buildAllText(ocr);
-        String allNorm = normalize(allRaw);
+        String allNorm = normalize(allRaw)
+                // OCR에서 "VSNC"처럼 붙는 케이스 분리
+                .replaceAll("(?i)\\bvs(?=[a-z0-9가-힣])", "vs ");
 
         boolean hasVs = VS_PATTERN.matcher(allNorm).find();
 
@@ -72,8 +74,19 @@ public class TeamExtractor {
             );
         }
 
-        // 2️⃣ VS 없는 티켓(콘서트/기타)만 fallback 허용
+        // 2️⃣ VS 없는 티켓만 fallback 허용
         List<String> teams = findTeams(allNorm, false);
+
+        // ✅ [PATCH] VS 감지 실패(=hasVs=false)인데 야구티켓일 수 있는 케이스 보완
+        // - strictTwoLetter=false에서는 LG/KT/NC/SSG 같은 2~3글자 팀코드를 의도적으로 제외함
+        // - 따라서 2팀이 안 나오면 한 번 더 strictTwoLetter=true로 탐색해서 2팀을 완성 시도
+        if (teams.size() < 2) {
+            List<String> withShort = findTeams(allNorm, true);
+            // withShort가 더 많은 후보를 포함하므로, 2개 이상이면 그걸 채택
+            if (withShort.size() >= 2) {
+                teams = withShort;
+            }
+        }
 
         if (teams.isEmpty()) return ExtractResult.empty();
 
@@ -145,6 +158,15 @@ public class TeamExtractor {
      * @param strictTwoLetter true면 2글자 영문 팀 허용(VS 문맥)
      */
     private List<String> findTeams(String normalizedText, boolean strictTwoLetter) {
+
+        // 임시 로그 시작 : TeamExtractor.findTeams() 맨 위에 임시로 추가
+        if (normalizedText.contains("lg")) {
+            System.out.println("[TEAM_DEBUG] text contains 'lg': " + normalizedText);
+        }
+        boolean hasLgAlias = dict.snapshot().stream().anyMatch(e -> "LG".equals(e.code()) && "lg".equals(e.alias()));
+        System.out.println("[TEAM_DEBUG] dict has LG/lg alias? " + hasLgAlias + " | snapshot size=" + dict.snapshot().size());
+        // 여기까지 삭제해야함
+
         Map<String, Integer> score = new HashMap<>();
         List<String> tokens = Arrays.stream(normalizedText.split("\\s+"))
                 .filter(t -> t != null && !t.isBlank())
@@ -179,6 +201,17 @@ public class TeamExtractor {
             }
         }
 
+        // 삭제할 임시 로그
+        var sorted = score.entrySet().stream()
+                .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
+                .toList();
+
+        System.out.println("[TEAM_DEBUG] score top:");
+        for (int i = 0; i < Math.min(10, sorted.size()); i++) {
+            System.out.println("  " + (i+1) + ") " + sorted.get(i).getKey() + " = " + sorted.get(i).getValue());
+        } // 여기까지 삭제
+
+
         return score.entrySet().stream()
                 .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
                 .map(Map.Entry::getKey)
@@ -195,7 +228,8 @@ public class TeamExtractor {
     private static String normalize(String s) {
         if (s == null) return "";
         String lower = s.toLowerCase(Locale.ROOT);
-        lower = lower.replaceAll("[^0-9a-z가-힣]+", " ");
+        // Keep Korean characters intact; replace everything else with spaces.
+        lower = lower.replaceAll("[^0-9a-z\uAC00-\uD7A3]+", " ");
         lower = lower.replaceAll("\\s+", " ").trim();
         return lower;
     }

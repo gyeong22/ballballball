@@ -19,6 +19,7 @@ class CommunityCommentDto with _$CommunityCommentDto {
     @Default('') String createdAt,
     @Default('') String updatedAt,
     String? editedAt,
+    @Default(false) bool edited,
   }) = _CommunityCommentDto;
 
   factory CommunityCommentDto.fromJson(Map<String, dynamic> json) =>

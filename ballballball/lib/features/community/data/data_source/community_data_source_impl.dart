@@ -136,6 +136,7 @@ class CommunityDataSourceImpl implements CommunityDataSource {
       data: comment.toJson(),
     );
     final data = _extractData(response.data);
+    print('[DEBUG] updateComment response: $data');
     return CommunityCommentDto.fromJson(data);
   }
 

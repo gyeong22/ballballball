@@ -9,7 +9,7 @@ import com.mandarin.backend.ticket.service.extract.TeamExtractor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.time.OffsetDateTime;
+
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Map;
@@ -53,7 +53,7 @@ public class VerificationResultCommandMapper {
         double total = (0.60 * dt.confidence())
                 + (0.30 * seat.confidence())
 //                + (0.005 * stadium.confidence()) // 스다디움 제거
-                + (0.30 * teams.confidence());
+                + (0.10 * teams.confidence());
         scores.put("total", total);
 
         // MVP: date/time + seat are required. Stadium/team are optional bonuses.

@@ -1090,16 +1090,57 @@ class _DestinationOption {
   const _DestinationOption({
     required this.poiId,
     required this.name,
+    required this.category,
   });
 
   final int poiId;
   final String name;
+  final String category;
 
   factory _DestinationOption.fromEntity(IndoorPoiEntity entity) {
     return _DestinationOption(
       poiId: entity.poiId,
       name: entity.name,
+      category: entity.category,
     );
+  }
+
+  IconData get icon {
+    switch (category) {
+      case 'ROOM':
+        return Icons.meeting_room_outlined;
+      case 'LAB':
+        return Icons.science_outlined;
+      case 'OFFICE':
+        return Icons.business_outlined;
+      case 'TOILET':
+        return Icons.wc_outlined;
+      case 'SUPPORT_CENTER':
+        return Icons.support_agent_outlined;
+      case 'LOUNGE':
+        return Icons.weekend_outlined;
+      default:
+        return Icons.place_outlined;
+    }
+  }
+
+  Color get iconColor {
+    switch (category) {
+      case 'ROOM':
+        return const Color(0xFF4A90D9);
+      case 'LAB':
+        return const Color(0xFF7B61FF);
+      case 'OFFICE':
+        return const Color(0xFF34A853);
+      case 'TOILET':
+        return const Color(0xFF00ACC1);
+      case 'SUPPORT_CENTER':
+        return const Color(0xFFFF8F00);
+      case 'LOUNGE':
+        return const Color(0xFFE91E63);
+      default:
+        return const Color(0xFF757575);
+    }
   }
 }
 
@@ -1234,11 +1275,14 @@ class _DestinationSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final options = items.map(_DestinationOption.fromEntity).toList();
+    final screenHeight = MediaQuery.of(context).size.height;
+    final maxListHeight = screenHeight * 0.45;
+
     return Align(
       alignment: Alignment.bottomCenter,
       child: Container(
         margin: const EdgeInsets.all(16),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
@@ -1254,31 +1298,74 @@ class _DestinationSelector extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '목적지를 선택하세요',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            Row(
+              children: [
+                const Icon(Icons.navigation_outlined, size: 20, color: Color(0xFF4A90D9)),
+                const SizedBox(width: 8),
+                const Text(
+                  '목적지를 선택하세요',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             if (isLoading)
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
+                padding: EdgeInsets.symmetric(vertical: 24),
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (options.isEmpty)
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text(
-                  '목적지 목록이 없습니다.',
-                  style: TextStyle(color: Colors.black54),
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(
+                  child: Text(
+                    '목적지 목록이 없습니다.',
+                    style: TextStyle(color: Colors.black54),
+                  ),
                 ),
               )
             else
-              ...options.map(
-                (item) => ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(item.name),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => onSelect(item),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: maxListHeight),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  itemCount: options.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1, indent: 44),
+                  itemBuilder: (context, index) {
+                    final item = options[index];
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () => onSelect(item),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: item.iconColor.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(item.icon, size: 18, color: item.iconColor),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                item.name,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right, size: 20, color: Color(0xFFBBBBBB)),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
           ],

@@ -7,13 +7,16 @@ import '../state/chatbot_state.dart';
 
 part 'chatbot_provider.g.dart';
 
-/// 챗봇 Notifier
+/// 챗봇 Notifier (모드별로 분리)
 @riverpod
 class ChatbotNotifier extends _$ChatbotNotifier {
   int? _roomId;
+  late ChatbotMode _mode;
 
   @override
-  ChatbotState build() {
+  ChatbotState build(ChatbotMode mode) {
+    _mode = mode;
+
     ref.onDispose(() {
       _disconnectWebSocket();
     });
@@ -22,16 +25,30 @@ class ChatbotNotifier extends _$ChatbotNotifier {
     return const ChatbotState.initial();
   }
 
+  /// 현재 모드
+  ChatbotMode get currentMode => _mode;
+
   /// 챗봇 채팅방 로드
   Future<void> _loadChatbotRoom() async {
     state = const ChatbotState.loading();
 
     try {
       final dataSource = ref.read(chatbotDataSourceProvider);
-      _roomId = await dataSource.getChatbotRoomId();
+      _roomId = await dataSource.getChatbotRoomId(botName: _mode.botName);
 
       // 기존 메시지 로드
       final messages = await _loadMessages();
+
+      // 대화 내역이 없으면 챗봇이 먼저 인사
+      if (messages.isEmpty) {
+        messages.add(ChatbotMessage(
+          id: 0,
+          content: _mode.emptyMessage,
+          isMe: false,
+          type: ChatbotMessageType.chatbot,
+          createdAt: DateTime.now(),
+        ));
+      }
 
       state = ChatbotState.loaded(
         roomId: _roomId!,

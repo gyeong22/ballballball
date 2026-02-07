@@ -17,12 +17,13 @@ public record ChatRoomListItemResponse(
         String lastMessageContent,
         OffsetDateTime lastMessageCreatedAt,
 
-        Long unreadCount
+        Long unreadCount,
+
+        String companionTitle,
+        Integer memberCount,
+        Integer maxParticipants
 ) {
     public static ChatRoomListItemResponse from(ChatRoomListItemProjection p) {
-        OffsetDateTime lastMessageCreatedAt = p.getLastMessageCreatedAt() == null
-                ? null
-                : OffsetDateTime.ofInstant(p.getLastMessageCreatedAt(), ZoneOffset.UTC);
         return new ChatRoomListItemResponse(
                 p.getRoomId(),
                 p.getRoomType(),
@@ -37,7 +38,10 @@ public record ChatRoomListItemResponse(
                 p.getLastMessageCreatedAt() == null
                         ? null
                         : OffsetDateTime.ofInstant(p.getLastMessageCreatedAt(), ZoneOffset.UTC),
-                p.getUnreadCount()
+                p.getUnreadCount(),
+                p.getCompanionTitle(),
+                p.getMemberCount(),
+                p.getMaxParticipants()
         );
     }
 }

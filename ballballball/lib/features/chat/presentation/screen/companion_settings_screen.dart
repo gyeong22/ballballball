@@ -11,18 +11,18 @@ import 'join_requests_screen.dart';
 
 /// 동행 설정 화면
 class CompanionSettingsScreen extends ConsumerWidget {
-  final int companionId;
+  final int roomId;
   final String companionTitle;
 
   const CompanionSettingsScreen({
     super.key,
-    required this.companionId,
+    required this.roomId,
     required this.companionTitle,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(chatRoomNotifierProvider(companionId));
+    final state = ref.watch(chatRoomNotifierProvider(roomId));
 
     return Scaffold(
       backgroundColor: AppColorStyles.gray5,
@@ -84,7 +84,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
               icon: Icons.payments_outlined,
               title: '더치페이',
               subtitle: '동행원들과 정산하기',
-              onTap: () => _handleSeparateSettlement(context),
+              onTap: () => _handleSeparateSettlement(context, room.companionId),
             ),
           ),
           const SizedBox(height: 16),
@@ -375,7 +375,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => JoinRequestsScreen(
-          companionId: companionId,
+          companionId: roomId,
           companionTitle: companionTitle,
         ),
       ),
@@ -394,7 +394,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
   }
 
   /// 더치페이
-  void _handleSeparateSettlement(BuildContext context) {
+  void _handleSeparateSettlement(BuildContext context, int companionId) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => DutchpayListScreen(companionId: companionId),

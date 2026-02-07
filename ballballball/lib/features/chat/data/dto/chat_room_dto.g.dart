@@ -21,7 +21,7 @@ Map<String, dynamic> _$$ChatRoomListResponseDtoImplToJson(
 _$ChatRoomListDataDtoImpl _$$ChatRoomListDataDtoImplFromJson(
         Map<String, dynamic> json) =>
     _$ChatRoomListDataDtoImpl(
-      rooms: (json['rooms'] as List<dynamic>?)
+      rooms: (json['items'] as List<dynamic>?)
               ?.map((e) =>
                   ChatRoomListItemDto.fromJson(e as Map<String, dynamic>))
               .toList() ??
@@ -33,7 +33,7 @@ _$ChatRoomListDataDtoImpl _$$ChatRoomListDataDtoImplFromJson(
 Map<String, dynamic> _$$ChatRoomListDataDtoImplToJson(
         _$ChatRoomListDataDtoImpl instance) =>
     <String, dynamic>{
-      'rooms': instance.rooms,
+      'items': instance.rooms,
       'nextCursor': instance.nextCursor,
       'hasNext': instance.hasNext,
     };
@@ -43,7 +43,7 @@ _$ChatRoomListItemDtoImpl _$$ChatRoomListItemDtoImplFromJson(
     _$ChatRoomListItemDtoImpl(
       roomId: (json['roomId'] as num).toInt(),
       roomType: json['roomType'] as String,
-      title: json['title'] as String,
+      title: json['title'] as String? ?? '',
       roomStatus: json['roomStatus'] as String,
       lastMessageId: (json['lastMessageId'] as num?)?.toInt(),
       lastMessageUserId: (json['lastMessageUserId'] as num?)?.toInt(),
@@ -51,6 +51,9 @@ _$ChatRoomListItemDtoImpl _$$ChatRoomListItemDtoImplFromJson(
       lastMessageContent: json['lastMessageContent'] as String?,
       lastMessageCreatedAt: json['lastMessageCreatedAt'] as String?,
       unreadCount: (json['unreadCount'] as num?)?.toInt() ?? 0,
+      companionTitle: json['companionTitle'] as String?,
+      memberCount: (json['memberCount'] as num?)?.toInt() ?? 0,
+      maxParticipants: (json['maxParticipants'] as num?)?.toInt() ?? 0,
     );
 
 Map<String, dynamic> _$$ChatRoomListItemDtoImplToJson(
@@ -66,6 +69,9 @@ Map<String, dynamic> _$$ChatRoomListItemDtoImplToJson(
       'lastMessageContent': instance.lastMessageContent,
       'lastMessageCreatedAt': instance.lastMessageCreatedAt,
       'unreadCount': instance.unreadCount,
+      'companionTitle': instance.companionTitle,
+      'memberCount': instance.memberCount,
+      'maxParticipants': instance.maxParticipants,
     };
 
 _$ChatRoomMemberListResponseDtoImpl
@@ -156,4 +162,34 @@ Map<String, dynamic> _$$CreateCompanionChatRoomDataDtoImplToJson(
         _$CreateCompanionChatRoomDataDtoImpl instance) =>
     <String, dynamic>{
       'roomId': instance.roomId,
+    };
+
+_$OpenChatRoomDtoImpl _$$OpenChatRoomDtoImplFromJson(
+        Map<String, dynamic> json) =>
+    _$OpenChatRoomDtoImpl(
+      roomId: (json['roomId'] as num).toInt(),
+      title: json['title'] as String,
+      description: json['description'] as String?,
+    );
+
+Map<String, dynamic> _$$OpenChatRoomDtoImplToJson(
+        _$OpenChatRoomDtoImpl instance) =>
+    <String, dynamic>{
+      'roomId': instance.roomId,
+      'title': instance.title,
+      'description': instance.description,
+    };
+
+_$CreateOpenChatRoomRequestDtoImpl _$$CreateOpenChatRoomRequestDtoImplFromJson(
+        Map<String, dynamic> json) =>
+    _$CreateOpenChatRoomRequestDtoImpl(
+      title: json['title'] as String,
+      description: json['description'] as String?,
+    );
+
+Map<String, dynamic> _$$CreateOpenChatRoomRequestDtoImplToJson(
+        _$CreateOpenChatRoomRequestDtoImpl instance) =>
+    <String, dynamic>{
+      'title': instance.title,
+      'description': instance.description,
     };

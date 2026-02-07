@@ -1,11 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../shared/widgets/app_bar/custom_app_bar.dart';
-import '../../../chat/presentation/provider/chat_room_provider.dart';
 import '../../domain/entity/dutchpay_detail_entity.dart';
 import '../../domain/entity/dutchpay_status.dart';
 import '../../widgets/dutchpay_back_button.dart';
@@ -35,8 +32,6 @@ class DutchpayDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
-  Timer? _refreshTimer;
-
   @override
   void initState() {
     super.initState();
@@ -49,64 +44,13 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
       notifier.initFromAmountInput(members: widget.membersFromInput!);
     } else if (widget.dutchpayId != null) {
       notifier.loadDetail(widget.dutchpayId!, companionId: widget.companionId);
-      _startAutoRefresh();
     }
-  }
-
-  void _startAutoRefresh() {
-    _refreshTimer?.cancel();
-    _refreshTimer = Timer.periodic(const Duration(seconds: 3), (_) {
-      if (widget.dutchpayId != null && mounted) {
-        final state = ref.read(dutchpayDetailNotifierProvider);
-        final status = state.detail?.dutchpayStatus;
-        if (status == null || status == DutchpayStatus.proceeding) {
-          ref.read(dutchpayDetailNotifierProvider.notifier).loadDetail(
-                widget.dutchpayId!,
-                companionId: widget.companionId,
-              );
-        }
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _refreshTimer?.cancel();
-    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(dutchpayDetailNotifierProvider);
     final detail = state.detail;
-
-    // 채팅방 로드 시 닉네임 및 프로필 이미지 캐시 업데이트
-    final companionId = widget.companionId ?? detail?.companionId;
-    if (companionId != null) {
-      final chatRoomState = ref.watch(chatRoomNotifierProvider(companionId));
-      chatRoomState.maybeWhen(
-        loaded: (room, messages, isLoading) {
-          final nicknames = <int, String>{};
-          final profileImages = <int, String>{};
-          for (final p in room.participants) {
-            final id = int.tryParse(p.id);
-            if (id != null) {
-              nicknames[id] = p.nickname;
-              if (p.profileImg.isNotEmpty) {
-                profileImages[id] = p.profileImg;
-              }
-            }
-          }
-          if (nicknames.isNotEmpty) {
-            Future.microtask(() {
-              ref.read(dutchpayDetailNotifierProvider.notifier).updateNicknameCache(nicknames);
-              ref.read(dutchpayDetailNotifierProvider.notifier).updateProfileImageCache(profileImages);
-            });
-          }
-        },
-        orElse: () {},
-      );
-    }
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
@@ -210,7 +154,30 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
     if (state.isCurrentUser(payment.userId)) {
       return DutchpayPayButton(onPressed: () => _handlePayment(detail.dutchpayId, amount));
     }
-    return DutchpayNotifyButton(onPressed: () {});
+    // 더치페이 생성자만 알리기 가능
+    if (state.isCurrentUser(detail.createdBy)) {
+      return DutchpayNotifyButton(onPressed: () => _handleNotification());
+    }
+    return null;
+  }
+
+  Future<void> _handleNotification() async {
+    final success = await ref
+        .read(dutchpayDetailNotifierProvider.notifier)
+        .sendNotification();
+
+    if (!mounted) return;
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('알림을 전송했습니다.')),
+      );
+    } else {
+      final state = ref.read(dutchpayDetailNotifierProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('알림 전송 실패: ${state.errorMessage ?? "알 수 없는 오류"}')),
+      );
+    }
   }
 
   Future<void> _handlePayment(int dutchpayId, int amount) async {
@@ -304,9 +271,18 @@ class _DutchpayDetailScreenState extends ConsumerState<DutchpayDetailScreen> {
 
   String _formatDate(String isoDate) {
     try {
-      // 서버에서 UTC 시간을 타임존 정보 없이 보내므로 Z를 붙여서 UTC로 파싱
-      final utcString = isoDate.endsWith('Z') ? isoDate : '${isoDate}Z';
-      final dt = DateTime.parse(utcString).toLocal();
+      DateTime dt;
+      // +09:00 같은 오프셋이 있으면 해당 시간을 그대로 표시 (이미 KST)
+      final offsetMatch = RegExp(r'[+-]\d{2}:\d{2}$').firstMatch(isoDate);
+      if (offsetMatch != null) {
+        dt = DateTime.parse(isoDate.substring(0, offsetMatch.start));
+      } else if (isoDate.endsWith('Z')) {
+        // UTC → 로컬 변환
+        dt = DateTime.parse(isoDate).toLocal();
+      } else {
+        // 타임존 정보 없으면 UTC로 간주
+        dt = DateTime.parse('${isoDate}Z').toLocal();
+      }
       const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
       final wd = weekdays[dt.weekday - 1];
       return '${dt.year}.${dt.month.toString().padLeft(2, '0')}.${dt.day.toString().padLeft(2, '0')}($wd) ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';

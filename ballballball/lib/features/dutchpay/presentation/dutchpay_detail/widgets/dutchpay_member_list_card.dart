@@ -141,9 +141,18 @@ class DutchpayMemberListCard extends StatelessWidget {
 
   String _formatShortDate(String isoDate) {
     try {
-      // 서버에서 UTC 시간을 타임존 정보 없이 보내므로 Z를 붙여서 UTC로 파싱
-      final utcString = isoDate.endsWith('Z') ? isoDate : '${isoDate}Z';
-      final dt = DateTime.parse(utcString).toLocal();
+      DateTime dt;
+      // +09:00 같은 오프셋이 있으면 해당 시간을 그대로 표시 (이미 KST)
+      final offsetMatch = RegExp(r'[+-]\d{2}:\d{2}$').firstMatch(isoDate);
+      if (offsetMatch != null) {
+        dt = DateTime.parse(isoDate.substring(0, offsetMatch.start));
+      } else if (isoDate.endsWith('Z')) {
+        // UTC → 로컬 변환
+        dt = DateTime.parse(isoDate).toLocal();
+      } else {
+        // 타임존 정보 없으면 UTC로 간주
+        dt = DateTime.parse('${isoDate}Z').toLocal();
+      }
       const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
       final wd = weekdays[dt.weekday - 1];
       return '${dt.year.toString().substring(2)}. ${dt.month.toString().padLeft(2, '0')}. ${dt.day.toString().padLeft(2, '0')}.($wd) ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
