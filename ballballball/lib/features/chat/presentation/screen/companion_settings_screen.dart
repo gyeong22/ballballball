@@ -84,7 +84,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
               icon: Icons.payments_outlined,
               title: '더치페이',
               subtitle: '동행원들과 정산하기',
-              onTap: () => _handleSeparateSettlement(context),
+              onTap: () => _handleSeparateSettlement(context, room.companionId),
             ),
           ),
           const SizedBox(height: 16),
@@ -394,7 +394,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
   }
 
   /// 더치페이
-  void _handleSeparateSettlement(BuildContext context) {
+  void _handleSeparateSettlement(BuildContext context, int companionId) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => DutchpayListScreen(companionId: companionId),
