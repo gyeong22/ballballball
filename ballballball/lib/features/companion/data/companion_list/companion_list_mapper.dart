@@ -17,11 +17,32 @@ class CompanionMapper {
       profileImg: dto.user.profileImg ?? '',
       userId: dto.user.userId.toString(),
       nickname: dto.user.nickname ?? '익명',
-      ageRange: dto.user.ageRange ?? '미공개',
-      gender: dto.user.gender ?? '미공개',
+      ageRange: _formatAgeRange(dto.user.ageRange),
+      gender: _formatGender(dto.user.gender),
       status: CompanionStatus.fromApiString(dto.status),
       createdAt: dto.createdAt?.toLocal(),
     );
+  }
+
+  static String _formatAgeRange(String? raw) {
+    if (raw == null || raw.isEmpty) return '미공개';
+    final match = RegExp(r'^(\d+)').firstMatch(raw);
+    if (match != null) return '${match.group(1)}대';
+    return raw;
+  }
+
+  static String _formatGender(String? raw) {
+    if (raw == null || raw.isEmpty) return '미공개';
+    switch (raw.toUpperCase()) {
+      case 'M':
+      case 'MALE':
+        return '남성';
+      case 'F':
+      case 'FEMALE':
+        return '여성';
+      default:
+        return raw;
+    }
   }
 
   /// DTO List → Entity List 변환 (최신순 정렬)

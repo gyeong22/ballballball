@@ -13,97 +13,107 @@ enum ChatbotMode {
 
 /// 챗봇 모드 확장 – 테마 값 포함
 extension ChatbotModeExtension on ChatbotMode {
+  bool get isBolbol => this == ChatbotMode.bolbol;
+  bool get isDohyun => this == ChatbotMode.dohyun;
+
   // ── 텍스트 ──
-  String get displayName => this == ChatbotMode.bolbol ? '뽈뽈이' : '도현이';
+  String get displayName => isBolbol ? '뽈뽈이' : '도현이';
 
-  String get botName => this == ChatbotMode.bolbol ? '뽈뽈이' : 'dohyun';
+  String get botName => isBolbol ? '뽈뽈이' : 'dohyun';
 
-  String get imagePath => this == ChatbotMode.bolbol
+  String get imagePath => isBolbol
       ? 'assets/images/ballball_bet_front.png'
       : 'assets/images/dohyun_chatbot.png';
 
-  String get hintText => this == ChatbotMode.bolbol
+  String get hintText => isBolbol
       ? '야구에 대해 물어보세요'
       : '도현이에게 물어보세요';
 
-  String get emptyMessage => this == ChatbotMode.bolbol
+  String get emptyMessage => isBolbol
       ? '안녕! 나는 뽈뽈이야!\n야구에 대해 궁금한 거 물어봐~'
       : '안녕! 나는 도현이야!\n무엇이든 물어봐~';
 
-  String get modeDescription => this == ChatbotMode.bolbol
+  String get modeDescription => isBolbol
       ? '야구에 대해 물어보세요'
       : '도현이에게 무엇이든 물어보세요';
 
   // ── 색상 ──
-  Color get accentColor => this == ChatbotMode.bolbol
-      ? AppColorStyles.primary100
-      : Colors.purple;
+  /// 화면 배경색
+  Color get backgroundColor => isBolbol
+      ? AppColorStyles.gray5
+      : const Color(0xFFF7F8FA);
 
-  Color get botBubbleColor => this == ChatbotMode.bolbol
+  /// 앱바 배경색
+  Color get appBarColor => AppColorStyles.white;
+
+  /// 입력 영역 배경색
+  Color get inputAreaColor => isBolbol
       ? AppColorStyles.white
-      : const Color(0xFFF6F0FF);
+      : const Color(0xFFF7F8FA);
 
-  Color get meBubbleColor => this == ChatbotMode.bolbol
+  /// 모드 대표 색 (버튼/선택 강조용)
+  Color get accentColor => isBolbol
       ? AppColorStyles.primary100
-      : Colors.purple;
+      : const Color(0xFF8ECDF6);
 
-  Color get meTextColor => AppColorStyles.white;
+  /// 봇 말풍선 배경
+  Color get botBubbleColor => isBolbol
+      ? AppColorStyles.white
+      : const Color(0xFFF2F3F5);
 
+  /// 내 말풍선 배경
+  Color get meBubbleColor => isBolbol
+      ? AppColorStyles.primary100
+      : const Color(0xFFFFD6E4);
+
+  /// 내 말풍선 텍스트
+  Color get meTextColor => isBolbol
+      ? AppColorStyles.white
+      : const Color(0xFF2B2B2B);
+
+  /// 봇 텍스트
   Color get botTextColor => AppColorStyles.textPrimary;
 
   // ── 위젯 ──
   Widget appBarIcon() {
-    if (this == ChatbotMode.bolbol) {
+    if (isBolbol) {
       return Image.asset(imagePath, width: 32, height: 32);
     }
-    return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(
-        color: accentColor.withValues(alpha: 0.1),
-        shape: BoxShape.circle,
-      ),
-      child: Icon(Icons.smart_toy, size: 20, color: accentColor),
-    );
+
+    return const SizedBox.shrink();
   }
 
   Widget botAvatar({double size = 40}) {
-    if (this == ChatbotMode.bolbol) {
-      return Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: accentColor.withValues(alpha: 0.1),
-          shape: BoxShape.circle,
-        ),
-        child: ClipOval(
-          child: Image.asset(imagePath, fit: BoxFit.cover),
-        ),
-      );
-    }
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: accentColor.withValues(alpha: 0.1),
+        color: accentColor.withValues(alpha: 0.18),
         shape: BoxShape.circle,
       ),
-      child: Icon(Icons.smart_toy, size: size * 0.6, color: accentColor),
+      child: ClipOval(
+        child: Image.asset(
+          imagePath,
+          fit: BoxFit.cover,
+          alignment: isBolbol ? Alignment.center : Alignment.topCenter,
+        ),
+      ),
     );
   }
 
   Widget selectorIcon() {
-    if (this == ChatbotMode.bolbol) {
-      return Image.asset(imagePath, width: 40, height: 40);
-    }
     return Container(
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        color: accentColor.withValues(alpha: 0.1),
+        color: accentColor.withValues(alpha: 0.18),
         shape: BoxShape.circle,
       ),
-      child: Icon(Icons.smart_toy, size: 24, color: accentColor),
+      child: isBolbol
+          ? ClipOval(
+        child: Image.asset(imagePath, fit: BoxFit.cover),
+      )
+          : Icon(Icons.smart_toy, size: 24, color: accentColor),
     );
   }
 }
