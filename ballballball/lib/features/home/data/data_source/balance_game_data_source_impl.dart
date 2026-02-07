@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import '../../../community/data/dto/comment/response/community_comment_dto.dart';
+import '../../../community/data/dto/comment/response/community_comment_list_dto.dart';
 import '../dto/balance_game_dto.dart';
 import 'balance_game_data_source.dart';
 
@@ -38,5 +40,58 @@ class BalanceGameDataSourceImpl implements BalanceGameDataSource {
 
     final data = response.data['data'] as Map<String, dynamic>;
     return BalanceVoteResponseDto.fromJson(data);
+  }
+
+  @override
+  Future<CommunityCommentListDto> fetchComments({
+    required int postId,
+    int? cursor,
+    int size = 50,
+  }) async {
+    final queryParams = <String, dynamic>{'size': size};
+    if (cursor != null) queryParams['cursor'] = cursor;
+
+    final response = await _dio.get(
+      '/api/v1/balance-games/$postId/comments',
+      queryParameters: queryParams,
+    );
+
+    final data = response.data['data'] as Map<String, dynamic>;
+    return CommunityCommentListDto.fromJson(data);
+  }
+
+  @override
+  Future<CommunityCommentDto> createComment({
+    required int postId,
+    required String content,
+  }) async {
+    final response = await _dio.post(
+      '/api/v1/balance-games/$postId/comments',
+      data: {'content': content},
+    );
+
+    final data = response.data['data'] as Map<String, dynamic>;
+    return CommunityCommentDto.fromJson(data);
+  }
+
+  @override
+  Future<void> deleteComment({required int commentId}) async {
+    await _dio.delete('/api/v1/balance-games/comments/$commentId');
+  }
+
+  @override
+  Future<({int commentId, bool liked, int likeCount})> toggleCommentLike({
+    required int commentId,
+  }) async {
+    final response = await _dio.post(
+      '/api/v1/balance-games/comments/$commentId/likes',
+    );
+
+    final data = response.data['data'] as Map<String, dynamic>;
+    return (
+      commentId: data['commentId'] as int,
+      liked: data['liked'] as bool,
+      likeCount: (data['likeCount'] as num).toInt(),
+    );
   }
 }

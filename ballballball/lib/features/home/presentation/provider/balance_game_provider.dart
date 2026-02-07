@@ -1,5 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../../../community/data/dto/comment/response/community_comment_list_dto.dart';
 import '../../data/data_source/balance_game_data_source_provider.dart';
+import '../../data/dto/balance_game_dto.dart';
 import '../../data/mapper/balance_game_mapper.dart';
 import '../../domain/entity/balance_game_entity.dart';
 import 'balance_game_state.dart';
@@ -153,51 +155,117 @@ class BalanceGameDetailNotifier extends _$BalanceGameDetailNotifier {
 
     try {
       final dataSource = ref.read(balanceGameDataSourceProvider);
-      final response = await dataSource.fetchAllGames();
-      final games = BalanceGameMapper.toEntityList(response.games);
 
+      // 게임 정보 + 댓글 동시 로드
+      final responses = await Future.wait([
+        dataSource.fetchAllGames(),
+        dataSource.fetchComments(postId: postId),
+      ]);
+
+      final gameResponse = responses[0] as BalanceGameListResponseDto;
+      final games = BalanceGameMapper.toEntityList(gameResponse.games);
       final game = games.firstWhere(
         (g) => g.postId == postId,
         orElse: () => throw Exception('게임을 찾을 수 없습니다.'),
       );
 
-      // 목 댓글 데이터
-      final mockComments = _getMockComments();
+      final commentResponse = responses[1] as CommunityCommentListDto;
+      final comments = BalanceGameMapper.toCommentEntityList(commentResponse.items);
 
       state = BalanceGameDetailState.loaded(
         game: game,
-        comments: mockComments,
+        comments: comments,
       );
     } catch (e) {
       state = BalanceGameDetailState.error(message: e.toString());
     }
   }
 
-  /// 목 댓글 데이터
-  List<BalanceGameCommentEntity> _getMockComments() {
-    return [
-      BalanceGameCommentEntity(
-        id: 1,
-        nickname: '야구팬123',
-        content: '당연히 A죠! 이건 진리입니다.',
-        createdAt: DateTime.now().subtract(const Duration(hours: 2)),
-        choice: 'A',
-      ),
-      BalanceGameCommentEntity(
-        id: 2,
-        nickname: '직관러',
-        content: 'B가 맞는 것 같아요. 저는 항상 이쪽이에요.',
-        createdAt: DateTime.now().subtract(const Duration(hours: 1)),
-        choice: 'B',
-      ),
-      BalanceGameCommentEntity(
-        id: 3,
-        nickname: '뉴비야구',
-        content: '둘 다 좋은데 고르기 어렵네요 ㅋㅋ',
-        createdAt: DateTime.now().subtract(const Duration(minutes: 30)),
-        choice: 'A',
-      ),
-    ];
+  /// 댓글 작성
+  Future<bool> createComment(String content) async {
+    return await state.maybeWhen(
+      loaded: (game, comments, _) async {
+        state = BalanceGameDetailState.loaded(
+          game: game,
+          comments: comments,
+          isSubmittingComment: true,
+        );
+
+        try {
+          final dataSource = ref.read(balanceGameDataSourceProvider);
+          final dto = await dataSource.createComment(
+            postId: postId,
+            content: content,
+          );
+
+          final newComment = BalanceGameMapper.toCommentEntity(dto);
+          state = BalanceGameDetailState.loaded(
+            game: game,
+            comments: [...comments, newComment],
+          );
+          return true;
+        } catch (e) {
+          state = BalanceGameDetailState.loaded(
+            game: game,
+            comments: comments,
+          );
+          return false;
+        }
+      },
+      orElse: () async => false,
+    );
+  }
+
+  /// 댓글 삭제
+  Future<bool> deleteComment(int commentId) async {
+    return await state.maybeWhen(
+      loaded: (game, comments, _) async {
+        try {
+          final dataSource = ref.read(balanceGameDataSourceProvider);
+          await dataSource.deleteComment(commentId: commentId);
+
+          final updated = comments.where((c) => c.id != commentId).toList();
+          state = BalanceGameDetailState.loaded(
+            game: game,
+            comments: updated,
+          );
+          return true;
+        } catch (e) {
+          return false;
+        }
+      },
+      orElse: () async => false,
+    );
+  }
+
+  /// 댓글 좋아요 토글
+  Future<void> toggleCommentLike(int commentId) async {
+    state.maybeWhen(
+      loaded: (game, comments, _) async {
+        try {
+          final dataSource = ref.read(balanceGameDataSourceProvider);
+          final result = await dataSource.toggleCommentLike(
+            commentId: commentId,
+          );
+
+          final updated = comments.map((c) {
+            if (c.id == commentId) {
+              return c.copyWith(
+                isLiked: result.liked,
+                likeCount: result.likeCount,
+              );
+            }
+            return c;
+          }).toList();
+
+          state = BalanceGameDetailState.loaded(
+            game: game,
+            comments: updated,
+          );
+        } catch (_) {}
+      },
+      orElse: () {},
+    );
   }
 
   /// 새로고침

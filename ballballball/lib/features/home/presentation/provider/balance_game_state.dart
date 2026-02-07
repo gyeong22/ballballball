@@ -63,6 +63,7 @@ class BalanceGameDetailState with _$BalanceGameDetailState {
   const factory BalanceGameDetailState.loaded({
     required BalanceGameEntity game,
     required List<BalanceGameCommentEntity> comments,
+    @Default(false) bool isSubmittingComment,
   }) = BalanceGameDetailStateLoaded;
 
   /// 에러

@@ -45,7 +45,7 @@ final balanceGameListNotifierProvider = AutoDisposeNotifierProvider<
 
 typedef _$BalanceGameListNotifier = AutoDisposeNotifier<BalanceGameListState>;
 String _$balanceGameDetailNotifierHash() =>
-    r'4a7b9fae95c7dd6561c070fc5be595b6ffd200bd';
+    r'010b1df2f2fa0dcc935a2046a853ce31525c1c6a';
 
 /// Copied from Dart SDK
 class _SystemHash {
