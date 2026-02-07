@@ -19,6 +19,7 @@ import '../widgets/pick_small_card.dart';
 import '../../../chatbot/presentation/screen/ai_chatbot_screen.dart';
 import '../../../chat/presentation/provider/chat_list_provider.dart';
 import '../../../chat/presentation/screen/chat_list_screen.dart';
+import '../../../chat/presentation/screen/open_chat_room_screen.dart';
 import '../../../ocr/presentation/screen/ocr_screen.dart';
 import 'news_detail_screen.dart';
 import 'news_list_screen.dart';
@@ -240,8 +241,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  void _onBeginnerChatTap() {
-    debugPrint('초보자 채팅 화면으로 이동');
+  Future<void> _onBeginnerChatTap() async {
+    try {
+      // 오픈 채팅 목록에서 초보자 채팅방 찾기
+      final rooms = await ref.read(openChatRoomsProvider.future);
+      final beginnerRoom = rooms.firstWhere(
+        (r) => r.title.contains('초보'),
+        orElse: () => throw Exception('초보자 채팅방을 찾을 수 없습니다'),
+      );
+
+      // 참여 후 입장
+      await ref
+          .read(openChatRoomsProvider.notifier)
+          .joinOpenChatRoom(beginnerRoom.roomId);
+
+      if (mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => OpenChatRoomScreen(
+              roomId: beginnerRoom.roomId,
+              title: beginnerRoom.title,
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('초보자 채팅 입장 실패: $e')),
+        );
+      }
+    }
   }
 
   void _onIndoorArTap() {
