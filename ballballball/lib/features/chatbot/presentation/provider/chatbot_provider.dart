@@ -39,6 +39,17 @@ class ChatbotNotifier extends _$ChatbotNotifier {
       // 기존 메시지 로드
       final messages = await _loadMessages();
 
+      // 대화 내역이 없으면 챗봇이 먼저 인사
+      if (messages.isEmpty) {
+        messages.add(ChatbotMessage(
+          id: 0,
+          content: _mode.emptyMessage,
+          isMe: false,
+          type: ChatbotMessageType.chatbot,
+          createdAt: DateTime.now(),
+        ));
+      }
+
       state = ChatbotState.loaded(
         roomId: _roomId!,
         messages: messages,

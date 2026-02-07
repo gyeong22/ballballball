@@ -1,4 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+
+import '../../../../core/theme/app_color_styles.dart';
 
 part 'chatbot_state.freezed.dart';
 
@@ -8,52 +11,110 @@ enum ChatbotMode {
   dohyun,  // 도현이
 }
 
-/// 챗봇 모드 확장
+/// 챗봇 모드 확장 – 테마 값 포함
 extension ChatbotModeExtension on ChatbotMode {
-  String get displayName {
-    switch (this) {
-      case ChatbotMode.bolbol:
-        return '뽈뽈이';
-      case ChatbotMode.dohyun:
-        return '도현이';
+  bool get isBolbol => this == ChatbotMode.bolbol;
+  bool get isDohyun => this == ChatbotMode.dohyun;
+
+  // ── 텍스트 ──
+  String get displayName => isBolbol ? '뽈뽈이' : '도현이';
+
+  String get botName => isBolbol ? '뽈뽈이' : 'dohyun';
+
+  String get imagePath => isBolbol
+      ? 'assets/images/ballball_bet_front.png'
+      : 'assets/images/dohyun_chatbot.png';
+
+  String get hintText => isBolbol
+      ? '야구에 대해 물어보세요'
+      : '도현이에게 물어보세요';
+
+  String get emptyMessage => isBolbol
+      ? '안녕! 나는 뽈뽈이야!\n야구에 대해 궁금한 거 물어봐~'
+      : '안녕! 나는 도현이야!\n무엇이든 물어봐~';
+
+  String get modeDescription => isBolbol
+      ? '야구에 대해 물어보세요'
+      : '도현이에게 무엇이든 물어보세요';
+
+  // ── 색상 ──
+  /// 화면 배경색
+  Color get backgroundColor => isBolbol
+      ? AppColorStyles.gray5
+      : const Color(0xFFF7F8FA);
+
+  /// 앱바 배경색
+  Color get appBarColor => AppColorStyles.white;
+
+  /// 입력 영역 배경색
+  Color get inputAreaColor => isBolbol
+      ? AppColorStyles.white
+      : const Color(0xFFF7F8FA);
+
+  /// 모드 대표 색 (버튼/선택 강조용)
+  Color get accentColor => isBolbol
+      ? AppColorStyles.primary100
+      : const Color(0xFF8ECDF6);
+
+  /// 봇 말풍선 배경
+  Color get botBubbleColor => isBolbol
+      ? AppColorStyles.white
+      : const Color(0xFFF2F3F5);
+
+  /// 내 말풍선 배경
+  Color get meBubbleColor => isBolbol
+      ? AppColorStyles.primary100
+      : const Color(0xFFFFD6E4);
+
+  /// 내 말풍선 텍스트
+  Color get meTextColor => isBolbol
+      ? AppColorStyles.white
+      : const Color(0xFF2B2B2B);
+
+  /// 봇 텍스트
+  Color get botTextColor => AppColorStyles.textPrimary;
+
+  // ── 위젯 ──
+  Widget appBarIcon() {
+    if (isBolbol) {
+      return Image.asset(imagePath, width: 32, height: 32);
     }
+
+    return const SizedBox.shrink();
   }
 
-  /// 백엔드 API에서 사용하는 봇 이름
-  String get botName {
-    switch (this) {
-      case ChatbotMode.bolbol:
-        return '뽈뽈이';
-      case ChatbotMode.dohyun:
-        return 'dohyun';
-    }
+  Widget botAvatar({double size = 40}) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: accentColor.withValues(alpha: 0.18),
+        shape: BoxShape.circle,
+      ),
+      child: ClipOval(
+        child: Image.asset(
+          imagePath,
+          fit: BoxFit.cover,
+          alignment: isBolbol ? Alignment.center : Alignment.topCenter,
+        ),
+      ),
+    );
   }
 
-  String get imagePath {
-    switch (this) {
-      case ChatbotMode.bolbol:
-        return 'assets/images/ballball_bet_front.png';
-      case ChatbotMode.dohyun:
-        return 'assets/images/dohyun_chatbot.png';
-    }
-  }
-
-  String get hintText {
-    switch (this) {
-      case ChatbotMode.bolbol:
-        return '야구에 대해 물어보세요';
-      case ChatbotMode.dohyun:
-        return '도현이에게 물어보세요';
-    }
-  }
-
-  String get emptyMessage {
-    switch (this) {
-      case ChatbotMode.bolbol:
-        return '안녕! 나는 뽈뽈이야!\n야구에 대해 궁금한 거 물어봐~';
-      case ChatbotMode.dohyun:
-        return '안녕! 나는 도현이야!\n무엇이든 물어봐~';
-    }
+  Widget selectorIcon() {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: accentColor.withValues(alpha: 0.18),
+        shape: BoxShape.circle,
+      ),
+      child: isBolbol
+          ? ClipOval(
+        child: Image.asset(imagePath, fit: BoxFit.cover),
+      )
+          : Icon(Icons.smart_toy, size: 24, color: accentColor),
+    );
   }
 }
 

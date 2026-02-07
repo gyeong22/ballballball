@@ -5,6 +5,7 @@ import '../../../../core/theme/app_color_styles.dart';
 import '../../data/dto/chat_room_dto.dart';
 import '../provider/chat_list_provider.dart';
 import 'chat_room_screen.dart';
+import 'create_open_chat_screen.dart';
 import 'open_chat_room_screen.dart';
 
 /// 채팅 목록 화면 (동행채팅 + 오픈채팅 탭)
@@ -342,7 +343,13 @@ class _OpenChatTab extends ConsumerWidget {
               right: 16,
               bottom: 16 + MediaQuery.of(context).viewPadding.bottom,
               child: FloatingActionButton(
-                onPressed: () => _showCreateOpenChatDialog(context, ref),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const CreateOpenChatScreen(),
+                    ),
+                  );
+                },
                 backgroundColor: AppColorStyles.primary100,
                 child: const Icon(Icons.add, color: Colors.white),
               ),
@@ -353,125 +360,6 @@ class _OpenChatTab extends ConsumerWidget {
     );
   }
 
-  void _showCreateOpenChatDialog(BuildContext context, WidgetRef ref) {
-    final titleController = TextEditingController();
-    final descriptionController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                '오픈 채팅방 만들기',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: AppColorStyles.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 20),
-              TextField(
-                controller: titleController,
-                decoration: InputDecoration(
-                  labelText: '채팅방 이름',
-                  hintText: '채팅방 이름을 입력하세요',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: descriptionController,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  labelText: '설명 (선택)',
-                  hintText: '채팅방 설명을 입력하세요',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColorStyles.gray1,
-                        side: BorderSide(color: AppColorStyles.gray4),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
-                      child: const Text('취소'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        final title = titleController.text.trim();
-                        if (title.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('채팅방 이름을 입력해주세요')),
-                          );
-                          return;
-                        }
-
-                        Navigator.pop(context);
-
-                        try {
-                          await ref
-                              .read(openChatRoomsProvider.notifier)
-                              .createOpenChatRoom(
-                                title: title,
-                                description: descriptionController.text.trim(),
-                              );
-
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('오픈 채팅방이 생성되었습니다')),
-                            );
-                          }
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('생성 실패: $e')),
-                            );
-                          }
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColorStyles.primary100,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
-                      child: const Text('만들기'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// 오픈 채팅방 카드
