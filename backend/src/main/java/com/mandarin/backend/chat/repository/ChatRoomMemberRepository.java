@@ -59,6 +59,7 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
 
           uc.unread_count AS unreadCount,
 
+          cr.companion_id AS companionId,
           c.title AS companionTitle,
           mc.member_count AS memberCount,
           c.max_participants AS maxParticipants
@@ -125,6 +126,7 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
 
           uc.unread_count AS unreadCount,
 
+          cr.companion_id AS companionId,
           c.title AS companionTitle,
           mc.member_count AS memberCount,
           c.max_participants AS maxParticipants

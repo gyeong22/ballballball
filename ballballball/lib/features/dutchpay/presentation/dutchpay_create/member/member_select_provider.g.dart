@@ -7,7 +7,7 @@ part of 'member_select_provider.dart';
 // **************************************************************************
 
 String _$memberSelectNotifierHash() =>
-    r'31e9acbbcc0eaccf4159501b4b376182f8d0c5c4';
+    r'a3c62efc939225422c6680f9f47c0f3481e8b948';
 
 /// Copied from Dart SDK
 class _SystemHash {

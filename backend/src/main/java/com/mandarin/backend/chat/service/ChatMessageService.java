@@ -3,10 +3,12 @@ package com.mandarin.backend.chat.service;
 import com.mandarin.backend.chat.dto.ChatMessageBroadcastResponse;
 import com.mandarin.backend.chat.entity.ChatMessage;
 import com.mandarin.backend.chat.entity.ChatMessageType;
+import com.mandarin.backend.chat.entity.ChatRoom;
 import com.mandarin.backend.chat.entity.ChatRoomMember;
 import com.mandarin.backend.chat.entity.ChatRoomMemberStatus;
 import com.mandarin.backend.chat.repository.ChatMessageRepository;
 import com.mandarin.backend.chat.repository.ChatRoomMemberRepository;
+import com.mandarin.backend.chat.repository.ChatRoomRepository;
 import com.mandarin.backend.common.media.MediaAttachmentService;
 import com.mandarin.backend.common.s3.S3UrlResolver;
 import com.mandarin.backend.notification.dto.NotificationEvent;
@@ -27,6 +29,7 @@ public class ChatMessageService {
 
     // 권한체크
     private final ChatRoomMemberRepository chatRoomMemberRepository;
+    private final ChatRoomRepository chatRoomRepository;
 
     private final ChatMessageRepository chatMessageRepository;
     private final UserRepository userRepository;
@@ -90,6 +93,11 @@ public class ChatMessageService {
         List<ChatRoomMember> members =
                 chatRoomMemberRepository.findAllByRoomIdAndStatus(roomId, ChatRoomMemberStatus.APPROVED);
 
+        // roomId -> companionId 조회 (알림에서 동행 상세로 이동하기 위해)
+        Long companionId = chatRoomRepository.findById(roomId)
+                .map(ChatRoom::getCompanionId)
+                .orElse(roomId); // fallback
+
         String preview = (content == null || content.isBlank()) ? "새 메시지가 도착했습니다." : content;
         if (preview.length() > 40) preview = preview.substring(0, 40) + "...";
 
@@ -101,7 +109,7 @@ public class ChatMessageService {
                     receiverId,
                     senderId,
                     NotificationType.CHAT_MESSAGE,
-                    roomId, // referenceId
+                    companionId, // referenceId: companionId를 보내야 프론트에서 정확한 동행으로 이동
                     preview
             ));
         }

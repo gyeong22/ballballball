@@ -353,6 +353,7 @@ class CompanionDetailScreen extends ConsumerWidget {
           MaterialPageRoute(
             builder: (context) => ChatRoomScreen(
               roomId: room.id,
+              companionId: companionId,
               companionTitle: companionTitle,
             ),
           ),

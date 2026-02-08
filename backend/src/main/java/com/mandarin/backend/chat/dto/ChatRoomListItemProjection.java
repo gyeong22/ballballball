@@ -21,6 +21,7 @@ public interface ChatRoomListItemProjection {
 
     Long getUnreadCount();
 
+    Long getCompanionId();
     String getCompanionTitle();
     Integer getMemberCount();
     Integer getMaxParticipants();
