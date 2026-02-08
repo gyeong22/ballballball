@@ -53,7 +53,14 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
         backgroundColor: Colors.white,
         forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
-        centerTitle: false,
+        centerTitle: true,
+        leading: Navigator.canPop(context)
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                color: AppColorStyles.black,
+                onPressed: () => Navigator.of(context).pop(),
+              )
+            : null,
         title: Text(
           '커뮤니티',
           style: PretendardTextStyle.bold(
