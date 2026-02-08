@@ -14,4 +14,5 @@ abstract interface class LoginDataSource {
     required String code,
     required String state,
   });
+  Future<ApiResponseDto<LoginDto>> testLogin({required String key});
 }

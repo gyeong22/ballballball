@@ -15,6 +15,7 @@ import '../../../../core/theme/app_fonts.dart';
 import '../../../../main.dart';
 import '../profile_setup/profile_setup_screen.dart';
 import 'login_provider.dart';
+import 'widgets/test_login_button.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -167,6 +168,31 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  /// 테스트용 로그인 핸들러 (개발용)
+  Future<void> _handleTestLogin() async {
+    final result = await ref
+        .read(loginNotifierProvider.notifier)
+        .testLogin(key: 'admin');
+
+    if (!mounted) return;
+
+    if (result == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('테스트 로그인에 실패했습니다.')),
+      );
+      return;
+    }
+
+    // 테스트 로그인 성공 처리 (네이버 로그인과 동일한 로직)
+    _handleAuthCallback(
+      result.accessToken ?? '',
+      result.refreshToken ?? '',
+      result.signupCompleted,
+      result.isNewUser,
+      'test',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final loginState = ref.watch(loginNotifierProvider);
@@ -247,6 +273,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: CircularProgressIndicator(),
                 ),
               ),
+            // 테스트용 로그인 버튼 (개발용 - 나중에 삭제 가능)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 80,
+              child: TestLoginButton(onPressed: _handleTestLogin),
+            ),
           ],
         ),
       ),

@@ -106,7 +106,22 @@ final loginWithKakaoUseCaseProvider =
 
 typedef LoginWithKakaoUseCaseRef
     = AutoDisposeProviderRef<LoginWithKakaoUseCase>;
-String _$loginNotifierHash() => r'98b2b2d5938910ab6dccd1af688987a07c40dcd4';
+String _$testLoginUseCaseHash() => r'36b9e0a08092a9a777bc50fb1be7285d0e55754c';
+
+/// See also [testLoginUseCase].
+@ProviderFor(testLoginUseCase)
+final testLoginUseCaseProvider = AutoDisposeProvider<TestLoginUseCase>.internal(
+  testLoginUseCase,
+  name: r'testLoginUseCaseProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$testLoginUseCaseHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef TestLoginUseCaseRef = AutoDisposeProviderRef<TestLoginUseCase>;
+String _$loginNotifierHash() => r'd9fb1cde22e75a68081d76f02091de0da37b1011';
 
 /// See also [LoginNotifier].
 @ProviderFor(LoginNotifier)

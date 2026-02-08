@@ -79,6 +79,21 @@ class LoginDataSourceImpl implements LoginDataSource {
     );
   }
 
+  @override
+  Future<ApiResponseDto<LoginDto>> testLogin({required String key}) async {
+    final response = await _dio.post(
+      '/api/v1/auth/test-login',
+      data: {'key': key},
+    );
+    final data = _extractRoot(response.data);
+    return ApiResponseDto.fromJson(
+      data,
+      (payload) => LoginDto.fromJson(
+        payload as Map<String, dynamic>? ?? {},
+      ),
+    );
+  }
+
   Map<String, dynamic> _extractRoot(dynamic responseData) {
     if (responseData is Map<String, dynamic>) {
       return responseData;

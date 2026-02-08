@@ -39,4 +39,10 @@ class LoginRepositoryImpl implements LoginRepository {
         await _dataSource.loginWithKakao(code: code, state: state);
     return LoginMapper.toEntity(response.data);
   }
+
+  @override
+  Future<LoginEntity> testLogin({required String key}) async {
+    final response = await _dataSource.testLogin(key: key);
+    return LoginMapper.toEntity(response.data);
+  }
 }
