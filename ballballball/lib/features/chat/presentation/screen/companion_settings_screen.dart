@@ -505,15 +505,29 @@ class CompanionSettingsScreen extends ConsumerWidget {
                     child: SizedBox(
                       height: 48,
                       child: ElevatedButton(
-                        onPressed: () {
+                        onPressed: () async {
                           Navigator.pop(context);
-                          // TODO: 동행 종료 API 호출
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('동행이 종료되었습니다'),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
+                          try {
+                            final repository = ref.read(companionDetailRepositoryProvider);
+                            await repository.endCompanion(companionId);
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('동행이 종료되었습니다'),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('동행 종료에 실패했습니다'),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            }
+                          }
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColorStyles.warning,

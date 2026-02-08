@@ -39,4 +39,9 @@ class CompanionDetailDataSourceImpl implements CompanionDetailDataSource {
       },
     );
   }
+
+  @override
+  Future<void> endCompanion(int companionId) async {
+    await _dio.patch('/api/v1/companions/$companionId/end');
+  }
 }
