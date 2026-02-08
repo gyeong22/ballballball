@@ -78,20 +78,30 @@ class HomeButton extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    title,
-                    style: PretendardTextStyle.bold(
-                      fontSize: 16,
-                      color: fg,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      style: PretendardTextStyle.bold(
+                        fontSize: 16,
+                        color: fg,
+                      ),
                     ),
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 4),
-                    Text(
-                      subtitle!,
-                      style: PretendardTextStyle.regular(
-                        fontSize: 12,
-                        color: fg.withValues(alpha: 0.8),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        subtitle!,
+                        maxLines: 1,
+                        style: PretendardTextStyle.regular(
+                          fontSize: 12,
+                          color: fg.withValues(alpha: 0.8),
+                        ),
                       ),
                     ),
                   ],
