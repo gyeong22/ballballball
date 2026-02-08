@@ -2,7 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../../core/auth/auth_provider.dart';
 import '../../../../../core/providers/dio_provider.dart';
-import '../../../../chat/presentation/provider/chat_room_provider.dart';
+import '../../../../chat/data/dto/chat_room_dto.dart';
 import 'companion_evaluation_state.dart';
 
 part 'companion_evaluation_provider.g.dart';
@@ -12,33 +12,51 @@ part 'companion_evaluation_provider.g.dart';
 class CompanionEvaluationNotifier extends _$CompanionEvaluationNotifier {
   @override
   CompanionEvaluationState build(int companionId) {
-    // 채팅방 provider에서 참가자 목록 가져오기
-    final chatRoomState = ref.watch(chatRoomNotifierProvider(companionId));
+    _loadMembers();
+    return const CompanionEvaluationState(allMembers: []);
+  }
 
-    // 현재 사용자 ID
-    final authNotifier = ref.read(authNotifierProvider.notifier);
-    final currentUserId = authNotifier.currentUserId;
+  /// companionId로 채팅방 멤버 조회
+  Future<void> _loadMembers() async {
+    try {
+      final dio = ref.read(dioProvider);
+      final authNotifier = ref.read(authNotifierProvider.notifier);
+      final currentUserId = authNotifier.currentUserId;
 
-    final members = chatRoomState.maybeWhen(
-      loaded: (room, messages, isSending) {
-        return room.participants
-            .where((p) {
-              final userId = int.tryParse(p.id) ?? 0;
-              return userId != currentUserId;
-            })
-            .map((p) {
-              return EvaluationMember(
-                userId: int.tryParse(p.id) ?? 0,
-                nickname: p.nickname,
-                profileImageUrl: p.profileImg.isNotEmpty ? p.profileImg : null,
-              );
-            })
-            .toList();
-      },
-      orElse: () => <EvaluationMember>[],
-    );
+      // 1. 채팅방 목록에서 companionId에 해당하는 roomId 찾기
+      final chatListResponse = await dio.get('/api/v1/chat-rooms');
+      final chatListData = chatListResponse.data['data'] as Map<String, dynamic>;
+      final rooms = (chatListData['items'] as List<dynamic>)
+          .map((json) => ChatRoomListItemDto.fromJson(json as Map<String, dynamic>))
+          .toList();
 
-    return CompanionEvaluationState(allMembers: members);
+      final targetRoom = rooms.firstWhere(
+        (room) => room.companionId == companionId,
+        orElse: () => throw Exception('채팅방을 찾을 수 없습니다'),
+      );
+
+      // 2. roomId로 멤버 목록 조회
+      final membersResponse = await dio.get('/api/v1/chat-rooms/${targetRoom.roomId}/members');
+      final membersData = membersResponse.data['data'] as Map<String, dynamic>;
+      final memberDtos = (membersData['items'] as List<dynamic>)
+          .map((json) => ChatRoomMemberItemDto.fromJson(json as Map<String, dynamic>))
+          .toList();
+
+      // 3. 현재 사용자 제외하고 EvaluationMember로 변환
+      final members = memberDtos
+          .where((m) => m.userId != currentUserId)
+          .map((m) => EvaluationMember(
+                userId: m.userId,
+                nickname: m.nickname ?? '알 수 없음',
+                profileImageUrl: m.profileImageUrl,
+              ))
+          .toList();
+
+      state = state.copyWith(allMembers: members);
+    } catch (e) {
+      // 멤버 로드 실패 시 빈 목록
+      state = state.copyWith(allMembers: []);
+    }
   }
 
   /// 개별 멤버 평가 저장

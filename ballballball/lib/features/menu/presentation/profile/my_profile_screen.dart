@@ -35,6 +35,7 @@ class MyProfileScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
+        backgroundColor: AppColorStyles.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           '동행 종료',
@@ -44,7 +45,7 @@ class MyProfileScreen extends ConsumerWidget {
           ),
         ),
         content: Text(
-          '동행이 종료되었습니다.\n평가를 진행하시겠습니까?',
+          '동행이 종료되었습니다.\n동행평가를 진행하시겠습니까?',
           style: PretendardTextStyle.medium(
             fontSize: 15,
             color: AppColorStyles.black,
@@ -199,7 +200,8 @@ class MyProfileScreen extends ConsumerWidget {
                           return CompanionHistoryItem(
                             title: title,
                             onTap: () {
-                              if (status == 'CLOSED') {
+                              // CLOSE 상태면 평가 다이얼로그 (주의: CLOSED가 아니라 CLOSE)
+                              if (status.toUpperCase() == 'CLOSE') {
                                 _showEvaluationDialog(context, id);
                               } else {
                                 Navigator.push(
