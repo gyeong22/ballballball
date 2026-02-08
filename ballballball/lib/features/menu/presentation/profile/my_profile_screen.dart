@@ -1,30 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/providers/dio_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../companion/presentation/detail/screen/companion_detail_screen.dart';
 import '../menu/menu_provider.dart';
 import '../menu/menu_screen.dart';
-import 'widgets/companion_history_widget.dart';
+import 'evaluation/companion_evaluation_screen.dart';
+import 'my_profile_provider.dart';
+import 'profile_edit_screen.dart';
+import 'widgets/companion_history_section.dart';
 import 'widgets/companion_temperature_widget.dart';
 import 'widgets/profile_card_with_edit_widget.dart';
 import 'widgets/profile_section_card.dart';
-import 'profile_edit_screen.dart';
 import 'widgets/profile_stats_widget.dart';
-
-/// 내 참여 동행 목록 조회 Provider
-final myParticipatedCompanionsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
-  final dio = ref.watch(dioProvider);
-  final response = await dio.get(
-    '/api/v1/companions/my',
-    queryParameters: {'type': 'participated'},
-  );
-  final data = response.data['data'] as Map<String, dynamic>;
-  final companions = data['companions'] as List<dynamic>;
-  return companions.cast<Map<String, dynamic>>();
-});
 
 /// 내가 보는 프로필 화면
 class MyProfileScreen extends ConsumerWidget {
@@ -51,14 +40,10 @@ class MyProfileScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.menu, color: AppColorStyles.black),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const MenuScreen(),
-                ),
-              );
-            },
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const MenuScreen()),
+            ),
           ),
         ],
       ),
@@ -73,7 +58,6 @@ class MyProfileScreen extends ConsumerWidget {
             child: Column(
               children: [
                 const SizedBox(height: 16),
-                // 프로필 카드 (프로필 이미지 + 닉네임 + 이메일 + 수정버튼 + 자기소개)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: ProfileCardWithEditWidget(
@@ -83,87 +67,134 @@ class MyProfileScreen extends ConsumerWidget {
                     description: user.comment,
                     showDescriptionPlaceholder: true,
                     onEdit: canEdit
-                        ? () async {
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ProfileEditScreen(
-                                  profileImageUrl: user.profileImageUrl,
-                                  initialNickname: user.displayNickname,
-                                  initialComment: user.comment,
-                                ),
-                              ),
-                            );
-                            // 프로필 수정 후 돌아오면 메뉴 상태 새로고침
-                            ref.read(menuNotifierProvider.notifier).refresh();
-                          }
+                        ? () => _onEditProfile(context, ref, user)
                         : null,
                   ),
                 ),
-              const SizedBox(height: 16),
-              // 동행온도
-              ProfileSectionCard(
-                child: CompanionTemperatureWidget(
-                  temperature: user.displayTemperature,
+                const SizedBox(height: 16),
+                ProfileSectionCard(
+                  child: CompanionTemperatureWidget(
+                    temperature: user.displayTemperature,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              // MY TEAM | 내 직관기록
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: ProfileStatsWidget(
-                  favoriteTeam: user.favoriteTeam,
-                  gameCount: user.gameCount ?? 0,
+                const SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: ProfileStatsWidget(
+                    favoriteTeam: user.favoriteTeam,
+                    gameCount: user.gameCount ?? 0,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              // 동행기록
-              ProfileSectionCard(
-                child: Consumer(
-                  builder: (context, ref, child) {
-                    final companionsAsync = ref.watch(myParticipatedCompanionsProvider);
-
-                    return companionsAsync.when(
-                      loading: () => CompanionHistoryWidget(
-                        totalCount: user.companionCount ?? 0,
-                        items: const [],
-                        onTap: null,
-                      ),
-                      error: (error, stack) => CompanionHistoryWidget(
-                        totalCount: user.companionCount ?? 0,
-                        items: const [],
-                        onTap: null,
-                        showError: true,
-                      ),
-                      data: (companions) => CompanionHistoryWidget(
-                        totalCount: user.companionCount ?? 0,
-                        items: companions.map((companion) {
-                          final id = companion['companionId'] as int;
-                          final title = companion['title'] as String? ?? '제목 없음';
-
-                          return CompanionHistoryItem(
-                            title: title,
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => CompanionDetailScreen(companionId: id),
-                                ),
-                              );
-                            },
-                          );
-                        }).toList(),
-                        onTap: null,
-                      ),
-                    );
-                  },
+                const SizedBox(height: 16),
+                CompanionHistorySection(
+                  totalCount: user.companionCount ?? 0,
+                  onTap: (id, isClosed) =>
+                      _onCompanionTap(context, ref, id, isClosed),
                 ),
-              ),
-              const SizedBox(height: 100),
+                const SizedBox(height: 100),
               ],
             ),
           );
         },
+      ),
+    );
+  }
+
+  Future<void> _onEditProfile(
+      BuildContext context, WidgetRef ref, dynamic user) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProfileEditScreen(
+          profileImageUrl: user.profileImageUrl,
+          initialNickname: user.displayNickname,
+          initialComment: user.comment,
+        ),
+      ),
+    );
+    if (context.mounted) {
+      ref.read(menuNotifierProvider.notifier).refresh();
+    }
+  }
+
+  Future<void> _onCompanionTap(
+    BuildContext context,
+    WidgetRef ref,
+    int id,
+    bool isClosed,
+  ) async {
+    if (!isClosed) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => CompanionDetailScreen(companionId: id)),
+      );
+      return;
+    }
+
+    final hasReviewed = await ref.read(hasCompanionReviewProvider(id).future);
+    if (!context.mounted) return;
+
+    if (hasReviewed) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => CompanionDetailScreen(companionId: id)),
+      );
+    } else {
+      _showEvaluationDialog(context, id);
+    }
+  }
+
+  void _showEvaluationDialog(BuildContext context, int companionId) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: AppColorStyles.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          '동행 종료',
+          style: PretendardTextStyle.bold(
+            fontSize: 18,
+            color: AppColorStyles.black,
+          ),
+        ),
+        content: Text(
+          '동행이 종료되었습니다.\n동행평가를 진행하시겠습니까?',
+          style: PretendardTextStyle.medium(
+            fontSize: 15,
+            color: AppColorStyles.black,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(
+              '아니오',
+              style: PretendardTextStyle.medium(
+                fontSize: 14,
+                color: AppColorStyles.gray2,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      CompanionEvaluationScreen(companionId: companionId),
+                ),
+              );
+            },
+            child: Text(
+              '네',
+              style: PretendardTextStyle.medium(
+                fontSize: 14,
+                color: AppColorStyles.primary100,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
