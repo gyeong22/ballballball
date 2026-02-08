@@ -25,6 +25,12 @@ final myParticipatedCompanionsProvider = FutureProvider.autoDispose<List<Map<Str
   );
   final data = response.data['data'] as Map<String, dynamic>;
   final companions = data['companions'] as List<dynamic>;
+
+  // 첫 번째 동행의 전체 필드 확인
+  if (companions.isNotEmpty) {
+    debugPrint('📋 [동행 목록] 첫 번째 동행 전체 데이터: ${companions.first}');
+  }
+
   return companions.cast<Map<String, dynamic>>();
 });
 
