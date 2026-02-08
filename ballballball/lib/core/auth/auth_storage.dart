@@ -13,6 +13,7 @@ class AuthTokens {
 class AuthStorage {
   static const _accessTokenKey = 'auth_access_token';
   static const _refreshTokenKey = 'auth_refresh_token';
+  static const _signupCompletedKey = 'auth_signup_completed';
 
   final FlutterSecureStorage _storage;
 
@@ -44,8 +45,19 @@ class AuthStorage {
     }
   }
 
+  Future<bool?> readSignupCompleted() async {
+    final value = await _storage.read(key: _signupCompletedKey);
+    if (value == null) return null;
+    return value == 'true';
+  }
+
+  Future<void> saveSignupCompleted(bool value) async {
+    await _storage.write(key: _signupCompletedKey, value: value.toString());
+  }
+
   Future<void> clearTokens() async {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
+    await _storage.delete(key: _signupCompletedKey);
   }
 }

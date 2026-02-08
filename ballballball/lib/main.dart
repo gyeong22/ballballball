@@ -262,7 +262,11 @@ class _AppState extends ConsumerState<App> {
           body: Center(child: CircularProgressIndicator()),
         ),
         error: (_, _) => const LoginScreen(),
-        data: (auth) => auth.isLoggedIn ? const MyApp() : const LoginScreen(),
+        data: (auth) {
+          if (!auth.isLoggedIn) return const LoginScreen();
+          if (auth.signupCompleted == false) return const LoginScreen();
+          return const MyApp();
+        },
       ),
     );
   }
