@@ -8,6 +8,7 @@ import 'core/services/fcm_service.dart';
 import 'firebase_options.dart';
 
 import 'core/auth/auth_provider.dart';
+import 'core/auth/auth_state.dart';
 import 'features/auth/presentation/login/login_screen.dart';
 import 'features/community/presentation/community_list/community_list_screen.dart';
 import 'features/companion/presentation/companion_list/companion_list_screen.dart';
@@ -76,9 +77,12 @@ class _AppState extends ConsumerState<App> {
       _handleNotificationTap(message);
     });
 
-    // ✅ 토큰 갱신 대응
+    // ✅ 토큰 갱신 대응 (로그인 상태일 때만 등록)
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
-      await ref.read(fcmServiceProvider).registerFcmToken(newToken);
+      final isLoggedIn = ref.read(authNotifierProvider).valueOrNull?.isLoggedIn ?? false;
+      if (isLoggedIn) {
+        await ref.read(fcmServiceProvider).registerFcmToken(newToken);
+      }
     });
 
     // ✅ 앱이 종료 상태에서 알림 탭으로 열린 경우 처리
@@ -232,7 +236,15 @@ class _AppState extends ConsumerState<App> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authNotifierProvider);
-    final bool isLoggedIn = _isLoggedInFromAuthState(authState);
+
+    // 로그아웃 감지 → 스택을 첫 화면(home=LoginScreen)으로 초기화
+    ref.listen<AsyncValue<AuthState>>(authNotifierProvider, (prev, next) {
+      final wasLoggedIn = prev?.valueOrNull?.isLoggedIn ?? false;
+      final isNowLoggedIn = next.valueOrNull?.isLoggedIn ?? false;
+      if (wasLoggedIn && !isNowLoggedIn) {
+        _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+      }
+    });
 
     return MaterialApp(
       navigatorKey: _navigatorKey,
@@ -245,22 +257,14 @@ class _AppState extends ConsumerState<App> {
       routes: {
         '/indoor-ar': (_) => const IndoorArScreen(),
       },
-      home: isLoggedIn ? const MyApp() : const LoginScreen(),
+      home: authState.when(
+        loading: () => const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        ),
+        error: (_, _) => const LoginScreen(),
+        data: (auth) => auth.isLoggedIn ? const MyApp() : const LoginScreen(),
+      ),
     );
-  }
-
-  bool _isLoggedInFromAuthState(dynamic authState) {
-    try {
-      final v = authState.isLoggedIn;
-      if (v is bool) return v;
-    } catch (_) {}
-
-    try {
-      final token = authState.accessToken;
-      return token != null && token.toString().isNotEmpty;
-    } catch (_) {}
-
-    return false;
   }
 }
 
