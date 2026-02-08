@@ -5,13 +5,13 @@ import 'member_select_state.dart';
 
 part 'member_select_provider.g.dart';
 
-/// 인원선택 Notifier (companionId를 파라미터로 받아 해당 동행의 참가자를 가져옴)
+/// 인원선택 Notifier (companionId와 roomId를 파라미터로 받아 해당 채팅방의 참가자를 가져옴)
 @riverpod
 class MemberSelectNotifier extends _$MemberSelectNotifier {
   @override
-  MemberSelectState build(int companionId) {
+  MemberSelectState build(int companionId, int roomId) {
     // 채팅방 provider에서 참가자 목록 가져오기
-    final chatRoomState = ref.watch(chatRoomNotifierProvider(companionId));
+    final chatRoomState = ref.watch(chatRoomNotifierProvider(roomId));
 
     final members = chatRoomState.maybeWhen(
       loaded: (room, messages, isSending) {

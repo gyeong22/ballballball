@@ -12,15 +12,17 @@ import 'member_select_provider.dart';
 
 class MemberSelectScreen extends ConsumerWidget {
   final int companionId;
+  final int roomId;
 
   const MemberSelectScreen({
     super.key,
     required this.companionId,
+    required this.roomId,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(memberSelectNotifierProvider(companionId));
+    final state = ref.watch(memberSelectNotifierProvider(companionId, roomId));
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
@@ -100,8 +102,9 @@ class MemberSelectScreen extends ConsumerWidget {
                           nickname: member.nickname,
                           profileImageUrl: member.profileImageUrl,
                           onTap: () => ref
-                              .read(memberSelectNotifierProvider(companionId).notifier)
+                              .read(memberSelectNotifierProvider(companionId, roomId).notifier)
                               .toggleMember(member.userId),
+
                           trailing: isSelected
                               ? const Icon(
                                   Icons.check,
@@ -129,6 +132,7 @@ class MemberSelectScreen extends ConsumerWidget {
                             builder: (_) => AmountInputScreen(
                               members: state.members,
                               companionId: companionId,
+                              roomId: roomId,
                             ),
                           ),
                         );

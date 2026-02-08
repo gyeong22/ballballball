@@ -12,11 +12,13 @@ import '../../dutchpay_list/dutchpay_list_screen.dart';
 class DutchpaySuccessScreen extends ConsumerWidget {
   final int dutchpayId;
   final int companionId;
+  final int roomId;
 
   const DutchpaySuccessScreen({
     super.key,
     required this.dutchpayId,
     required this.companionId,
+    required this.roomId,
   });
 
   @override
@@ -99,7 +101,10 @@ class DutchpaySuccessScreen extends ConsumerWidget {
                             );
                         Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
-                            builder: (_) => DutchpayListScreen(companionId: companionId),
+                            builder: (_) => DutchpayListScreen(
+                              companionId: companionId,
+                              roomId: roomId,
+                            ),
                           ),
                           (route) => route.isFirst,
                         );
