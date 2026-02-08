@@ -4,7 +4,7 @@ import '../../../../../core/providers/dio_provider.dart';
 import 'companion_detail_data_source.dart';
 // import 'companion_detail_data_source_impl.dart';
 import 'companion_detail_data_source_impl.dart';
-import 'mock_companion_detail_data_source.dart';
+
 
 part 'companion_detail_data_source_provider.g.dart';
 
