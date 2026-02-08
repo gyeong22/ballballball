@@ -29,7 +29,6 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
   final ImagePicker _imagePicker = ImagePicker();
   final Map<int, TextEditingController> _blockControllers = {};
   final Map<int, FocusNode> _blockFocusNodes = {};
-  int _activeBlockIndex = 0;
 
   @override
   void initState() {
@@ -76,7 +75,6 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
       _blockFocusNodes[index] = FocusNode();
       _blockFocusNodes[index]!.addListener(() {
         if (_blockFocusNodes[index]!.hasFocus) {
-          _activeBlockIndex = index;
           ref
               .read(communityCreateNotifierProvider.notifier)
               .setActiveBlock(index);
@@ -135,36 +133,7 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
   }
 
   void _insertImage(String imagePath) {
-    final controller = _blockControllers[_activeBlockIndex];
-    int cursorPos = -1;
-    final focusIndex = _activeBlockIndex;
-
-    if (controller != null && controller.selection.isValid) {
-      cursorPos = controller.selection.baseOffset;
-      if (cursorPos < 0) {
-        cursorPos = controller.text.length;
-      }
-    }
-
-    ref.read(communityCreateNotifierProvider.notifier).insertImageAfterBlock(
-          _activeBlockIndex,
-          imagePath,
-          cursorPosition: cursorPos,
-        );
-
-    final blocksLength =
-        ref.read(communityCreateNotifierProvider).blocks.length;
-    final targetIndex = focusIndex.clamp(0, blocksLength - 1);
-
-    _blockControllers.clear();
-    _blockFocusNodes.clear();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        final focusNode = _getFocusNode(targetIndex);
-        focusNode.requestFocus();
-      }
-    });
+    ref.read(communityCreateNotifierProvider.notifier).appendImage(imagePath);
   }
 
   void _handleRemovePhoto(int index) {
@@ -212,7 +181,7 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
         onRemovePhoto: _handleRemovePhoto,
         getController: _getController,
         getFocusNode: _getFocusNode,
-        onBlockTapped: (index) => _activeBlockIndex = index,
+        onBlockTapped: (_) {},
       ),
     );
   }
