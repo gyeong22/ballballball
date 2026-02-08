@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
+import '../../../companion/data/companion_detail/repository/companion_detail_repository_provider.dart';
+import '../../../companion/presentation/create/screen/companion_create_screen.dart';
 import '../../../dutchpay/presentation/dutchpay_list/dutchpay_list_screen.dart';
 import '../../../menu/presentation/profile/user_profile_screen.dart';
 import '../../domain/entity/chat_room_entity.dart';
@@ -108,7 +110,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
                     icon: Icons.edit_outlined,
                     title: '동행 글 수정',
                     subtitle: '동행 정보를 수정합니다',
-                    onTap: () => _handleEditCompanion(context),
+                    onTap: () => _handleEditCompanion(context, ref, room.companionId),
                   ),
                   const Divider(height: 1),
                   _buildMenuItem(
@@ -383,14 +385,32 @@ class CompanionSettingsScreen extends ConsumerWidget {
   }
 
   /// 동행 글 수정
-  void _handleEditCompanion(BuildContext context) {
-    // TODO: 동행 수정 화면으로 이동
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('동행 글 수정 기능은 준비 중입니다'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+  Future<void> _handleEditCompanion(
+    BuildContext context,
+    WidgetRef ref,
+    int companionId,
+  ) async {
+    try {
+      final repository = ref.read(companionDetailRepositoryProvider);
+      final detail = await repository.getCompanionDetail(companionId);
+
+      if (context.mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => CompanionCreateScreen(editData: detail),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('동행 정보를 불러오지 못했습니다'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
   }
 
   /// 더치페이
