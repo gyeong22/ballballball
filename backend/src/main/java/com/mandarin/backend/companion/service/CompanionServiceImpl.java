@@ -295,9 +295,13 @@ public class CompanionServiceImpl implements CompanionService {
         for (ParticipantInfoResponse participant : getParticipants(companionId)) {
             if (participant.getUserId().equals(hostUserId)) continue;
 
-            notificationProducer.send(new NotificationEvent(
-                    participant.getUserId(), hostUserId, NotificationType.COMPANION_ENDED, companionId, "동행이 종료되었습니다."
-            ));
+            try {
+                notificationProducer.send(new NotificationEvent(
+                        participant.getUserId(), hostUserId, NotificationType.COMPANION_ENDED, companionId, "동행이 종료되었습니다."
+                ));
+            } catch (Exception e) {
+                log.error("동행 종료 알림 전송 실패: companionId={}, userId={}", companionId, participant.getUserId(), e);
+            }
         }
 
     }
