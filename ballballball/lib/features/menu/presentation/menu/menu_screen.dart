@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
+import '../../../auth/presentation/login/login_screen.dart';
 import 'menu_provider.dart';
 import 'widgets/menu_item_tile.dart';
 
@@ -112,6 +113,12 @@ class MenuScreen extends ConsumerWidget {
                     child: InkWell(
                       onTap: () async {
                         await ref.read(authNotifierProvider.notifier).logout();
+                        if (context.mounted) {
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(builder: (_) => const LoginScreen()),
+                            (route) => false,
+                          );
+                        }
                       },
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
