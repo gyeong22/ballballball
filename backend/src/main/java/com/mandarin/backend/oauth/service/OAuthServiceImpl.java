@@ -22,6 +22,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.Optional;
 
 @Service
 @Slf4j
@@ -87,9 +88,17 @@ public class OAuthServiceImpl implements OAuthService{
         String providerUserId = profile.getResponse().getId();
 
         // 3) 기존/신규 분기: (provider, providerUserId)로 social_login 조회
-        SocialLogin socialLogin = socialLoginRepository
-                .findByProviderAndProviderUserId(PROVIDER_NAVER, providerUserId)
-                .orElseGet(() -> signUpNewUserAndSocialLogin(profile));
+        SocialLogin socialLogin;
+        boolean isNewUser;
+        Optional<SocialLogin> existingLogin = socialLoginRepository
+                .findByProviderAndProviderUserId(PROVIDER_NAVER, providerUserId);
+        if (existingLogin.isPresent()) {
+            socialLogin = existingLogin.get();
+            isNewUser = false;
+        } else {
+            socialLogin = signUpNewUserAndSocialLogin(profile);
+            isNewUser = true;
+        }
 
         User user = socialLogin.getUser();
 
@@ -104,7 +113,8 @@ public class OAuthServiceImpl implements OAuthService{
         Duration ttl = Duration.ofMinutes(refreshExpMin);
         refreshTokenRedisRepository.save(user.getUserId(), refreshToken, ttl);
 
-        return new TokenResponse(accessToken, refreshToken, user.getUserId(), user.getRole().name());
+        boolean signupCompleted = Boolean.TRUE.equals(user.getSignupCompleted());
+        return new TokenResponse(accessToken, refreshToken, user.getUserId(), user.getRole().name(), isNewUser, signupCompleted);
     }
 
     @Override
