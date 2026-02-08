@@ -53,7 +53,7 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
         backgroundColor: Colors.white,
         forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
-        centerTitle: true,
+        centerTitle: Navigator.canPop(context),
         leading: Navigator.canPop(context)
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_ios_new, size: 20),
