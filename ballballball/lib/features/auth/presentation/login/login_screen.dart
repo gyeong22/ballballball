@@ -108,7 +108,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       debugPrint('[$provider] → profile setup (isNewUser=$isNewUser)');
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) => ProfileSetupScreen(isNewUser: isNewUser ?? false),
+          builder: (_) => ProfileSetupScreen(isNewUser: isNewUser ?? true),
         ),
       );
     }
