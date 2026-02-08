@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/providers/dio_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
@@ -30,6 +31,42 @@ final myParticipatedCompanionsProvider = FutureProvider.autoDispose<List<Map<Str
 /// 내가 보는 프로필 화면
 class MyProfileScreen extends ConsumerWidget {
   const MyProfileScreen({super.key});
+
+  /// 평가 여부 확인 후 다이얼로그 표시
+  Future<void> _checkAndShowEvaluationDialog(BuildContext context, WidgetRef ref, int companionId) async {
+    try {
+      final dio = ref.read(dioProvider);
+      final authNotifier = ref.read(authNotifierProvider.notifier);
+      final currentUserId = authNotifier.currentUserId;
+
+      // 해당 동행의 리뷰 목록 조회
+      final response = await dio.get('/api/v1/companions/$companionId/reviews');
+      final reviews = response.data['data']['reviews'] as List<dynamic>;
+
+      // 현재 사용자가 작성한 리뷰가 있는지 확인
+      final hasReviewed = reviews.any((review) => review['reviewerId'] == currentUserId);
+
+      if (!context.mounted) return;
+
+      if (hasReviewed) {
+        // 이미 평가 완료 → 바로 상세 화면으로
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => CompanionDetailScreen(companionId: companionId),
+          ),
+        );
+      } else {
+        // 아직 평가 안 함 → 평가 다이얼로그 표시
+        _showEvaluationDialog(context, companionId);
+      }
+    } catch (e) {
+      // API 호출 실패 시 다이얼로그 표시 (안전하게)
+      if (context.mounted) {
+        _showEvaluationDialog(context, companionId);
+      }
+    }
+  }
 
   void _showEvaluationDialog(BuildContext context, int companionId) {
     showDialog(
@@ -200,9 +237,9 @@ class MyProfileScreen extends ConsumerWidget {
                           return CompanionHistoryItem(
                             title: title,
                             onTap: () {
-                              // CLOSE 상태면 평가 다이얼로그 (주의: CLOSED가 아니라 CLOSE)
+                              // CLOSE 상태면 평가 여부 확인 후 처리
                               if (status.toUpperCase() == 'CLOSE') {
-                                _showEvaluationDialog(context, id);
+                                _checkAndShowEvaluationDialog(context, ref, id);
                               } else {
                                 Navigator.push(
                                   context,
