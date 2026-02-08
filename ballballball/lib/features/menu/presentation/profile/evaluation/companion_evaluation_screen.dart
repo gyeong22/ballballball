@@ -7,6 +7,7 @@ import '../../../../../shared/widgets/app_bar/custom_app_bar.dart';
 import '../../../../dutchpay/widgets/dutchpay_back_button.dart';
 import '../../../../dutchpay/widgets/dutchpay_bottom_button.dart';
 import '../../../../dutchpay/widgets/dutchpay_member_tile.dart';
+import '../../menu/menu_provider.dart';
 import 'companion_evaluation_provider.dart';
 import 'star_rating_dialog.dart';
 
@@ -185,6 +186,7 @@ class CompanionEvaluationScreen extends ConsumerWidget {
         context: context,
         barrierDismissible: false,
         builder: (_) => AlertDialog(
+          backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           content: Text(
             '동행평가가 완료되었습니다.',
@@ -195,15 +197,13 @@ class CompanionEvaluationScreen extends ConsumerWidget {
             ),
           ),
           actions: [
-            Center(
-              child: TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(
-                  '확인',
-                  style: PretendardTextStyle.medium(
-                    fontSize: 14,
-                    color: AppColorStyles.primary100,
-                  ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(
+                '확인',
+                style: PretendardTextStyle.medium(
+                  fontSize: 14,
+                  color: AppColorStyles.primary100,
                 ),
               ),
             ),
@@ -211,6 +211,7 @@ class CompanionEvaluationScreen extends ConsumerWidget {
         ),
       );
       if (context.mounted) {
+        ref.read(menuNotifierProvider.notifier).refresh();
         Navigator.of(context).pop();
       }
     } else {

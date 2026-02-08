@@ -102,8 +102,13 @@ class _StarRatingDialogState extends State<StarRatingDialog> {
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColorStyles.gray2,
-                      side: const BorderSide(color: AppColorStyles.gray3),
+                      backgroundColor: Colors.transparent,
+                      foregroundColor: AppColorStyles.primary100,
+                      elevation: 0,
+                      side: const BorderSide(
+                        color: AppColorStyles.primary100,
+                        width: 1.5,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -113,7 +118,7 @@ class _StarRatingDialogState extends State<StarRatingDialog> {
                       '취소',
                       style: PretendardTextStyle.medium(
                         fontSize: 15,
-                        color: AppColorStyles.gray2,
+                        color: AppColorStyles.primary100,
                       ),
                     ),
                   ),

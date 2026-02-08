@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../../core/auth/auth_provider.dart';
@@ -24,8 +23,6 @@ class CompanionEvaluationNotifier extends _$CompanionEvaluationNotifier {
       final authNotifier = ref.read(authNotifierProvider.notifier);
       final currentUserId = authNotifier.currentUserId;
 
-      debugPrint('🔍 [평가] companionId: $companionId로 멤버 조회 시작');
-
       // 1. companionId로 채팅방 조회 (roomId 획득)
       final chatRoomResponse = await dio.post(
         '/api/v1/chat/rooms/companion',
@@ -43,16 +40,12 @@ class CompanionEvaluationNotifier extends _$CompanionEvaluationNotifier {
         throw Exception('roomId를 찾을 수 없습니다');
       }
 
-      debugPrint('✅ [평가] 채팅방 roomId: $roomId');
-
       // 2. roomId로 멤버 목록 조회
       final membersResponse = await dio.get('/api/v1/chat/rooms/$roomId/members');
       final membersData = membersResponse.data['data'] as Map<String, dynamic>;
       final memberDtos = (membersData['items'] as List<dynamic>)
           .map((json) => ChatRoomMemberItemDto.fromJson(json as Map<String, dynamic>))
           .toList();
-
-      debugPrint('🔍 [평가] 전체 멤버 수: ${memberDtos.length}, 현재 userId: $currentUserId');
 
       // 3. 현재 사용자 제외하고 EvaluationMember로 변환
       final members = memberDtos
@@ -64,15 +57,8 @@ class CompanionEvaluationNotifier extends _$CompanionEvaluationNotifier {
               ))
           .toList();
 
-      debugPrint('✅ [평가] 평가 대상 멤버 수: ${members.length}');
-      for (final member in members) {
-        debugPrint('  - ${member.nickname} (userId: ${member.userId})');
-      }
-
       state = state.copyWith(allMembers: members);
-    } catch (e, stackTrace) {
-      debugPrint('❌ [평가] 멤버 로드 실패: $e');
-      debugPrint('Stack trace: $stackTrace');
+    } catch (e) {
       // 멤버 로드 실패 시 빈 목록
       state = state.copyWith(allMembers: []);
     }
