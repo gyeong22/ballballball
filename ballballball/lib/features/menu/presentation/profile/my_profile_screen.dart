@@ -6,6 +6,7 @@ import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../companion/presentation/detail/screen/companion_detail_screen.dart';
 import '../menu/menu_provider.dart';
+import 'evaluation/companion_evaluation_screen.dart';
 import '../menu/menu_screen.dart';
 import 'widgets/companion_history_widget.dart';
 import 'widgets/companion_temperature_widget.dart';
@@ -29,6 +30,59 @@ final myParticipatedCompanionsProvider = FutureProvider.autoDispose<List<Map<Str
 /// 내가 보는 프로필 화면
 class MyProfileScreen extends ConsumerWidget {
   const MyProfileScreen({super.key});
+
+  void _showEvaluationDialog(BuildContext context, int companionId) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          '동행 종료',
+          style: PretendardTextStyle.bold(
+            fontSize: 18,
+            color: AppColorStyles.black,
+          ),
+        ),
+        content: Text(
+          '동행이 종료되었습니다.\n평가를 진행하시겠습니까?',
+          style: PretendardTextStyle.medium(
+            fontSize: 15,
+            color: AppColorStyles.black,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(
+              '아니오',
+              style: PretendardTextStyle.medium(
+                fontSize: 14,
+                color: AppColorStyles.gray2,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CompanionEvaluationScreen(companionId: companionId),
+                ),
+              );
+            },
+            child: Text(
+              '네',
+              style: PretendardTextStyle.medium(
+                fontSize: 14,
+                color: AppColorStyles.primary100,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -140,16 +194,21 @@ class MyProfileScreen extends ConsumerWidget {
                         items: companions.map((companion) {
                           final id = companion['companionId'] as int;
                           final title = companion['title'] as String? ?? '제목 없음';
+                          final status = companion['status'] as String? ?? '';
 
                           return CompanionHistoryItem(
                             title: title,
                             onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => CompanionDetailScreen(companionId: id),
-                                ),
-                              );
+                              if (status == 'CLOSED') {
+                                _showEvaluationDialog(context, id);
+                              } else {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => CompanionDetailScreen(companionId: id),
+                                  ),
+                                );
+                              }
                             },
                           );
                         }).toList(),
