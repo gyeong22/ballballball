@@ -68,4 +68,20 @@ class MockLoginDataSource implements LoginDataSource {
       ),
     );
   }
+
+  @override
+  Future<ApiResponseDto<LoginDto>> testLogin({required String key}) async {
+    return ApiResponseDto(
+      success: true,
+      code: 'SUCCESS',
+      message: '테스트 로그인 완료',
+      data: const LoginDto(
+        accessToken: 'mock_test_access',
+        refreshToken: 'mock_test_refresh',
+        provider: 'test',
+        isNewUser: false,
+        signupCompleted: true,
+      ),
+    );
+  }
 }

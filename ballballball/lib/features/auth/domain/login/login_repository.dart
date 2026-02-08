@@ -11,4 +11,5 @@ abstract interface class LoginRepository {
     required String code,
     required String state,
   });
+  Future<LoginEntity> testLogin({required String key});
 }

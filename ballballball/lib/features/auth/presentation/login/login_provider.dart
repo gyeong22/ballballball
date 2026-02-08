@@ -14,6 +14,7 @@ import '../../domain/login/usecases/fetch_kakao_url_usecase.dart';
 import '../../domain/login/usecases/fetch_naver_url_usecase.dart';
 import '../../domain/login/usecases/login_with_kakao_usecase.dart';
 import '../../domain/login/usecases/login_with_naver_usecase.dart';
+import '../../domain/login/usecases/test_login_usecase.dart';
 import 'login_state.dart';
 
 part 'login_provider.g.dart';
@@ -49,6 +50,11 @@ FetchKakaoUrlUseCase fetchKakaoUrlUseCase(FetchKakaoUrlUseCaseRef ref) {
 @riverpod
 LoginWithKakaoUseCase loginWithKakaoUseCase(LoginWithKakaoUseCaseRef ref) {
   return LoginWithKakaoUseCase(ref.watch(loginRepositoryProvider));
+}
+
+@riverpod
+TestLoginUseCase testLoginUseCase(TestLoginUseCaseRef ref) {
+  return TestLoginUseCase(ref.watch(loginRepositoryProvider));
 }
 
 // Notifier Provider
@@ -102,6 +108,13 @@ class LoginNotifier extends _$LoginNotifier {
   }) async {
     return _processLogin(
       () => ref.read(loginWithKakaoUseCaseProvider)(code: code, state: state),
+    );
+  }
+
+  // 테스트 로그인 처리
+  Future<LoginEntity?> testLogin({required String key}) async {
+    return _processLogin(
+      () => ref.read(testLoginUseCaseProvider)(key: key),
     );
   }
 

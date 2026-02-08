@@ -144,7 +144,7 @@ final profileSetupLevelsProvider =
 typedef ProfileSetupLevelsRef
     = AutoDisposeFutureProviderRef<List<BaseballLevelEntity>>;
 String _$profileSetupNotifierHash() =>
-    r'541a60bc2033cb24126c4b76f4f60f429e45339c';
+    r'270faca98ed4a7d74c66a20da2d43285240e8cd6';
 
 /// See also [ProfileSetupNotifier].
 @ProviderFor(ProfileSetupNotifier)
