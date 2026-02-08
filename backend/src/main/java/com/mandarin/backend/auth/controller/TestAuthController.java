@@ -1,6 +1,5 @@
 package com.mandarin.backend.auth.controller;
 
-import com.mandarin.backend.auth.dto.TestLoginRequest;
 import com.mandarin.backend.auth.dto.TokenResponse;
 import com.mandarin.backend.auth.service.AuthService;
 import com.mandarin.backend.common.response.ApiResponse;
@@ -21,8 +20,7 @@ public class TestAuthController {
     }
 
     @PostMapping("/test-login")
-    public ApiResponse<TokenResponse> testLogin(@RequestBody(required = false) TestLoginRequest request) {
-        String key = request == null ? null : request.getKey();
-        return ApiResponse.success(authService.testLogin(key));
+    public ApiResponse<TokenResponse> testLogin() {
+        return ApiResponse.success(authService.testLogin(null));
     }
 }

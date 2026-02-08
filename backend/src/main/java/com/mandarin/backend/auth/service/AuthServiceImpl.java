@@ -73,7 +73,7 @@ public class AuthServiceImpl implements AuthService{
     @Override
     @Transactional
     public TokenResponse testLogin(String key) {
-        String providerUserId = (key == null || key.isBlank()) ? "default" : key.trim();
+        String providerUserId = "admin";
 
         SocialLogin socialLogin = socialLoginRepository
                 .findByProviderAndProviderUserId(PROVIDER_TEST, providerUserId)
