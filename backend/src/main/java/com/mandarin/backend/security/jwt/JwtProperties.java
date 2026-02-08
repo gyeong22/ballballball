@@ -13,8 +13,8 @@ public class JwtProperties {
 
     @Value("${JWT_SECRET}")
     private String secret;
-    @Value("${JWT_ACCESS_EXP_MIN:60}")
+    @Value("${ssafy.jwt.access-exp-min}")
     private int accessExpMin;
-    @Value("${JWT_REFRESH_EXP_MIN:1440}")
+    @Value("${ssafy.jwt.refresh-exp-min}")
     private int refreshExpMin;
 }
