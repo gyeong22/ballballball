@@ -91,7 +91,9 @@ class CompanionRepositoryImpl implements CompanionRepository {
         'title': companion.title,
         'content': companion.content,
         'maxParticipants': companion.maxParticipants,
-        'tagNames': companion.tagNames,
+        'tags': companion.tagNames
+            .map((name) => {'tagName': name})
+            .toList(),
       };
 
       await _dataSource.updateCompanion(id, data);

@@ -102,7 +102,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
                     icon: Icons.person_add_outlined,
                     title: '가입 요청 목록',
                     subtitle: '새로운 가입 요청을 확인하세요',
-                    onTap: () => _navigateToJoinRequests(context),
+                    onTap: () => _navigateToJoinRequests(context, room.companionId),
                   ),
                   const Divider(height: 1),
                   _buildMenuItem(
@@ -373,11 +373,11 @@ class CompanionSettingsScreen extends ConsumerWidget {
   }
 
   /// 가입 요청 목록으로 이동
-  void _navigateToJoinRequests(BuildContext context) {
+  void _navigateToJoinRequests(BuildContext context, int companionId) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => JoinRequestsScreen(
-          companionId: roomId,
+          companionId: companionId,
           companionTitle: companionTitle,
         ),
       ),
