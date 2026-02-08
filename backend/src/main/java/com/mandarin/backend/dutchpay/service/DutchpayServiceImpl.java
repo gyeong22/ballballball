@@ -1,6 +1,8 @@
 package com.mandarin.backend.dutchpay.service;
 
 import com.mandarin.backend.chat.entity.ChatMessage;
+import com.mandarin.backend.chat.entity.ChatRoom;
+import com.mandarin.backend.chat.repository.ChatRoomRepository;
 import com.mandarin.backend.chat.service.ChatMessageService;
 import com.mandarin.backend.dutchpay.client.TossPaymentsClient;
 import com.mandarin.backend.dutchpay.dto.request.DutchpayCancelRequest;
@@ -39,6 +41,7 @@ public class DutchpayServiceImpl implements DutchpayService {
     private final CompanionParticipantRepository companionParticipantRepository;
 
     private final ChatMessageService chatMessageService;
+    private final ChatRoomRepository chatRoomRepository;
     private final NotificationProducer notificationProducer;
 
     public DutchpayServiceImpl(
@@ -47,6 +50,7 @@ public class DutchpayServiceImpl implements DutchpayService {
             TossPaymentsClient tossPaymentsClient,
             CompanionParticipantRepository companionParticipantRepository,
             ChatMessageService chatMessageService,
+            ChatRoomRepository chatRoomRepository,
             NotificationProducer notificationProducer) {
         this.dutchpayRepository = dutchpayRepository;
         this.paymentRepository = paymentRepository;
@@ -54,6 +58,7 @@ public class DutchpayServiceImpl implements DutchpayService {
         this.companionParticipantRepository = companionParticipantRepository;
 
         this.chatMessageService = chatMessageService;
+        this.chatRoomRepository = chatRoomRepository;
         this.notificationProducer = notificationProducer;
     }
     @Transactional
@@ -215,7 +220,10 @@ public class DutchpayServiceImpl implements DutchpayService {
         paymentRepository.saveAll(payments);
 
         // 알림 보내기 - 채팅 메시지 + 알림 목록에도 저장
-        chatMessageService.save(companionId, userId, "새로운 더치페이가 생성되었습니다. 지금 바로 확인하세요!");
+        Long roomId = chatRoomRepository.findByCompanionId(companionId)
+                .map(ChatRoom::getId)
+                .orElseThrow(() -> new IllegalStateException("동행 채팅방을 찾을 수 없습니다. companionId=" + companionId));
+        chatMessageService.save(roomId, userId, "새로운 더치페이가 생성되었습니다. 지금 바로 확인하세요!");
 
         for (DutchpayCreateRequest.PaymentTarget p : request.getPayments()) {
             if (p.getUserId().equals(userId)) continue; // 생성자 본인 제외
@@ -261,7 +269,10 @@ public class DutchpayServiceImpl implements DutchpayService {
                 ? request.getMessage().trim()
                 : "정산이 완료되지 않은 더치페이가 있습니다. 확인해보세요!";
 
-        ChatMessage chatMessage = chatMessageService.save(companionId, userId, content);
+        Long roomId = chatRoomRepository.findByCompanionId(companionId)
+                .map(ChatRoom::getId)
+                .orElseThrow(() -> new IllegalStateException("동행 채팅방을 찾을 수 없습니다. companionId=" + companionId));
+        ChatMessage chatMessage = chatMessageService.save(roomId, userId, content);
 
         // 미결제 참여자들에게 알림 발송
         List<DutchpayPayment> unpaidPayments = paymentRepository.findByDutchpayId(dutchpayId).stream()
