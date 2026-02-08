@@ -6,4 +6,6 @@ public interface AuthService {
     TokenResponse refresh(String refreshToken);
 
     void logout(Long userId);
+
+    TokenResponse testLogin(String key);
 }
