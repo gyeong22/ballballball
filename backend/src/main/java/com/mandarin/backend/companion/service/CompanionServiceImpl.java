@@ -234,6 +234,15 @@ public class CompanionServiceImpl implements CompanionService {
         //동행 참여 승인 REQUESTED -> APPROVED
         application.updateStatus(ApplicationStatus.APPROVED);
 
+        // 이미 참여한 유저인지 확인
+        participantRepository.findByCompanionIdAndParticipantId(
+                application.getCompanionId(), application.getApplicantId()
+        ).ifPresent(existing -> {
+            if (existing.getStatus() == ParticipantStatus.ACTIVE) {
+                throw new IllegalStateException("이미 참여중인 동행입니다.");
+            }
+        });
+
         // 동행 참여자 생성
         CompanionParticipant participant =
                 CompanionParticipant.create(application.getCompanionId(), application.getApplicantId(), "MEMBER");

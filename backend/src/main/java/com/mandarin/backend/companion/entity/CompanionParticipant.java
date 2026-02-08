@@ -8,7 +8,9 @@ import java.time.OffsetDateTime;
 
 
 @Entity
-@Table(name = "companion_participant")
+@Table(name = "companion_participant",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"companion_id", "user_id"})
+)
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
