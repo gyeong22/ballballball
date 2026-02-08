@@ -5,7 +5,6 @@ import 'companion_detail_data_source.dart';
 // import 'companion_detail_data_source_impl.dart';
 import 'companion_detail_data_source_impl.dart';
 
-
 part 'companion_detail_data_source_provider.g.dart';
 
 @Riverpod(keepAlive: true)

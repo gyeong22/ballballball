@@ -48,7 +48,8 @@ public class AuthServiceImpl implements AuthService{
                 user.getSignupCompleted(),
                 user.getCompanionSurveyCompleted()
         );
-        return new TokenResponse(newAccessToken, refreshToken, userId, role);
+        boolean signupCompleted = Boolean.TRUE.equals(user.getSignupCompleted());
+        return new TokenResponse(newAccessToken, refreshToken, userId, role, false, signupCompleted);
     }
 
     @Override

@@ -5,12 +5,14 @@ class AuthState {
   final String? refreshToken;
   final int? userId;
   final bool companionSurveyCompleted;
+  final bool? signupCompleted;
 
   const AuthState({
     this.accessToken,
     this.refreshToken,
     this.userId,
     this.companionSurveyCompleted = false,
+    this.signupCompleted,
   });
 
   bool get isLoggedIn => accessToken != null && accessToken!.isNotEmpty;
@@ -53,15 +55,27 @@ class AuthState {
     return data['companionSurveyCompleted'] == true;
   }
 
+  /// JWT 토큰에서 signupCompleted 추출
+  static bool? parseSignupCompleted(String? token) {
+    final data = parseTokenPayload(token);
+    if (data == null) return null;
+    final value = data['signupCompleted'];
+    if (value == null) return null;
+    return value == true;
+  }
+
   /// 토큰에서 정보를 추출한 새 AuthState 생성
-  AuthState withParsedUserId() {
+  /// [signupCompletedOverride]: JWT 클레임 대신 사용할 값 (스토리지 플래그 우선)
+  AuthState withParsedUserId({bool? signupCompletedOverride}) {
     final parsedUserId = parseUserIdFromToken(accessToken);
     final surveyCompleted = parseCompanionSurveyCompleted(accessToken);
+    final signupDone = signupCompletedOverride ?? parseSignupCompleted(accessToken);
     return AuthState(
       accessToken: accessToken,
       refreshToken: refreshToken,
       userId: parsedUserId,
       companionSurveyCompleted: surveyCompleted,
+      signupCompleted: signupDone,
     );
   }
 }

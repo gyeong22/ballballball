@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/providers/dio_provider.dart';
 import '../../data/profile_setup/data_source/profile_setup_data_source.dart';
@@ -164,6 +165,7 @@ class ProfileSetupNotifier extends _$ProfileSetupNotifier {
           baseballLevel: level.code,
         ),
       );
+      await ref.read(authNotifierProvider.notifier).markSignupCompleted();
       state = state.copyWith(isLoading: false);
       return true;
     } catch (_) {

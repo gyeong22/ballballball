@@ -172,7 +172,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                           successText: nicknameSuccess,
                         ),
                         Positioned(
-                          right: 0,
+                          right: 8,
                           top: 30,
                           child: ProfileSetupNicknameCheckButton(
                             label: '확인',

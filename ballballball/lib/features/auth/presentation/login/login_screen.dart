@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -6,14 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/auth/auth_provider.dart';
-import '../../../../core/providers/dio_provider.dart';
 import '../../../../core/services/fcm_service.dart';
 import '../../../../core/deeplink/deep_link_handler.dart';
 import '../../../../core/deeplink/deep_link_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../main.dart';
-import '../../../onboarding/presentation/screen/onboarding_intro_screen.dart';
 import '../profile_setup/profile_setup_screen.dart';
 import 'login_provider.dart';
 
@@ -31,6 +30,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void initState() {
     super.initState();
     _initDeepLink();
+    _checkIncompleteSignup();
+  }
+
+  /// 이미 로그인됐지만 프로필 미완성인 경우 ProfileSetupScreen으로 이동
+  void _checkIncompleteSignup() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final auth = ref.read(authNotifierProvider).valueOrNull;
+      if (auth != null && auth.isLoggedIn && auth.signupCompleted == false) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => const ProfileSetupScreen(isNewUser: false),
+          ),
+        );
+      }
+    });
   }
 
   Future<void> _initDeepLink() async {
@@ -57,105 +72,64 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     bool? isNewUser,
     String provider,
   ) async {
-    debugPrint('🔵 [$provider Callback] accessToken: $accessToken');
-    debugPrint('🔵 [$provider Callback] signupCompleted: $signupCompleted');
-    debugPrint('🔵 [$provider Callback] isNewUser: $isNewUser');
+    debugPrint('🔵 [$provider] signupCompleted=$signupCompleted, isNewUser=$isNewUser');
 
-    // 토큰 저장
-    await ref.read(authNotifierProvider.notifier).setTokens(
-          accessToken: accessToken,
-          refreshToken: refreshToken,
-        );
+    // 1. 토큰을 스토리지에만 저장
+    //    setTokens()는 Riverpod 상태도 바꿔 App 위젯이 즉시 MyApp으로 전환되는 문제가 있음
+    //    → 상태 변경 없이 스토리지만 먼저 저장하고, navigation 완료 후 상태 업데이트
+    await ref.read(authStorageProvider).saveTokens(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+    );
 
-    // FCM 알림 권한 요청 & 토큰 등록
+    // 2. FCM 알림 권한 요청 & 토큰 등록 (토큰이 스토리지에 있으므로 API 인증 가능)
     try {
       await FirebaseMessaging.instance.requestPermission();
       final fcmToken = await FirebaseMessaging.instance.getToken();
       if (fcmToken != null) {
         await ref.read(fcmServiceProvider).registerFcmToken(fcmToken);
       }
-    } catch (_) {
-      // FCM 토큰 등록 실패 시 무시
-    }
+    } catch (_) {}
 
     if (!mounted) return;
 
-    // 화면 전환
-    bool shouldGoHome = false;
-    bool needsProfileSetup = false;
+    // 3. signupCompleted 결정: 딥링크 파라미터 → JWT 파싱 fallback
+    final effectiveSignupCompleted = signupCompleted ?? _parseSignupCompleted(accessToken);
+    debugPrint('[$provider] effectiveSignupCompleted=$effectiveSignupCompleted');
 
-    try {
-      final dio = ref.read(dioProvider);
-      final response = await dio.get('/api/v1/users/me');
-      final body = response.data;
-      if (body is Map && body['data'] is Map) {
-        final data = body['data'] as Map;
-        final nickname = (data['nickname'] ?? '').toString().trim();
-        final favoriteTeam = (data['favoriteTeam'] ?? '').toString().trim();
-        if (nickname.isNotEmpty && favoriteTeam.isNotEmpty) {
-          shouldGoHome = true;
-        } else {
-          needsProfileSetup = true;
-        }
-      }
-    } catch (e) {
-      debugPrint('failed to fetch /users/me: $e');
-    }
-
-    if (!shouldGoHome && signupCompleted == true) {
-      shouldGoHome = true;
-    }
-
-    // 프로필 설정이 필요한 경우
-    if (needsProfileSetup && !shouldGoHome) {
-      debugPrint('[$provider] go profile setup (isNewUser: $isNewUser)');
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => ProfileSetupScreen(isNewUser: isNewUser ?? true),
-        ),
-      );
-      return;
-    }
-
-    // 신규 사용자인 경우 온보딩 인트로 화면으로 이동
-    if (isNewUser == true) {
-      debugPrint('[$provider] go onboarding intro (new user)');
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (_) => OnboardingIntroScreen(
-            onSkip: () {
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(builder: (_) => const MyApp()),
-                (route) => false,
-              );
-            },
-            onSkipLater: () {
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(builder: (_) => const MyApp()),
-                (route) => false,
-              );
-            },
-          ),
-        ),
-        (route) => false,
-      );
-      return;
-    }
-
-    // 기존 사용자인 경우 홈으로 이동
-    if (shouldGoHome) {
-      debugPrint('[$provider] go home');
+    // 4. 화면 이동 (App 위젯은 아직 LoginScreen 상태이므로 mounted 유지)
+    if (effectiveSignupCompleted == true) {
+      debugPrint('[$provider] → home');
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const MyApp()),
         (route) => false,
       );
     } else {
-      debugPrint('[$provider] go profile setup (isNewUser: $isNewUser)');
+      debugPrint('[$provider] → profile setup (isNewUser=$isNewUser)');
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => ProfileSetupScreen(isNewUser: isNewUser ?? true),
         ),
       );
+    }
+
+    // 5. navigation 완료 후 Riverpod 상태 업데이트 (App 위젯이 MyApp으로 바뀌어도 이미 이동됨)
+    await ref.read(authNotifierProvider.notifier).setTokens(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+    );
+  }
+
+  /// JWT payload에서 signupCompleted 파싱
+  bool? _parseSignupCompleted(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return null;
+      final payload = utf8.decode(base64Url.decode(base64Url.normalize(parts[1])));
+      final map = jsonDecode(payload) as Map<String, dynamic>;
+      return map['signupCompleted'] as bool?;
+    } catch (_) {
+      return null;
     }
   }
 

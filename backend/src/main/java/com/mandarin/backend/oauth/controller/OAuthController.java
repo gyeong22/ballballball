@@ -44,7 +44,9 @@ public class OAuthController {
                 + "?accessToken=" + enc(tokenResponse.getAccessToken())
                 + "&refreshToken=" + enc(tokenResponse.getRefreshToken())
                 + "&userId=" + tokenResponse.getUserId()
-                + "&role=" + enc(tokenResponse.getRole());
+                + "&role=" + enc(tokenResponse.getRole())
+                + "&isNewUser=" + tokenResponse.isNewUser()
+                + "&signupCompleted=" + tokenResponse.isSignupCompleted();
 
         HttpHeaders headers = new HttpHeaders();
         headers.setLocation(URI.create(deepLink));

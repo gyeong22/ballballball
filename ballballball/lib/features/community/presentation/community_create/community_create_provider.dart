@@ -94,6 +94,16 @@ class CommunityCreateNotifier extends Notifier<CommunityCreateState> {
     state = state.copyWith(activeBlockIndex: index);
   }
 
+  void appendImage(String imagePath) {
+    if (state.images.length >= _maxImages) {
+      state = state.copyWith(errorMessage: '사진은 최대 5장까지 등록할 수 있어요.');
+      return;
+    }
+    final newBlocks = List<ContentBlock>.from(state.blocks);
+    newBlocks.add(ImageBlock(imagePath));
+    state = state.copyWith(blocks: newBlocks);
+  }
+
   void insertImageAfterBlock(int blockIndex, String imagePath, {int cursorPosition = -1}) {
     if (state.images.length >= _maxImages) {
       state = state.copyWith(errorMessage: '사진은 최대 5장까지 등록할 수 있어요.');
