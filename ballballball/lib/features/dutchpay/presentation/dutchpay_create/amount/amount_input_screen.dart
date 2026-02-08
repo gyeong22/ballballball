@@ -17,11 +17,13 @@ import 'amount_input_provider.dart';
 class AmountInputScreen extends ConsumerStatefulWidget {
   final List<DutchpayMember> members;
   final int companionId;
+  final int roomId;
 
   const AmountInputScreen({
     super.key,
     required this.members,
     required this.companionId,
+    required this.roomId,
   });
 
   @override
@@ -216,6 +218,7 @@ class _AmountInputScreenState extends ConsumerState<AmountInputScreen> {
             builder: (_) => DutchpaySuccessScreen(
               dutchpayId: dutchpayId,
               companionId: widget.companionId,
+              roomId: widget.roomId,
             ),
           ),
           (route) => route.isFirst,

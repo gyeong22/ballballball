@@ -421,7 +421,10 @@ class CompanionSettingsScreen extends ConsumerWidget {
   void _handleSeparateSettlement(BuildContext context, int companionId) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => DutchpayListScreen(companionId: companionId),
+        builder: (context) => DutchpayListScreen(
+          companionId: companionId,
+          roomId: roomId,
+        ),
       ),
     );
   }

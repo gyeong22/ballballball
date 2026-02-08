@@ -7,7 +7,7 @@ part of 'member_select_provider.dart';
 // **************************************************************************
 
 String _$memberSelectNotifierHash() =>
-    r'a3c62efc939225422c6680f9f47c0f3481e8b948';
+    r'9ac65eb228467ed30824c05d25de07fcdbd209d1';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -33,35 +33,39 @@ class _SystemHash {
 abstract class _$MemberSelectNotifier
     extends BuildlessAutoDisposeNotifier<MemberSelectState> {
   late final int companionId;
+  late final int roomId;
 
   MemberSelectState build(
     int companionId,
+    int roomId,
   );
 }
 
-/// 인원선택 Notifier (companionId를 파라미터로 받아 해당 동행의 참가자를 가져옴)
+/// 인원선택 Notifier (companionId와 roomId를 파라미터로 받아 해당 채팅방의 참가자를 가져옴)
 ///
 /// Copied from [MemberSelectNotifier].
 @ProviderFor(MemberSelectNotifier)
 const memberSelectNotifierProvider = MemberSelectNotifierFamily();
 
-/// 인원선택 Notifier (companionId를 파라미터로 받아 해당 동행의 참가자를 가져옴)
+/// 인원선택 Notifier (companionId와 roomId를 파라미터로 받아 해당 채팅방의 참가자를 가져옴)
 ///
 /// Copied from [MemberSelectNotifier].
 class MemberSelectNotifierFamily extends Family<MemberSelectState> {
-  /// 인원선택 Notifier (companionId를 파라미터로 받아 해당 동행의 참가자를 가져옴)
+  /// 인원선택 Notifier (companionId와 roomId를 파라미터로 받아 해당 채팅방의 참가자를 가져옴)
   ///
   /// Copied from [MemberSelectNotifier].
   const MemberSelectNotifierFamily();
 
-  /// 인원선택 Notifier (companionId를 파라미터로 받아 해당 동행의 참가자를 가져옴)
+  /// 인원선택 Notifier (companionId와 roomId를 파라미터로 받아 해당 채팅방의 참가자를 가져옴)
   ///
   /// Copied from [MemberSelectNotifier].
   MemberSelectNotifierProvider call(
     int companionId,
+    int roomId,
   ) {
     return MemberSelectNotifierProvider(
       companionId,
+      roomId,
     );
   }
 
@@ -71,6 +75,7 @@ class MemberSelectNotifierFamily extends Family<MemberSelectState> {
   ) {
     return call(
       provider.companionId,
+      provider.roomId,
     );
   }
 
@@ -89,18 +94,21 @@ class MemberSelectNotifierFamily extends Family<MemberSelectState> {
   String? get name => r'memberSelectNotifierProvider';
 }
 
-/// 인원선택 Notifier (companionId를 파라미터로 받아 해당 동행의 참가자를 가져옴)
+/// 인원선택 Notifier (companionId와 roomId를 파라미터로 받아 해당 채팅방의 참가자를 가져옴)
 ///
 /// Copied from [MemberSelectNotifier].
 class MemberSelectNotifierProvider extends AutoDisposeNotifierProviderImpl<
     MemberSelectNotifier, MemberSelectState> {
-  /// 인원선택 Notifier (companionId를 파라미터로 받아 해당 동행의 참가자를 가져옴)
+  /// 인원선택 Notifier (companionId와 roomId를 파라미터로 받아 해당 채팅방의 참가자를 가져옴)
   ///
   /// Copied from [MemberSelectNotifier].
   MemberSelectNotifierProvider(
     int companionId,
+    int roomId,
   ) : this._internal(
-          () => MemberSelectNotifier()..companionId = companionId,
+          () => MemberSelectNotifier()
+            ..companionId = companionId
+            ..roomId = roomId,
           from: memberSelectNotifierProvider,
           name: r'memberSelectNotifierProvider',
           debugGetCreateSourceHash:
@@ -111,6 +119,7 @@ class MemberSelectNotifierProvider extends AutoDisposeNotifierProviderImpl<
           allTransitiveDependencies:
               MemberSelectNotifierFamily._allTransitiveDependencies,
           companionId: companionId,
+          roomId: roomId,
         );
 
   MemberSelectNotifierProvider._internal(
@@ -121,9 +130,11 @@ class MemberSelectNotifierProvider extends AutoDisposeNotifierProviderImpl<
     required super.debugGetCreateSourceHash,
     required super.from,
     required this.companionId,
+    required this.roomId,
   }) : super.internal();
 
   final int companionId;
+  final int roomId;
 
   @override
   MemberSelectState runNotifierBuild(
@@ -131,6 +142,7 @@ class MemberSelectNotifierProvider extends AutoDisposeNotifierProviderImpl<
   ) {
     return notifier.build(
       companionId,
+      roomId,
     );
   }
 
@@ -139,13 +151,16 @@ class MemberSelectNotifierProvider extends AutoDisposeNotifierProviderImpl<
     return ProviderOverride(
       origin: this,
       override: MemberSelectNotifierProvider._internal(
-        () => create()..companionId = companionId,
+        () => create()
+          ..companionId = companionId
+          ..roomId = roomId,
         from: from,
         name: null,
         dependencies: null,
         allTransitiveDependencies: null,
         debugGetCreateSourceHash: null,
         companionId: companionId,
+        roomId: roomId,
       ),
     );
   }
@@ -159,13 +174,15 @@ class MemberSelectNotifierProvider extends AutoDisposeNotifierProviderImpl<
   @override
   bool operator ==(Object other) {
     return other is MemberSelectNotifierProvider &&
-        other.companionId == companionId;
+        other.companionId == companionId &&
+        other.roomId == roomId;
   }
 
   @override
   int get hashCode {
     var hash = _SystemHash.combine(0, runtimeType.hashCode);
     hash = _SystemHash.combine(hash, companionId.hashCode);
+    hash = _SystemHash.combine(hash, roomId.hashCode);
 
     return _SystemHash.finish(hash);
   }
@@ -175,6 +192,9 @@ mixin MemberSelectNotifierRef
     on AutoDisposeNotifierProviderRef<MemberSelectState> {
   /// The parameter `companionId` of this provider.
   int get companionId;
+
+  /// The parameter `roomId` of this provider.
+  int get roomId;
 }
 
 class _MemberSelectNotifierProviderElement
@@ -184,6 +204,8 @@ class _MemberSelectNotifierProviderElement
 
   @override
   int get companionId => (origin as MemberSelectNotifierProvider).companionId;
+  @override
+  int get roomId => (origin as MemberSelectNotifierProvider).roomId;
 }
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member
