@@ -19,6 +19,7 @@ public record ChatRoomListItemResponse(
 
         Long unreadCount,
 
+        Long companionId,
         String companionTitle,
         Integer memberCount,
         Integer maxParticipants
@@ -39,6 +40,7 @@ public record ChatRoomListItemResponse(
                         ? null
                         : OffsetDateTime.ofInstant(p.getLastMessageCreatedAt(), ZoneOffset.UTC),
                 p.getUnreadCount(),
+                p.getCompanionId(),
                 p.getCompanionTitle(),
                 p.getMemberCount(),
                 p.getMaxParticipants()

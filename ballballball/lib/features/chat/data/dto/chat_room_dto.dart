@@ -40,6 +40,7 @@ class ChatRoomListItemDto with _$ChatRoomListItemDto {
     String? lastMessageContent,
     String? lastMessageCreatedAt,
     @Default(0) int unreadCount,
+    @Default(0) int companionId,
     String? companionTitle,
     @Default(0) int memberCount,
     @Default(0) int maxParticipants,

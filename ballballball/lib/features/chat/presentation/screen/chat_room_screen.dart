@@ -12,11 +12,13 @@ import 'companion_settings_screen.dart';
 /// 채팅방 화면
 class ChatRoomScreen extends ConsumerStatefulWidget {
   final int roomId;
+  final int companionId;
   final String companionTitle;
 
   const ChatRoomScreen({
     super.key,
     required this.roomId,
+    required this.companionId,
     required this.companionTitle,
   });
 
@@ -652,6 +654,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
       MaterialPageRoute(
         builder: (context) => CompanionSettingsScreen(
           roomId: widget.roomId,
+          companionId: widget.companionId,
           companionTitle: widget.companionTitle,
         ),
       ),

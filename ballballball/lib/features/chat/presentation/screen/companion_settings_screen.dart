@@ -14,11 +14,13 @@ import 'join_requests_screen.dart';
 /// 동행 설정 화면
 class CompanionSettingsScreen extends ConsumerWidget {
   final int roomId;
+  final int companionId;
   final String companionTitle;
 
   const CompanionSettingsScreen({
     super.key,
     required this.roomId,
+    required this.companionId,
     required this.companionTitle,
   });
 
@@ -86,7 +88,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
               icon: Icons.payments_outlined,
               title: '더치페이',
               subtitle: '동행원들과 정산하기',
-              onTap: () => _handleSeparateSettlement(context, room.companionId),
+              onTap: () => _handleSeparateSettlement(context, companionId),
             ),
           ),
           const SizedBox(height: 16),
@@ -102,7 +104,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
                     icon: Icons.person_add_outlined,
                     title: '가입 요청 목록',
                     subtitle: '새로운 가입 요청을 확인하세요',
-                    onTap: () => _navigateToJoinRequests(context, room.companionId),
+                    onTap: () => _navigateToJoinRequests(context, ref, companionId),
                   ),
                   const Divider(height: 1),
                   _buildMenuItem(
@@ -110,7 +112,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
                     icon: Icons.edit_outlined,
                     title: '동행 글 수정',
                     subtitle: '동행 정보를 수정합니다',
-                    onTap: () => _handleEditCompanion(context, ref, room.companionId),
+                    onTap: () => _handleEditCompanion(context, ref, companionId),
                   ),
                   const Divider(height: 1),
                   _buildMenuItem(
@@ -373,8 +375,8 @@ class CompanionSettingsScreen extends ConsumerWidget {
   }
 
   /// 가입 요청 목록으로 이동
-  void _navigateToJoinRequests(BuildContext context, int companionId) {
-    Navigator.of(context).push(
+  Future<void> _navigateToJoinRequests(BuildContext context, WidgetRef ref, int companionId) async {
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => JoinRequestsScreen(
           companionId: companionId,
@@ -382,6 +384,8 @@ class CompanionSettingsScreen extends ConsumerWidget {
         ),
       ),
     );
+    // 가입 요청 처리 후 채팅방 멤버 목록 갱신
+    ref.invalidate(chatRoomNotifierProvider(roomId));
   }
 
   /// 동행 글 수정

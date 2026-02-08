@@ -160,6 +160,7 @@ class _CompanionChatRoomCard extends StatelessWidget {
           MaterialPageRoute(
             builder: (context) => ChatRoomScreen(
               roomId: room.roomId,
+              companionId: room.companionId,
               companionTitle: room.companionTitle ?? room.title,
             ),
           ),

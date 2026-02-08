@@ -381,6 +381,7 @@ mixin _$ChatRoomListItemDto {
   String? get lastMessageContent => throw _privateConstructorUsedError;
   String? get lastMessageCreatedAt => throw _privateConstructorUsedError;
   int get unreadCount => throw _privateConstructorUsedError;
+  int get companionId => throw _privateConstructorUsedError;
   String? get companionTitle => throw _privateConstructorUsedError;
   int get memberCount => throw _privateConstructorUsedError;
   int get maxParticipants => throw _privateConstructorUsedError;
@@ -408,6 +409,7 @@ abstract class $ChatRoomListItemDtoCopyWith<$Res> {
       String? lastMessageContent,
       String? lastMessageCreatedAt,
       int unreadCount,
+      int companionId,
       String? companionTitle,
       int memberCount,
       int maxParticipants});
@@ -436,6 +438,7 @@ class _$ChatRoomListItemDtoCopyWithImpl<$Res, $Val extends ChatRoomListItemDto>
     Object? lastMessageContent = freezed,
     Object? lastMessageCreatedAt = freezed,
     Object? unreadCount = null,
+    Object? companionId = null,
     Object? companionTitle = freezed,
     Object? memberCount = null,
     Object? maxParticipants = null,
@@ -481,6 +484,10 @@ class _$ChatRoomListItemDtoCopyWithImpl<$Res, $Val extends ChatRoomListItemDto>
           ? _value.unreadCount
           : unreadCount // ignore: cast_nullable_to_non_nullable
               as int,
+      companionId: null == companionId
+          ? _value.companionId
+          : companionId // ignore: cast_nullable_to_non_nullable
+              as int,
       companionTitle: freezed == companionTitle
           ? _value.companionTitle
           : companionTitle // ignore: cast_nullable_to_non_nullable
@@ -516,6 +523,7 @@ abstract class _$$ChatRoomListItemDtoImplCopyWith<$Res>
       String? lastMessageContent,
       String? lastMessageCreatedAt,
       int unreadCount,
+      int companionId,
       String? companionTitle,
       int memberCount,
       int maxParticipants});
@@ -542,6 +550,7 @@ class __$$ChatRoomListItemDtoImplCopyWithImpl<$Res>
     Object? lastMessageContent = freezed,
     Object? lastMessageCreatedAt = freezed,
     Object? unreadCount = null,
+    Object? companionId = null,
     Object? companionTitle = freezed,
     Object? memberCount = null,
     Object? maxParticipants = null,
@@ -587,6 +596,10 @@ class __$$ChatRoomListItemDtoImplCopyWithImpl<$Res>
           ? _value.unreadCount
           : unreadCount // ignore: cast_nullable_to_non_nullable
               as int,
+      companionId: null == companionId
+          ? _value.companionId
+          : companionId // ignore: cast_nullable_to_non_nullable
+              as int,
       companionTitle: freezed == companionTitle
           ? _value.companionTitle
           : companionTitle // ignore: cast_nullable_to_non_nullable
@@ -617,6 +630,7 @@ class _$ChatRoomListItemDtoImpl implements _ChatRoomListItemDto {
       this.lastMessageContent,
       this.lastMessageCreatedAt,
       this.unreadCount = 0,
+      this.companionId = 0,
       this.companionTitle,
       this.memberCount = 0,
       this.maxParticipants = 0});
@@ -647,6 +661,9 @@ class _$ChatRoomListItemDtoImpl implements _ChatRoomListItemDto {
   @JsonKey()
   final int unreadCount;
   @override
+  @JsonKey()
+  final int companionId;
+  @override
   final String? companionTitle;
   @override
   @JsonKey()
@@ -657,7 +674,7 @@ class _$ChatRoomListItemDtoImpl implements _ChatRoomListItemDto {
 
   @override
   String toString() {
-    return 'ChatRoomListItemDto(roomId: $roomId, roomType: $roomType, title: $title, roomStatus: $roomStatus, lastMessageId: $lastMessageId, lastMessageUserId: $lastMessageUserId, lastMessageType: $lastMessageType, lastMessageContent: $lastMessageContent, lastMessageCreatedAt: $lastMessageCreatedAt, unreadCount: $unreadCount, companionTitle: $companionTitle, memberCount: $memberCount, maxParticipants: $maxParticipants)';
+    return 'ChatRoomListItemDto(roomId: $roomId, roomType: $roomType, title: $title, roomStatus: $roomStatus, lastMessageId: $lastMessageId, lastMessageUserId: $lastMessageUserId, lastMessageType: $lastMessageType, lastMessageContent: $lastMessageContent, lastMessageCreatedAt: $lastMessageCreatedAt, unreadCount: $unreadCount, companionId: $companionId, companionTitle: $companionTitle, memberCount: $memberCount, maxParticipants: $maxParticipants)';
   }
 
   @override
@@ -683,6 +700,8 @@ class _$ChatRoomListItemDtoImpl implements _ChatRoomListItemDto {
                 other.lastMessageCreatedAt == lastMessageCreatedAt) &&
             (identical(other.unreadCount, unreadCount) ||
                 other.unreadCount == unreadCount) &&
+            (identical(other.companionId, companionId) ||
+                other.companionId == companionId) &&
             (identical(other.companionTitle, companionTitle) ||
                 other.companionTitle == companionTitle) &&
             (identical(other.memberCount, memberCount) ||
@@ -705,6 +724,7 @@ class _$ChatRoomListItemDtoImpl implements _ChatRoomListItemDto {
       lastMessageContent,
       lastMessageCreatedAt,
       unreadCount,
+      companionId,
       companionTitle,
       memberCount,
       maxParticipants);
@@ -736,6 +756,7 @@ abstract class _ChatRoomListItemDto implements ChatRoomListItemDto {
       final String? lastMessageContent,
       final String? lastMessageCreatedAt,
       final int unreadCount,
+      final int companionId,
       final String? companionTitle,
       final int memberCount,
       final int maxParticipants}) = _$ChatRoomListItemDtoImpl;
@@ -763,6 +784,8 @@ abstract class _ChatRoomListItemDto implements ChatRoomListItemDto {
   String? get lastMessageCreatedAt;
   @override
   int get unreadCount;
+  @override
+  int get companionId;
   @override
   String? get companionTitle;
   @override
