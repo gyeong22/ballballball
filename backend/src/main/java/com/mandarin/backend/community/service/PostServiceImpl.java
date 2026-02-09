@@ -1,19 +1,18 @@
 package com.mandarin.backend.community.service;
 
-import com.mandarin.backend.common.ai.embedding.dto.EmbeddingResult;
-import com.mandarin.backend.common.ai.embedding.service.EmbeddingService;
+import com.mandarin.backend.common.media.MediaAttachmentService;
+import com.mandarin.backend.common.s3.S3UrlResolver;
 import com.mandarin.backend.community.dto.*;
 import com.mandarin.backend.community.entity.*;
 import com.mandarin.backend.community.repository.*;
 import com.mandarin.backend.companion.dto.UserSummaryResponse;
-import com.mandarin.backend.recommendation.repository.PostEmbeddingJdbcRepository;
+import com.mandarin.backend.outbox.service.EventOutboxService;
 import com.mandarin.backend.user.entity.User;
 import com.mandarin.backend.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
 @Service
@@ -22,16 +21,15 @@ public class PostServiceImpl implements PostService {
 
     private static final int PREVIEW_LENGTH = 80;
     private static final String SORT_LATEST = "LATEST";
-    private static final String CDN_BASE_URL = "https://cdn.example.com";
-
     private final PostRepository postRepository;
     private final CategoryRepository categoryRepository;
     private final PostStatsRepository postStatsRepository;
     private final PostMediaRepository postMediaRepository;
     private final PostReactionRepository postReactionRepository;
     private final UserRepository userRepository;
-    private final PostEmbeddingJdbcRepository postEmbeddingJdbcRepository;
-    private final EmbeddingService embeddingService;
+    private final MediaAttachmentService mediaAttachmentService;
+    private final S3UrlResolver s3UrlResolver;
+    private final EventOutboxService eventOutboxService;
 
     public PostServiceImpl(
             PostRepository postRepository,
@@ -40,8 +38,9 @@ public class PostServiceImpl implements PostService {
             PostMediaRepository postMediaRepository,
             PostReactionRepository postReactionRepository,
             UserRepository userRepository,
-            PostEmbeddingJdbcRepository postEmbeddingJdbcRepository,
-            EmbeddingService embeddingService
+            MediaAttachmentService mediaAttachmentService,
+            S3UrlResolver s3UrlResolver,
+            EventOutboxService eventOutboxService
     ) {
         this.postRepository = postRepository;
         this.categoryRepository = categoryRepository;
@@ -49,8 +48,9 @@ public class PostServiceImpl implements PostService {
         this.postMediaRepository = postMediaRepository;
         this.postReactionRepository = postReactionRepository;
         this.userRepository = userRepository;
-        this.postEmbeddingJdbcRepository = postEmbeddingJdbcRepository;
-        this.embeddingService = embeddingService;
+        this.mediaAttachmentService = mediaAttachmentService;
+        this.s3UrlResolver = s3UrlResolver;
+        this.eventOutboxService = eventOutboxService;
     }
 
     @Override
@@ -62,8 +62,7 @@ public class PostServiceImpl implements PostService {
         Post post = Post.of(authorId, category, request.getTitle(), request.getContent(), PostStatus.ACTIVE);
         Post saved = postRepository.save(post);
 
-        List<String> images = normalizeImages(request.getImages());
-        saveImages(saved.getId(), images);
+        mediaAttachmentService.attachPostMedia(saved.getId(), request.getImages());
 
         PostStatsResponse stats = PostStatsResponse.of(ensureStats(saved));
         AuthorSummaryResponse author = loadAuthor(authorId);
@@ -72,23 +71,20 @@ public class PostServiceImpl implements PostService {
                 postMediaRepository.findByPostIdOrderByIdAsc(saved.getId())
         );
 
-        // TODO: embedding 저장
-        // 1. embedding 생성
+        // TODO: embedding 저장 (outbox)
         String text = makeEmebeddingContent(request.getTitle(), request.getContent());
-        try {
-            EmbeddingResult embeddingResult = embeddingService.embed(text);
-            // 2. embedding 저장
-            postEmbeddingJdbcRepository.upsertEmbedding(post.getId(), embeddingResult.embedding(), embeddingResult.contentHash());
-        } catch (NoSuchAlgorithmException e) {
-            log.error("post embedding error: {}", e.getMessage());
-        }
+        var payload = eventOutboxService.newPayload()
+                .put("type", "POST")
+                .put("targetId", post.getId())
+                .put("text", text);
+        eventOutboxService.enqueue("POST", post.getId(), "EMBEDDING_REQUESTED", payload);
 
         return PostDetailResponse.of(saved, author, media, stats, null);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PostListResponse listPosts(Long categoryId, Long cursor, int size, String sort) {
+    public PostListResponse listPosts(Long categoryId, Long cursor, int size, String sort, Long viewerId) {
         if (sort != null && !SORT_LATEST.equalsIgnoreCase(sort)) {
             throw new IllegalArgumentException("UNSUPPORTED_SORT");
         }
@@ -117,6 +113,13 @@ public class PostServiceImpl implements PostService {
 
         Map<Long, AuthorSummaryResponse> authors = loadAuthors(authorIds);
         Map<Long, String> thumbnailMap = loadThumbnailMap(postIds);
+        Map<Long, ReactionType> reactionMap = new HashMap<>();
+        if (viewerId != null && !postIds.isEmpty()) {
+            List<PostReaction> reactions = postReactionRepository.findByPostIdInAndUserId(postIds, viewerId);
+            for (PostReaction reaction : reactions) {
+                reactionMap.put(reaction.getPostId(), reaction.getReactionType());
+            }
+        }
 
         List<PostListItemResponse> items = new ArrayList<>();
         for (Post post : posts) {
@@ -124,7 +127,8 @@ public class PostServiceImpl implements PostService {
             PostStatsResponse stats = statsForRead(post);
             String thumbnailUrl = thumbnailMap.get(post.getId());
             AuthorSummaryResponse author = authors.get(post.getAuthorId());
-            items.add(PostListItemResponse.of(post, preview, thumbnailUrl, author, stats));
+            ReactionType myReaction = reactionMap.get(post.getId());
+            items.add(PostListItemResponse.of(post, preview, thumbnailUrl, author, stats, myReaction));
         }
 
         Long nextCursor = posts.isEmpty() ? null : posts.get(posts.size() - 1).getId();
@@ -135,7 +139,7 @@ public class PostServiceImpl implements PostService {
     @Override
     @Transactional
     public PostDetailResponse getPostDetail(Long postId, Long viewerId) {
-        Post post = postRepository.findByIdAndStatus(postId, PostStatus.ACTIVE)
+        Post post = postRepository.findByIdAndStatusWithCategory(postId, PostStatus.ACTIVE)
                 .orElseThrow(() -> new IllegalArgumentException("POST_NOT_FOUND"));
 
         postStatsRepository.increaseViewCount(postId);
@@ -186,16 +190,13 @@ public class PostServiceImpl implements PostService {
         List<PostMediaResponse> media = toMediaResponses(
                 postMediaRepository.findByPostIdOrderByIdAsc(postId)
         );
-        // TODO: embedding 저장
-        // 1. embedding 생성
+        // TODO: embedding 저장 (outbox)
         String text = makeEmebeddingContent(request.getTitle(), request.getContent());
-        try {
-            EmbeddingResult embeddingResult = embeddingService.embed(text);
-            // 2. embedding 저장
-            postEmbeddingJdbcRepository.upsertEmbedding(postId, embeddingResult.embedding(), embeddingResult.contentHash());
-        } catch (NoSuchAlgorithmException e) {
-            log.error("post embedding error: {}", e.getMessage());
-        }
+        var payload = eventOutboxService.newPayload()
+                .put("type", "POST")
+                .put("targetId", postId)
+                .put("text", text);
+        eventOutboxService.enqueue("POST", postId, "EMBEDDING_REQUESTED", payload);
 
         return PostDetailResponse.of(post, author, media, stats, null);
     }
@@ -228,34 +229,10 @@ public class PostServiceImpl implements PostService {
         return content.substring(0, PREVIEW_LENGTH);
     }
 
-    private void saveImages(Long postId, List<String> images) {
-        if (images == null || images.isEmpty()) return;
-        List<PostMedia> medias = new ArrayList<>();
-        for (String key : images) {
-            if (key == null || key.isBlank()) continue;
-            PostMedia media = PostMedia.of(postId, PostMediaType.IMAGE, key);
-            medias.add(media);
-        }
-        if (!medias.isEmpty()) {
-            postMediaRepository.saveAll(medias);
-        }
-    }
-
     private void handleImagesUpdate(Long postId, List<String> images) {
         if (images == null) return;
         postMediaRepository.deleteByPostId(postId);
-        List<String> normalized = normalizeImages(images);
-        saveImages(postId, normalized);
-    }
-
-    private List<String> normalizeImages(List<String> images) {
-        if (images == null) return null;
-        List<String> result = new ArrayList<>();
-        for (String key : images) {
-            if (key == null || key.isBlank()) continue;
-            result.add(key);
-        }
-        return result;
+        mediaAttachmentService.attachPostMedia(postId, images);
     }
 
     private PostStats ensureStats(Post post) {
@@ -284,21 +261,18 @@ public class PostServiceImpl implements PostService {
     }
 
     private String toMediaUrl(String mediaKey) {
-        if (mediaKey == null || mediaKey.isBlank()) return null;
-        if (CDN_BASE_URL.endsWith("/")) {
-            return CDN_BASE_URL + mediaKey;
-        }
-        return CDN_BASE_URL + "/" + mediaKey;
+        return s3UrlResolver.toUrl(mediaKey);
     }
 
     private AuthorSummaryResponse loadAuthor(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("USER_NOT_FOUND"));
+        String profileImageUrl = s3UrlResolver.toUrl(user.getProfileImageKey());
         UserSummaryResponse summary = UserSummaryResponse.builder()
                 .userId(user.getUserId())
-                .profileImg(user.getProfileImageUrl())
-                .username(user.getNickname())
-                .ageGroup(null)
+                .profileImg(profileImageUrl)
+                .nickname(user.getNickname())
+                .ageRange(null)
                 .gender(null)
                 .build();
         return AuthorSummaryResponse.from(summary);
@@ -312,11 +286,12 @@ public class PostServiceImpl implements PostService {
         List<User> users = userRepository.findAllById(uniqueIds);
 
         for (User user : users) {
+            String profileImageUrl = s3UrlResolver.toUrl(user.getProfileImageKey());
             UserSummaryResponse summary = UserSummaryResponse.builder()
                     .userId(user.getUserId())
-                    .profileImg(user.getProfileImageUrl())
-                    .username(user.getNickname())
-                    .ageGroup(null)
+                    .profileImg(profileImageUrl)
+                    .nickname(user.getNickname())
+                    .ageRange(null)
                     .gender(null)
                     .build();
             result.put(user.getUserId(), AuthorSummaryResponse.from(summary));

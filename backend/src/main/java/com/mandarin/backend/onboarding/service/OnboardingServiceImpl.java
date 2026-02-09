@@ -154,7 +154,8 @@ public class OnboardingServiceImpl implements OnboardingService {
         String refreshToken = jwtTokenProvider.createRefreshToken(user.getUserId(), role);
         Duration ttl = Duration.ofMinutes(jwtProperties.getRefreshExpMin());
         refreshTokenRedisRepository.save(user.getUserId(), refreshToken, ttl);
-        return new TokenResponse(accessToken, refreshToken, user.getUserId(), role);
+        boolean signupCompleted = Boolean.TRUE.equals(user.getSignupCompleted());
+        return new TokenResponse(accessToken, refreshToken, user.getUserId(), role, false, signupCompleted);
     }
 
 }

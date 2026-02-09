@@ -56,12 +56,15 @@ final communityUseCaseProvider = AutoDisposeProvider<CommunityUseCase>.internal(
 
 typedef CommunityUseCaseRef = AutoDisposeProviderRef<CommunityUseCase>;
 String _$communityReactionOverridesHash() =>
-    r'ed40fb56cd461b4e9bb4414a65cc8f3868666644';
+    r'006df1aa86f9326b72b3260341d5308c5e922413';
 
-/// See also [CommunityReactionOverrides].
+/// 게시글 좋아요 상태 오버라이드 (댓글처럼 Record 타입 사용)
+///
+/// Copied from [CommunityReactionOverrides].
 @ProviderFor(CommunityReactionOverrides)
-final communityReactionOverridesProvider = AutoDisposeNotifierProvider<
-    CommunityReactionOverrides, Map<int, CommunityReactionEntity>>.internal(
+final communityReactionOverridesProvider = NotifierProvider<
+    CommunityReactionOverrides,
+    Map<int, ({String? myReaction, int likeCount})>>.internal(
   CommunityReactionOverrides.new,
   name: r'communityReactionOverridesProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -72,9 +75,30 @@ final communityReactionOverridesProvider = AutoDisposeNotifierProvider<
 );
 
 typedef _$CommunityReactionOverrides
-    = AutoDisposeNotifier<Map<int, CommunityReactionEntity>>;
+    = Notifier<Map<int, ({String? myReaction, int likeCount})>>;
+String _$communityCommentLikeOverridesHash() =>
+    r'e1041b91d66106542c95b52d33505e0846f4c21c';
+
+/// 댓글 좋아요 상태 오버라이드 (화면 이동 후에도 유지)
+///
+/// Copied from [CommunityCommentLikeOverrides].
+@ProviderFor(CommunityCommentLikeOverrides)
+final communityCommentLikeOverridesProvider = NotifierProvider<
+    CommunityCommentLikeOverrides,
+    Map<int, ({int likeCount, bool isLiked, DateTime updatedAt})>>.internal(
+  CommunityCommentLikeOverrides.new,
+  name: r'communityCommentLikeOverridesProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$communityCommentLikeOverridesHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef _$CommunityCommentLikeOverrides
+    = Notifier<Map<int, ({int likeCount, bool isLiked, DateTime updatedAt})>>;
 String _$communityListNotifierHash() =>
-    r'c0d5b252896249d6cdf4fce1b2138b8da3c52339';
+    r'ab1656d51c06eee1535b72f934854faf3f7ec98c';
 
 /// See also [CommunityListNotifier].
 @ProviderFor(CommunityListNotifier)

@@ -9,7 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import javax.swing.text.html.Option;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,7 +26,7 @@ public interface ApplicationRepository extends JpaRepository<CompanionApplicatio
 
     @Query("""
 select new com.mandarin.backend.companion.dto.ApplicationDetailResponse(
-    a.applicantId,
+    a.companionApplicationId,
     a.createdAt,
     a.message,
 
@@ -38,7 +37,7 @@ select new com.mandarin.backend.companion.dto.ApplicationDetailResponse(
     u.nickname,
     s.ageRange,
     s.gender,
-    u.profileImageUrl
+    u.profileImageKey
 )
 from CompanionApplication a
 join Companion c on c.companionId = a.companionId

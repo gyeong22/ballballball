@@ -19,6 +19,8 @@ class CompanionCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       elevation: 2,
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
       ),
@@ -83,7 +85,7 @@ class CompanionCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    companion.username,
+                    companion.nickname,
                     style: PretendardTextStyle.regular(
                       fontSize: 13,
                       color: AppColorStyles.gray2,
@@ -91,7 +93,7 @@ class CompanionCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '${companion.ageGroup} ${companion.gender}',
+                    '${companion.ageRange} ${companion.gender}',
                     style: PretendardTextStyle.regular(
                       fontSize: 12,
                       color: AppColorStyles.gray2,

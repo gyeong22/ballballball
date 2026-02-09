@@ -65,3 +65,13 @@ Temporary Items
 ### macOS Patch ###
 # iCloud generated files
 *.icloud
+
+### Firebase ###
+**/firebase/service-account.json
+
+nul
+**/nul
+
+### Claude Code ###
+.claude/
+

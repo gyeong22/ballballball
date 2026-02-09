@@ -29,16 +29,19 @@ class CompanionEntity {
   final String userId;
 
   /// 작성자 이름
-  final String username;
+  final String nickname;
 
   /// 연령대
-  final String ageGroup;
+  final String ageRange;
 
   /// 성별
   final String gender;
 
   /// 모집 상태
   final CompanionStatus status;
+
+  /// 생성일시
+  final DateTime? createdAt;
 
   CompanionEntity({
     required this.id,
@@ -49,10 +52,11 @@ class CompanionEntity {
     required this.maxParticipants,
     required this.profileImg,
     required this.userId,
-    required this.username,
-    required this.ageGroup,
+    required this.nickname,
+    required this.ageRange,
     required this.gender,
     required this.status,
+    this.createdAt,
   });
 
   // ============= 계산된 필드 (Computed Properties) =============
@@ -97,10 +101,11 @@ class CompanionEntity {
     int? maxParticipants,
     String? profileImg,
     String? userId,
-    String? username,
-    String? ageGroup,
+    String? nickname,
+    String? ageRange,
     String? gender,
     CompanionStatus? status,
+    DateTime? createdAt,
   }) {
     return CompanionEntity(
       id: id ?? this.id,
@@ -111,10 +116,11 @@ class CompanionEntity {
       maxParticipants: maxParticipants ?? this.maxParticipants,
       profileImg: profileImg ?? this.profileImg,
       userId: userId ?? this.userId,
-      username: username ?? this.username,
-      ageGroup: ageGroup ?? this.ageGroup,
+      nickname: nickname ?? this.nickname,
+      ageRange: ageRange ?? this.ageRange,
       gender: gender ?? this.gender,
       status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
     );
   }
 

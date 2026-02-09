@@ -7,6 +7,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
@@ -15,7 +16,8 @@ import org.springframework.web.client.RestTemplate;
 public class MlScoringClient {
     private final RestTemplate restTemplate;
 
-    private String scoreUrl = "http://localhost:5000/score";
+    @Value("${ml.scoring.url:http://172.26.11.65:5000/score}")
+    private String scoreUrl;
 
     public ScoreResponse score(ScoreRequest request) {
         HttpHeaders headers = new HttpHeaders();

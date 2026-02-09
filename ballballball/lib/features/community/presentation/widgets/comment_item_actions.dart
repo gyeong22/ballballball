@@ -50,7 +50,7 @@ class CommentItemActions extends StatelessWidget {
                 '$likeCount',
                 style: KBODiaGothicTextStyle.medium(
                   fontSize: 14,
-                  color: isLiked ? AppColorStyles.warning : AppColorStyles.gray2,
+                  color: AppColorStyles.gray2,
                 ),
               ),
             ],

@@ -15,11 +15,32 @@ class CompanionDetailMapper {
       isParticipate: dto.isParticipate,
       profileImg: dto.user.profileImg ?? '',
       userId: dto.user.userId.toString(),
-      username: dto.user.username,
-      ageGroup: dto.user.ageGroup,
-      gender: dto.user.gender,
+      nickname: dto.user.nickname ?? '익명',
+      ageRange: _formatAgeRange(dto.user.ageRange),
+      gender: _formatGender(dto.user.gender),
       status: dto.status,
-      createdAt: dto.createdAt,
+      createdAt: dto.createdAt.toLocal(),
     );
+  }
+
+  static String _formatAgeRange(String? raw) {
+    if (raw == null || raw.isEmpty) return '미공개';
+    final match = RegExp(r'^(\d+)').firstMatch(raw);
+    if (match != null) return '${match.group(1)}대';
+    return raw;
+  }
+
+  static String _formatGender(String? raw) {
+    if (raw == null || raw.isEmpty) return '미공개';
+    switch (raw.toUpperCase()) {
+      case 'M':
+      case 'MALE':
+        return '남성';
+      case 'F':
+      case 'FEMALE':
+        return '여성';
+      default:
+        return raw;
+    }
   }
 }

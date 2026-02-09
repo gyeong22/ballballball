@@ -12,7 +12,11 @@ public interface UserService {
     NicknameCheckResponse checkNicknameAvailable(String rawNickname);
 
     OnboardingCompleteResponse completeOnboarding(Long userId, @Valid OnboardingCompleteRequest req);
-    UserResponse getMyProfile(Long userId);
 
-    ProfileUpdateResponse updateMyProfile(Long userId, String nickname, String comment, MultipartFile profileImage);
+
+    ProfileUpdateResponse updateMyProfile(Long userId, String nickname, String comment);
+
+    ProfileImageUpdateResponse updateProfileImage(Long userId, @Valid ProfileImageUpdateRequest req);
+
+    UserResponse getProfile(Long viewerId, Long targetUserId);
 }

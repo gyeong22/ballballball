@@ -22,9 +22,9 @@ UserSummaryDto _$UserSummaryDtoFromJson(Map<String, dynamic> json) {
 mixin _$UserSummaryDto {
   int? get userId => throw _privateConstructorUsedError;
   String? get profileImg => throw _privateConstructorUsedError;
-  String get username => throw _privateConstructorUsedError;
-  String get ageGroup => throw _privateConstructorUsedError;
-  String get gender => throw _privateConstructorUsedError;
+  String? get nickname => throw _privateConstructorUsedError;
+  String? get ageRange => throw _privateConstructorUsedError;
+  String? get gender => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -41,9 +41,9 @@ abstract class $UserSummaryDtoCopyWith<$Res> {
   $Res call(
       {int? userId,
       String? profileImg,
-      String username,
-      String ageGroup,
-      String gender});
+      String? nickname,
+      String? ageRange,
+      String? gender});
 }
 
 /// @nodoc
@@ -61,9 +61,9 @@ class _$UserSummaryDtoCopyWithImpl<$Res, $Val extends UserSummaryDto>
   $Res call({
     Object? userId = freezed,
     Object? profileImg = freezed,
-    Object? username = null,
-    Object? ageGroup = null,
-    Object? gender = null,
+    Object? nickname = freezed,
+    Object? ageRange = freezed,
+    Object? gender = freezed,
   }) {
     return _then(_value.copyWith(
       userId: freezed == userId
@@ -74,18 +74,18 @@ class _$UserSummaryDtoCopyWithImpl<$Res, $Val extends UserSummaryDto>
           ? _value.profileImg
           : profileImg // ignore: cast_nullable_to_non_nullable
               as String?,
-      username: null == username
-          ? _value.username
-          : username // ignore: cast_nullable_to_non_nullable
-              as String,
-      ageGroup: null == ageGroup
-          ? _value.ageGroup
-          : ageGroup // ignore: cast_nullable_to_non_nullable
-              as String,
-      gender: null == gender
+      nickname: freezed == nickname
+          ? _value.nickname
+          : nickname // ignore: cast_nullable_to_non_nullable
+              as String?,
+      ageRange: freezed == ageRange
+          ? _value.ageRange
+          : ageRange // ignore: cast_nullable_to_non_nullable
+              as String?,
+      gender: freezed == gender
           ? _value.gender
           : gender // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
     ) as $Val);
   }
 }
@@ -101,9 +101,9 @@ abstract class _$$UserSummaryDtoImplCopyWith<$Res>
   $Res call(
       {int? userId,
       String? profileImg,
-      String username,
-      String ageGroup,
-      String gender});
+      String? nickname,
+      String? ageRange,
+      String? gender});
 }
 
 /// @nodoc
@@ -119,9 +119,9 @@ class __$$UserSummaryDtoImplCopyWithImpl<$Res>
   $Res call({
     Object? userId = freezed,
     Object? profileImg = freezed,
-    Object? username = null,
-    Object? ageGroup = null,
-    Object? gender = null,
+    Object? nickname = freezed,
+    Object? ageRange = freezed,
+    Object? gender = freezed,
   }) {
     return _then(_$UserSummaryDtoImpl(
       userId: freezed == userId
@@ -132,18 +132,18 @@ class __$$UserSummaryDtoImplCopyWithImpl<$Res>
           ? _value.profileImg
           : profileImg // ignore: cast_nullable_to_non_nullable
               as String?,
-      username: null == username
-          ? _value.username
-          : username // ignore: cast_nullable_to_non_nullable
-              as String,
-      ageGroup: null == ageGroup
-          ? _value.ageGroup
-          : ageGroup // ignore: cast_nullable_to_non_nullable
-              as String,
-      gender: null == gender
+      nickname: freezed == nickname
+          ? _value.nickname
+          : nickname // ignore: cast_nullable_to_non_nullable
+              as String?,
+      ageRange: freezed == ageRange
+          ? _value.ageRange
+          : ageRange // ignore: cast_nullable_to_non_nullable
+              as String?,
+      gender: freezed == gender
           ? _value.gender
           : gender // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
     ));
   }
 }
@@ -154,9 +154,9 @@ class _$UserSummaryDtoImpl implements _UserSummaryDto {
   const _$UserSummaryDtoImpl(
       {this.userId,
       this.profileImg,
-      required this.username,
-      required this.ageGroup,
-      required this.gender});
+      this.nickname,
+      this.ageRange,
+      this.gender});
 
   factory _$UserSummaryDtoImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserSummaryDtoImplFromJson(json);
@@ -166,15 +166,15 @@ class _$UserSummaryDtoImpl implements _UserSummaryDto {
   @override
   final String? profileImg;
   @override
-  final String username;
+  final String? nickname;
   @override
-  final String ageGroup;
+  final String? ageRange;
   @override
-  final String gender;
+  final String? gender;
 
   @override
   String toString() {
-    return 'UserSummaryDto(userId: $userId, profileImg: $profileImg, username: $username, ageGroup: $ageGroup, gender: $gender)';
+    return 'UserSummaryDto(userId: $userId, profileImg: $profileImg, nickname: $nickname, ageRange: $ageRange, gender: $gender)';
   }
 
   @override
@@ -185,17 +185,17 @@ class _$UserSummaryDtoImpl implements _UserSummaryDto {
             (identical(other.userId, userId) || other.userId == userId) &&
             (identical(other.profileImg, profileImg) ||
                 other.profileImg == profileImg) &&
-            (identical(other.username, username) ||
-                other.username == username) &&
-            (identical(other.ageGroup, ageGroup) ||
-                other.ageGroup == ageGroup) &&
+            (identical(other.nickname, nickname) ||
+                other.nickname == nickname) &&
+            (identical(other.ageRange, ageRange) ||
+                other.ageRange == ageRange) &&
             (identical(other.gender, gender) || other.gender == gender));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode =>
-      Object.hash(runtimeType, userId, profileImg, username, ageGroup, gender);
+      Object.hash(runtimeType, userId, profileImg, nickname, ageRange, gender);
 
   @JsonKey(ignore: true)
   @override
@@ -216,9 +216,9 @@ abstract class _UserSummaryDto implements UserSummaryDto {
   const factory _UserSummaryDto(
       {final int? userId,
       final String? profileImg,
-      required final String username,
-      required final String ageGroup,
-      required final String gender}) = _$UserSummaryDtoImpl;
+      final String? nickname,
+      final String? ageRange,
+      final String? gender}) = _$UserSummaryDtoImpl;
 
   factory _UserSummaryDto.fromJson(Map<String, dynamic> json) =
       _$UserSummaryDtoImpl.fromJson;
@@ -228,11 +228,11 @@ abstract class _UserSummaryDto implements UserSummaryDto {
   @override
   String? get profileImg;
   @override
-  String get username;
+  String? get nickname;
   @override
-  String get ageGroup;
+  String? get ageRange;
   @override
-  String get gender;
+  String? get gender;
   @override
   @JsonKey(ignore: true)
   _$$UserSummaryDtoImplCopyWith<_$UserSummaryDtoImpl> get copyWith =>

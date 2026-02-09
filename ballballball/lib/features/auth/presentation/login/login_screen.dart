@@ -1,11 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/auth/auth_provider.dart';
-import '../../../../core/providers/dio_provider.dart';
+import '../../../../core/services/fcm_service.dart';
 import '../../../../core/deeplink/deep_link_handler.dart';
 import '../../../../core/deeplink/deep_link_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
@@ -13,6 +15,7 @@ import '../../../../core/theme/app_fonts.dart';
 import '../../../../main.dart';
 import '../profile_setup/profile_setup_screen.dart';
 import 'login_provider.dart';
+import 'widgets/test_login_button.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -23,12 +26,27 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   StreamSubscription<NaverAuthCallback>? _naverDeepLinkSubscription;
-  StreamSubscription<KakaoAuthCallback>? _kakaoDeepLinkSubscription;
 
   @override
   void initState() {
     super.initState();
     _initDeepLink();
+    _checkIncompleteSignup();
+  }
+
+  /// 이미 로그인됐지만 프로필 미완성인 경우 ProfileSetupScreen으로 이동
+  void _checkIncompleteSignup() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final auth = ref.read(authNotifierProvider).valueOrNull;
+      if (auth != null && auth.isLoggedIn && auth.signupCompleted == false) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => const ProfileSetupScreen(isNewUser: false),
+          ),
+        );
+      }
+    });
   }
 
   Future<void> _initDeepLink() async {
@@ -37,13 +55,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     _naverDeepLinkSubscription = handler.naverAuthCallbackStream.listen(
       (callback) {
-        _handleAuthCallback(callback.accessToken, callback.refreshToken, callback.signupCompleted, 'naver');
-      },
-    );
-
-    _kakaoDeepLinkSubscription = handler.kakaoAuthCallbackStream.listen(
-      (callback) {
-        _handleAuthCallback(callback.accessToken, callback.refreshToken, callback.signupCompleted, 'kakao');
+        _handleAuthCallback(
+          callback.accessToken,
+          callback.refreshToken,
+          callback.signupCompleted,
+          callback.isNewUser,
+          'naver',
+        );
       },
     );
   }
@@ -52,59 +70,73 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     String accessToken,
     String refreshToken,
     bool? signupCompleted,
+    bool? isNewUser,
     String provider,
   ) async {
-    debugPrint('🔵 [$provider Callback] accessToken: $accessToken');
-    debugPrint('🔵 [$provider Callback] signupCompleted: $signupCompleted');
+    debugPrint('🔵 [$provider] signupCompleted=$signupCompleted, isNewUser=$isNewUser');
 
-    // 토큰 저장
-    await ref.read(authNotifierProvider.notifier).setTokens(
-          accessToken: accessToken,
-          refreshToken: refreshToken,
-        );
+    // 1. 토큰을 스토리지에만 저장
+    //    setTokens()는 Riverpod 상태도 바꿔 App 위젯이 즉시 MyApp으로 전환되는 문제가 있음
+    //    → 상태 변경 없이 스토리지만 먼저 저장하고, navigation 완료 후 상태 업데이트
+    await ref.read(authStorageProvider).saveTokens(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+    );
+
+    // 2. FCM 알림 권한 요청 & 토큰 등록 (토큰이 스토리지에 있으므로 API 인증 가능)
+    try {
+      await FirebaseMessaging.instance.requestPermission();
+      final fcmToken = await FirebaseMessaging.instance.getToken();
+      if (fcmToken != null) {
+        await ref.read(fcmServiceProvider).registerFcmToken(fcmToken);
+      }
+    } catch (_) {}
 
     if (!mounted) return;
 
-    // 화면 전환
-    bool shouldGoHome = false;
-    try {
-      final dio = ref.read(dioProvider);
-      final response = await dio.get('/api/v1/users/me');
-      final body = response.data;
-      if (body is Map && body['data'] is Map) {
-        final data = body['data'] as Map;
-        final nickname = (data['nickname'] ?? '').toString().trim();
-        final favoriteTeam = (data['favoriteTeam'] ?? '').toString().trim();
-        if (nickname.isNotEmpty && favoriteTeam.isNotEmpty) {
-          shouldGoHome = true;
-        }
-      }
-    } catch (e) {
-      debugPrint('failed to fetch /users/me: $e');
-    }
+    // 3. signupCompleted 결정: 딥링크 파라미터 → JWT 파싱 fallback
+    final effectiveSignupCompleted = signupCompleted ?? _parseSignupCompleted(accessToken);
+    debugPrint('[$provider] effectiveSignupCompleted=$effectiveSignupCompleted');
 
-    if (!shouldGoHome && signupCompleted == true) {
-      shouldGoHome = true;
-    }
-
-    if (shouldGoHome) {
-      debugPrint('[$provider] go home');
+    // 4. 화면 이동 (App 위젯은 아직 LoginScreen 상태이므로 mounted 유지)
+    if (effectiveSignupCompleted == true) {
+      debugPrint('[$provider] → home');
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const MyApp()),
         (route) => false,
       );
     } else {
-      debugPrint('[$provider] go profile setup');
+      debugPrint('[$provider] → profile setup (isNewUser=$isNewUser)');
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const ProfileSetupScreen()),
+        MaterialPageRoute(
+          builder: (_) => ProfileSetupScreen(isNewUser: isNewUser ?? true),
+        ),
       );
+    }
+
+    // 5. navigation 완료 후 Riverpod 상태 업데이트 (App 위젯이 MyApp으로 바뀌어도 이미 이동됨)
+    await ref.read(authNotifierProvider.notifier).setTokens(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+    );
+  }
+
+  /// JWT payload에서 signupCompleted 파싱
+  bool? _parseSignupCompleted(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return null;
+      final payload = utf8.decode(base64Url.decode(base64Url.normalize(parts[1])));
+      final map = jsonDecode(payload) as Map<String, dynamic>;
+      return map['signupCompleted'] as bool?;
+    } catch (_) {
+      return null;
     }
   }
 
   @override
   void dispose() {
     _naverDeepLinkSubscription?.cancel();
-    _kakaoDeepLinkSubscription?.cancel();
     super.dispose();
   }
 
@@ -136,112 +168,87 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
-  Future<void> _handleKakaoLogin() async {
-    final url = await ref
+  /// 테스트용 로그인 핸들러 (개발용)
+  Future<void> _handleTestLogin() async {
+    final result = await ref
         .read(loginNotifierProvider.notifier)
-        .fetchKakaoAuthorizeUrl();
-    if (!mounted) {
-      return;
-    }
-    if (url == null || url.isEmpty) {
+        .testLogin(key: 'admin');
+
+    if (!mounted) return;
+
+    if (result == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('카카오 로그인 URL을 불러오지 못했습니다.')),
+        const SnackBar(content: Text('테스트 로그인에 실패했습니다.')),
       );
       return;
     }
-    final uri = Uri.tryParse(url);
-    if (uri == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('유효하지 않은 URL입니다.')),
-      );
-      return;
-    }
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('브라우저를 열 수 없습니다.')),
-      );
-    }
+
+    // 테스트 로그인 성공 처리 (네이버 로그인과 동일한 로직)
+    _handleAuthCallback(
+      result.accessToken ?? '',
+      result.refreshToken ?? '',
+      result.signupCompleted,
+      result.isNewUser,
+      'test',
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // 로딩 상태 (네이버/카카오 URL 가져올 때)
     final loginState = ref.watch(loginNotifierProvider);
 
     return Scaffold(
-      backgroundColor: AppColorStyles.white,
+      backgroundColor: const Color(0xFFF5F5F5),
       body: SafeArea(
+        bottom: false,
         child: Stack(
           children: [
-            Center(
-              child: SizedBox(
-                width: 412,
-                height: 917,
-                child: Stack(
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 200,
+              bottom: 0,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(32),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x1A000000),
+                      blurRadius: 16,
+                      offset: Offset(0, -4),
+                    ),
+                  ],
+                ),
+                child: Column(
                   children: [
-                    Positioned(
-                      left: 94,
-                      top: 190,
-                      child: SizedBox(
-                        width: 219,
-                        height: 76,
-                        child: Text(
-                          '뽈뽈뽈',
-                          textAlign: TextAlign.center,
-                          style: KBODiaGothicTextStyle.bold(
-                            fontSize: 40,
-                            color: AppColorStyles.black,
-                            height: 1.0,
-                          ),
-                        ),
+                    const SizedBox(height: 40),
+                    Image.asset(
+                      'assets/images/app_logo.png',
+                      width: 280,
+                    ),
+                    const SizedBox(height: 54),
+                    Text(
+                      '소셜로그인',
+                      style: KBODiaGothicTextStyle.light(
+                        fontSize: 14,
+                        color: const Color(0xFFC7C7CC),
+                        height: 1.5,
                       ),
                     ),
-                    Positioned(
-                      left: 170,
-                      top: 320,
-                      child: Text(
-                        '소셜로그인',
-                        style: KBODiaGothicTextStyle.light(
-                          fontSize: 14,
-                          color: const Color(0xFFC7C7CC),
-                          height: 1.5,
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 380,
-                      child: Center(
-                        child: SizedBox(
-                          width: 180,
-                          height: 71,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _SocialCircle(
-                                backgroundColor: AppColorStyles.white,
-                                borderColor: const Color(0xFFF5F5F5),
-                                onTap: _handleNaverLogin,
-                                child: const Text(
-                                  'N',
-                                  style: TextStyle(
-                                    fontSize: 30,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF03C75A),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 20),
-                              _SocialCircle(
-                                backgroundColor: AppColorStyles.white,
-                                borderColor: const Color(0xFFF7F7F7),
-                                onTap: _handleKakaoLogin,
-                                child: const _KakaoBubbleIcon(size: 30),
-                              ),
-                            ],
-                          ),
+                    const SizedBox(height: 20),
+                    _SocialCircle(
+                      backgroundColor: AppColorStyles.white,
+                      borderColor: const Color(0xFFF5F5F5),
+                      onTap: _handleNaverLogin,
+                      child: const Text(
+                        'N',
+                        style: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF03C75A),
                         ),
                       ),
                     ),
@@ -249,7 +256,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ),
             ),
-            // 로딩 인디케이터
+            Align(
+              alignment: Alignment.topCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Image.asset(
+                  'assets/images/ball_login.png',
+                  width: 280,
+                ),
+              ),
+            ),
             if (loginState.maybeWhen(loading: () => true, orElse: () => false))
               Container(
                 color: Colors.black.withValues(alpha: 0.3),
@@ -257,6 +273,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: CircularProgressIndicator(),
                 ),
               ),
+            // 테스트용 로그인 버튼 (개발용 - 나중에 삭제 가능)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 80,
+              child: TestLoginButton(onPressed: _handleTestLogin),
+            ),
           ],
         ),
       ),
@@ -294,56 +317,4 @@ class _SocialCircle extends StatelessWidget {
       ),
     );
   }
-}
-
-class _KakaoBubbleIcon extends StatelessWidget {
-  final double size;
-
-  const _KakaoBubbleIcon({required this.size});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _KakaoBubblePainter(),
-      ),
-    );
-  }
-}
-
-class _KakaoBubblePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final bubblePaint = Paint()..color = AppColorStyles.black;
-    final bubbleWidth = size.width * 0.92;
-    final bubbleHeight = size.height * 0.78;
-    final bubbleRect = Rect.fromCenter(
-      center: Offset(size.width * 0.5, size.height * 0.45),
-      width: bubbleWidth,
-      height: bubbleHeight,
-    );
-
-    canvas.drawOval(bubbleRect, bubblePaint);
-
-    final tailPath = Path()
-      ..moveTo(
-        bubbleRect.left + bubbleWidth * 0.28,
-        bubbleRect.bottom - bubbleHeight * 0.02,
-      )
-      ..lineTo(
-        bubbleRect.left + bubbleWidth * 0.16,
-        bubbleRect.bottom + bubbleHeight * 0.3,
-      )
-      ..lineTo(
-        bubbleRect.left + bubbleWidth * 0.44,
-        bubbleRect.bottom - bubbleHeight * 0.02,
-      )
-      ..close();
-    canvas.drawPath(tailPath, bubblePaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

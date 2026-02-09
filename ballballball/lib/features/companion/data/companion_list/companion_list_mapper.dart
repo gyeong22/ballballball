@@ -16,15 +16,45 @@ class CompanionMapper {
       maxParticipants: dto.maxParticipants,
       profileImg: dto.user.profileImg ?? '',
       userId: dto.user.userId.toString(),
-      username: dto.user.username,
-      ageGroup: dto.user.ageGroup,
-      gender: dto.user.gender,
+      nickname: dto.user.nickname ?? '익명',
+      ageRange: _formatAgeRange(dto.user.ageRange),
+      gender: _formatGender(dto.user.gender),
       status: CompanionStatus.fromApiString(dto.status),
+      createdAt: dto.createdAt?.toLocal(),
     );
   }
 
-  /// DTO List → Entity List 변환
+  static String _formatAgeRange(String? raw) {
+    if (raw == null || raw.isEmpty) return '미공개';
+    final match = RegExp(r'^(\d+)').firstMatch(raw);
+    if (match != null) return '${match.group(1)}대';
+    return raw;
+  }
+
+  static String _formatGender(String? raw) {
+    if (raw == null || raw.isEmpty) return '미공개';
+    switch (raw.toUpperCase()) {
+      case 'M':
+      case 'MALE':
+        return '남성';
+      case 'F':
+      case 'FEMALE':
+        return '여성';
+      default:
+        return raw;
+    }
+  }
+
+  /// DTO List → Entity List 변환 (최신순 정렬)
   static List<CompanionEntity> toEntityList(List<CompanionDto> dtos) {
-    return dtos.map((dto) => toEntity(dto)).toList();
+    final entities = dtos.map((dto) => toEntity(dto)).toList();
+    // 최신순 정렬 (createdAt이 null인 경우 맨 뒤로)
+    entities.sort((a, b) {
+      if (a.createdAt == null && b.createdAt == null) return 0;
+      if (a.createdAt == null) return 1;
+      if (b.createdAt == null) return -1;
+      return b.createdAt!.compareTo(a.createdAt!);
+    });
+    return entities;
   }
 }

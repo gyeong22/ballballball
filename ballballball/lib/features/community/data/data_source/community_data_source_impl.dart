@@ -136,6 +136,7 @@ class CommunityDataSourceImpl implements CommunityDataSource {
       data: comment.toJson(),
     );
     final data = _extractData(response.data);
+    print('[DEBUG] updateComment response: $data');
     return CommunityCommentDto.fromJson(data);
   }
 
@@ -147,10 +148,16 @@ class CommunityDataSourceImpl implements CommunityDataSource {
   @override
   Future<CommunityCommentDto> toggleCommentLike(int commentId) async {
     final response = await _dio.post(
-      '/api/v1/community/comments/$commentId/like',
+      '/api/v1/community/comments/$commentId/likes',
     );
     final data = _extractData(response.data);
-    return CommunityCommentDto.fromJson(data);
+    // 토글 응답은 'liked' 필드를 사용하지만, DTO는 'likedByMe'를 기대함
+    // 필드명 변환 처리
+    final normalizedData = Map<String, dynamic>.from(data);
+    if (normalizedData.containsKey('liked') && !normalizedData.containsKey('likedByMe')) {
+      normalizedData['likedByMe'] = normalizedData['liked'];
+    }
+    return CommunityCommentDto.fromJson(normalizedData);
   }
 
   Map<String, dynamic> _extractData(dynamic responseData) {
@@ -173,7 +180,7 @@ class CommunityDataSourceImpl implements CommunityDataSource {
       normalized['author'] = {
         'userId': authorId,
         'nickname': '',
-        'profileImageUrl': null,
+        'profileImageKey': null,
       };
     }
 

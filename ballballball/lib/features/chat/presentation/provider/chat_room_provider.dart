@@ -17,12 +17,11 @@ part 'chat_room_provider.g.dart';
 /// 채팅방 Notifier
 @riverpod
 class ChatRoomNotifier extends _$ChatRoomNotifier {
-  int? _roomId;
   Map<int, ChatRoomMemberItemDto>? _memberMap;
   StreamSubscription? _connectionSubscription;
 
   @override
-  ChatRoomState build(int companionId) {
+  ChatRoomState build(int roomId) {
     // Notifier가 dispose될 때 정리
     ref.onDispose(() {
       _disconnectWebSocket();
@@ -38,9 +37,7 @@ class ChatRoomNotifier extends _$ChatRoomNotifier {
 
     try {
       final repository = ref.read(chatRepositoryProvider);
-      final room = await repository.getChatRoomByCompanionId(companionId);
-
-      _roomId = room.id;
+      final room = await repository.getChatRoomById(roomId);
 
       // 현재 사용자 ID 설정
       final authNotifier = ref.read(authNotifierProvider.notifier);
@@ -68,15 +65,13 @@ class ChatRoomNotifier extends _$ChatRoomNotifier {
 
   /// WebSocket 연결
   Future<void> _connectWebSocket() async {
-    if (_roomId == null) return;
-
     final wsManager = ref.read(webSocketManagerProvider.notifier);
 
     // WebSocket 초기화
     await wsManager.initialize();
 
     // 채팅방 구독
-    wsManager.subscribeToRoom(_roomId!, _onWebSocketMessage);
+    wsManager.subscribeToRoom(roomId, _onWebSocketMessage);
   }
 
   /// WebSocket 연결 해제
@@ -84,10 +79,8 @@ class ChatRoomNotifier extends _$ChatRoomNotifier {
     _connectionSubscription?.cancel();
     _connectionSubscription = null;
 
-    if (_roomId != null) {
-      final wsManager = ref.read(webSocketManagerProvider.notifier);
-      wsManager.unsubscribeFromRoom(_roomId!);
-    }
+    final wsManager = ref.read(webSocketManagerProvider.notifier);
+    wsManager.unsubscribeFromRoom(roomId);
   }
 
   /// WebSocket 메시지 수신 처리
@@ -124,7 +117,7 @@ class ChatRoomNotifier extends _$ChatRoomNotifier {
     final authNotifier = ref.read(authNotifierProvider.notifier);
     final currentUserId = authNotifier.currentUserId;
 
-    if (currentUserId == null || _roomId == null) return false;
+    if (currentUserId == null) return false;
 
     state = ChatRoomState.loaded(
       room: room,
@@ -153,8 +146,72 @@ class ChatRoomNotifier extends _$ChatRoomNotifier {
       // WebSocket으로 메시지 전송
       final wsManager = ref.read(webSocketManagerProvider.notifier);
       wsManager.sendMessage(
-        roomId: _roomId!,
+        roomId: roomId,
         content: content.trim(),
+        senderId: currentUserId,
+      );
+
+      return true;
+    } catch (e) {
+      state = ChatRoomState.loaded(
+        room: room,
+        messages: messages,
+        isSending: false,
+      );
+      return false;
+    }
+  }
+
+  /// 이미지 메시지 전송
+  Future<bool> sendImageMessage(String imageUrl) async {
+    // 빈 URL 무시
+    if (imageUrl.trim().isEmpty) return false;
+
+    // loaded 상태에서만 전송 가능
+    final loadedData = _getLoadedData();
+    if (loadedData == null) return false;
+
+    final (room, messages, isSending) = loadedData;
+
+    // 이미 전송 중이면 무시
+    if (isSending) return false;
+
+    // 현재 사용자 ID
+    final authNotifier = ref.read(authNotifierProvider.notifier);
+    final currentUserId = authNotifier.currentUserId;
+
+    if (currentUserId == null) return false;
+
+    state = ChatRoomState.loaded(
+      room: room,
+      messages: messages,
+      isSending: true,
+    );
+
+    try {
+      // 낙관적 업데이트: 로컬에 이미지 메시지 먼저 추가
+      final tempMessage = ChatMessageEntity(
+        id: DateTime.now().millisecondsSinceEpoch,
+        senderId: currentUserId.toString(),
+        senderName: '나',
+        senderProfileImg: '',
+        content: imageUrl.trim(),
+        type: ChatMessageType.image,
+        createdAt: DateTime.now(),
+        isMe: true,
+      );
+
+      state = ChatRoomState.loaded(
+        room: room,
+        messages: [...messages, tempMessage],
+        isSending: false,
+      );
+
+      // WebSocket으로 이미지 메시지 전송
+      final wsManager = ref.read(webSocketManagerProvider.notifier);
+      wsManager.sendImageMessage(
+        roomId: roomId,
+        imageKey: imageUrl.trim(),
         senderId: currentUserId,
       );
 
@@ -237,11 +294,9 @@ class ChatRoomNotifier extends _$ChatRoomNotifier {
 
   /// 메시지 읽음 처리
   Future<void> _markAsRead() async {
-    if (_roomId == null) return;
-
     try {
       final repository = ref.read(chatRepositoryProvider);
-      await repository.markAsRead(_roomId!);
+      await repository.markAsRead(roomId);
     } catch (e) {
       // 읽음 처리 실패는 무시
     }

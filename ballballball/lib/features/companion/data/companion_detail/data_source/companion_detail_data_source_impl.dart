@@ -22,8 +22,8 @@ class CompanionDetailDataSourceImpl implements CompanionDetailDataSource {
       '/api/v1/companions/$companionId/applications',
       data: {
         'message': message,
-        'appliedSource': '',
-        'appliedRequestId': '',
+        'appliedSource': null,
+        'appliedRequestId': null,
       },
     );
   }
@@ -38,5 +38,10 @@ class CompanionDetailDataSourceImpl implements CompanionDetailDataSource {
         'appliedRequestId': '',
       },
     );
+  }
+
+  @override
+  Future<void> endCompanion(int companionId) async {
+    await _dio.patch('/api/v1/companions/$companionId/end');
   }
 }

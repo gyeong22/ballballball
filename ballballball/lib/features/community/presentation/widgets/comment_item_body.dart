@@ -44,7 +44,7 @@ class CommentItemBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CommunityUserAvatar(
-            imageUrl: comment.author.profileImageUrl,
+            imageUrl: comment.author.profileImageKey,
             radius: 14,
           ),
           const SizedBox(width: 12),

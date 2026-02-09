@@ -1,11 +1,9 @@
 package com.mandarin.backend.user.embedding.service;
 
-import com.mandarin.backend.common.ai.embedding.dto.EmbeddingResult;
-import com.mandarin.backend.common.ai.embedding.service.EmbeddingService;
 import com.mandarin.backend.onboarding.dto.AnswerRow;
 import com.mandarin.backend.onboarding.repository.UserOnboardingAnswerRepository;
-import com.mandarin.backend.recommendation.entity.UserEmbedding;
 import com.mandarin.backend.recommendation.repository.UserEmbeddingJdbcRepository;
+import com.mandarin.backend.outbox.service.EventOutboxService;
 import com.mandarin.backend.user.embedding.repository.UserEmbRepository;
 import com.mandarin.backend.user.entity.Team;
 import com.mandarin.backend.user.entity.User;
@@ -15,9 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
-import java.security.NoSuchAlgorithmException;
-import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,20 +21,20 @@ import java.util.Map;
 @Slf4j
 public class UserEmbServiceImpl implements UserEmbService {
     private final UserEmbRepository userEmbRepository;
-    private final EmbeddingService embeddingService;
+    private final EventOutboxService eventOutboxService;
 
     private final UserRepository userRepository;
     private final TeamRepository teamRepository;
     private final UserOnboardingAnswerRepository userOnboardingAnswerRepository;
     private final UserEmbeddingJdbcRepository jdbcRepository;
     public UserEmbServiceImpl(UserEmbRepository userEmbRepository,
-                              EmbeddingService embeddingService,
+                              EventOutboxService eventOutboxService,
                               UserRepository userRepository,
                               TeamRepository teamRepository,
                               UserOnboardingAnswerRepository userOnboardingAnswerRepository,
                               UserEmbeddingJdbcRepository jdbcRepository) {
         this.userEmbRepository = userEmbRepository;
-        this.embeddingService = embeddingService;
+        this.eventOutboxService = eventOutboxService;
         this.userRepository = userRepository;
         this.teamRepository = teamRepository;
         this.userOnboardingAnswerRepository = userOnboardingAnswerRepository;
@@ -49,15 +44,11 @@ public class UserEmbServiceImpl implements UserEmbService {
     @Override
     public void createUserEmb(Long userId, String text) {
 
-        try{
-            EmbeddingResult result = embeddingService.embed(text);
-
-            // 임베딩 값 따로 저장
-            jdbcRepository.upsertEmbedding(userId, result.embedding());
-
-        }catch (NoSuchAlgorithmException e){
-            log.error("create user embedding error: {}", e.getMessage());
-        }
+        var payload = eventOutboxService.newPayload()
+                .put("type", "USER")
+                .put("targetId", userId)
+                .put("text", text);
+        eventOutboxService.enqueue("USER", userId, "EMBEDDING_REQUESTED", payload);
     }
 
     @Override

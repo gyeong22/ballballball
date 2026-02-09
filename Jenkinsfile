@@ -28,6 +28,9 @@ pipeline {
         AWS_ACCESS_KEY_ID         = credentials('AWS_ACCESS_KEY_ID')
         AWS_SECRET_ACCESS_KEY     = credentials('AWS_SECRET_ACCESS_KEY')
         AWS_S3_BUCKET             = credentials('AWS_S3_BUCKET')
+
+        FIREBASE_SA               = credentials('FIREBASE_SERVICE_ACCOUNT')
+        ML_SCORING_URL            = credentials('ML_SCORING_URL')
     }
 
     stages {
@@ -58,6 +61,18 @@ pipeline {
             }
         }
 
+        stage('Inject Firebase Credentials') {
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
+            steps {
+                dir('backend') {
+                    sh '''
+mkdir -p src/main/resources/firebase
+printenv FIREBASE_SA > src/main/resources/firebase/service-account.json
+'''
+                }
+            }
+        }
+
         stage('Build Backend (Maven)') {
             when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
@@ -85,8 +100,6 @@ DB_NAME=${DB_NAME}
 DB_USERNAME=${DB_USERNAME}
 DB_PASSWORD=${DB_PASSWORD}
 
-JWT_SECRET=${JWT_SECRET}
-
 NAVER_CLIENT_ID=${NAVER_CLIENT_ID}
 NAVER_CLIENT_SECRET=${NAVER_CLIENT_SECRET}
 TOSS_SECRET_KEY=${TOSS_SECRET_KEY}
@@ -100,12 +113,46 @@ AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
 AWS_S3_BUCKET=${AWS_S3_BUCKET}
 
 MATTERMOST_WEBHOOK=${MATTERMOST_WEBHOOK}
+
+JWT_SECRET=${JWT_SECRET}
+
+ML_SCORING_URL=${ML_SCORING_URL}
 EOF
+
 """
             }
         }
 
-        stage('Deploy (App only)') {
+        stage('Ensure Docker Network') {
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
+            steps {
+                sh 'docker network create ball3-net || true'
+            }
+        }
+
+        stage('Start Infra') {
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
+            steps {
+                dir('backend') {
+                    sh 'docker-compose -f docker-compose-infra.yml up -d'
+                }
+            }
+        }
+
+        stage('Start Redis') {
+            when { environment name: 'SHOULD_DEPLOY', value: 'true' }
+            steps {
+                dir('backend') {
+                    sh """
+docker-compose -f docker-compose-prod.yml \
+  --env-file ../${ENV_FILE} \
+  up -d --no-deps redis
+"""
+                }
+            }
+        }
+
+        stage('Deploy App') {
             when { environment name: 'SHOULD_DEPLOY', value: 'true' }
             steps {
                 dir('backend') {
@@ -140,8 +187,8 @@ ${MATTERMOST_WEBHOOK}
 """
         }
 
-        always {
-            sh "rm -f ${ENV_FILE} || true"
-        }
+//         always {
+//             sh "rm -f ${ENV_FILE} || true"
+//         }
     }
 }

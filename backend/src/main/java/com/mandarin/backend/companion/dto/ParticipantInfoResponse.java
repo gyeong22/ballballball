@@ -15,20 +15,20 @@ public class ParticipantInfoResponse {
 
     private Long userId;
 
-    private String profileImageUrl;
+    private String profileImageKey;
 
     private String nickname;
 
 
     public ParticipantInfoResponse(
-            Long companionParticipantId,
+            Long applicationId,
             Long userId,
-            String profileImageUrl,
+            String profileImageKey,
             String nickname
     ) {
-        this.applicationId = companionParticipantId;
+        this.applicationId = applicationId;
         this.userId = userId;
-        this.profileImageUrl = profileImageUrl;
+        this.profileImageKey = profileImageKey;
         this.nickname = nickname;
     }
 

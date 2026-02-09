@@ -23,6 +23,11 @@ class CommunityCommentMapper {
       isLiked: dto.isLiked,
       createdAt: _parseDate(dto.createdAt),
       updatedAt: _parseDate(dto.updatedAt),
+      editedAt: dto.editedAt != null
+          ? _parseDate(dto.editedAt!)
+          : dto.edited
+              ? _parseDate(dto.updatedAt)
+              : null,
     );
   }
 
@@ -55,11 +60,21 @@ class CommunityCommentMapper {
     return CommunityUserEntity(
       id: dto.userId,
       nickname: dto.nickname,
-      profileImageUrl: dto.profileImageUrl,
+      profileImageKey: dto.profileImageKey,
     );
   }
 
   static DateTime _parseDate(String value) {
-    return DateTime.tryParse(value) ?? DateTime.fromMillisecondsSinceEpoch(0);
+    if (value.isEmpty) return DateTime.fromMillisecondsSinceEpoch(0);
+
+    // +09:00 같은 오프셋이 있거나 Z 접미사가 있으면 표준 파싱 + toLocal()
+    final hasOffset = RegExp(r'[+-]\d{2}:\d{2}$').hasMatch(value);
+    final hasZ = value.endsWith('Z') || value.endsWith('z');
+    if (hasOffset || hasZ) {
+      return DateTime.tryParse(value)?.toLocal() ?? DateTime.fromMillisecondsSinceEpoch(0);
+    }
+
+    // 타임존 정보 없으면 UTC로 간주
+    return DateTime.tryParse('${value}Z')?.toLocal() ?? DateTime.fromMillisecondsSinceEpoch(0);
   }
 }

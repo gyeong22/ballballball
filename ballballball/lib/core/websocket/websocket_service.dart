@@ -186,7 +186,34 @@ class WebSocketService {
     }
 
     final destination = '/app/chat/rooms/$roomId/messages';
-    final body = jsonEncode({'content': content, 'senderId': senderId});
+    final body = jsonEncode({
+      'content': content,
+      'senderId': senderId,
+    });
+
+    _stompClient!.send(
+      destination: destination,
+      body: body,
+    );
+  }
+
+  /// 이미지 메시지 전송
+  void sendImageMessage({
+    required int roomId,
+    required String imageKey,
+    required int senderId,
+  }) {
+    if (_stompClient == null || !_stompClient!.connected) {
+      return;
+    }
+
+    final destination = '/app/chat/rooms/$roomId/messages';
+    // content에도 이미지 키를 포함시켜 broadcast 시 표시 가능하도록 함
+    final body = jsonEncode({
+      'content': imageKey,
+      'senderId': senderId,
+      'imageKeys': [imageKey],
+    });
 
     _stompClient!.send(
       destination: destination,

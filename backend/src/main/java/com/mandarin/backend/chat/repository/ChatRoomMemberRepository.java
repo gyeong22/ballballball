@@ -51,14 +51,29 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
 
           lm.id AS lastMessageId,
           lm.user_id AS lastMessageUserId,
+          lu.nickname AS lastMessageUserNickname,
+          lu.profile_image_url AS lastMessageUserProfileImageUrl,
           lm.type AS lastMessageType,
           lm.content AS lastMessageContent,
           lm.created_at AS lastMessageCreatedAt,
 
-          uc.unread_count AS unreadCount
+          uc.unread_count AS unreadCount,
+
+          cr.companion_id AS companionId,
+          c.title AS companionTitle,
+          mc.member_count AS memberCount,
+          c.max_participants AS maxParticipants
       FROM chat_room_member crm
       JOIN chat_room cr
         ON cr.id = crm.room_id
+      LEFT JOIN companions c
+        ON c.companion_id = cr.companion_id
+      LEFT JOIN LATERAL (
+          SELECT COUNT(*)::int AS member_count
+          FROM companion_participant cp
+          WHERE cp.companion_id = cr.companion_id
+            AND cp.status = 'ACTIVE'
+      ) mc ON TRUE
       LEFT JOIN LATERAL (
           SELECT m.id, m.user_id, m.type, m.content, m.created_at
           FROM chat_message m
@@ -66,6 +81,8 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
           ORDER BY m.id DESC
           LIMIT 1
       ) lm ON TRUE
+      LEFT JOIN "user" lu
+        ON lu.user_id = lm.user_id
       LEFT JOIN LATERAL (
           SELECT COUNT(*)::bigint AS unread_count
           FROM chat_message um
@@ -101,14 +118,29 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
 
           lm.id AS lastMessageId,
           lm.user_id AS lastMessageUserId,
+          lu.nickname AS lastMessageUserNickname,
+          lu.profile_image_url AS lastMessageUserProfileImageUrl,
           lm.type AS lastMessageType,
           lm.content AS lastMessageContent,
           lm.created_at AS lastMessageCreatedAt,
 
-          uc.unread_count AS unreadCount
+          uc.unread_count AS unreadCount,
+
+          cr.companion_id AS companionId,
+          c.title AS companionTitle,
+          mc.member_count AS memberCount,
+          c.max_participants AS maxParticipants
       FROM chat_room_member crm
       JOIN chat_room cr
         ON cr.id = crm.room_id
+      LEFT JOIN companions c
+        ON c.companion_id = cr.companion_id
+      LEFT JOIN LATERAL (
+          SELECT COUNT(*)::int AS member_count
+          FROM companion_participant cp
+          WHERE cp.companion_id = cr.companion_id
+            AND cp.status = 'ACTIVE'
+      ) mc ON TRUE
       LEFT JOIN LATERAL (
           SELECT m.id, m.user_id, m.type, m.content, m.created_at
           FROM chat_message m
@@ -116,6 +148,8 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
           ORDER BY m.id DESC
           LIMIT 1
       ) lm ON TRUE
+      LEFT JOIN "user" lu
+        ON lu.user_id = lm.user_id
       LEFT JOIN LATERAL (
           SELECT COUNT(*)::bigint AS unread_count
           FROM chat_message um
@@ -149,5 +183,34 @@ public interface ChatRoomMemberRepository extends JpaRepository<ChatRoomMember, 
             @Param("roomId") Long roomId,
             @Param("userId") Long userId,
             @Param("lastReadMessageId") Long lastReadMessageId
+    );
+
+    @Query(value = """
+      SELECT m.user_id
+      FROM chat_room_member m
+      JOIN chat_room r ON r.id = m.room_id
+      WHERE r.room_type = 'CHATBOT'
+        AND m.room_id = :roomId
+        AND m.role = 'GUEST'
+        AND m.status = 'APPROVED'
+      ORDER BY m.id DESC
+      LIMIT 1
+      """, nativeQuery = true)
+    Optional<Long> findChatbotBotUserIdByRoomId(@Param("roomId") Long roomId);
+
+
+    // 동행에 맞는 roomID return
+    @Query(value = """
+        select crm.room_id
+        from chat_room_member crm
+        join chat_room cr on cr.id = crm.room_id
+        where cr.companion_id = :companionId
+          and crm.user_id = :userId
+          and crm.status = 'APPROVED'
+        limit 1
+        """, nativeQuery = true)
+    Optional<Long> findRoomIdByCompanionIdAndUserId(
+            @Param("companionId") Long companionId,
+            @Param("userId") Long userId
     );
 }

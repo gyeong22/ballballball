@@ -10,9 +10,9 @@ _$UserSummaryDtoImpl _$$UserSummaryDtoImplFromJson(Map<String, dynamic> json) =>
     _$UserSummaryDtoImpl(
       userId: (json['userId'] as num?)?.toInt(),
       profileImg: json['profileImg'] as String?,
-      username: json['username'] as String,
-      ageGroup: json['ageGroup'] as String,
-      gender: json['gender'] as String,
+      nickname: json['nickname'] as String?,
+      ageRange: json['ageRange'] as String?,
+      gender: json['gender'] as String?,
     );
 
 Map<String, dynamic> _$$UserSummaryDtoImplToJson(
@@ -20,7 +20,7 @@ Map<String, dynamic> _$$UserSummaryDtoImplToJson(
     <String, dynamic>{
       'userId': instance.userId,
       'profileImg': instance.profileImg,
-      'username': instance.username,
-      'ageGroup': instance.ageGroup,
+      'nickname': instance.nickname,
+      'ageRange': instance.ageRange,
       'gender': instance.gender,
     };

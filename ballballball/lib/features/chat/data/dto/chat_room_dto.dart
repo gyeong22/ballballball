@@ -17,7 +17,7 @@ class ChatRoomListResponseDto with _$ChatRoomListResponseDto {
 @freezed
 class ChatRoomListDataDto with _$ChatRoomListDataDto {
   const factory ChatRoomListDataDto({
-    @Default([]) List<ChatRoomListItemDto> rooms,
+    @Default([]) @JsonKey(name: 'items') List<ChatRoomListItemDto> rooms,
     int? nextCursor,
     @Default(false) bool hasNext,
   }) = _ChatRoomListDataDto;
@@ -32,7 +32,7 @@ class ChatRoomListItemDto with _$ChatRoomListItemDto {
   const factory ChatRoomListItemDto({
     required int roomId,
     required String roomType,
-    required String title,
+    @Default('') String title,
     required String roomStatus,
     int? lastMessageId,
     int? lastMessageUserId,
@@ -40,6 +40,10 @@ class ChatRoomListItemDto with _$ChatRoomListItemDto {
     String? lastMessageContent,
     String? lastMessageCreatedAt,
     @Default(0) int unreadCount,
+    @Default(0) int companionId,
+    String? companionTitle,
+    @Default(0) int memberCount,
+    @Default(0) int maxParticipants,
   }) = _ChatRoomListItemDto;
 
   factory ChatRoomListItemDto.fromJson(Map<String, dynamic> json) =>
@@ -77,7 +81,7 @@ class ChatRoomMemberItemDto with _$ChatRoomMemberItemDto {
     int? lastReadMessageId,
     // 사용자 상세 정보
     String? nickname,
-    String? profileImage,
+    @JsonKey(name: 'profileImageUrl') String? profileImageUrl,
   }) = _ChatRoomMemberItemDto;
 
   factory ChatRoomMemberItemDto.fromJson(Map<String, dynamic> json) =>
@@ -114,4 +118,29 @@ class CreateCompanionChatRoomDataDto with _$CreateCompanionChatRoomDataDto {
 
   factory CreateCompanionChatRoomDataDto.fromJson(Map<String, dynamic> json) =>
       _$CreateCompanionChatRoomDataDtoFromJson(json);
+}
+
+/// 오픈 채팅방 DTO
+@freezed
+class OpenChatRoomDto with _$OpenChatRoomDto {
+  const factory OpenChatRoomDto({
+    required int roomId,
+    required String title,
+    String? description,
+  }) = _OpenChatRoomDto;
+
+  factory OpenChatRoomDto.fromJson(Map<String, dynamic> json) =>
+      _$OpenChatRoomDtoFromJson(json);
+}
+
+/// 오픈 채팅방 생성 요청 DTO
+@freezed
+class CreateOpenChatRoomRequestDto with _$CreateOpenChatRoomRequestDto {
+  const factory CreateOpenChatRoomRequestDto({
+    required String title,
+    String? description,
+  }) = _CreateOpenChatRoomRequestDto;
+
+  factory CreateOpenChatRoomRequestDto.fromJson(Map<String, dynamic> json) =>
+      _$CreateOpenChatRoomRequestDtoFromJson(json);
 }

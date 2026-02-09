@@ -24,7 +24,10 @@ class CommunityCreateNotifier extends Notifier<CommunityCreateState> {
   void initializeFromPost(CommunityPostEntity post) {
     final blocks = <ContentBlock>[TextBlock(post.content)];
     for (final image in post.images) {
-      blocks.add(ImageBlock(image));
+      // 기존 이미지 URL을 S3 key로 변환
+      final key = _extractKeyFromUrl(image);
+      print('[DEBUG] initializeFromPost - original: $image, key: $key');
+      blocks.add(ImageBlock(key));
       blocks.add(TextBlock(''));
     }
 
@@ -37,6 +40,39 @@ class CommunityCreateNotifier extends Notifier<CommunityCreateState> {
       activeBlockIndex: 0,
       errorMessage: null,
     );
+  }
+
+  /// 전체 URL에서 S3 key를 추출 (수정 시 기존 이미지 유지용)
+  String _extractKeyFromUrl(String url) {
+    // 이미 key 형태인 경우 (http로 시작하지 않음)
+    if (!url.startsWith('http')) {
+      return url;
+    }
+
+    try {
+      final uri = Uri.parse(url);
+      // path에서 맨 앞 '/' 제거
+      var path = uri.path;
+      if (path.startsWith('/')) {
+        path = path.substring(1);
+      }
+      // path가 비어있지 않으면 반환
+      if (path.isNotEmpty) {
+        return path;
+      }
+    } catch (_) {
+      // URI 파싱 실패
+    }
+
+    // URL에서 key 추출 시도 (post/로 시작하는 부분)
+    final regex = RegExp(r'(post/[^?]+)');
+    final match = regex.firstMatch(url);
+    if (match != null) {
+      return match.group(1)!;
+    }
+
+    // 추출 실패 시 원본 반환
+    return url;
   }
 
   void updateTitle(String value) {
@@ -56,6 +92,16 @@ class CommunityCreateNotifier extends Notifier<CommunityCreateState> {
 
   void setActiveBlock(int index) {
     state = state.copyWith(activeBlockIndex: index);
+  }
+
+  void appendImage(String imagePath) {
+    if (state.images.length >= _maxImages) {
+      state = state.copyWith(errorMessage: '사진은 최대 5장까지 등록할 수 있어요.');
+      return;
+    }
+    final newBlocks = List<ContentBlock>.from(state.blocks);
+    newBlocks.add(ImageBlock(imagePath));
+    state = state.copyWith(blocks: newBlocks);
   }
 
   void insertImageAfterBlock(int blockIndex, String imagePath, {int cursorPosition = -1}) {

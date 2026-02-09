@@ -3,7 +3,7 @@
     <application
         android:label="ballballball"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/launcher_icon">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -33,6 +33,15 @@
                 <data
                     android:scheme="ballballball"
                     android:host="auth"/>
+            </intent-filter>
+            <!-- Deep Link for Toss Payment callback -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data
+                    android:scheme="ballballball"
+                    android:host="payment"/>
             </intent-filter>
 
         </activity>

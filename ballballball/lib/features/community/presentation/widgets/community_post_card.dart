@@ -25,57 +25,54 @@ class CommunityPostCard extends StatelessWidget {
     final isEdited =
         post.updatedAt.isAfter(post.createdAt.add(const Duration(seconds: 1)));
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      decoration: BoxDecoration(
-        color: AppColorStyles.white,
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          PostHeaderRow(
-            nickname: post.author.nickname,
-            profileImageUrl: post.author.profileImageUrl,
-            createdAt: post.createdAt,
-            isEdited: isEdited,
-            nicknameStyle: KBODiaGothicTextStyle.light(
-              fontSize: 14,
-              height: 1.4,
-              color: AppColorStyles.black,
+    return GestureDetector(
+      onTap: onMore,
+      child: Card(
+        margin: EdgeInsets.zero,
+        elevation: 2,
+        color: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PostHeaderRow(
+              nickname: post.author.nickname,
+              profileImageKey: post.author.profileImageKey,
+              createdAt: post.createdAt,
+              isEdited: isEdited,
+              nicknameStyle: KBODiaGothicTextStyle.light(
+                fontSize: 14,
+                height: 1.4,
+                color: AppColorStyles.black,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            post.title,
-            style: KBODiaGothicTextStyle.medium(
-              fontSize: 14,
-              height: 1.4,
-              color: AppColorStyles.black,
+            const SizedBox(height: 8),
+            Text(
+              post.title,
+              style: KBODiaGothicTextStyle.medium(
+                fontSize: 14,
+                height: 1.4,
+                color: AppColorStyles.black,
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            post.content,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: KBODiaGothicTextStyle.light(
-              fontSize: 14,
-              height: 1.6,
-              color: AppColorStyles.black,
+            const SizedBox(height: 6),
+            Text(
+              post.content,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: KBODiaGothicTextStyle.light(
+                fontSize: 14,
+                height: 1.6,
+                color: AppColorStyles.black,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          GestureDetector(
-            onTap: onMore,
-            child: Text(
+            const SizedBox(height: 4),
+            Text(
               '더보기',
               style: KBODiaGothicTextStyle.light(
                 fontSize: 14,
@@ -83,42 +80,46 @@ class CommunityPostCard extends StatelessWidget {
                 color: AppColorStyles.primary100,
               ),
             ),
-          ),
-          if (post.images.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: SizedBox(
-                  height: 180,
-                  width: double.infinity,
-                  child: Image.network(
-                    post.images.first,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        height: 180,
-                        color: AppColorStyles.gray4,
-                        alignment: Alignment.center,
-                        child: const Icon(Icons.image_not_supported_outlined),
-                      );
-                    },
+            if (post.images.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.all(10),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: SizedBox(
+                    height: 180,
+                    width: double.infinity,
+                    child: Image.network(
+                      post.images.first,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          height: 180,
+                          color: AppColorStyles.gray4,
+                          alignment: Alignment.center,
+                          child: const Icon(Icons.image_not_supported_outlined),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
+            ],
+            const SizedBox(height: 10),
+            GestureDetector(
+              onTap: () {}, // 빈 탭 핸들러로 터치 이벤트가 상위로 전파되지 않도록 차단
+              child: CommunityReactionRow(
+                isLiked: post.myReaction == 'LIKE',
+                isNotInterested: post.myReaction == 'NOT_INTERESTED',
+                commentCount: post.commentCount,
+                likeCount: post.likeCount,
+                onLike: onLike,
+                onNotInterested: onNotInterested,
+              ),
             ),
           ],
-          const SizedBox(height: 10),
-          CommunityReactionRow(
-            isLiked: post.myReaction == 'LIKE',
-            isNotInterested: post.myReaction == 'NOT_INTERESTED',
-            commentCount: post.commentCount,
-            likeCount: post.likeCount,
-            onLike: onLike,
-            onNotInterested: onNotInterested,
-          ),
-        ],
+        ),
+        ),
       ),
     );
   }

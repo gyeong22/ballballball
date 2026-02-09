@@ -1,17 +1,15 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_color_styles.dart';
 import '../../data/data_source/mock_community_data_source.dart';
+import '../../data/repository/image_upload_repository.dart';
 import '../../domain/entity/community_post_entity.dart';
 import 'community_create_provider.dart';
-import 'widgets/content_blocks_editor.dart';
 import 'widgets/create_app_bar.dart';
-import 'widgets/photo_section.dart';
-import 'widgets/title_field.dart';
+import 'widgets/create_body.dart';
+import 'widgets/image_limit_dialog.dart';
 
 class CommunityCreateScreen extends ConsumerStatefulWidget {
   const CommunityCreateScreen({
@@ -31,7 +29,6 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
   final ImagePicker _imagePicker = ImagePicker();
   final Map<int, TextEditingController> _blockControllers = {};
   final Map<int, FocusNode> _blockFocusNodes = {};
-  int _activeBlockIndex = 0;
 
   @override
   void initState() {
@@ -78,7 +75,6 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
       _blockFocusNodes[index] = FocusNode();
       _blockFocusNodes[index]!.addListener(() {
         if (_blockFocusNodes[index]!.hasFocus) {
-          _activeBlockIndex = index;
           ref
               .read(communityCreateNotifierProvider.notifier)
               .setActiveBlock(index);
@@ -88,16 +84,46 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
     return _blockFocusNodes[index]!;
   }
 
+
   Future<void> _pickImage() async {
-    final XFile? image = await _imagePicker.pickImage(
-      source: ImageSource.gallery,
+    final currentCount = ref.read(communityCreateNotifierProvider).images.length;
+    final remaining = 5 - currentCount;
+
+    if (remaining <= 0) {
+      if (mounted) ImageLimitDialog.show(context);
+      return;
+    }
+
+    final List<XFile> images = await _imagePicker.pickMultiImage(
       imageQuality: 80,
+      limit: remaining,
     );
 
-    if (image != null) {
-      final bytes = await image.readAsBytes();
-      final encoded = base64Encode(bytes);
-      _insertImage(encoded);
+    if (images.isEmpty) return;
+
+    if (images.length > remaining) {
+      if (mounted) ImageLimitDialog.show(context);
+      return;
+    }
+
+    if (currentCount + images.length > 5) {
+      if (mounted) ImageLimitDialog.show(context);
+      return;
+    }
+
+    for (final image in images) {
+      try {
+        final key = await ref
+            .read(imageUploadRepositoryProvider)
+            .uploadImage(image, folder: 'post');
+        _insertImage(key);
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('이미지 업로드 실패: $e')),
+          );
+        }
+      }
     }
   }
 
@@ -107,36 +133,7 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
   }
 
   void _insertImage(String imagePath) {
-    final controller = _blockControllers[_activeBlockIndex];
-    int cursorPos = -1;
-    final focusIndex = _activeBlockIndex;
-
-    if (controller != null && controller.selection.isValid) {
-      cursorPos = controller.selection.baseOffset;
-      if (cursorPos < 0) {
-        cursorPos = controller.text.length;
-      }
-    }
-
-    ref.read(communityCreateNotifierProvider.notifier).insertImageAfterBlock(
-          _activeBlockIndex,
-          imagePath,
-          cursorPosition: cursorPos,
-        );
-
-    final blocksLength =
-        ref.read(communityCreateNotifierProvider).blocks.length;
-    final targetIndex = focusIndex.clamp(0, blocksLength - 1);
-
-    _blockControllers.clear();
-    _blockFocusNodes.clear();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        final focusNode = _getFocusNode(targetIndex);
-        focusNode.requestFocus();
-      }
-    });
+    ref.read(communityCreateNotifierProvider.notifier).appendImage(imagePath);
   }
 
   void _handleRemovePhoto(int index) {
@@ -174,43 +171,17 @@ class _CommunityCreateScreenState extends ConsumerState<CommunityCreateScreen> {
         state: state,
         onSubmit: _handleSubmit,
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 21),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 12),
-              TitleField(
-                controller: _titleController,
-                onChanged: ref
-                    .read(communityCreateNotifierProvider.notifier)
-                    .updateTitle,
-              ),
-              const Divider(color: AppColorStyles.gray4, height: 1),
-              const SizedBox(height: 10),
-              ContentBlocksEditor(
-                blocks: state.blocks,
-                getController: _getController,
-                getFocusNode: _getFocusNode,
-                onBlockTextChanged: ref
-                    .read(communityCreateNotifierProvider.notifier)
-                    .updateBlockText,
-                onBlockTapped: (index) => _activeBlockIndex = index,
-              ),
-              const SizedBox(height: 36),
-              const Divider(color: AppColorStyles.gray4, height: 1),
-              const SizedBox(height: 8),
-              PhotoSection(
-                state: state,
-                onAddPhoto: _pickImage,
-                onAddMockPhoto: _addMockImage,
-                onRemovePhoto: _handleRemovePhoto,
-              ),
-              const SizedBox(height: 40),
-            ],
-          ),
-        ),
+      body: CreateBody(
+        titleController: _titleController,
+        onTitleChanged: ref
+            .read(communityCreateNotifierProvider.notifier)
+            .updateTitle,
+        onAddPhoto: _pickImage,
+        onAddMockPhoto: _addMockImage,
+        onRemovePhoto: _handleRemovePhoto,
+        getController: _getController,
+        getFocusNode: _getFocusNode,
+        onBlockTapped: (_) {},
       ),
     );
   }

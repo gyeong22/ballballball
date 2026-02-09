@@ -6,8 +6,8 @@ class ApplicationDetailEntity {
   final int companionId;
   final String companionTitle;
   final int userId;
-  final String nickname;
-  final String ageGroup;
+  final String? nickname;
+  final String? ageGroup;
   final String? gender;
   final String? profileImage;
 
@@ -18,8 +18,8 @@ class ApplicationDetailEntity {
     required this.companionId,
     required this.companionTitle,
     required this.userId,
-    required this.nickname,
-    required this.ageGroup,
+    this.nickname,
+    this.ageGroup,
     this.gender,
     this.profileImage,
   });

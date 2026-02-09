@@ -1,11 +1,16 @@
 package com.mandarin.backend.companion.service;
 
+import com.mandarin.backend.common.s3.S3UrlResolver;
 import com.mandarin.backend.companion.dto.*;
 import com.mandarin.backend.companion.entity.*;
 import com.mandarin.backend.companion.repository.ApplicationRepository;
 import com.mandarin.backend.companion.repository.CompanionRepository;
 import com.mandarin.backend.companion.repository.CompanionTagRepository;
 import com.mandarin.backend.companion.repository.ParticipantRepository;
+import com.mandarin.backend.notification.dto.NotificationEvent;
+import com.mandarin.backend.notification.entity.NotificationType;
+import com.mandarin.backend.notification.producer.NotificationProducer;
+import com.mandarin.backend.outbox.service.EventOutboxService;
 import com.mandarin.backend.user.entity.SocialLogin;
 import com.mandarin.backend.user.entity.User;
 import com.mandarin.backend.user.repository.SocialLoginRepository;
@@ -31,7 +36,13 @@ public class CompanionServiceImpl implements CompanionService {
     private final UserRepository userRepository;
     private final SocialLoginRepository socialLoginRepository;
 
+    private final NotificationProducer notificationProducer;
+    private final S3UrlResolver s3UrlResolver;
 
+    private final EventOutboxService eventOutboxService;
+
+
+    @Transactional
     @Override
     public Long save(CompanionCreateRequest req, Long userId) {
         log.info("userId : {}", userId);
@@ -49,8 +60,8 @@ public class CompanionServiceImpl implements CompanionService {
             }
         }
 
-
         companionRepository.save(companion);
+
         return companion.getCompanionId();
     }
 
@@ -101,11 +112,16 @@ public class CompanionServiceImpl implements CompanionService {
         }
     }
 
+    @Transactional
     @Override
     public void deleteCompanion(Long hostUserId, Long companionId) {
-        if (!companionRepository.existsById(companionId)) {
-            throw new IllegalArgumentException("동행이 존재하지 않습니다.");
+        Companion companion = companionRepository.findById(companionId)
+                .orElseThrow(() -> new IllegalArgumentException("동행이 존재하지 않습니다."));
+
+        if (!Objects.equals(companion.getHostUserId(), hostUserId)) {
+            throw new IllegalArgumentException("방장만 동행을 삭제할 수 있습니다.");
         }
+
         companionRepository.deleteById(companionId);
     }
 
@@ -158,19 +174,31 @@ public class CompanionServiceImpl implements CompanionService {
     }
 
 
+    @Transactional
     @Override
     public Long applyCompanion(Long companionId, Long applicantId, ApplicationCreateRequest req) {
-        if (!companionRepository.existsById(companionId)) {
-            throw new IllegalArgumentException("동행이 존재하지 않습니다.");
-        }
+        Companion companion = companionRepository.findById(companionId)
+                .orElseThrow(() -> new IllegalArgumentException("동행이 존재하지 않습니다."));
 
-        // TODO(민경): 이미 신청했다면?
-
+        // 이미 신청한 경우 (REQUESTED 또는 APPROVED 상태)
+        applicationRepository.findByCompanionIdAndApplicantId(companionId, applicantId)
+                .ifPresent(existing -> {
+                    if (existing.getStatus() == ApplicationStatus.REQUESTED) {
+                        throw new IllegalStateException("이미 신청한 동행입니다.");
+                    }
+                    if (existing.getStatus() == ApplicationStatus.APPROVED) {
+                        throw new IllegalStateException("이미 참여중인 동행입니다.");
+                    }
+                });
 
         CompanionApplication application =
                 CompanionApplication.create(req, companionId, applicantId);
 
         applicationRepository.save(application);
+
+        notificationProducer.send(new NotificationEvent(
+              companion.getHostUserId()  , applicantId, NotificationType.COMPANION_APPLY, companionId, "동행 신청이 있습니다"
+        ));
 
         return application.getCompanionApplicationId();
     }
@@ -206,11 +234,27 @@ public class CompanionServiceImpl implements CompanionService {
         //동행 참여 승인 REQUESTED -> APPROVED
         application.updateStatus(ApplicationStatus.APPROVED);
 
+        // 이미 참여한 유저인지 확인
+        participantRepository.findByCompanionIdAndParticipantId(
+                application.getCompanionId(), application.getApplicantId()
+        ).ifPresent(existing -> {
+            if (existing.getStatus() == ParticipantStatus.ACTIVE) {
+                throw new IllegalStateException("이미 참여중인 동행입니다.");
+            }
+        });
+
         // 동행 참여자 생성
         CompanionParticipant participant =
                 CompanionParticipant.create(application.getCompanionId(), application.getApplicantId(), "MEMBER");
 
         participantRepository.save(participant);
+
+        Companion companion = companionRepository.findById(application.getCompanionId())
+                .orElseThrow(() -> new IllegalArgumentException("동행이 존재하지 않습니다."));
+
+        notificationProducer.send(new NotificationEvent(
+                 application.getApplicantId() , companion.getHostUserId(), NotificationType.COMPANION_APPROVED, application.getCompanionId(), "동행이 승인되어 있습니다"
+        ));
 
         return application;
     }
@@ -241,8 +285,25 @@ public class CompanionServiceImpl implements CompanionService {
                 .orElseThrow(() -> new IllegalArgumentException("동행이 존재하지 않습니다."));
 
         // 현재 로그인한 유저가 방장인지 확인 로직
+        if (!Objects.equals(companion.getHostUserId(), hostUserId)){
+            throw new IllegalArgumentException("방장만 동행을 종료할 수 있습니다.");
+        }
 
         companion.updateStatus("CLOSE"); // 동행 종료 처리
+
+        // 동행 참여자 모두에게 동행이 종료되었다고 알림 보내기 (호스트 제외)
+        for (ParticipantInfoResponse participant : getParticipants(companionId)) {
+            if (participant.getUserId().equals(hostUserId)) continue;
+
+            try {
+                notificationProducer.send(new NotificationEvent(
+                        participant.getUserId(), hostUserId, NotificationType.COMPANION_ENDED, companionId, "동행이 종료되었습니다."
+                ));
+            } catch (Exception e) {
+                log.error("동행 종료 알림 전송 실패: companionId={}, userId={}", companionId, participant.getUserId(), e);
+            }
+        }
+
     }
 
 
@@ -309,22 +370,8 @@ public class CompanionServiceImpl implements CompanionService {
                 user.getNickname(),
                 socialLogin != null ? socialLogin.getAgeRange() : null,
                 socialLogin != null ? socialLogin.getGender() : null,
-                user.getProfileImageUrl()
+                s3UrlResolver.toUrl(user.getProfileImageKey())
         );
-//        return new ApplicationDetailResponse(
-//                application.getApplicationId(),
-//                application.getCreatedAt(),
-//                application.getMessage(),
-//
-//                companion.getCompanionId(),
-//                companion.getTitle(),
-//
-//                user.getUserId(),
-//                user.getNickname(),
-//                socialLogin != null ? socialLogin.getAgeRange() : null,
-//                socialLogin != null ? socialLogin.getGender(): null,
-//                user.getProfileImageUrl()
-//        );
     }
 
     @Override
@@ -374,25 +421,32 @@ public class CompanionServiceImpl implements CompanionService {
             v.setTags(tagMap.getOrDefault(id, List.of()));
             v.setCurrentParticipants(countMap.getOrDefault(id, 0));
             v.setParticipate(participatedSet.contains(id));
+            if (v.getUser() != null) {
+                v.getUser().setProfileImg(s3UrlResolver.toUrl(v.getUser().getProfileImg()));
+            }
         });
         return baseViews;
     }
 
 
     private ParticipantInfoResponse toInfoResponse(CompanionParticipant participant) {
+        User user = userRepository.findById(participant.getParticipantId())
+                .orElseThrow(() -> new IllegalArgumentException("유저가 존재하지 않습니다."));
         return ParticipantInfoResponse.builder()
                 .userId(participant.getParticipantId())
-                .profileImageUrl(null)
-                .nickname("야구 광인")
+                .profileImageKey(s3UrlResolver.toUrl(user.getProfileImageKey()))
+                .nickname(user.getNickname())
                 .build();
     }
 
     private ParticipantInfoResponse toInfoResponse(CompanionApplication application) {
+        User user = userRepository.findById(application.getApplicantId())
+                .orElseThrow(() -> new IllegalArgumentException("유저가 존재하지 않습니다."));
         return ParticipantInfoResponse.builder()
                 .applicationId(application.getCompanionApplicationId())
                 .userId(application.getApplicantId())
-                .profileImageUrl(null)
-                .nickname("야구 광인")
+                .profileImageKey(s3UrlResolver.toUrl(user.getProfileImageKey()))
+                .nickname(user.getNickname())
                 .build();
     }
 }

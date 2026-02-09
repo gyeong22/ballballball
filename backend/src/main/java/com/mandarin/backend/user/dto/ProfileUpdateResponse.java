@@ -6,7 +6,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class ProfileUpdateResponse {
-    private String profileImageUrl;
+    private String profileImageKey;
     private String nickname;
     private String comment;
 }

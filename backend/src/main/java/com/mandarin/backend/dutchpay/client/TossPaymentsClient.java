@@ -3,6 +3,7 @@ package com.mandarin.backend.dutchpay.client;
 import com.mandarin.backend.dutchpay.dto.response.TossCancelResponse;
 import com.mandarin.backend.dutchpay.dto.response.TossConfirmResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -18,13 +19,14 @@ import java.util.Map;
 @Slf4j
 public class TossPaymentsClient {
 
+    @Qualifier("tossRestTemplate")
     private final RestTemplate restTemplate;
     private final String baseUrl = "https://api.tosspayments.com/v1/payments";
 
-    @Value("${toss-secret-key}")
+    @Value("${toss.secret-key}")
     private String secretKey;
 
-    public TossPaymentsClient(RestTemplate restTemplate) {
+    public TossPaymentsClient(@Qualifier("tossRestTemplate") RestTemplate restTemplate) {
         this.restTemplate = restTemplate;
     }
 

@@ -1,7 +1,9 @@
 package com.mandarin.backend.dutchpay.controller;
 
+import com.mandarin.backend.chat.service.ChatMessageService;
 import com.mandarin.backend.common.response.ApiResponse;
 import com.mandarin.backend.dutchpay.dto.request.DutchpayCancelRequest;
+import com.mandarin.backend.dutchpay.dto.request.DutchpayNotiRequest;
 import com.mandarin.backend.dutchpay.dto.request.DutchpayPaymentConfirmRequest;
 import com.mandarin.backend.dutchpay.dto.response.*;
 import com.mandarin.backend.dutchpay.service.DutchpayService;
@@ -88,6 +90,19 @@ public class DutchpayController {
             @PathVariable Long dutchpayId
     ) {
         DutchpayRefundRetryResponse res = dutchpayService.retryRefund(dutchpayId);
+        return ResponseEntity.ok(ApiResponse.success(res));
+    }
+
+    // 알림 보내기
+    @PostMapping("/{dutchpayId}/notification")
+    public ResponseEntity<ApiResponse<?>> sendNotification(
+            @PathVariable Long dutchpayId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @RequestBody DutchpayNotiRequest request
+            ) {
+        Long userId = userPrincipal.getUserId();
+        DutchpayNotiResponse res = dutchpayService.sendNotification(dutchpayId, userId, request);
+
         return ResponseEntity.ok(ApiResponse.success(res));
     }
 }

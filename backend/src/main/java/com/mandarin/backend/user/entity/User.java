@@ -52,8 +52,8 @@ public class User {
     @Column(name = "phone_verified_at")
     private OffsetDateTime phoneVerifiedAt;
 
-    @Column(name = "profile_image_url")
-    private String profileImageUrl;
+    @Column(name = "profile_image_key")
+    private String profileImageKey;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
@@ -72,6 +72,8 @@ public class User {
     )
     private BigDecimal companionTemperature = new BigDecimal("36.5");
 
+    @Column(name = "fcm_token")
+    private String fcmToken;
 
     @PrePersist
     public void prePersist() {
@@ -105,6 +107,12 @@ public class User {
     public void verifyPhone(String phoneNumber) {
         this.phoneNumber = phoneNumber;
         this.phoneVerifiedAt = OffsetDateTime.now();
+    }
+
+    public void updateCompanionTemperature(BigDecimal delta) {
+        BigDecimal newTemp = this.companionTemperature.add(delta);
+        newTemp = newTemp.max(BigDecimal.ZERO).min(new BigDecimal("99.0"));
+        this.companionTemperature = newTemp;
     }
 
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_color_styles.dart';
 import '../../../../temporary_user/current_user_provider.dart';
 import '../../domain/entity/community_post_entity.dart';
 import 'community_detail_provider.dart';
@@ -11,7 +10,7 @@ import '../widgets/detail_app_bar.dart';
 import '../widgets/detail_body.dart';
 import '../widgets/detail_error.dart';
 
-class CommunityDetailScreen extends ConsumerWidget {
+class CommunityDetailScreen extends ConsumerStatefulWidget {
   final int postId;
   final CommunityPostEntity? initialPost;
 
@@ -22,12 +21,18 @@ class CommunityDetailScreen extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(communityDetailNotifierProvider(postId));
+  ConsumerState<CommunityDetailScreen> createState() => _CommunityDetailScreenState();
+}
+
+class _CommunityDetailScreenState extends ConsumerState<CommunityDetailScreen> {
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(communityDetailNotifierProvider(widget.postId));
     final currentUser = ref.watch(currentUserProvider);
     final currentUserId = currentUser?.id ?? '';
     final currentUserNickname = currentUser?.nickname ?? '';
-    final post = state.post ?? initialPost;
+    final post = state.post ?? widget.initialPost;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF3F3F3),
@@ -36,7 +41,6 @@ class CommunityDetailScreen extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            const Divider(height: 1, color: AppColorStyles.gray4),
             Expanded(
               child: _buildBody(
                 state: state,
@@ -47,7 +51,7 @@ class CommunityDetailScreen extends ConsumerWidget {
             ),
             CommentInputBar(
               onSubmit: (text) => ref
-                  .read(communityDetailNotifierProvider(postId).notifier)
+                  .read(communityDetailNotifierProvider(widget.postId).notifier)
                   .createComment(text),
             ),
           ],
@@ -70,13 +74,18 @@ class CommunityDetailScreen extends ConsumerWidget {
       return DetailError(message: state.errorMessage);
     }
 
-    return DetailBody(
-      post: post,
-      comments: state.comments,
-      isLoadingCommentsMore: state.isLoadingCommentsMore,
-      commentsHasMore: state.commentsHasMore,
-      currentUserId: currentUserId,
-      currentUserNickname: currentUserNickname,
+    return RefreshIndicator(
+      onRefresh: () => ref
+          .read(communityDetailNotifierProvider(widget.postId).notifier)
+          .refresh(),
+      child: DetailBody(
+        post: post,
+        comments: state.comments,
+        isLoadingCommentsMore: state.isLoadingCommentsMore,
+        commentsHasMore: state.commentsHasMore,
+        currentUserId: currentUserId,
+        currentUserNickname: currentUserNickname,
+      ),
     );
   }
 }

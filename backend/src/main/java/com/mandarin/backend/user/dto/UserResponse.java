@@ -8,12 +8,13 @@ import java.math.BigDecimal;
 @Getter
 @AllArgsConstructor
 public class UserResponse {
-    private String profileImageUrl;
+    private String profileImageKey;
     private String nickname;
     private String email;
     private String comment;
     private BigDecimal companionTemperature;
     private String favoriteTeam;
-    private int gameCount;
-    private int companionCount;
+    private long gameCount;
+    private long companionCount;
+    private boolean canEdit;
 }

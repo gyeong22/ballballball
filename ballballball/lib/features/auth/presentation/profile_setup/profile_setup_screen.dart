@@ -5,13 +5,19 @@ import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
 import '../../../../main.dart';
+import '../../../onboarding/presentation/screen/onboarding_intro_screen.dart';
 import '../../domain/profile_setup/baseball_level_entity.dart';
 import '../../domain/profile_setup/team_entity.dart';
 import 'profile_setup_provider.dart';
 import 'widgets/profile_setup_fields_widget.dart';
 
 class ProfileSetupScreen extends ConsumerStatefulWidget {
-  const ProfileSetupScreen({super.key});
+  final bool isNewUser;
+
+  const ProfileSetupScreen({
+    super.key,
+    this.isNewUser = true,
+  });
 
   @override
   ConsumerState<ProfileSetupScreen> createState() =>
@@ -132,123 +138,118 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             behavior: HitTestBehavior.translucent,
             onTap: () => FocusScope.of(context).unfocus(),
             child: SingleChildScrollView(
-              child: SizedBox(
-                height: 917,
-                width: double.infinity,
-                child: Stack(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 41),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Positioned(
-                      left: 30,
-                      top: 90,
-                      width: 207,
-                      height: 40,
-                      child: Align(
-                        alignment: Alignment.center,
-                        child: Text(
-                          '프로필을 설정해볼까요',
-                          textAlign: TextAlign.center,
-                          style: KBODiaGothicTextStyle.medium(
-                            fontSize: 20,
-                            height: 1.5,
-                            color: AppColorStyles.textPrimary,
-                          ),
-                        ),
+                    const SizedBox(height: 90),
+                    Text(
+                      '프로필을 설정해볼까요',
+                      style: KBODiaGothicTextStyle.medium(
+                        fontSize: 20,
+                        height: 1.5,
+                        color: AppColorStyles.textPrimary,
                       ),
                     ),
-                    Positioned(
-                      left: 41,
-                      top: 135,
-                      width: 333,
-                      child: Text(
-                        '사용하실 닉네임과 정보를 알려주세요!\n입력해주신 정보는 좀 더 정확한 매칭 시스템을 제공해드리는데 사용됩니다.',
+                    const SizedBox(height: 5),
+                    Text(
+                      '사용하실 닉네임과 정보를 알려주세요!\n입력해주신 정보는 좀 더 정확한 매칭 시스템을 제공해드리는데 사용됩니다.',
+                      style: KBODiaGothicTextStyle.light(
+                        fontSize: 14,
+                        height: 1.5,
+                        color: AppColorStyles.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 46),
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        ProfileSetupNicknameField(
+                          controller: _nicknameController,
+                          onChanged: viewModel.setNickname,
+                          errorText: nicknameError,
+                          successText: nicknameSuccess,
+                        ),
+                        Positioned(
+                          right: 8,
+                          top: 30,
+                          child: ProfileSetupNicknameCheckButton(
+                            label: '확인',
+                            onPressed: state.isLoading
+                                ? null
+                                : () => viewModel.checkNickname(),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 26),
+                    ProfileSetupSelectField(
+                      label: '응원하는 팀',
+                      placeholder: '응원하는 팀을 선택해주세요',
+                      value: state.favoriteTeam?.name,
+                      onTap: canOpenTeams ? () => _openTeamSheet(teams) : () {},
+                    ),
+                    const SizedBox(height: 26),
+                    ProfileSetupSelectField(
+                      label: '야구 덕력',
+                      placeholder: '당신의 덕력은?',
+                      value: state.baseballLevel?.label,
+                      onTap: canOpenLevels ? () => _openSkillSheet(levels) : () {},
+                    ),
+                    if (formError != null) ...[
+                      const SizedBox(height: 5),
+                      Text(
+                        formError,
+                        textAlign: TextAlign.left,
                         style: KBODiaGothicTextStyle.light(
-                          fontSize: 14,
-                          height: 1.5,
-                          color: AppColorStyles.textSecondary,
+                          fontSize: 12,
+                          height: 1.4,
+                          color: AppColorStyles.warning,
                         ),
                       ),
-                    ),
-                    Positioned(
-                      left: 41,
-                      top: 223,
-                      width: 328,
-                      child: ProfileSetupNicknameField(
-                        controller: _nicknameController,
-                        onChanged: viewModel.setNickname,
-                        errorText: nicknameError,
-                        successText: nicknameSuccess,
-                      ),
-                    ),
-                    Positioned(
-                      left: 290,
-                      top: 253,
-                      child: ProfileSetupNicknameCheckButton(
-                        label: '확인',
-                        onPressed: state.isLoading
-                            ? null
-                            : () => viewModel.checkNickname(),
-                      ),
-                    ),
-                    Positioned(
-                      left: 42,
-                      top: 329,
-                      width: 328,
-                      child: ProfileSetupSelectField(
-                        label: '응원하는 팀',
-                        placeholder: '응원하는 팀을 선택해주세요',
-                        value: state.favoriteTeam?.name,
-                        onTap: canOpenTeams ? () => _openTeamSheet(teams) : () {},
-                      ),
-                    ),
-                    Positioned(
-                      left: 42,
-                      top: 435,
-                      width: 328,
-                      child: ProfileSetupSelectField(
-                        label: '야구 덕력',
-                        placeholder: '당신의 덕력은?',
-                        value: state.baseballLevel?.label,
-                        onTap: canOpenLevels ? () => _openSkillSheet(levels) : () {},
-                      ),
-                    ),
-                    if (formError != null)
-                      Positioned(
-                        left: 41,
-                        top: 520,
-                        width: 328,
-                        child: Text(
-                          formError,
-                          textAlign: TextAlign.left,
-                          style: KBODiaGothicTextStyle.light(
-                            fontSize: 12,
-                            height: 1.4,
-                            color: AppColorStyles.warning,
-                          ),
-                        ),
-                      ),
-                    Positioned(
-                      left: 41,
-                      top: 547,
-                      width: 328,
-                      height: 60,
-                      child: PrimaryButton(
-                        text: '다음',
-                        onPressed: () async {
-                          final saved = await viewModel.saveProfile();
-                          if (!mounted || !saved) {
-                            return;
-                          }
+                    ],
+                    const SizedBox(height: 24),
+                    PrimaryButton(
+                      text: '다음',
+                      onPressed: () async {
+                        final saved = await viewModel.saveProfile();
+                        if (!mounted || !saved) {
+                          return;
+                        }
+                        // 신규 사용자인 경우 온보딩 인트로 화면으로 이동
+                        if (widget.isNewUser) {
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (_) => OnboardingIntroScreen(
+                                onSkip: () {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(builder: (_) => const MyApp()),
+                                    (route) => false,
+                                  );
+                                },
+                                onSkipLater: () {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(builder: (_) => const MyApp()),
+                                    (route) => false,
+                                  );
+                                },
+                              ),
+                            ),
+                            (route) => false,
+                          );
+                        } else {
                           Navigator.of(context).pushAndRemoveUntil(
                             MaterialPageRoute(builder: (_) => const MyApp()),
                             (route) => false,
                           );
-                        },
-                        isFullWidth: false,
-                        width: 328,
-                        height: 60,
-                        borderRadius: 10,
-                      ),
+                        }
+                      },
+                      isFullWidth: true,
+                      height: 60,
+                      borderRadius: 10,
                     ),
+                    const SizedBox(height: 40),
                   ],
                 ),
               ),

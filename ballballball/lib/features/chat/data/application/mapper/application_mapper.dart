@@ -7,12 +7,10 @@ import '../dto/application_list_dto.dart';
 JoinRequestEntity mapApplicationListItemToEntity(ApplicationListItemDto dto) {
   return JoinRequestEntity(
     applicationId: dto.applicationId,
-    // dto.applicantUser.userId -> dto.userId 로 변경
     userId: dto.userId,
-    // dto.applicantUser.nickname -> dto.nickname 로 변경
     userNickname: dto.nickname,
-    // null-safety를 위해 기본값 처리 (만약 null이면 현재시간)
-    createdAt: dto.createdAt ?? DateTime.now(),
+    profileImageKey: dto.profileImageKey,
+    createdAt: dto.createdAt?.toLocal() ?? DateTime.now(),
   );
 }
 
@@ -27,7 +25,7 @@ List<JoinRequestEntity> mapApplicationListToEntities(
 ApplicationDetailEntity mapApplicationDetailToEntity(ApplicationDetailDto dto) {
   return ApplicationDetailEntity(
     applicationId: dto.applicationId,
-    createdAt: dto.createdAt,
+    createdAt: dto.createdAt.toLocal(),
     message: dto.message,
     companionId: dto.companion.companionId,
     companionTitle: dto.companion.title,

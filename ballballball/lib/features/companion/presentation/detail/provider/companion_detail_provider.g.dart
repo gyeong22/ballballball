@@ -7,7 +7,7 @@ part of 'companion_detail_provider.dart';
 // **************************************************************************
 
 String _$companionDetailNotifierHash() =>
-    r'f6c07c0e3487b745e079d999324aaaedf83b60fd';
+    r'd77535c5c6f66d10719641b75a440c9b80760c87';
 
 /// Copied from Dart SDK
 class _SystemHash {

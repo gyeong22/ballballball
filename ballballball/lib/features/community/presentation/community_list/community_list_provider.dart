@@ -5,20 +5,49 @@ import '../../data/data_source/community_data_source_impl.dart';
 import '../../../../core/providers/dio_provider.dart';
 import '../../data/repository/community_repository_impl.dart';
 import '../../domain/entity/community_post_entity.dart';
-import '../../domain/entity/community_reaction_entity.dart';
 import '../../domain/repository/community_repository.dart';
 import '../../domain/usecase/community_usecase.dart';
 import 'community_list_state.dart';
 
 part 'community_list_provider.g.dart';
 
-@riverpod
+/// 게시글 좋아요 상태 오버라이드 (댓글처럼 Record 타입 사용)
+@Riverpod(keepAlive: true)
 class CommunityReactionOverrides extends _$CommunityReactionOverrides {
   @override
-  Map<int, CommunityReactionEntity> build() => {};
+  Map<int, ({String? myReaction, int likeCount})> build() => {};
 
-  void set(int postId, CommunityReactionEntity reaction) {
-    state = {...state, postId: reaction};
+  void set(int postId, {String? myReaction, required int likeCount}) {
+    state = {...state, postId: (myReaction: myReaction, likeCount: likeCount)};
+  }
+
+  void remove(int postId) {
+    final newState = Map<int, ({String? myReaction, int likeCount})>.from(state);
+    newState.remove(postId);
+    state = newState;
+  }
+
+  void clear() {
+    state = {};
+  }
+}
+
+/// 댓글 좋아요 상태 오버라이드 (화면 이동 후에도 유지)
+@Riverpod(keepAlive: true)
+class CommunityCommentLikeOverrides extends _$CommunityCommentLikeOverrides {
+  @override
+  Map<int, ({int likeCount, bool isLiked, DateTime updatedAt})> build() => {};
+
+  void set(int commentId, {required int likeCount, required bool isLiked, required DateTime updatedAt}) {
+    state = {...state, commentId: (likeCount: likeCount, isLiked: isLiked, updatedAt: updatedAt)};
+  }
+
+  void removeAll(List<int> commentIds) {
+    final newState = Map<int, ({int likeCount, bool isLiked, DateTime updatedAt})>.from(state);
+    for (final id in commentIds) {
+      newState.remove(id);
+    }
+    state = newState;
   }
 }
 
@@ -45,7 +74,32 @@ class CommunityListNotifier extends _$CommunityListNotifier {
 
   @override
   CommunityListState build() {
-    return const CommunityListState();
+    // 댓글 provider처럼 build()에서 직접 로드 (override 적용됨)
+    _loadInitial();
+    return const CommunityListState(isLoading: true);
+  }
+
+  Future<void> _loadInitial() async {
+    try {
+      final result = await ref.read(communityUseCaseProvider).fetchPosts(
+        sort: 'LATEST',
+        size: _pageSize,
+      );
+      final posts = _mergeServerDataWithOverrides(result.posts);
+      state = state.copyWith(
+        isLoading: false,
+        isInitialized: true,
+        posts: posts,
+        nextCursor: result.nextCursor,
+        hasMore: result.hasMore,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        isInitialized: true,
+        errorMessage: e.toString(),
+      );
+    }
   }
 
   String _sortToApi(PostSort sort) {
@@ -59,6 +113,7 @@ class CommunityListNotifier extends _$CommunityListNotifier {
     }
 
     if (refresh) {
+      // 새로고침 시에도 myReaction 오버라이드는 유지 (서버가 myReaction을 반환하지 않으므로)
       state = state.copyWith(
         isLoading: true,
         isLoadingMore: false,
@@ -78,14 +133,23 @@ class CommunityListNotifier extends _$CommunityListNotifier {
         size: _pageSize,
       );
 
-      final posts = refresh
-          ? result.posts
-          : [...state.posts, ...result.posts];
+      final List<CommunityPostEntity> effectivePosts;
+      if (refresh) {
+        // 새로고침: 서버 likeCount 사용, 오버라이드 myReaction 유지
+        effectivePosts = _mergeServerDataWithOverrides(result.posts);
+      } else if (state.posts.isEmpty) {
+        // 초기 로드: 서버 likeCount 사용, 오버라이드 myReaction 유지
+        effectivePosts = _mergeServerDataWithOverrides(result.posts);
+      } else {
+        // 추가 로드 (페이지네이션): 기존 게시물 유지 + 새 게시물 병합
+        final newPosts = _mergeServerDataWithOverrides(result.posts);
+        effectivePosts = [...state.posts, ...newPosts];
+      }
 
       state = state.copyWith(
         isLoading: false,
         isInitialized: true,
-        posts: posts,
+        posts: effectivePosts,
         nextCursor: result.nextCursor,
         hasMore: result.hasMore,
       );
@@ -104,6 +168,30 @@ class CommunityListNotifier extends _$CommunityListNotifier {
     loadPosts(refresh: true);
   }
 
+  /// 백그라운드에서 조용히 갱신 (깜빡임 없음)
+  Future<void> silentRefresh() async {
+    if (state.isLoading || state.isLoadingMore) return;
+
+    try {
+      final result = await ref.read(communityUseCaseProvider).fetchPosts(
+        sort: _sortToApi(state.sort),
+        cursor: null,
+        size: _pageSize,
+      );
+
+      // likeCount는 서버 값 사용, myReaction은 오버라이드 유지
+      final effectivePosts = _mergeServerDataWithOverrides(result.posts);
+
+      state = state.copyWith(
+        posts: effectivePosts,
+        nextCursor: result.nextCursor,
+        hasMore: result.hasMore,
+      );
+    } catch (_) {
+      // 조용히 실패
+    }
+  }
+
   Future<void> loadMore() async {
     if (!state.hasMore || state.isLoading || state.isLoadingMore) {
       return;
@@ -118,9 +206,10 @@ class CommunityListNotifier extends _$CommunityListNotifier {
         size: _pageSize,
       );
 
+      final newPosts = _mergeServerDataWithOverrides(result.posts);
       state = state.copyWith(
         isLoadingMore: false,
-        posts: [...state.posts, ...result.posts],
+        posts: [...state.posts, ...newPosts],
         nextCursor: result.nextCursor,
         hasMore: result.hasMore,
       );
@@ -170,7 +259,11 @@ class CommunityListNotifier extends _$CommunityListNotifier {
           updatedAt: latest.updatedAt,
         );
         state = state.copyWith(posts: latestPosts);
-        _setReactionOverride(postId, reaction);
+        _setReactionOverride(
+          postId,
+          myReaction: reaction.myReaction,
+          likeCount: reaction.likeCount,
+        );
       }
     } catch (_) {
       // ignore for now
@@ -255,13 +348,8 @@ class CommunityListNotifier extends _$CommunityListNotifier {
     state = state.copyWith(posts: nextPosts);
     _setReactionOverride(
       postId,
-      CommunityReactionEntity(
-        postId: postId,
-        myReaction: myReaction,
-        viewCount: target.viewCount,
-        likeCount: likeCount,
-        commentCount: target.commentCount,
-      ),
+      myReaction: myReaction,
+      likeCount: likeCount,
     );
   }
 
@@ -297,8 +385,12 @@ class CommunityListNotifier extends _$CommunityListNotifier {
     state = state.copyWith(posts: nextPosts);
   }
 
-  void _setReactionOverride(int postId, CommunityReactionEntity reaction) {
-    ref.read(communityReactionOverridesProvider.notifier).set(postId, reaction);
+  void _setReactionOverride(int postId, {String? myReaction, required int likeCount}) {
+    ref.read(communityReactionOverridesProvider.notifier).set(
+      postId,
+      myReaction: myReaction,
+      likeCount: likeCount,
+    );
   }
 
   void _setReactionOverrideFromPost(
@@ -307,13 +399,42 @@ class CommunityListNotifier extends _$CommunityListNotifier {
       ) {
     _setReactionOverride(
       postId,
-      CommunityReactionEntity(
-        postId: postId,
-        myReaction: post.myReaction,
-        viewCount: post.viewCount,
-        likeCount: post.likeCount,
-        commentCount: post.commentCount,
-      ),
+      myReaction: post.myReaction,
+      likeCount: post.likeCount,
     );
+  }
+
+  /// 서버 데이터의 likeCount 사용, 오버라이드의 myReaction 유지
+  List<CommunityPostEntity> _mergeServerDataWithOverrides(
+    List<CommunityPostEntity> serverPosts,
+  ) {
+    final overrides = ref.read(communityReactionOverridesProvider);
+    if (overrides.isEmpty) {
+      return serverPosts;
+    }
+
+    return serverPosts.map((post) {
+      final override = overrides[post.id];
+      if (override == null) {
+        return post;
+      }
+      // 서버의 likeCount 사용, 오버라이드의 myReaction만 적용
+      return CommunityPostEntity(
+        id: post.id,
+        title: post.title,
+        content: post.content,
+        category: post.category,
+        categoryId: post.categoryId,
+        images: post.images,
+        author: post.author,
+        viewCount: post.viewCount,
+        commentCount: post.commentCount,
+        likeCount: post.likeCount,  // 서버 값 사용
+        myReaction: override.myReaction,  // 오버라이드 유지
+        status: post.status,
+        createdAt: post.createdAt,
+        updatedAt: post.updatedAt,
+      );
+    }).toList();
   }
 }

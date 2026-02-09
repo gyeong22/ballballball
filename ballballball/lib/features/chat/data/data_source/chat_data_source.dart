@@ -34,4 +34,19 @@ abstract interface class ChatDataSource {
     int? cursor,
     int size = 20,
   });
+
+  /// 오픈 채팅방 목록 조회
+  Future<List<OpenChatRoomDto>> getOpenChatRooms();
+
+  /// 메인 오픈 채팅방 조회
+  Future<OpenChatRoomDto> getMainOpenChatRoom();
+
+  /// 오픈 채팅방 참여
+  Future<void> joinOpenChatRoom(int roomId);
+
+  /// 오픈 채팅방 생성
+  Future<int> createOpenChatRoom({
+    required String title,
+    String? description,
+  });
 }

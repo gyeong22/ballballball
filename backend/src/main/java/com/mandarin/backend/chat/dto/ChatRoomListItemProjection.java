@@ -13,9 +13,16 @@ public interface ChatRoomListItemProjection {
 
     Long getLastMessageId();
     Long getLastMessageUserId();
+    String getLastMessageUserNickname();
+    String getLastMessageUserProfileImageUrl();
     String getLastMessageType();
     String getLastMessageContent();
     Instant getLastMessageCreatedAt();
 
     Long getUnreadCount();
+
+    Long getCompanionId();
+    String getCompanionTitle();
+    Integer getMemberCount();
+    Integer getMaxParticipants();
 }

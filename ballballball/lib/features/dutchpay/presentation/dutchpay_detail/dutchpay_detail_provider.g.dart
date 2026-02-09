@@ -1,0 +1,27 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'dutchpay_detail_provider.dart';
+
+// **************************************************************************
+// RiverpodGenerator
+// **************************************************************************
+
+String _$dutchpayDetailNotifierHash() =>
+    r'639e4634066b7fd5cf62fad32fe277fb1679284c';
+
+/// See also [DutchpayDetailNotifier].
+@ProviderFor(DutchpayDetailNotifier)
+final dutchpayDetailNotifierProvider = AutoDisposeNotifierProvider<
+    DutchpayDetailNotifier, DutchpayDetailState>.internal(
+  DutchpayDetailNotifier.new,
+  name: r'dutchpayDetailNotifierProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$dutchpayDetailNotifierHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef _$DutchpayDetailNotifier = AutoDisposeNotifier<DutchpayDetailState>;
+// ignore_for_file: type=lint
+// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member

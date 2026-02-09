@@ -37,4 +37,13 @@ class CompanionDetailRepositoryImpl implements CompanionDetailRepository {
       throw Exception('참가 취소에 실패했습니다: $e');
     }
   }
+
+  @override
+  Future<void> endCompanion(int companionId) async {
+    try {
+      await _dataSource.endCompanion(companionId);
+    } catch (e) {
+      throw Exception('동행 종료에 실패했습니다: $e');
+    }
+  }
 }

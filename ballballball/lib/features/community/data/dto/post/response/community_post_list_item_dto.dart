@@ -18,6 +18,7 @@ class CommunityPostListItemDto with _$CommunityPostListItemDto {
     @Default(CommunityUserDto()) CommunityUserDto author,
     String? thumbnailUrl,
     @Default(CommunityPostStatsDto()) CommunityPostStatsDto stats,
+    String? myReaction,
     @Default('') String createdAt,
     @Default('') String updatedAt,
   }) = _CommunityPostListItemDto;

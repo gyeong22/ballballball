@@ -1,0 +1,133 @@
+import 'package:flutter/material.dart';
+
+import '../../../../../core/theme/app_color_styles.dart';
+import '../../../../../core/theme/app_fonts.dart';
+import '../../../../../core/utils/formatters/amount_formatter.dart';
+import '../../../../../core/utils/formatters/date_formatter.dart';
+import '../../../domain/entity/dutchpay_detail_entity.dart';
+import 'dutchpay_payment_tile.dart';
+import 'dutchpay_status_tab.dart';
+
+/// 멤버 리스트 카드 위젯 (탭 + 총액 + 리스트)
+class DutchpayMemberListCard extends StatelessWidget {
+  final int selectedTabIndex;
+  final int unsettledCount;
+  final int settledCount;
+  final int totalAmount;
+  final List<DutchpayPaymentEntity> payments;
+  final List<DutchpaySplitEntity> splits;
+  final ValueChanged<int> onTabChanged;
+  final Future<void> Function() onRefresh;
+  final String Function(int userId) nicknameResolver;
+  final String? Function(int userId) profileImageUrlResolver;
+  final Widget? Function(DutchpayPaymentEntity payment, int amount) trailingBuilder;
+
+  const DutchpayMemberListCard({
+    super.key,
+    required this.selectedTabIndex,
+    required this.unsettledCount,
+    required this.settledCount,
+    required this.totalAmount,
+    required this.payments,
+    required this.splits,
+    required this.onTabChanged,
+    required this.onRefresh,
+    required this.nicknameResolver,
+    required this.profileImageUrlResolver,
+    required this.trailingBuilder,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColorStyles.white,
+          boxShadow: [
+            BoxShadow(
+              color: AppColorStyles.black.withValues(alpha: 0.06),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  DutchpayStatusTab(
+                    selectedIndex: selectedTabIndex,
+                    tabs: [
+                      DutchpayTabItem(label: '미결제', count: unsettledCount),
+                      DutchpayTabItem(label: '결제완료', count: settledCount),
+                    ],
+                    onTabChanged: onTabChanged,
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColorStyles.primary100.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '총 ${AmountFormatter.format(totalAmount)}원',
+                      style: PretendardTextStyle.medium(
+                        fontSize: 13,
+                        color: AppColorStyles.primary100,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1, thickness: 1, color: Color(0xFFE5E4E4)),
+            Expanded(
+              child: payments.isEmpty
+                  ? Center(
+                      child: Text(
+                        selectedTabIndex == 0
+                            ? '미결제 인원이 없습니다.'
+                            : '결제 완료 인원이 없습니다.',
+                        style: PretendardTextStyle.regular(
+                          fontSize: 14,
+                          color: const Color(0xFFB0B0B0),
+                        ),
+                      ),
+                    )
+                  : RefreshIndicator(
+                      onRefresh: onRefresh,
+                      child: ListView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        itemCount: payments.length,
+                        itemBuilder: (context, index) {
+                          final payment = payments[index];
+                          final split = splits.firstWhere(
+                            (s) => s.userId == payment.userId,
+                            orElse: () => const DutchpaySplitEntity(userId: 0, amount: 0),
+                          );
+                          final nickname = nicknameResolver(payment.userId);
+                          final profileImageUrl = profileImageUrlResolver(payment.userId);
+                          return DutchpayPaymentTile(
+                            nickname: nickname,
+                            profileImageUrl: profileImageUrl,
+                            amount: '${AmountFormatter.format(split.amount)}원',
+                            dateLabel: payment.paymentStatus.isPaid && payment.paidAt != null
+                                ? DateFormatter.formatShort(payment.paidAt!)
+                                : null,
+                            trailing: trailingBuilder(payment, split.amount),
+                          );
+                        },
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -3,24 +3,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/auth_provider.dart';
 import '../../../../core/theme/app_color_styles.dart';
+import '../../../companion/data/companion_detail/repository/companion_detail_repository_provider.dart';
+import '../../../companion/presentation/create/screen/companion_create_screen.dart';
+import '../../../dutchpay/presentation/dutchpay_list/dutchpay_list_screen.dart';
+import '../../../menu/presentation/profile/user_profile_screen.dart';
 import '../../domain/entity/chat_room_entity.dart';
 import '../provider/chat_room_provider.dart';
 import 'join_requests_screen.dart';
 
 /// 동행 설정 화면
 class CompanionSettingsScreen extends ConsumerWidget {
+  final int roomId;
   final int companionId;
   final String companionTitle;
 
   const CompanionSettingsScreen({
     super.key,
+    required this.roomId,
     required this.companionId,
     required this.companionTitle,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(chatRoomNotifierProvider(companionId));
+    final state = ref.watch(chatRoomNotifierProvider(roomId));
 
     return Scaffold(
       backgroundColor: AppColorStyles.gray5,
@@ -65,9 +71,26 @@ class CompanionSettingsScreen extends ConsumerWidget {
           // 참여자 목록 섹션
           _buildSection(
             title: '참여자 (${room.participantCount}명)',
-            child: _buildParticipantsList(room.participants),
+            child: _buildParticipantsList(context, ref, room.participants),
           ),
 
+          const SizedBox(height: 16),
+
+          // 더치페이 (모든 참가자 사용 가능)
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: AppColorStyles.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: _buildMenuItem(
+              context: context,
+              icon: Icons.payments_outlined,
+              title: '더치페이',
+              subtitle: '동행원들과 정산하기',
+              onTap: () => _handleSeparateSettlement(context, companionId),
+            ),
+          ),
           const SizedBox(height: 16),
 
           // 방장 전용 메뉴
@@ -81,7 +104,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
                     icon: Icons.person_add_outlined,
                     title: '가입 요청 목록',
                     subtitle: '새로운 가입 요청을 확인하세요',
-                    onTap: () => _navigateToJoinRequests(context),
+                    onTap: () => _navigateToJoinRequests(context, ref, companionId),
                   ),
                   const Divider(height: 1),
                   _buildMenuItem(
@@ -89,7 +112,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
                     icon: Icons.edit_outlined,
                     title: '동행 글 수정',
                     subtitle: '동행 정보를 수정합니다',
-                    onTap: () => _handleEditCompanion(context),
+                    onTap: () => _handleEditCompanion(context, ref, companionId),
                   ),
                   const Divider(height: 1),
                   _buildMenuItem(
@@ -164,7 +187,11 @@ class CompanionSettingsScreen extends ConsumerWidget {
   }
 
   /// 참여자 목록
-  Widget _buildParticipantsList(List<ChatParticipant> participants) {
+  Widget _buildParticipantsList(
+    BuildContext context,
+    WidgetRef ref,
+    List<ChatParticipant> participants,
+  ) {
     return Column(
       children: List.generate(participants.length, (index) {
         final participant = participants[index];
@@ -172,7 +199,7 @@ class CompanionSettingsScreen extends ConsumerWidget {
 
         return Column(
           children: [
-            _buildParticipantTile(participant),
+            _buildParticipantTile(context, ref, participant),
             if (!isLast)
               const Divider(
                 height: 1,
@@ -187,81 +214,104 @@ class CompanionSettingsScreen extends ConsumerWidget {
 
 
   /// 참여자 타일
-  Widget _buildParticipantTile(ChatParticipant participant) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          // 프로필 이미지
-          Container(
-            width: 48,
-            height: 48,
-            decoration: const BoxDecoration(
-              color: AppColorStyles.gray4,
-              shape: BoxShape.circle,
+  Widget _buildParticipantTile(
+    BuildContext context,
+    WidgetRef ref,
+    ChatParticipant participant,
+  ) {
+    final authState = ref.watch(authNotifierProvider);
+    final currentUserId = authState.valueOrNull?.userId?.toString() ?? '';
+    return GestureDetector(
+      onTap: () {
+        if (participant.id == currentUserId) {
+          return;
+        }
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => UserProfileScreen(
+              userId: int.tryParse(participant.id) ?? 0,
+              nickname: participant.nickname,
+              profileImageUrl: participant.profileImg,
             ),
-            child: participant.profileImg.isNotEmpty
-                ? ClipOval(
-                    child: Image.network(
-                      participant.profileImg,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.person,
-                        size: 24,
-                        color: AppColorStyles.gray2,
-                      ),
-                    ),
-                  )
-                : const Icon(
-                    Icons.person,
-                    size: 24,
-                    color: AppColorStyles.gray2,
-                  ),
           ),
-          const SizedBox(width: 12),
-
-          // 닉네임
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      participant.nickname,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: AppColorStyles.textPrimary,
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            // 프로필 이미지
+            Container(
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(
+                color: AppColorStyles.gray4,
+                shape: BoxShape.circle,
+              ),
+              child: participant.profileImg.isNotEmpty
+                  ? ClipOval(
+                      child: Image.network(
+                        participant.profileImg,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.person,
+                          size: 24,
+                          color: AppColorStyles.gray2,
+                        ),
                       ),
+                    )
+                  : const Icon(
+                      Icons.person,
+                      size: 24,
+                      color: AppColorStyles.gray2,
                     ),
-                    if (participant.isHost) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
+            ),
+            const SizedBox(width: 12),
+
+            // 닉네임
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        participant.nickname,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: AppColorStyles.textPrimary,
                         ),
-                        decoration: BoxDecoration(
-                          color: AppColorStyles.primary100,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Text(
-                          '방장',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColorStyles.white,
+                      ),
+                      if (participant.isHost) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColorStyles.primary100,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Text(
+                            '방장',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: AppColorStyles.white,
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -325,8 +375,8 @@ class CompanionSettingsScreen extends ConsumerWidget {
   }
 
   /// 가입 요청 목록으로 이동
-  void _navigateToJoinRequests(BuildContext context) {
-    Navigator.of(context).push(
+  Future<void> _navigateToJoinRequests(BuildContext context, WidgetRef ref, int companionId) async {
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => JoinRequestsScreen(
           companionId: companionId,
@@ -334,15 +384,47 @@ class CompanionSettingsScreen extends ConsumerWidget {
         ),
       ),
     );
+    // 가입 요청 처리 후 채팅방 멤버 목록 갱신
+    ref.invalidate(chatRoomNotifierProvider(roomId));
   }
 
   /// 동행 글 수정
-  void _handleEditCompanion(BuildContext context) {
-    // TODO: 동행 수정 화면으로 이동
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('동행 글 수정 기능은 준비 중입니다'),
-        behavior: SnackBarBehavior.floating,
+  Future<void> _handleEditCompanion(
+    BuildContext context,
+    WidgetRef ref,
+    int companionId,
+  ) async {
+    try {
+      final repository = ref.read(companionDetailRepositoryProvider);
+      final detail = await repository.getCompanionDetail(companionId);
+
+      if (context.mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => CompanionCreateScreen(editData: detail),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('동행 정보를 불러오지 못했습니다'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
+  /// 더치페이
+  void _handleSeparateSettlement(BuildContext context, int companionId) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => DutchpayListScreen(
+          companionId: companionId,
+          roomId: roomId,
+        ),
       ),
     );
   }
@@ -423,15 +505,29 @@ class CompanionSettingsScreen extends ConsumerWidget {
                     child: SizedBox(
                       height: 48,
                       child: ElevatedButton(
-                        onPressed: () {
+                        onPressed: () async {
                           Navigator.pop(context);
-                          // TODO: 동행 종료 API 호출
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('동행이 종료되었습니다'),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
+                          try {
+                            final repository = ref.read(companionDetailRepositoryProvider);
+                            await repository.endCompanion(companionId);
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('동행이 종료되었습니다'),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('동행 종료에 실패했습니다'),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            }
+                          }
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColorStyles.warning,
