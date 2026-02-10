@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_color_styles.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
+import '../../../../core/auth/auth_provider.dart';
 import '../../../../main.dart';
 import '../../../onboarding/presentation/screen/onboarding_intro_screen.dart';
 import '../../domain/profile_setup/baseball_level_entity.dart';
@@ -162,26 +163,17 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       ),
                     ),
                     const SizedBox(height: 46),
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        ProfileSetupNicknameField(
-                          controller: _nicknameController,
-                          onChanged: viewModel.setNickname,
-                          errorText: nicknameError,
-                          successText: nicknameSuccess,
-                        ),
-                        Positioned(
-                          right: 8,
-                          top: 30,
-                          child: ProfileSetupNicknameCheckButton(
-                            label: '확인',
-                            onPressed: state.isLoading
-                                ? null
-                                : () => viewModel.checkNickname(),
-                          ),
-                        ),
-                      ],
+                    ProfileSetupNicknameField(
+                      controller: _nicknameController,
+                      onChanged: viewModel.setNickname,
+                      errorText: nicknameError,
+                      successText: nicknameSuccess,
+                      action: ProfileSetupNicknameCheckButton(
+                        label: '확인',
+                        onPressed: state.isLoading
+                            ? null
+                            : () => viewModel.checkNickname(),
+                      ),
                     ),
                     const SizedBox(height: 26),
                     ProfileSetupSelectField(
@@ -222,13 +214,17 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                           Navigator.of(context).pushAndRemoveUntil(
                             MaterialPageRoute(
                               builder: (_) => OnboardingIntroScreen(
-                                onSkip: () {
+                                onSkip: () async {
+                                  await ref.read(authNotifierProvider.notifier).markSignupCompleted();
+                                  if (!context.mounted) return;
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(builder: (_) => const MyApp()),
                                     (route) => false,
                                   );
                                 },
-                                onSkipLater: () {
+                                onSkipLater: () async {
+                                  await ref.read(authNotifierProvider.notifier).markSignupCompleted();
+                                  if (!context.mounted) return;
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(builder: (_) => const MyApp()),
                                     (route) => false,
@@ -239,6 +235,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                             (route) => false,
                           );
                         } else {
+                          await ref.read(authNotifierProvider.notifier).markSignupCompleted();
+                          if (!mounted) return;
                           Navigator.of(context).pushAndRemoveUntil(
                             MaterialPageRoute(builder: (_) => const MyApp()),
                             (route) => false,

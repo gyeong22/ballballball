@@ -22,7 +22,7 @@ class ProfileSetupNicknameCheckButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 74,
-      height: 40,
+      height: 56,
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
@@ -53,28 +53,71 @@ class ProfileSetupNicknameField extends StatelessWidget {
     required this.onChanged,
     this.errorText,
     this.successText,
+    this.action,
   });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final String? errorText;
   final String? successText;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ProfileSetupInputFieldShell(
-          label: '닉네임',
-          child: CustomTextField(
-            controller: controller,
-            onChanged: onChanged,
-            hint: '뽈뽈뽈 닉네임',
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-            borderRadius: 10,
-            maxLength: 13,
+        Text(
+          '닉네임',
+          style: KBODiaGothicTextStyle.medium(
+            fontSize: 16,
+            height: 1.4,
+            color: const Color(0xFF121212),
           ),
+        ),
+        const SizedBox(height: 4),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: TextField(
+                controller: controller,
+                onChanged: onChanged,
+                maxLength: 13,
+                style: PretendardTextStyle.regular(
+                  fontSize: 16,
+                  color: AppColorStyles.textPrimary,
+                ),
+                decoration: InputDecoration(
+                  hintText: '뽈뽈뽈 닉네임',
+                  hintStyle: PretendardTextStyle.regular(
+                    fontSize: 16,
+                    color: AppColorStyles.textHint,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+                  filled: true,
+                  fillColor: AppColorStyles.white,
+                  counterText: '',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: AppColorStyles.gray3),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: AppColorStyles.gray3),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: AppColorStyles.gray3, width: 1.5),
+                  ),
+                ),
+              ),
+            ),
+            if (action != null) ...[
+              const SizedBox(width: 8),
+              action!,
+            ],
+          ],
         ),
         if (errorText != null) ...[
           const SizedBox(height: 2),
