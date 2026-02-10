@@ -6,7 +6,7 @@ import '../../../../core/theme/app_fonts.dart';
 import '../../../companion/presentation/detail/screen/companion_detail_screen.dart';
 import '../menu/menu_provider.dart';
 import '../menu/menu_screen.dart';
-import 'evaluation/companion_evaluation_screen.dart';
+import 'evaluation/companion_evaluation_screen.dart' show showCompanionEvaluationDialog;
 import 'my_profile_provider.dart';
 import 'profile_edit_screen.dart';
 import 'widgets/companion_history_section.dart';
@@ -177,13 +177,10 @@ class MyProfileScreen extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () {
-              Navigator.of(context).pop();
-              Navigator.push(
+              Navigator.of(context).pop(); // 확인 다이얼로그 닫기
+              showCompanionEvaluationDialog(
                 context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      CompanionEvaluationScreen(companionId: companionId),
-                ),
+                companionId: companionId,
               );
             },
             child: Text(
