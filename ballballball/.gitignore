@@ -54,3 +54,6 @@ macos/Flutter/
 # Root level miscellaneous
 nul
 **/nul
+
+#firebase
+firebase_options.dart
