@@ -6,6 +6,8 @@ import com.mandarin.backend.balance.dto.*;
 import com.mandarin.backend.balance.entity.BalanceGame;
 import com.mandarin.backend.balance.entity.BalanceVote;
 import com.mandarin.backend.balance.prompt.BalanceGamePromptFactory;
+import com.mandarin.backend.balance.rag.BalanceGameContextRetriever;
+import com.mandarin.backend.balance.rag.BalanceGameRagContext;
 import com.mandarin.backend.balance.rag.BalanceGameRagService;
 import com.mandarin.backend.balance.repository.BalanceGameRedisRepository;
 import com.mandarin.backend.balance.repository.BalanceGameRepository;
@@ -17,7 +19,6 @@ import com.mandarin.backend.community.entity.Post;
 import com.mandarin.backend.community.entity.PostStatus;
 import com.mandarin.backend.community.repository.CategoryRepository;
 import com.mandarin.backend.community.repository.PostRepository;
-import com.mandarin.backend.kbo.entity.KboPlayer;
 import com.mandarin.backend.notification.dto.NotificationEvent;
 import com.mandarin.backend.notification.entity.NotificationType;
 import com.mandarin.backend.notification.producer.NotificationProducer;
@@ -41,6 +42,7 @@ public class BalanceGameServiceImpl implements BalanceGameService {
 
     private final LlmService llmService;
     private final ObjectMapper objectMapper;
+    private final BalanceGameContextRetriever balanceGameContextRetriever;
     private final BalanceGameRagService balanceGameRagService;
     private final BalanceGameRepository balanceGameRepository;
     private final BalanceVoteRepository balanceVoteRepository;
@@ -52,18 +54,14 @@ public class BalanceGameServiceImpl implements BalanceGameService {
     @Override
     @Transactional
     public void generateDailyGame() {
-        List<KboPlayer> retrievedPlayers = balanceGameRagService.retrievePlayers(RAG_TEAM, RAG_TOPIC, 16);
-        if (retrievedPlayers.isEmpty()) {
+        BalanceGameRagContext ragContext = balanceGameContextRetriever.retrieve(RAG_TEAM, RAG_TOPIC, 16, 5);
+        if (!ragContext.hasPlayers()) {
             log.warn("[BALANCE-GAME] No active KBO players found for RAG. team={}", RAG_TEAM);
             return;
         }
 
-        List<String> similarQuestions = balanceGameRagService.findSimilarQuestions(RAG_TOPIC, 5);
-        Set<String> allowedPlayerNames = retrievedPlayers.stream()
-                .map(KboPlayer::getName)
-                .collect(java.util.stream.Collectors.toSet());
-
-        List<ChatMessageDto> messages = BalanceGamePromptFactory.build(retrievedPlayers, similarQuestions);
+        Set<String> allowedPlayerNames = ragContext.allowedPlayerNames();
+        List<ChatMessageDto> messages = BalanceGamePromptFactory.build(ragContext.players(), ragContext.similarQuestions());
         String raw = llmService.chat(messages);
 
         List<ParsedGame> parsedGames = parseGamesFromLlm(raw);
