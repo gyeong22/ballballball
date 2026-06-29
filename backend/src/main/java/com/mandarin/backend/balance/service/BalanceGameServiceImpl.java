@@ -6,6 +6,7 @@ import com.mandarin.backend.balance.dto.*;
 import com.mandarin.backend.balance.entity.BalanceGame;
 import com.mandarin.backend.balance.entity.BalanceVote;
 import com.mandarin.backend.balance.prompt.BalanceGamePromptFactory;
+import com.mandarin.backend.balance.rag.BalanceGameRagService;
 import com.mandarin.backend.balance.repository.BalanceGameRedisRepository;
 import com.mandarin.backend.balance.repository.BalanceGameRepository;
 import com.mandarin.backend.balance.repository.BalanceVoteRepository;
@@ -16,6 +17,7 @@ import com.mandarin.backend.community.entity.Post;
 import com.mandarin.backend.community.entity.PostStatus;
 import com.mandarin.backend.community.repository.CategoryRepository;
 import com.mandarin.backend.community.repository.PostRepository;
+import com.mandarin.backend.kbo.entity.KboPlayer;
 import com.mandarin.backend.notification.dto.NotificationEvent;
 import com.mandarin.backend.notification.entity.NotificationType;
 import com.mandarin.backend.notification.producer.NotificationProducer;
@@ -34,9 +36,12 @@ public class BalanceGameServiceImpl implements BalanceGameService {
 
     private static final Long SYSTEM_USER_ID = 1L;
     private static final String BALANCE_GAME_CATEGORY = "밸런스게임";
+    private static final String RAG_TEAM = "KIA 타이거즈";
+    private static final String RAG_TOPIC = "KIA 타이거즈 1군 선수로 만드는 오늘의 밸런스 게임";
 
     private final LlmService llmService;
     private final ObjectMapper objectMapper;
+    private final BalanceGameRagService balanceGameRagService;
     private final BalanceGameRepository balanceGameRepository;
     private final BalanceVoteRepository balanceVoteRepository;
     private final BalanceGameRedisRepository balanceGameRedisRepository;
@@ -47,12 +52,26 @@ public class BalanceGameServiceImpl implements BalanceGameService {
     @Override
     @Transactional
     public void generateDailyGame() {
-        List<ChatMessageDto> messages = BalanceGamePromptFactory.build();
+        List<KboPlayer> retrievedPlayers = balanceGameRagService.retrievePlayers(RAG_TEAM, RAG_TOPIC, 16);
+        if (retrievedPlayers.isEmpty()) {
+            log.warn("[BALANCE-GAME] No active KBO players found for RAG. team={}", RAG_TEAM);
+            return;
+        }
+
+        List<String> similarQuestions = balanceGameRagService.findSimilarQuestions(RAG_TOPIC, 5);
+        Set<String> allowedPlayerNames = retrievedPlayers.stream()
+                .map(KboPlayer::getName)
+                .collect(java.util.stream.Collectors.toSet());
+
+        List<ChatMessageDto> messages = BalanceGamePromptFactory.build(retrievedPlayers, similarQuestions);
         String raw = llmService.chat(messages);
 
         List<ParsedGame> parsedGames = parseGamesFromLlm(raw);
+        parsedGames = parsedGames.stream()
+                .filter(game -> usesOnlyAllowedPlayers(game, allowedPlayerNames))
+                .toList();
         if (parsedGames.isEmpty()) {
-            log.warn("[BALANCE-GAME] LLM returned no valid games. raw={}", raw);
+            log.warn("[BALANCE-GAME] LLM returned no valid RAG-grounded games. raw={}", raw);
             return;
         }
 
@@ -75,6 +94,7 @@ public class BalanceGameServiceImpl implements BalanceGameService {
 
             BalanceGame game = BalanceGame.of(post, parsed.question, parsed.optionA, parsed.optionB, expiredAt);
             balanceGameRepository.save(game);
+            balanceGameRagService.saveGameEmbedding(game);
 
             balanceGameRedisRepository.saveGame(
                     game.getPostId(), game.getQuestion(),
@@ -232,7 +252,21 @@ public class BalanceGameServiceImpl implements BalanceGameService {
         return BalanceGameActiveResponse.of(responses);
     }
 
-    private record ParsedGame(String question, String optionA, String optionB) {}
+    private record ParsedGame(String question, String optionA, String optionB, List<String> playerNames) {}
+
+    private boolean usesOnlyAllowedPlayers(ParsedGame game, Set<String> allowedPlayerNames) {
+        if (game.playerNames == null || game.playerNames.isEmpty()) {
+            log.warn("[BALANCE-GAME] rejected game with empty player_names. question={}", game.question);
+            return false;
+        }
+        for (String playerName : game.playerNames) {
+            if (!allowedPlayerNames.contains(playerName)) {
+                log.warn("[BALANCE-GAME] rejected game with unknown player. playerName={}, question={}", playerName, game.question);
+                return false;
+            }
+        }
+        return true;
+    }
 
     private List<ParsedGame> parseGamesFromLlm(String raw) {
         if (raw == null || raw.isBlank()) return List.of();
@@ -250,8 +284,18 @@ public class BalanceGameServiceImpl implements BalanceGameService {
                 String question = node.path("question").asText("");
                 String optionA = node.path("option_a").asText("");
                 String optionB = node.path("option_b").asText("");
+                List<String> playerNames = new ArrayList<>();
+                JsonNode playerNamesNode = node.path("player_names");
+                if (playerNamesNode.isArray()) {
+                    for (JsonNode playerNameNode : playerNamesNode) {
+                        String playerName = playerNameNode.asText("");
+                        if (!playerName.isBlank()) {
+                            playerNames.add(playerName);
+                        }
+                    }
+                }
                 if (!question.isBlank() && !optionA.isBlank() && !optionB.isBlank()) {
-                    games.add(new ParsedGame(question, optionA, optionB));
+                    games.add(new ParsedGame(question, optionA, optionB, playerNames));
                 }
             }
             return games;

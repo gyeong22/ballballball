@@ -13,6 +13,9 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import java.util.List;
+import java.util.stream.Stream;
+
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -25,6 +28,9 @@ public class SecurityConfig {
 
     @Value("${app.security.open:false}")
     private boolean open;
+
+    @Value("#{'${app.security.permit-all-paths:}'.empty ? T(java.util.List).of() : '${app.security.permit-all-paths:}'.split(',')}")
+    private List<String> permitAllPaths;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -56,21 +62,27 @@ public class SecurityConfig {
                     if (open) {
                         auth.anyRequest().permitAll();
                     } else {
-                        auth.requestMatchers(
-                                "/ws",
-                                "/ws/**",
-                                "/api/v1/auth/**",
-                                "/api/v1/oauth/**",
-                                "/swagger-ui",
-                                "/swagger-ui.html",
-                                "/swagger-ui/**",
-                                "/v3/api-docs",
-                                "/v3/api-docs/**",
-                                "/api/v1/users/teams",
-                                "/api/v1/users/baseball-level",
-                                "/api/v1/news/crawling"
+                        String[] publicPaths = Stream.concat(
+                                Stream.of(
+                                        "/ws",
+                                        "/ws/**",
+                                        "/api/v1/auth/**",
+                                        "/api/v1/oauth/**",
+                                        "/swagger-ui",
+                                        "/swagger-ui.html",
+                                        "/swagger-ui/**",
+                                        "/v3/api-docs",
+                                        "/v3/api-docs/**",
+                                        "/api/v1/users/teams",
+                                        "/api/v1/users/baseball-level",
+                                        "/api/v1/news/crawling"
+                                ),
+                                permitAllPaths.stream()
+                                        .map(String::trim)
+                                        .filter(path -> !path.isBlank())
+                        ).toArray(String[]::new);
 
-                        ).permitAll();
+                        auth.requestMatchers(publicPaths).permitAll();
 
                         // 나머지는 인증 필요
                         auth.anyRequest().authenticated();
