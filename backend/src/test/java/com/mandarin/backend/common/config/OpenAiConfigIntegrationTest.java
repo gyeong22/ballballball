@@ -21,16 +21,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ActiveProfiles("dev")
 @Tag("integration")
 @Slf4j
-class GmsChatCompletionIntegrationTest {
+class OpenAiChatCompletionIntegrationTest {
 
     @Autowired
-    RestTemplate gmsRestTemplate;
+    RestTemplate openAiRestTemplate;
 
     @Autowired
     ObjectMapper objectMapper;
 
-    @Value("${gms.base-url}")
+    @Value("${openai.base-url}")
     String baseUrl;
+
+    @Value("${openai.chat-model}")
+    String chatModel;
 
     @Test
     void chat_completions_should_work() throws Exception {
@@ -40,7 +43,7 @@ class GmsChatCompletionIntegrationTest {
                 : baseUrl + "/chat/completions";
 
         ObjectNode payload = objectMapper.createObjectNode();
-        payload.put("model", "gpt-4.1-nano");
+        payload.put("model", chatModel);
 
         ArrayNode messages = payload.putArray("messages");
 
@@ -56,9 +59,9 @@ class GmsChatCompletionIntegrationTest {
                 new HttpEntity<>(objectMapper.writeValueAsString(payload));
 
         ResponseEntity<String> resp =
-                gmsRestTemplate.postForEntity(url, req, String.class);
+                openAiRestTemplate.postForEntity(url, req, String.class);
 
-        log.info("\n================ GMS RESPONSE ================");
+        log.info("\n================ OPENAI RESPONSE ================");
         log.info(
                 objectMapper
                         .readTree(resp.getBody())

@@ -20,19 +20,19 @@ import java.util.List;
 public class EmbeddingServiceImpl implements EmbeddingService {
 
     private final ContentHashUtil hashUtil;
-    @Qualifier("gmsRestTemplate")
-    private final RestTemplate gmsRestTemplate;
+    @Qualifier("openAiRestTemplate")
+    private final RestTemplate openAiRestTemplate;
     private final ObjectMapper objectMapper;
 
-    // 모델 이름
-    private final String modelName = "text-embedding-3-small";
+    @Value("${openai.embedding-model}")
+    private String modelName;
 
-    @Value("${gms.base-url}")
+    @Value("${openai.base-url}")
     private String baseUrl;
 
-    public EmbeddingServiceImpl(ContentHashUtil hashUtil, @Qualifier("gmsRestTemplate") RestTemplate gmsRestTemplate, ObjectMapper objectMapper) {
+    public EmbeddingServiceImpl(ContentHashUtil hashUtil, @Qualifier("openAiRestTemplate") RestTemplate openAiRestTemplate, ObjectMapper objectMapper) {
         this.hashUtil = hashUtil;
-        this.gmsRestTemplate = gmsRestTemplate;
+        this.openAiRestTemplate = openAiRestTemplate;
         this.objectMapper = objectMapper;
     }
 
@@ -41,12 +41,12 @@ public class EmbeddingServiceImpl implements EmbeddingService {
         // 1. 해시 만들기
         String  contentHash = hashUtil.hash(text);
 
-        // 2. gms로 임베딩하기
+        // 2. OpenAI로 임베딩하기
         // 3. result에 담아서 보내기
-        return callGmsEmbedding(text, contentHash);
+        return callOpenAiEmbedding(text, contentHash);
     }
 
-    private EmbeddingResult callGmsEmbedding(String text, String contentHash) {
+    private EmbeddingResult callOpenAiEmbedding(String text, String contentHash) {
         // 1. 요청 내용 만들기
         var payload = objectMapper.createObjectNode();
         payload.put("model", modelName);
@@ -58,7 +58,7 @@ public class EmbeddingServiceImpl implements EmbeddingService {
         HttpEntity<JsonNode> entity = new HttpEntity<>(payload);
 
         ResponseEntity<String> response =
-                gmsRestTemplate.postForEntity(endpoint, entity, String.class);
+                openAiRestTemplate.postForEntity(endpoint, entity, String.class);
 
         // 3. 응답 제대로 왔는지 체크하기
         if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {

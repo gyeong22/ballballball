@@ -18,26 +18,27 @@ import java.util.List;
 @Slf4j
 public class LlmServiceImpl implements LlmService{
 
-    @Qualifier("gmsRestTemplate")
-    private final RestTemplate gmsRestTemplate;
+    @Qualifier("openAiRestTemplate")
+    private final RestTemplate openAiRestTemplate;
     private final ObjectMapper objectMapper;
-    public LlmServiceImpl(@Qualifier("gmsRestTemplate") RestTemplate gmsRestTemplate, ObjectMapper objectMapper) {
-        this.gmsRestTemplate = gmsRestTemplate;
+    public LlmServiceImpl(@Qualifier("openAiRestTemplate") RestTemplate openAiRestTemplate, ObjectMapper objectMapper) {
+        this.openAiRestTemplate = openAiRestTemplate;
         this.objectMapper = objectMapper;
     }
 
-    @Value("${gms.base-url}")
+    @Value("${openai.base-url}")
     private String baseUrl;
 
-    private final String modelName= "gpt-5-nano";
+    @Value("${openai.chat-model}")
+    private String modelName;
 
 
     @Override
     public String chat(List<ChatMessageDto> messages) {
-        return callGmsChatCompletions(messages);
+        return callOpenAiChatCompletions(messages);
     }
 
-    private String callGmsChatCompletions(List<ChatMessageDto> messages) {
+    private String callOpenAiChatCompletions(List<ChatMessageDto> messages) {
         String endpoint = baseUrl.endsWith("/")
                 ? baseUrl + "chat/completions"
                 : baseUrl + "/chat/completions";
@@ -53,7 +54,7 @@ public class LlmServiceImpl implements LlmService{
         HttpEntity<ChatCompletionRequest> entity = new HttpEntity<>(payload);
 
         ResponseEntity<String> response =
-                gmsRestTemplate.postForEntity(endpoint, entity, String.class);
+                openAiRestTemplate.postForEntity(endpoint, entity, String.class);
 
         if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
             throw new IllegalStateException("LLM API failed. status=" + response.getStatusCode());

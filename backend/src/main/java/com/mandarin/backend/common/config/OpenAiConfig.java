@@ -9,9 +9,9 @@ import org.springframework.web.client.RestTemplate;
 import java.nio.charset.StandardCharsets;
 
 @Configuration
-public class GmsConfig {
-    @Bean(name="gmsRestTemplate")
-    public RestTemplate gmsRestTemplate(@Value("${gms.api-key}") String apiKey) {
+public class OpenAiConfig {
+    @Bean(name = "openAiRestTemplate")
+    public RestTemplate openAiRestTemplate(@Value("${openai.api-key}") String apiKey) {
         RestTemplate rt = new RestTemplate();
 
         rt.getMessageConverters().removeIf(c -> c instanceof org.springframework.http.converter.StringHttpMessageConverter);

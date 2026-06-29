@@ -20,7 +20,7 @@ class EmbeddingServiceIntegrationTest {
     private EmbeddingService embeddingService;
 
     @Test
-    void embed_calls_gms_and_returns_vector_model_hash() throws NoSuchAlgorithmException {
+    void embed_calls_openai_and_returns_vector_model_hash() throws NoSuchAlgorithmException {
         String text = "임베딩을 테스트해봐요";
 
         EmbeddingResult result = embeddingService.embed(text);
